@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Button, haptic, Surface, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
+import { isolate } from '@/i18n/format';
 import { BINGO_SIZE, bingoCells, bingoLines, bingoMarks, MEMORY_FACES, memoryState, phaseOf, puzzleBoard, PUZZLE_SIZE, revealed } from '../logic';
 import { BANKS, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
@@ -63,6 +64,7 @@ export function MemoryMatchGame({ api }: { api: GameApi }) {
               key={i}
               haptic="select"
               disabled={!myTurn || up || st.done || pending !== null}
+              dimWhenDisabled={false}
               onPress={() => {
                 setPending(i);
                 void api.play('flip', { card: i });
@@ -122,6 +124,7 @@ export function PuzzleGame({ api }: { api: GameApi }) {
             key={i}
             haptic="select"
             disabled={solved}
+            dimWhenDisabled={false}
             onPress={() => void api.play('press', { cell: i })}
             accessibilityLabel={on ? t('games.puzzle.on') : t('games.puzzle.off')}
             testID={`puzzle-${i}`}
@@ -164,6 +167,7 @@ export function BingoGame({ api }: { api: GameApi }) {
             key={i}
             haptic="select"
             disabled={s.status !== 'active'}
+            dimWhenDisabled={false}
             onPress={() => void api.play('mark', { cell: i })}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: marked[i] }}
@@ -244,11 +248,11 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
             <Text variant="caption" tone="muted">
               {t('games.mission.yourGuess')}
             </Text>
-            <Text variant="bodyStrong">{guesses.mine.text}</Text>
+            <Text variant="bodyStrong">{isolate(guesses.mine.text)}</Text>
             <Text variant="caption" tone="muted">
               {t('games.mission.theirGuess', { name })}
             </Text>
-            <Text variant="bodyStrong">{guesses.theirs.text}</Text>
+            <Text variant="bodyStrong">{isolate(guesses.theirs.text)}</Text>
           </Surface>
         ) : null}
       </View>

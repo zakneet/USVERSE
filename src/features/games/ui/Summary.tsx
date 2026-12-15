@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Surface, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
+import { isolate } from '@/i18n/format';
 import { choiceScores, judgedPoints, latest, revealed, sameAnswer, syncCount, triviaScores, twoTruthsPoints, type ChoiceAnswer, type Doodle } from '../logic';
 import { card, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
@@ -32,13 +33,13 @@ export function Summary({ api }: { api: GameApi }) {
           <Text variant="caption" tone="subtle">
             {t('games.you')}
           </Text>
-          <Text variant="bodyStrong">{mine || '—'}</Text>
+          <Text variant="bodyStrong">{mine ? isolate(mine) : '—'}</Text>
         </View>
         <View style={{ flex: 1 }}>
           <Text variant="caption" tone="subtle">
             {name}
           </Text>
-          <Text variant="bodyStrong">{theirs || '—'}</Text>
+          <Text variant="bodyStrong">{theirs ? isolate(theirs) : '—'}</Text>
         </View>
         {ok !== undefined ? ok ? <Check size={18} color={colors.success} /> : <X size={18} color={colors.textSubtle} /> : null}
       </View>
@@ -126,7 +127,7 @@ export function Summary({ api }: { api: GameApi }) {
                   {t(`games.c.emoji.${card(s, 'emoji', r)}`)}
                 </Text>
                 <Text variant="subhead">{clue.payload.emojis}</Text>
-                {guess ? <Text tone={j?.payload.ok ? 'love' : 'muted'}>“{guess.payload.text}”</Text> : null}
+                {guess ? <Text tone={j?.payload.ok ? 'love' : 'muted'}>“{isolate(guess.payload.text)}”</Text> : null}
               </Surface>
             );
           })}

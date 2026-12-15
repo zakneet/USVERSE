@@ -94,14 +94,11 @@ Done and tested:
 - **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
 
 Next, in this order:
-1. **Test the games in a browser.** Use two accounts side by side and check:
-   - starting a game from the Play tab;
-   - both partners answering, then the reveal;
-   - the invite toast on the partner's screen;
-   - the home shortcuts;
-   - Arabic right-to-left layout and phone width.
+1. **Finish testing the games.** Already checked on the web with two accounts:
+   - This or That, Mind Reader, Memory Match, Two Truths, Story Together and Doodle Duel;
+   - the invite toast, round sync, ending a game, and Arabic right-to-left layout at phone width.
 
-   Fix whatever breaks. This has not been done yet.
+   Not yet checked in a browser: Who Knows Who, Truth or Dare, Emoji Detective, Couple Trivia, Puzzle Partners, Future Predictions, Love Bingo and Secret Mission. Their rules have unit tests. Nothing has been checked on a real phone yet, in particular finger drawing in Doodle Duel.
 2. **Parallel Day missions:** both partners get the same mission and do it in their own day. The results are revealed together.
 3. **Future Message Machine / time capsules:** letters that unlock on a date. The lock is enforced in the database, not just hidden in the UI.
 4. **Messages and love letters** with the signature animated delivery (reuse `src/features/couple/Delivery.tsx`), plus notification privacy options such as hiding content on the lock screen.

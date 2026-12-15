@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatArea, formatLength, hourIn, nextAnniversary, partOfDay, todayIn } from './format';
+import { daysBetween, formatArea, formatLength, hourIn, isolate, nextAnniversary, partOfDay, todayIn } from './format';
 
 describe('time zones', () => {
   // 2026-03-29 23:30 UTC: already the 30th in Tunis/Paris (UTC+1/+2), still the 29th in New York.
@@ -41,5 +41,12 @@ describe('architectural units', () => {
     expect(plain(formatLength(0.85, 'ar'))).toBe('85 سم');
     expect(plain(formatArea(31.46, 'fr'))).toBe('31,5 m²');
     expect(plain(formatArea(12, 'ar'))).toBe('12 م²');
+  });
+});
+
+describe('isolate', () => {
+  it('wraps typed text in first-strong isolates and leaves empty text alone', () => {
+    expect(isolate('mangue!')).toBe('⁨mangue!⁩');
+    expect(isolate('')).toBe('');
   });
 });

@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Button, Chip, Field, Surface, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
+import { isolate } from '@/i18n/format';
 import { judgedPoints, latest, phaseOf, revealed, sameAnswer, storyTurn, twoTruthsPoints } from '../logic';
 import { card, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
@@ -177,7 +178,7 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
             <Animated.View entering={FadeInDown} style={{ gap: space[3] }}>
               {done.payload.text ? (
                 <Surface>
-                  <Text variant="quote">{done.payload.text}</Text>
+                  <Text variant="quote">{isolate(done.payload.text)}</Text>
                 </Surface>
               ) : null}
               <Text variant="bodyStrong" align="center" color={done.payload.passed ? colors.textMuted : colors.love}>
@@ -278,6 +279,7 @@ export function TwoTruthsGame({ api }: { api: GameApi }) {
           <Tap
             key={i}
             disabled={iTell || phase !== 'answer'}
+            dimWhenDisabled={false}
             onPress={() => setLie(i)}
             accessibilityRole="radio"
             accessibilityState={{ selected: chosen }}
@@ -291,7 +293,7 @@ export function TwoTruthsGame({ api }: { api: GameApi }) {
               gap: 4,
             }}
           >
-            <Text variant="bodyStrong">{it}</Text>
+            <Text variant="bodyStrong">{isolate(it)}</Text>
             {p && (isLie || guessed) ? (
               <Text variant="caption" tone={isLie ? 'love' : 'muted'}>
                 {[isLie ? t('games.two.theLie') : null, guessed ? t('games.two.guessed', { name: iTell ? name : t('games.you') }) : null].filter(Boolean).join(' · ')}
@@ -449,7 +451,7 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
           ) : (
             <View style={{ gap: space[3] }}>
               <Text variant="subhead" align="center">
-                “{guess.payload.text}”
+                “{isolate(guess.payload.text)}”
               </Text>
               {judge ? (
                 <>
@@ -505,7 +507,7 @@ export function StoryGame({ api }: { api: GameApi }) {
           {starter}{' '}
           {lines.map((l) => (
             <Text key={l.id} variant="quote" color={color(l.player)}>
-              {l.payload.text}{' '}
+              {isolate(l.payload.text)}{' '}
             </Text>
           ))}
         </Text>

@@ -7,6 +7,7 @@ import { Avatar, Button, Field, OrbitLoader, Surface, Text } from '@/design/comp
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import type { Profile } from '@/lib/types';
+import { isolate } from '@/i18n/format';
 import { GAMES } from '../model';
 import type { GameApi } from '../useGame';
 
@@ -93,7 +94,7 @@ export function RevealPair({ api, mine, theirs, match, note }: { api: GameApi; m
 
 export const Answer = ({ children }: { children: ReactNode }) => (
   <Text variant="subhead" align="center">
-    {children}
+    {typeof children === 'string' ? isolate(children) : children}
   </Text>
 );
 

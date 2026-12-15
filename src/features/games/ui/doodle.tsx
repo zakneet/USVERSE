@@ -55,7 +55,7 @@ function DrawPad({ size, value, onChange, ink }: { size: number; value: Doodle; 
   });
   return (
     <GestureDetector gesture={pan}>
-      <View style={{ width: size, height: size, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+      <View testID="doodle-pad" style={{ width: size, height: size, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
         <DoodleView doodle={value} size={size} />
         {live ? (
           <Svg width={size} height={size} viewBox={`0 0 ${GRID} ${GRID}`} style={{ position: 'absolute' }} pointerEvents="none">

@@ -110,3 +110,9 @@ export function partOfDay(hour: number): 'morning' | 'afternoon' | 'evening' | '
   if (hour >= 18 && hour < 23) return 'evening';
   return 'night';
 }
+
+/**
+ * Wraps text someone typed so it keeps its own direction inside a paragraph of
+ * the other direction ("mangue!" in an Arabic screen stays "mangue!").
+ */
+export const isolate = (text: string) => (text ? `\u2068${text}\u2069` : text);

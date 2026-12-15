@@ -18,6 +18,7 @@ function Option({ label, selected, onPress, game, testID, marks }: { label: stri
     <Tap
       onPress={onPress}
       disabled={!onPress}
+      dimWhenDisabled={false}
       haptic="select"
       accessibilityRole="radio"
       accessibilityState={{ selected: !!selected }}
