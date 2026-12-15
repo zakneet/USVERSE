@@ -122,4 +122,39 @@ describe('Our Dream House — real backend, two accounts', () => {
     ea.apply(diffDocs(ea.view, saved.data!.doc), 'restore');
     await waitFor(() => !!eb.view.w1);
   });
+
+  it('helper proposals need the other partner: author cannot self-approve, outsiders see nothing', async () => {
+    const { a, b, coupleId } = await pairedCouple();
+    const project = await a.client.from('house_projects').insert({ couple_id: coupleId, name: 'Proposals' }).select().single();
+    const ops = [{ k: 'create', id: 'sofa-1', data: sofa, base: 0 }];
+    const prop = await a.client.from('house_proposals').insert({ project_id: project.data!.id, couple_id: coupleId, title: 'Furnish the living room', ops }).select().single();
+    expect(prop.error).toBeNull();
+    expect(prop.data!.status).toBe('pending');
+    expect(prop.data!.author_id).toBe(a.id);
+
+    // status and author are not client-writable
+    const forged = await a.client.from('house_proposals').insert({ project_id: project.data!.id, couple_id: coupleId, title: 'x', ops, status: 'approved' } as never);
+    expect(forged.error).not.toBeNull();
+
+    expect((await a.client.rpc('decide_house_proposal', { p_id: prop.data!.id, p_approve: true })).error).not.toBeNull();
+    const eve = await newUser('Eve');
+    expect((await eve.client.from('house_proposals').select('id')).data).toHaveLength(0);
+    expect((await eve.client.rpc('decide_house_proposal', { p_id: prop.data!.id, p_approve: true })).error).not.toBeNull();
+    const intrude = await eve.client.from('house_proposals').insert({ project_id: project.data!.id, couple_id: coupleId, title: 'x', ops });
+    expect(intrude.error).not.toBeNull();
+
+    // the partner cannot delete it, only decide
+    await b.client.from('house_proposals').delete().eq('id', prop.data!.id);
+    expect((await a.client.from('house_proposals').select('id').eq('id', prop.data!.id)).data).toHaveLength(1);
+    const decided = await b.client.rpc('decide_house_proposal', { p_id: prop.data!.id, p_approve: true });
+    expect(decided.data).toBe('approved');
+    expect((await b.client.rpc('decide_house_proposal', { p_id: prop.data!.id, p_approve: false })).data).toBe('approved');
+    // a decided proposal can no longer be withdrawn
+    await a.client.from('house_proposals').delete().eq('id', prop.data!.id);
+    expect((await a.client.from('house_proposals').select('status').eq('id', prop.data!.id).single()).data!.status).toBe('approved');
+
+    const second = await b.client.from('house_proposals').insert({ project_id: project.data!.id, couple_id: coupleId, title: 'Garden', ops }).select().single();
+    await b.client.from('house_proposals').delete().eq('id', second.data!.id);
+    expect((await a.client.from('house_proposals').select('id').eq('id', second.data!.id)).data).toHaveLength(0);
+  });
 });

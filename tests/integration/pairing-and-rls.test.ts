@@ -132,6 +132,11 @@ describe('row level security', () => {
     const privPath = `${coupleId}/private/${a.id}/secret.jpg`;
     await a.client.storage.from('memories').upload(privPath, new Blob([new Uint8Array([9])], { type: 'image/jpeg' }));
     expect((await b.client.storage.from('memories').download(privPath)).error).not.toBeNull();
+    // each person lists only their own uploads; fresh uploads are never reported as orphans
+    const mine = await a.client.rpc('my_media_paths');
+    expect(mine.data).toEqual(expect.arrayContaining([path, privPath]));
+    expect((await b.client.rpc('my_media_paths')).data).toEqual([]);
+    expect((await a.client.rpc('my_orphaned_media')).data).toEqual([]);
   });
 
   it('closing the space removes shared data for both partners', async () => {
