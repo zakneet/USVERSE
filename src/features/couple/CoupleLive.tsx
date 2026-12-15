@@ -1,0 +1,86 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/design/components';
+import { keys } from '@/features/couple/api';
+import { useMemoryReminderScheduler } from '@/features/places/reminders';
+import { useSession } from '@/features/session/store';
+import { supabase } from '@/lib/supabase';
+import type { Couple, MemoryFolder, MemoryItem, Nudge, Profile, World } from '@/lib/types';
+import { DeliveryOverlay, useDeliveries } from './Delivery';
+
+/**
+ * One realtime channel for the couple space. Every change by the partner is
+ * reflected here: nudges become deliveries, memories refresh lists, the
+ * universe grows live. RLS guarantees only the two partners receive events.
+ */
+export function CoupleLive() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const couple = useSession((s) => s.couple);
+  const me = useSession((s) => s.profile);
+  const setWorld = useSession((s) => s.setWorld);
+  const setPartner = useSession((s) => s.setPartner);
+  const setCouple = useSession((s) => s.setCouple);
+  const reload = useSession((s) => s.reload);
+  const push = useDeliveries((s) => s.push);
+  useMemoryReminderScheduler();
+
+  useEffect(() => {
+    if (!couple || !me) return;
+    const filter = `couple_id=eq.${couple.id}`;
+    const partnerName = () => useSession.getState().partner?.display_name ?? '';
+    const channel = supabase
+      .channel(`couple-live:${couple.id}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter }, (p) => {
+        const n = p.new as Nudge;
+        if (n.sender_id !== me.id) push({ id: n.id, kind: n.kind });
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couple_world', filter }, (p) => setWorld(p.new as World))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couples', filter: `id=eq.${couple.id}` }, (p) => setCouple(p.new as Couple))
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (p) => {
+        const prof = p.new as Profile;
+        if (prof.id !== me.id) setPartner(prof);
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'memory_folders', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: keys.folders });
+        const f = (p.new ?? {}) as MemoryFolder;
+        if (f.id) void qc.invalidateQueries({ queryKey: keys.folder(f.id) });
+        if (p.eventType === 'INSERT' && f.created_by !== me.id) toast({ title: t('places.partnerCreated', { name: partnerName(), title: f.title }), tone: 'love' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'memory_items', filter }, (p) => {
+        const it = (p.new && 'folder_id' in p.new ? p.new : p.old) as Partial<MemoryItem>;
+        if (it.folder_id) void qc.invalidateQueries({ queryKey: keys.items(it.folder_id) });
+        void qc.invalidateQueries({ queryKey: keys.itemCounts });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mood_checkins', filter }, () => void qc.invalidateQueries({ queryKey: keys.checkins }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_events', filter }, () => void qc.invalidateQueries({ queryKey: keys.events }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'house_projects', filter }, () => void qc.invalidateQueries({ queryKey: keys.projects }))
+      .subscribe();
+
+    // Unseen nudges sent while the app was closed are delivered on open.
+    void supabase
+      .from('nudges')
+      .select('*')
+      .is('seen_at', null)
+      .neq('sender_id', me.id)
+      .order('created_at')
+      .limit(5)
+      .then(({ data }) => data?.forEach((n: Nudge) => push({ id: n.id, kind: n.kind })));
+
+    // If the partner closes the space, this device leaves it too.
+    const membership = supabase
+      .channel(`membership:${couple.id}`)
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'couples' }, (p) => {
+        if ((p.old as { id?: string }).id === couple.id) void reload();
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+      void supabase.removeChannel(membership);
+    };
+  }, [couple, me, qc, push, setWorld, setPartner, setCouple, reload, t]);
+
+  return <DeliveryOverlay />;
+}

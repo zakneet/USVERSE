@@ -1,0 +1,28 @@
+/** Maps backend errors to translation keys; never shows raw SQL to people. */
+const KNOWN = [
+  'invalid_invitation',
+  'cannot_pair_self',
+  'already_paired',
+  'consent_required',
+  'too_many_attempts',
+  'not_paired',
+  'confirmation_required',
+  'slow_down',
+  'not_allowed',
+  'project_too_large',
+] as const;
+
+export function errorKey(err: unknown): string {
+  const e = err as { code?: string; message?: string; name?: string } | null;
+  const code = e?.code ?? '';
+  const msg = (e?.message ?? String(err ?? '')).toLowerCase();
+  for (const k of KNOWN) if (msg.includes(k)) return `errors.${k}`;
+  if (code === 'invalid_credentials' || msg.includes('invalid login')) return 'errors.invalid_credentials';
+  if (code === 'user_already_exists' || msg.includes('already registered')) return 'errors.user_exists';
+  if (code === 'weak_password' || msg.includes('password should')) return 'errors.weak_password';
+  if (code === 'email_not_confirmed') return 'errors.email_not_confirmed';
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'errors.rate_limited';
+  if (code === 'validation_failed' || msg.includes('invalid email') || msg.includes('unable to validate email')) return 'errors.invalid_email';
+  if (msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || msg.includes('offline')) return 'errors.network';
+  return 'errors.generic';
+}

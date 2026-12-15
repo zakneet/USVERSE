@@ -1,0 +1,93 @@
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { Tabs } from 'expo-router';
+import { Heart, House, MapPinned } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar, Tap, Text } from '@/design/components';
+import { useTheme } from '@/design/theme';
+import { elevation, radius, space } from '@/design/tokens';
+import { useMe } from '@/features/session/store';
+
+export default function AppTabs() {
+  return (
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="places" />
+      <Tabs.Screen name="house" />
+      <Tabs.Screen name="me" />
+    </Tabs>
+  );
+}
+
+function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
+  const { t } = useTranslation();
+  const { colors, dark, accent } = useTheme();
+  const insets = useSafeAreaInsets();
+  const me = useMe();
+  const items = [
+    { name: 'index', label: t('tabs.us'), Icon: Heart },
+    { name: 'places', label: t('tabs.places'), Icon: MapPinned },
+    { name: 'house', label: t('tabs.house'), Icon: House },
+    { name: 'me', label: t('tabs.me'), Icon: null },
+  ];
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, space[3]), alignItems: 'center' }}>
+      <View
+        accessibilityRole="tablist"
+        style={[
+          {
+            flexDirection: 'row',
+            gap: space[1],
+            padding: 6,
+            borderRadius: radius.pill,
+            backgroundColor: dark ? 'rgba(34,21,42,0.94)' : 'rgba(255,255,255,0.96)',
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: colors.border,
+            shadowColor: colors.shadow,
+          },
+          elevation.lifted,
+        ]}
+      >
+        {items.map((it, i) => {
+          const focused = state.index === i;
+          const route = state.routes[i];
+          return (
+            <Tap
+              key={it.name}
+              haptic="select"
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={it.label}
+              testID={`tab-${it.name}`}
+              onPress={() => {
+                const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+              }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                height: 48,
+                paddingHorizontal: focused ? space[4] : space[3],
+                borderRadius: radius.pill,
+                backgroundColor: focused ? colors.primary : 'transparent',
+              }}
+            >
+              {it.Icon ? (
+                <it.Icon size={21} color={focused ? colors.onPrimary : colors.textMuted} fill={focused && it.name === 'index' ? accent.mid : 'transparent'} />
+              ) : (
+                <Avatar spec={me?.avatar} accent={me?.accent} size={26} ring={false} />
+              )}
+              {focused ? (
+                <Text variant="label" color={colors.onPrimary}>
+                  {it.label}
+                </Text>
+              ) : null}
+            </Tap>
+          );
+        })}
+      </View>
+    </View>
+  );
+}

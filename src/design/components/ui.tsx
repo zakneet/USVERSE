@@ -1,0 +1,265 @@
+import type { LucideIcon } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useTheme } from '../theme';
+import { elevation, radius, space } from '../tokens';
+import { Tap } from './Pressable';
+import { Text } from './Text';
+
+export function Surface({
+  children,
+  style,
+  tone = 'surface',
+  lift = 'soft',
+  padded = true,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  tone?: 'surface' | 'alt' | 'sunken' | 'paper' | 'accent';
+  lift?: keyof typeof elevation;
+  padded?: boolean;
+}) {
+  const { colors, accent } = useTheme();
+  const bg = {
+    surface: colors.surface,
+    alt: colors.surfaceAlt,
+    sunken: colors.surfaceSunken,
+    paper: colors.memoryPaper,
+    accent: accent.soft,
+  }[tone];
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: bg,
+          borderRadius: radius.lg,
+          padding: padded ? space[4] : 0,
+          shadowColor: colors.shadow,
+          borderWidth: tone === 'surface' ? StyleSheet.hairlineWidth : 0,
+          borderColor: colors.border,
+        },
+        elevation[lift],
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function Chip({
+  label,
+  selected,
+  onPress,
+  icon: Icon,
+  emoji,
+  tint,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+  icon?: LucideIcon;
+  emoji?: string;
+  tint?: string;
+}) {
+  const { colors, accent } = useTheme();
+  const active = tint ?? accent.base;
+  return (
+    <Tap
+      onPress={onPress}
+      haptic="select"
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        minHeight: 38,
+        paddingHorizontal: space[3],
+        borderRadius: radius.pill,
+        backgroundColor: selected ? active : colors.surface,
+        borderWidth: StyleSheet.hairlineWidth * 2,
+        borderColor: selected ? active : colors.border,
+      }}
+    >
+      {emoji ? <Text variant="label">{emoji}</Text> : null}
+      {Icon ? <Icon size={16} color={selected ? '#FFFFFF' : colors.textMuted} /> : null}
+      <Text variant="label" color={selected ? '#FFFFFF' : colors.text}>
+        {label}
+      </Text>
+    </Tap>
+  );
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  compact,
+}: {
+  value: T;
+  options: { value: T; label: string; icon?: LucideIcon }[];
+  onChange: (v: T) => void;
+  compact?: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={{ flexDirection: 'row', backgroundColor: colors.surfaceSunken, borderRadius: radius.pill, padding: 3, gap: 2 }}
+    >
+      {options.map((o) => {
+        const on = o.value === value;
+        const Icon = o.icon;
+        return (
+          <Tap
+            key={o.value}
+            haptic="select"
+            onPress={() => onChange(o.value)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={o.label}
+            style={{
+              flex: compact ? undefined : 1,
+              flexDirection: 'row',
+              gap: 6,
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 36,
+              paddingHorizontal: space[3],
+              borderRadius: radius.pill,
+              backgroundColor: on ? colors.surface : 'transparent',
+              ...(on ? elevation.soft : null),
+              shadowColor: colors.shadow,
+            }}
+          >
+            {Icon ? <Icon size={16} color={on ? colors.text : colors.textMuted} /> : null}
+            <Text variant="label" color={on ? colors.text : colors.textMuted} numberOfLines={1}>
+              {o.label}
+            </Text>
+          </Tap>
+        );
+      })}
+    </View>
+  );
+}
+
+export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space[3] }}>
+      <Text variant="overline" tone="muted">
+        {title}
+      </Text>
+      {action ? (
+        <Tap onPress={onAction} haptic="select" hitSlop={10}>
+          <Text variant="label" tone="love">
+            {action}
+          </Text>
+        </Tap>
+      ) : null}
+    </View>
+  );
+}
+
+export function ListRow({
+  icon: Icon,
+  title,
+  subtitle,
+  onPress,
+  right,
+  danger,
+}: {
+  icon?: LucideIcon;
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: ReactNode;
+  danger?: boolean;
+}) {
+  const { colors } = useTheme();
+  const body = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 52, paddingVertical: space[2] }}>
+      {Icon ? (
+        <View
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: radius.sm,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: danger ? colors.dangerSoft : colors.surfaceAlt,
+          }}
+        >
+          <Icon size={18} color={danger ? colors.danger : colors.text} />
+        </View>
+      ) : null}
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyStrong" tone={danger ? 'danger' : 'default'}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text variant="caption" tone="muted">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {right}
+    </View>
+  );
+  return onPress ? (
+    <Tap onPress={onPress} pressScale={0.98} accessibilityLabel={title}>
+      {body}
+    </Tap>
+  ) : (
+    body
+  );
+}
+
+export function SwitchRow({
+  title,
+  subtitle,
+  value,
+  onChange,
+  icon,
+}: {
+  title: string;
+  subtitle?: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+  icon?: LucideIcon;
+}) {
+  const { colors, accent } = useTheme();
+  return (
+    <ListRow
+      icon={icon}
+      title={title}
+      subtitle={subtitle}
+      right={
+        <Switch
+          value={value}
+          onValueChange={onChange}
+          accessibilityLabel={title}
+          trackColor={{ true: accent.base, false: colors.borderStrong }}
+          thumbColor="#FFFFFF"
+        />
+      }
+    />
+  );
+}
+
+export function Divider() {
+  const { colors } = useTheme();
+  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: space[2] }} />;
+}
+
+export function Pill({ label, color, bg }: { label: string; color?: string; bg?: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: bg ?? colors.surfaceAlt }}>
+      <Text variant="caption" weight="medium" color={color ?? colors.textMuted}>
+        {label}
+      </Text>
+    </View>
+  );
+}

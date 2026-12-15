@@ -1,0 +1,409 @@
+import { useRouter } from 'expo-router';
+import { CalendarHeart, ChevronRight, House, MapPin, Plus, Sparkles } from 'lucide-react-native';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
+import { Avatar, Button, Chip, Field, SectionTitle, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { DateInput } from '@/design/components/DateInput';
+import { accentOf, useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { useAddEvent, useCheckins, useEvents, useFolders, useItemCounts, useProjects, useSendNudge } from '@/features/couple/api';
+import { NUDGE_EMOJI } from '@/features/couple/Delivery';
+import { useSession } from '@/features/session/store';
+import { daysBetween, formatCalendarDate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
+import { errorKey } from '@/lib/errors';
+import { supabase } from '@/lib/supabase';
+import type { EventKind, Mood, MoodCheckin, NudgeKind } from '@/lib/types';
+
+export const MOOD_GLYPH: Record<Mood, string> = { sunny: '☀️', calm: '🌤️', cloudy: '☁️', rainy: '🌧️', stormy: '⛈️', sparkly: '✨' };
+
+// ───────────────────────────────── days together
+export function DaysTogether() {
+  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const couple = useSession((s) => s.couple)!;
+  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const setCouple = useSession((s) => s.setCouple);
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState<string | null>(couple.started_on);
+  const [busy, setBusy] = useState(false);
+  const today = todayIn(tz);
+
+  async function save() {
+    if (!date) return;
+    setBusy(true);
+    const { data, error } = await supabase.from('couples').update({ started_on: date }).eq('id', couple.id).select().single();
+    setBusy(false);
+    if (error) toast({ title: t(errorKey(error)), tone: 'danger' });
+    else {
+      setCouple(data);
+      setOpen(false);
+    }
+  }
+
+  const days = couple.started_on ? daysBetween(couple.started_on, today) : null;
+  const anniversary = couple.started_on ? nextAnniversary(couple.started_on, today) : null;
+
+  return (
+    <>
+      <Tap onPress={() => setOpen(true)} pressScale={0.98} accessibilityLabel={t('home.daysEdit')}>
+        {days !== null && days >= 0 ? (
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space[3] }}>
+            <Text variant="hero" style={{ fontSize: 56, lineHeight: 60 }} color={colors.love}>
+              {new Intl.NumberFormat(i18n.language).format(days)}
+            </Text>
+            <View style={{ flex: 1, paddingBottom: 8 }}>
+              <Text variant="bodyStrong">{t('home.daysOfUs', { count: days })}</Text>
+              {anniversary ? (
+                <Text variant="caption" tone="muted">
+                  {anniversary.inDays === 0
+                    ? t('home.anniversaryToday', { years: anniversary.years })
+                    : t('home.anniversaryIn', { years: anniversary.years, when: relativeDays(anniversary.inDays, i18n.language) })}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+        ) : (
+          <Surface tone="accent" lift="flat" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <CalendarHeart size={22} color={colors.love} />
+            <Text variant="bodyStrong" style={{ flex: 1 }}>
+              {t('home.setStart')}
+            </Text>
+            <ChevronRight size={18} color={colors.textMuted} />
+          </Surface>
+        )}
+      </Tap>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('home.startTitle')}>
+        <Text tone="muted">{t('home.startBody')}</Text>
+        <DateInput label={t('home.startLabel')} value={date} onChange={setDate} />
+        <Button label={t('common.save')} onPress={save} loading={busy} disabled={!date || daysBetween(date, today) < 0} />
+      </Sheet>
+    </>
+  );
+}
+
+// ───────────────────────────────── one-tap love
+const NUDGES: NudgeKind[] = ['hug', 'kiss', 'thinking', 'miss', 'flower', 'laugh', 'proud'];
+
+function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind) => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const s = useSharedValue(1);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  return (
+    <Tap
+      haptic="medium"
+      accessibilityLabel={t(`nudges.send.${kind}`)}
+      onPress={() => {
+        s.value = withSequence(withSpring(1.35, { damping: 5 }), withSpring(1));
+        onSend(kind);
+      }}
+      style={{ alignItems: 'center', gap: 4, width: 64 }}
+      testID={`nudge-${kind}`}
+    >
+      <Animated.View
+        style={[
+          { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+          style,
+        ]}
+      >
+        <Text style={{ fontSize: 26, lineHeight: 32 }}>{NUDGE_EMOJI[kind]}</Text>
+      </Animated.View>
+      <Text variant="caption" tone="muted" numberOfLines={1}>
+        {t(`nudges.kind.${kind}`)}
+      </Text>
+    </Tap>
+  );
+}
+
+export function LoveRow() {
+  const { t } = useTranslation();
+  const partner = useSession((s) => s.partner);
+  const send = useSendNudge();
+  return (
+    <View>
+      <SectionTitle title={t('home.sendLove', { name: partner?.display_name ?? '' })} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
+        {NUDGES.map((k) => (
+          <NudgeButton
+            key={k}
+            kind={k}
+            onSend={(kind) =>
+              send.mutate(kind, {
+                onSuccess: () => toast({ title: t('nudges.sent', { what: t(`nudges.kind.${kind}`), name: partner?.display_name ?? '' }) }),
+                onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }),
+              })
+            }
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+// ───────────────────────────────── emotional weather (voluntary)
+export function WeatherPair() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const me = useSession((s) => s.profile)!;
+  const partner = useSession((s) => s.partner);
+  const { data } = useCheckins();
+  const mine = data?.find((c) => c.user_id === me.id);
+  const theirs = data?.find((c) => c.user_id !== me.id && c.shared);
+  const cell = (who: string, c: MoodCheckin | undefined, avatar: React.ReactNode, isMe: boolean) => (
+    <Tap
+      onPress={isMe ? () => router.push('/checkin') : undefined}
+      disabled={!isMe}
+      pressScale={0.97}
+      accessibilityLabel={c ? `${who}: ${t(`checkin.mood.${c.mood}`)}` : who}
+      style={{ flex: 1 }}
+    >
+      <Surface lift="flat" tone="alt" style={{ gap: space[2], minHeight: 112 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+          {avatar}
+          <Text variant="label" numberOfLines={1} style={{ flex: 1 }}>
+            {who}
+          </Text>
+        </View>
+        {c ? (
+          <>
+            <Text style={{ fontSize: 28, lineHeight: 34 }}>{MOOD_GLYPH[c.mood]}</Text>
+            <Text variant="caption" tone="muted">
+              {t(`checkin.mood.${c.mood}`)}
+              {c.need ? ` · ${t(`checkin.need.${c.need}`)}` : ''}
+            </Text>
+          </>
+        ) : (
+          <Text variant="caption" tone="subtle">
+            {isMe ? t('home.checkInCta') : t('home.notShared')}
+          </Text>
+        )}
+      </Surface>
+    </Tap>
+  );
+  return (
+    <View>
+      <SectionTitle title={t('home.weather')} />
+      <View style={{ flexDirection: 'row', gap: space[3] }}>
+        {cell(t('common.you'), mine, <Avatar spec={me.avatar} accent={me.accent} size={24} ring={false} />, true)}
+        {cell(partner?.display_name ?? '', theirs, <Avatar spec={partner?.avatar} accent={partner?.accent} size={24} ring={false} seed={3} />, false)}
+      </View>
+      {theirs?.need ? (
+        <Text variant="caption" tone="love" style={{ marginTop: space[2] }} color={colors.love}>
+          {t(`checkin.suggest.${theirs.need}`, { name: partner?.display_name ?? '' })}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+// ───────────────────────────────── today's little mission
+export function DailyMission() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const coupleId = useSession((s) => s.couple?.id ?? '');
+  const today = todayIn(tz);
+  // Same mission for both partners on the same day (seeded by couple + date).
+  const seed = [...(coupleId + today)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const i = seed % 12;
+  return (
+    <Surface tone="paper" style={{ gap: space[3] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+        <Sparkles size={16} color={colors.love} />
+        <Text variant="overline" color={colors.love}>
+          {t('home.mission')}
+        </Text>
+      </View>
+      <Text variant="quote" color={colors.memoryInk}>
+        {t(`missions.${i}`)}
+      </Text>
+      <Button
+        label={t('home.missionAction')}
+        variant="secondary"
+        size="sm"
+        icon={Plus}
+        onPress={() => router.push({ pathname: '/folder/new', params: { title: t(`missions.${i}`) } })}
+        style={{ alignSelf: 'flex-start' }}
+      />
+    </Surface>
+  );
+}
+
+// ───────────────────────────────── places
+export function RecentPlaces() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { data } = useFolders();
+  const { data: counts } = useItemCounts();
+  const recent = data?.slice(0, 6) ?? [];
+  return (
+    <View>
+      <SectionTitle title={t('home.recentPlaces')} action={recent.length ? t('common.seeAll') : undefined} onAction={() => router.push('/(app)/places')} />
+      {recent.length === 0 ? (
+        <Tap onPress={() => router.push('/folder/new')} pressScale={0.98}>
+          <Surface lift="flat" tone="alt" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <MapPin size={22} color={colors.love} />
+            <View style={{ flex: 1 }}>
+              <Text variant="bodyStrong">{t('places.emptyTitle')}</Text>
+              <Text variant="caption" tone="muted">
+                {t('places.emptyBodyShort')}
+              </Text>
+            </View>
+            <Plus size={18} color={colors.textMuted} />
+          </Surface>
+        </Tap>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[3] }}>
+          {recent.map((f, idx) => (
+            <Tap key={f.id} onPress={() => router.push(`/folder/${f.id}`)} pressScale={0.97} accessibilityLabel={f.title}>
+              <View
+                style={{
+                  width: 150,
+                  height: 170,
+                  borderRadius: radius.lg,
+                  padding: space[3],
+                  justifyContent: 'space-between',
+                  backgroundColor: f.tint ?? ['#EFEAFF', '#FFEDE5', '#E3F7EF', '#E6F0FF', '#FDE8EE'][idx % 5],
+                  transform: [{ rotate: `${idx % 2 ? 1.5 : -1.5}deg` }],
+                }}
+              >
+                <Text style={{ fontSize: 30, lineHeight: 36 }}>{f.emoji ?? '📍'}</Text>
+                <View>
+                  <Text variant="bodyStrong" color="#2B1A22" numberOfLines={2}>
+                    {f.title}
+                  </Text>
+                  <Text variant="caption" color="#5E4669">
+                    {formatCalendarDate(f.visited_on, i18n.language, 'short')} · {t('places.count', { count: counts?.get(f.id)?.total ?? 0 })}
+                  </Text>
+                </View>
+              </View>
+            </Tap>
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+// ───────────────────────────────── dream house
+export function DreamHouseCard() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { data } = useProjects();
+  const latest = data?.[0];
+  return (
+    <Tap onPress={() => (latest ? router.push(`/house/${latest.id}`) : router.push('/(app)/house'))} pressScale={0.98} accessibilityLabel={t('house.title')}>
+      <View style={{ borderRadius: radius.xl, padding: space[5], backgroundColor: colors.studioInk, gap: space[2], overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', right: -20, top: -10, opacity: 0.12 }}>
+          <House size={160} color={colors.studioBg} />
+        </View>
+        <Text variant="overline" color={colors.studioLine}>
+          {t('house.title')}
+        </Text>
+        <Text variant="headline" color={colors.studioBg}>
+          {latest ? latest.name : t('house.tagline')}
+        </Text>
+        <Text variant="caption" color={colors.studioLine}>
+          {latest
+            ? t('house.lastEdited', { when: relativeDays(-Math.round((Date.now() - Date.parse(latest.updated_at)) / 86400000), i18n.language) })
+            : t('house.startCta')}
+        </Text>
+      </View>
+    </Tap>
+  );
+}
+
+// ───────────────────────────────── coming up
+const EVENT_KINDS: EventKind[] = ['anniversary', 'first_meeting', 'first_date', 'birthday', 'trip', 'milestone', 'other'];
+
+export function ComingUp() {
+  const { t, i18n } = useTranslation();
+  const { colors, accent } = useTheme();
+  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const couple = useSession((s) => s.couple)!;
+  const { data } = useEvents();
+  const add = useAddEvent();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState<string | null>(null);
+  const [kind, setKind] = useState<EventKind>('other');
+  const today = todayIn(tz);
+
+  const upcoming = [
+    ...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []),
+    ...(data ?? []),
+  ]
+    .map((e) => {
+      const when = e.yearly ? nextAnniversary(e.starts_on, today) : { date: e.starts_on, inDays: daysBetween(today, e.starts_on), years: 0 };
+      return { ...e, when };
+    })
+    .filter((e) => e.when.inDays >= 0)
+    .sort((a, b) => a.when.inDays - b.when.inDays)
+    .slice(0, 4);
+
+  return (
+    <View>
+      <SectionTitle title={t('home.comingUp')} action={t('common.add')} onAction={() => setOpen(true)} />
+      {upcoming.length === 0 ? (
+        <Text tone="subtle" variant="caption">
+          {t('home.noEvents')}
+        </Text>
+      ) : (
+        <View style={{ gap: space[2] }}>
+          {upcoming.map((e) => (
+            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+              <View style={{ width: 52, alignItems: 'center', paddingVertical: 6, borderRadius: radius.sm, backgroundColor: accent.soft }}>
+                <Text variant="caption" color={accent.ink}>
+                  {formatCalendarDate(e.when.date, i18n.language, 'short')}
+                </Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyStrong">{e.title}</Text>
+                <Text variant="caption" tone="muted">
+                  {e.when.inDays === 0 ? t('common.today') : relativeDays(e.when.inDays, i18n.language)}
+                  {e.yearly && e.when.years > 0 ? ` · ${t('home.years', { count: e.when.years })}` : ''}
+                </Text>
+              </View>
+              <CalendarHeart size={18} color={colors.textSubtle} />
+            </View>
+          ))}
+        </View>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('home.addEvent')}>
+        <Field label={t('home.eventTitle')} value={title} onChangeText={setTitle} maxLength={80} />
+        <DateInput label={t('home.eventDate')} value={date} onChange={setDate} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+          {EVENT_KINDS.map((k) => (
+            <Chip key={k} label={t(`events.${k}`)} selected={kind === k} onPress={() => setKind(k)} />
+          ))}
+        </View>
+        <Button
+          label={t('common.save')}
+          disabled={!title.trim() || !date}
+          loading={add.isPending}
+          onPress={() =>
+            add.mutate(
+              { title: title.trim(), starts_on: date!, kind, yearly: ['anniversary', 'birthday', 'first_meeting', 'first_date'].includes(kind) },
+              {
+                onSuccess: () => {
+                  setOpen(false);
+                  setTitle('');
+                  setDate(null);
+                },
+                onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }),
+              },
+            )
+          }
+        />
+      </Sheet>
+    </View>
+  );
+}
+
+export const personAccent = (a: string | null | undefined) => accentOf(a);
