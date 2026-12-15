@@ -7,9 +7,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } 
 import { Avatar, Button, Chip, Field, SectionTitle, Sheet, Surface, Tap, Text, toast } from '@/design/components';
 import { DateInput } from '@/design/components/DateInput';
 import { accentOf, useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { accents, radius, space } from '@/design/tokens';
 import { useAddEvent, useCheckins, useEvents, useFolders, useItemCounts, useProjects, useSendNudge } from '@/features/couple/api';
 import { NUDGE_EMOJI } from '@/features/couple/Delivery';
+import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
+import { GAME_ICONS } from '@/features/games/ui/icons';
+import { useGameList } from '@/features/games/useGame';
 import { useSession } from '@/features/session/store';
 import { daysBetween, formatCalendarDate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
@@ -393,3 +396,56 @@ export function ComingUp() {
 }
 
 export const personAccent = (a: string | null | undefined) => accentOf(a);
+
+// ───────────────────────────────── play together
+/** Games in progress first, then a few suggestions that change every day. */
+export function PlayTogether() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const partner = useSession((s) => s.partner);
+  const { data } = useGameList();
+  const active = (data ?? []).filter((s) => s.status === 'active').slice(0, 3);
+  const day = todayIn(tz);
+  const daySeed = Number(day.replaceAll('-', ''));
+  const picks = deck(daySeed, GAME_IDS.length, 'home')
+    .map((i) => GAME_IDS[i])
+    .filter((g) => !active.some((s) => s.game === g))
+    .slice(0, 4);
+  const tile = (key: string, game: GameId, label: string, sub: string, onPress: () => void) => {
+    const Icon = GAME_ICONS[game];
+    const a = accents[GAMES[game].accent];
+    return (
+      <Tap key={key} onPress={onPress} accessibilityLabel={label} pressScale={0.96} testID={`home-game-${key}`}>
+        <View style={{ width: 150, height: 132, borderRadius: radius.lg, padding: space[4], backgroundColor: a.soft, gap: space[1], justifyContent: 'space-between' }}>
+          <Icon size={24} color={a.ink} />
+          <View style={{ gap: 2 }}>
+            <Text variant="bodyStrong" color={a.ink} numberOfLines={2}>
+              {label}
+            </Text>
+            <Text variant="caption" color={a.ink} numberOfLines={1} style={{ opacity: 0.8 }}>
+              {sub}
+            </Text>
+          </View>
+        </View>
+      </Tap>
+    );
+  };
+  return (
+    <View style={{ gap: space[3] }}>
+      <SectionTitle title={t('games.title')} action={t('games.all')} onAction={() => router.push('/(app)/play')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[3] }}>
+        {active.map((s) =>
+          tile(s.id, s.game, t(`games.g.${s.game}.name`), s.created_by === partner?.id ? t('games.startedBy', { name: partner?.nickname || partner?.display_name || '' }) : t('games.continue'), () =>
+            router.push(`/game/${s.id}`),
+          ),
+        )}
+        {picks.map((g) =>
+          tile(g, g, t(`games.g.${g}.name`), GAMES[g].minutes ? t('games.minutes', { count: GAMES[g].minutes }) : t('games.anytime'), () =>
+            router.push({ pathname: '/(app)/play', params: { game: g } }),
+          ),
+        )}
+      </ScrollView>
+    </View>
+  );
+}

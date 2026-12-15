@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/design/components';
 import { keys } from '@/features/couple/api';
+import type { GameSession } from '@/features/games/model';
+import { gameKeys } from '@/features/games/useGame';
 import { useMemoryReminderScheduler } from '@/features/places/reminders';
 import { useSession } from '@/features/session/store';
 import { supabase } from '@/lib/supabase';
@@ -56,6 +58,13 @@ export function CoupleLive() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mood_checkins', filter }, () => void qc.invalidateQueries({ queryKey: keys.checkins }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_events', filter }, () => void qc.invalidateQueries({ queryKey: keys.events }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'house_projects', filter }, () => void qc.invalidateQueries({ queryKey: keys.projects }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'game_sessions', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: gameKeys.list });
+        const g = p.new as Partial<GameSession>;
+        if (p.eventType === 'INSERT' && g.created_by && g.created_by !== me.id) {
+          toast({ title: t('games.invite', { name: partnerName(), game: t(`games.g.${g.game}.name`) }), body: t('games.inviteBody'), tone: 'love' });
+        }
+      })
       .subscribe();
 
     // Unseen nudges sent while the app was closed are delivered on open.

@@ -100,6 +100,7 @@ function Root() {
           <Stack.Screen name="folder/[id]" />
           <Stack.Screen name="folder/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="house/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="game/[id]" />
           <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings/reminders" />
           <Stack.Screen name="settings/profile" />

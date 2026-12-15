@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { Heart, House, MapPinned } from 'lucide-react-native';
+import { Dices, Heart, House, MapPinned } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ export default function AppTabs() {
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="play" />
       <Tabs.Screen name="places" />
       <Tabs.Screen name="house" />
       <Tabs.Screen name="me" />
@@ -27,6 +28,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const me = useMe();
   const items = [
     { name: 'index', label: t('tabs.us'), Icon: Heart },
+    { name: 'play', label: t('tabs.play'), Icon: Dices },
     { name: 'places', label: t('tabs.places'), Icon: MapPinned },
     { name: 'house', label: t('tabs.house'), Icon: House },
     { name: 'me', label: t('tabs.me'), Icon: null },

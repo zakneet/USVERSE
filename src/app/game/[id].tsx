@@ -1,0 +1,150 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { Flag, RotateCcw } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Avatar, Button, ErrorState, IconButton, OrbitLoader, Screen, Sheet, Surface, Text } from '@/design/components';
+import { useTheme } from '@/design/theme';
+import { space } from '@/design/tokens';
+import { GAMES, type GameId } from '@/features/games/model';
+import { DoodleGame } from '@/features/games/ui/doodle';
+import { nameOf } from '@/features/games/ui/kit';
+import { Summary } from '@/features/games/ui/Summary';
+import { BingoGame, MemoryMatchGame, PuzzleGame, SecretMissionGame } from '@/features/games/ui/team';
+import { ChoiceGame, TriviaGame, WordsGame } from '@/features/games/ui/together';
+import { EmojiDetectiveGame, StoryGame, TruthOrDareGame, TwoTruthsGame, WhoKnowsGame } from '@/features/games/ui/turns';
+import { useGame, useStartGame, type GameApi } from '@/features/games/useGame';
+import { errorKey } from '@/lib/errors';
+
+const BODY: Record<GameId, (p: { api: GameApi }) => ReactNode> = {
+  'mind-reader': WordsGame,
+  'future-predictions': WordsGame,
+  'this-or-that': ChoiceGame,
+  'would-you-rather': ChoiceGame,
+  'couple-trivia': TriviaGame,
+  'who-knows': WhoKnowsGame,
+  'truth-or-dare': TruthOrDareGame,
+  'two-truths': TwoTruthsGame,
+  'emoji-detective': EmojiDetectiveGame,
+  'story-together': StoryGame,
+  'memory-match': MemoryMatchGame,
+  'puzzle-partners': PuzzleGame,
+  'love-bingo': BingoGame,
+  'secret-mission': SecretMissionGame,
+  'doodle-duel': DoodleGame,
+};
+
+/** Games whose board stays the best record once finished. */
+const KEEP_BOARD = new Set<GameId>(['story-together', 'memory-match', 'puzzle-partners', 'love-bingo', 'secret-mission']);
+
+export default function GameScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const api = useGame(id);
+  const start = useStartGame();
+  const [ending, setEnding] = useState(false);
+  const s = api.session;
+
+  if (api.query.isLoading || (s && !api.order)) {
+    return (
+      <Screen back>
+        <View style={{ paddingTop: space[10], alignItems: 'center' }}>
+          <OrbitLoader />
+        </View>
+      </Screen>
+    );
+  }
+  if (api.query.error || !s) {
+    return (
+      <Screen back>
+        <ErrorState message={t(errorKey(api.query.error))} retryLabel={t('common.retry')} onRetry={() => api.query.refetch()} />
+      </Screen>
+    );
+  }
+
+  const def = GAMES[s.game];
+  const Body = BODY[s.game];
+  const eyebrow =
+    s.status !== 'active'
+      ? s.status === 'finished'
+        ? t('games.finished')
+        : t('games.stopped')
+      : def.style === 'team'
+        ? t(`games.style.${def.style}`)
+        : s.game === 'story-together'
+          ? t('games.style.turns')
+          : t('games.round', { n: s.round + 1, total: s.rounds });
+
+  const again = async () => {
+    const next = await start.mutateAsync({ game: s.game, rounds: s.rounds });
+    router.replace(`/game/${next}`);
+  };
+
+  return (
+    <Screen
+      back
+      title={t(`games.g.${s.game}.name`)}
+      eyebrow={eyebrow}
+      right={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
+          <View accessibilityLabel={api.partnerHere ? t('games.hereNow', { name: nameOf(api.partner) }) : nameOf(api.partner)}>
+            <Avatar spec={api.partner?.avatar} accent={api.partner?.accent} size={34} />
+            {api.partnerHere ? (
+              <View style={{ position: 'absolute', end: 0, bottom: 0, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.success, borderWidth: 2, borderColor: colors.bg }} />
+            ) : null}
+          </View>
+          {s.status === 'active' ? <IconButton icon={Flag} label={t('games.end')} tone="plain" onPress={() => setEnding(true)} testID="game-end" /> : null}
+        </View>
+      }
+    >
+      <View style={{ gap: space[5], paddingBottom: space[10] }}>
+        {s.status !== 'active' ? (
+          <Animated.View entering={FadeInDown}>
+            <Surface tone="accent" style={{ alignItems: 'center', gap: space[2] }}>
+              <Text variant="headline" align="center">
+                {s.status === 'finished' ? t('games.overTitle') : t('games.stoppedTitle')}
+              </Text>
+              <Text tone="muted" align="center">
+                {s.status === 'finished' ? t('games.overBody', { name: nameOf(api.partner) }) : t('games.stoppedBody')}
+              </Text>
+            </Surface>
+          </Animated.View>
+        ) : null}
+
+        {s.status === 'active' || KEEP_BOARD.has(s.game) ? <Body api={api} /> : <Summary api={api} />}
+
+        {s.status !== 'active' ? (
+          <View style={{ gap: space[2] }}>
+            <Button label={t('games.playAgain')} icon={RotateCcw} full loading={start.isPending} onPress={again} testID="play-again" />
+            <Button label={t('games.backToGames')} variant="ghost" full onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/play'))} />
+          </View>
+        ) : null}
+      </View>
+
+      <Sheet
+        open={ending}
+        onClose={() => setEnding(false)}
+        title={t('games.endTitle')}
+        footer={
+          <View style={{ gap: space[2] }}>
+            <Button
+              label={t('games.end')}
+              variant="danger"
+              full
+              onPress={async () => {
+                setEnding(false);
+                await api.end(false);
+              }}
+              testID="confirm-end"
+            />
+            <Button label={t('games.keepPlaying')} variant="ghost" full onPress={() => setEnding(false)} />
+          </View>
+        }
+      >
+        <Text tone="muted">{t('games.endBody', { name: nameOf(api.partner) })}</Text>
+      </Sheet>
+    </Screen>
+  );
+}
