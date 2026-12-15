@@ -1,0 +1,121 @@
+@AGENTS.md
+
+# USVERSE — notes for Claude
+
+USVERSE is a private app for couples: two personal accounts joined into one shared space ("Our Space"). Tagline: "Your world. Your person. Your story." The owner writes in French or English; reply in the language they use.
+
+Work on the branch `claude/usverse-main`. Commit and push after each finished piece. Open a pull request only if asked.
+
+## Owner's rules (keep them)
+
+- Build real, working features: no fake functionality, no dead buttons, no fake multiplayer.
+- Do not write README files, architecture explanations, implementation reports, long planning documents, marketing docs or other unnecessary markdown. This file is the only exception: keep it short and up to date.
+- Privacy and security:
+  - Only the two partners can reach couple data. Every table has RLS; clients only read, and every write is a security-definer RPC that checks `my_couple_id()`.
+  - Private notes never become visible to the partner automatically. Optional sharing needs explicit consent.
+  - No surveillance: no compulsory location tracking, covert monitoring or "last seen" status. Location-based memories need explicit permission. Presence appears only inside a screen both are using (a game, the Dream House).
+  - Never use relationship data to train external AI models. No secrets in frontend code: only `EXPO_PUBLIC_*` values that are safe to ship.
+  - Keep account deletion, data export (`export_my_data`: add every new table to it), unpairing, closing the shared space and notification privacy working.
+- No guilt mechanics. The shared universe grows with "sparks", never with streaks that punish missed days. Check-ins never diagnose or give mood scores.
+- Both partners have equal powers. Gender presentation, pronouns and nicknames are optional. Copy uses the partner's name and stays free of gender stereotypes.
+- Style: premium kawaii meets romantic editorial.
+  - Palette: lavender, peach, cream, warm white, rose, berry, mint, soft blue, dark plum. Not all pink.
+  - Light and dark themes, using the tokens in `src/design/tokens.ts`.
+  - Respect reduced motion. Give every control an accessibility label.
+- Every user-facing string goes through i18n (`t('…')`) in English, French and Arabic, with real right-to-left layout. Never hardcode English.
+
+## Stack
+
+| Area | Packages |
+| --- | --- |
+| App | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6 |
+| Backend | Supabase: auth, Postgres, Realtime, Storage |
+| State and i18n | zustand, TanStack Query, i18next |
+| Motion and input | Reanimated, Gesture Handler 3 (hook API) |
+| 3D | three and @react-three/fiber, for the Dream House |
+| Icons | lucide-react-native |
+
+## Run it on a new machine
+
+Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL: the scripts use the `VAR=1 command` syntax.
+
+1. `npm install`
+2. `npx supabase start` (the first run downloads images), then `npx supabase db reset` to apply `supabase/migrations`.
+3. Copy `.env.example` to `.env`. Fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from `npx supabase status`. `.env` is git-ignored: never commit it.
+4. `npx expo start --web`, or `npx expo start` for phones (Expo Go or a development build).
+5. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
+
+## Checks before every commit
+
+- `npm run typecheck`
+- `npm test`: unit tests (Vitest). Files Vitest loads must not import `react-native` or `lucide-react-native`, so keep rules and models in plain TypeScript (like `src/features/games/logic.ts` and `src/features/house/model`).
+- `npm run test:integration`: needs the local Supabase stack. Covers pairing, RLS, Dream House sync and games.
+- `npx prettier --write <files you touched>`. Settings are in `.prettierrc`: single quotes, width 200, `objectWrap: collapse`.
+- `npx expo lint` needs network access to expo.dev. The project has no ESLint config yet.
+
+## Conventions
+
+- **Code layout:** routes live in `src/app`. Tabs are in `(app)`; full screens include `game/[id]`, `house/[id]` and `folder/[id]`. Feature code goes in `src/features/<feature>`, shared UI in `src/design/components`.
+- **Database:**
+  - Each feature has its own migration in `supabase/migrations`.
+  - Clients can only select, and only their couple's rows. Every write is an RPC with rate limits and clear error codes (`not_paired`, `slow_down`, …).
+  - Error codes are translated under `errors.*`.
+- **Realtime:**
+  - Private broadcast channels must be named `couple:<couple_id>:<scope>`. The `realtime.messages` policies check the second segment.
+  - Postgres change events are filtered by RLS.
+- **i18n:**
+  - `src/i18n/locales/{en,fr,ar}.json` are the source of truth. Edit them directly, with the same key in all three files.
+  - Plural forms: English one/other; French one/many/other; Arabic zero/one/two/few/many/other.
+  - `src/i18n/locales.test.ts` fails on missing keys, plural forms or placeholders, on any `t('…')` key missing from the files, and on missing game cards.
+  - Locale-aware dates, lengths and areas are in `src/i18n/format.ts`.
+- **Games (`src/features/games`):**
+  - Answers are sealed moves. RLS hides them until both partners have answered the same round and slot (`game_slot_open`).
+  - Each move bumps `game_sessions.rev`, and clients refetch when it changes.
+  - Both phones derive the game state from the session seed and the visible moves, using the deterministic random generator in `model.ts`.
+  - Cards live in the locale files as `games.c.<bank>.<n>`. `BANKS` in `model.ts` holds the deck sizes, so change both together.
+- **Dream House (`src/features/house`):**
+  - Sync is an op-log with gapless revision numbers and field-level conflict handling (`sync/`).
+  - Presence and live previews go over broadcast.
+  - Also has versions, plus helper proposals that need the partner's approval.
+
+## Where things stand (15 December 2026)
+
+Done and tested:
+- **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners.
+- **Home:** animated greeting, avatars, live mini universe, daily mission, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, recent places, game shortcuts.
+- **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
+- **Dream House 3D studio:**
+  - Building parts: walls, levels, openings, roofs, stairs, pools.
+  - Views: 2D and 3D, and a walkthrough.
+  - Furnishing: furniture, materials and lighting.
+  - Collaboration: live sync, undo/redo, versions, helper proposals.
+  - Exports.
+- **15 games:** code, database, strings in three languages, unit and integration tests.
+- **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
+
+Next, in this order:
+1. **Test the games in a browser.** Use two accounts side by side and check:
+   - starting a game from the Play tab;
+   - both partners answering, then the reveal;
+   - the invite toast on the partner's screen;
+   - the home shortcuts;
+   - Arabic right-to-left layout and phone width.
+
+   Fix whatever breaks. This has not been done yet.
+2. **Parallel Day missions:** both partners get the same mission and do it in their own day. The results are revealed together.
+3. **Future Message Machine / time capsules:** letters that unlock on a date. The lock is enforced in the database, not just hidden in the UI.
+4. **Messages and love letters** with the signature animated delivery (reuse `src/features/couple/Delivery.tsx`), plus notification privacy options such as hiding content on the lock screen.
+5. **Date Lab and Our Future:**
+   - Date Lab: date ideas, planning and saving dates, with budgets in the local currency.
+   - Our Future: a shared board of goals and dreams.
+6. **Trackers, a shared timeline and achievements.** The timeline covers events, memories and games played. Achievements must not use streaks.
+7. **Push notifications and Dream House comments:**
+   - Push notifications use expo-notifications. The `push_tokens` table already exists.
+   - Dream House comments need a UI. The `house_comments` table already exists.
+8. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+
+Every new feature needs:
+- a migration with RLS and RPCs;
+- its tables added to `export_my_data`;
+- an integration test for who can access what;
+- strings in English, French and Arabic.
