@@ -459,3 +459,40 @@ export function rectCorners(a: Vec2, b: Vec2): Vec2[] {
 }
 
 export const DEFAULT_WALL_FINISH: Finish = { mat: 'paint-warm-white' };
+
+/**
+ * The walls of the main building: the connected group (shared corners or T-junctions)
+ * with the largest footprint. Detached sheds, garden walls or a pool house never
+ * stretch the main roof over the garden.
+ */
+export function mainBuilding<W extends Wall>(walls: readonly W[]): W[] {
+  const n = walls.length;
+  if (n < 2) return [...walls];
+  const parent = walls.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const touches = (w: Wall, p: Vec2) => projectOnSegment(p, w.a, w.b).dist <= w.thickness / 2 + 0.03;
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const a = walls[i];
+      const b = walls[j];
+      if (touches(a, b.a) || touches(a, b.b) || touches(b, a.a) || touches(b, a.b)) parent[find(i)] = find(j);
+    }
+  const groups = new Map<number, W[]>();
+  walls.forEach((w, i) => {
+    const r = find(i);
+    const g = groups.get(r) ?? [];
+    g.push(w);
+    groups.set(r, g);
+  });
+  let best: W[] = [];
+  let bestArea = -1;
+  for (const g of groups.values()) {
+    const b = bounds(g.flatMap((w) => [w.a, w.b]));
+    const area = b.w * b.d;
+    if (area > bestArea) {
+      bestArea = area;
+      best = g;
+    }
+  }
+  return best;
+}

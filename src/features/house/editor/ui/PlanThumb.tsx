@@ -13,13 +13,16 @@ export const PlanThumb = memo(function PlanThumb({ doc, width, height, ink, pape
     const levels = deriveLevels(doc).sort((a, b) => a.level.index - b.level.index);
     const ground = levels[0];
     const [, meta] = metaOf(doc);
-    const all: Vec2[] = [];
+    // Frame the house itself (with a little garden around it); far-off beds and paths may crop.
+    const walls: Vec2[] = [];
+    const areas: Vec2[] = [];
     if (ground) {
-      for (const [, w] of ground.walls) all.push(w.a, w.b);
-      for (const [, a] of ground.areas) all.push(...a.poly);
+      for (const [, w] of ground.walls) walls.push(w.a, w.b);
+      for (const [, a] of ground.areas) areas.push(...a.poly);
     }
+    const all = walls.length ? walls : areas;
     const b = all.length ? bounds(all) : { minX: -meta.plot[0] / 4, minZ: -meta.plot[1] / 4, maxX: meta.plot[0] / 4, maxZ: meta.plot[1] / 4, w: meta.plot[0] / 2, d: meta.plot[1] / 2 };
-    const pad = Math.max(b.w, b.d) * 0.12 + 0.5;
+    const pad = Math.max(b.w, b.d) * (walls.length ? 0.3 : 0.12) + 0.5;
     return { ground, vb: `${b.minX - pad} ${b.minZ - pad} ${b.w + pad * 2} ${b.d + pad * 2}` };
   }, [doc]);
   const g = data.ground;

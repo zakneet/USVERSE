@@ -24,13 +24,14 @@ import {
   Undo2,
   X,
   type LucideIcon,
+  MoreHorizontal,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, Button, Chip, ErrorState, IconButton, OrbitLoader, Segmented, Sheet, SwitchRow, Tap, Text, toast } from '@/design/components';
+import { Avatar, Button, Chip, ErrorState, IconButton, ListRow, OrbitLoader, Segmented, Sheet, SwitchRow, Tap, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, elevation, radius, space } from '@/design/tokens';
 import { keys } from '@/features/couple/api';
@@ -79,6 +80,8 @@ export default function HouseEditor() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
+  // Phones fold view/versions/export into one menu so the top bar never overflows.
+  const compact = width < 600;
   const me = useSession((s) => s.profile);
   const partnerProfile = useSession((s) => s.partner);
   const couple = useSession((s) => s.couple);
@@ -169,7 +172,7 @@ export default function HouseEditor() {
   }, [rig, info]);
 
   // Sheets & panels
-  const [sheet, setSheet] = useState<null | 'library' | 'view' | 'versions' | 'export' | 'addLevel'>(null);
+  const [sheet, setSheet] = useState<null | 'library' | 'view' | 'versions' | 'export' | 'addLevel' | 'more'>(null);
   const [rail, setRail] = useState<Rail>('select');
   const [panelOpen, setPanelOpen] = useState(false);
   const [draft, setDraft] = useState<{ title: string; ops: HouseOp[] } | null>(null);
@@ -376,12 +379,34 @@ export default function HouseEditor() {
             </Text>
             {!wide ? <IconButton icon={X} label={t('common.close')} size={36} tone="plain" onPress={() => setPanelOpen(false)} /> : null}
           </View>
-          <LevelPanel info={info} apply={house.apply} area={area} onAddLevel={() => setSheet('addLevel')} onDeleteLevel={deleteLevel} canDelete={ctl.levels.length > 1 && info.level.index > 0} />
+          <LevelPanel
+            info={info}
+            apply={house.apply}
+            area={area}
+            units={units}
+            onAddLevel={() => setSheet('addLevel')}
+            onDeleteLevel={deleteLevel}
+            canDelete={ctl.levels.length > 1 && info.level.index > 0}
+          />
           <Button label={t('house.helper.furnishAll')} icon={Armchair} variant="love" size="sm" onPress={furnishAll} />
         </>
       )}
     </ScrollView>
   ) : null;
+
+  const viewToggle = (
+    <View style={{ width: wide ? 140 : 96 }}>
+      <Segmented
+        compact
+        value={ed.view}
+        onChange={(v) => ed.setView(v)}
+        options={[
+          { value: '3d', label: '3D' },
+          { value: '2d', label: '2D' },
+        ]}
+      />
+    </View>
+  );
 
   const statusPill = (() => {
     const s = house.status;
@@ -502,20 +527,16 @@ export default function HouseEditor() {
         ) : null}
         <IconButton icon={Undo2} label={t('house.undo')} tone="plain" disabled={!house.canUndo} onPress={() => void house.undo()} testID="undo" />
         <IconButton icon={Redo2} label={t('house.redo')} tone="plain" disabled={!house.canRedo} onPress={() => void house.redo()} testID="redo" />
-        <View style={{ width: wide ? 140 : 96 }}>
-          <Segmented
-            compact
-            value={ed.view}
-            onChange={(v) => ed.setView(v)}
-            options={[
-              { value: '3d', label: '3D' },
-              { value: '2d', label: '2D' },
-            ]}
-          />
-        </View>
-        <IconButton icon={SlidersHorizontal} label={t('house.view.title')} tone="plain" onPress={() => setSheet('view')} testID="view-options" />
-        <IconButton icon={History} label={t('house.versions.title')} tone="plain" onPress={() => setSheet('versions')} />
-        <IconButton icon={Share2} label={t('house.export.title')} tone="plain" onPress={() => setSheet('export')} />
+        {compact ? null : viewToggle}
+        {compact ? (
+          <IconButton icon={MoreHorizontal} label={t('house.more')} tone="plain" onPress={() => setSheet('more')} testID="editor-more" />
+        ) : (
+          <>
+            <IconButton icon={SlidersHorizontal} label={t('house.view.title')} tone="plain" onPress={() => setSheet('view')} testID="view-options" />
+            <IconButton icon={History} label={t('house.versions.title')} tone="plain" onPress={() => setSheet('versions')} />
+            <IconButton icon={Share2} label={t('house.export.title')} tone="plain" onPress={() => setSheet('export')} />
+          </>
+        )}
       </View>
 
       <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column' }}>
@@ -531,6 +552,7 @@ export default function HouseEditor() {
               ))}
               <Chip label={t('house.levelSettings')} icon={Layers} selected={panelOpen && !selected} onPress={() => setPanelOpen((v) => !v)} />
             </ScrollView>
+            {compact ? <View style={{ marginStart: 'auto' }}>{viewToggle}</View> : null}
           </View>
 
           {/* Camera modes (3D) */}
@@ -715,6 +737,11 @@ export default function HouseEditor() {
         units={units}
         area={area}
       />
+      <Sheet open={sheet === 'more'} onClose={() => setSheet(null)} title={t('house.more')}>
+        <ListRow icon={SlidersHorizontal} title={t('house.view.title')} onPress={() => setSheet('view')} />
+        <ListRow icon={History} title={t('house.versions.title')} onPress={() => setSheet('versions')} />
+        <ListRow icon={Share2} title={t('house.export.title')} onPress={() => setSheet('export')} />
+      </Sheet>
       <Sheet open={sheet === 'addLevel'} onClose={() => setSheet(null)} title={t('house.addLevel')} footer={<Button label={t('house.addLevel')} full onPress={addLevel} />}>
         <Text tone="muted">{t('house.addLevelBody')}</Text>
         <SwitchRow title={t('house.copyWalls')} subtitle={t('house.copyWallsHint')} value={copyWalls} onChange={setCopyWalls} />

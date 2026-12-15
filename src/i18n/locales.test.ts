@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CATALOG, CATEGORIES } from '@/features/house/catalog/furniture';
+import { CATALOG, CATEGORIES, editableSlots } from '@/features/house/catalog/furniture';
 import { MATERIALS } from '@/features/house/catalog/materials';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
@@ -82,5 +82,11 @@ describe('translations', () => {
     for (const c of CATALOG) expect(known.has(`house.item.${c.id}`), c.id).toBe(true);
     for (const c of CATEGORIES) expect(known.has(`house.cat.${c}`), c).toBe(true);
     for (const m of MATERIALS) expect(known.has(`house.mat.${m.id}`), m.id).toBe(true);
+  });
+
+  it('names every material slot people can restyle', () => {
+    const known = base(L.en.keys());
+    const missing = CATALOG.flatMap((c) => editableSlots(c).map(([slot]) => slot)).filter((s) => !known.has(`house.slot.${s}`));
+    expect([...new Set(missing)]).toEqual([]);
   });
 });

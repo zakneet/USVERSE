@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeFootprints, detectRooms, fitOpening, polygonArea, rectCorners, snapPoint, wallPieces } from './geometry';
+import { computeFootprints, detectRooms, fitOpening, mainBuilding, polygonArea, rectCorners, snapPoint, wallPieces } from './geometry';
 import type { Opening, Vec2, Wall } from './types';
 
 const wall = (a: Vec2, b: Vec2, t = 0.2): Wall => ({ type: 'wall', level: 'L0', a, b, thickness: t, height: 2.7, left: { mat: 'paint-warm-white' }, right: { mat: 'paint-warm-white' } });
@@ -120,5 +120,18 @@ describe('snapping', () => {
 describe('areas', () => {
   it('computes polygon area', () => {
     expect(polygonArea(rectCorners([1, 1], [4, 3]))).toBeCloseTo(6);
+  });
+});
+
+describe('main building', () => {
+  const w = (a: Vec2, b: Vec2): Wall => ({ type: 'wall', level: 'L', a, b, thickness: 0.2, height: 2.7, left: { mat: 'paint' }, right: { mat: 'paint' } }) as Wall;
+  it('keeps the house with its T-junction partitions and drops a detached shed', () => {
+    const house = [w([0, 0], [10, 0]), w([10, 0], [10, 8]), w([10, 8], [0, 8]), w([0, 8], [0, 0]), w([4, 0], [4, 8])];
+    const partition = w([4, 4], [10, 4]); // ends on the middle of another wall
+    const shed = [w([14, 0], [17, 0]), w([17, 0], [17, 2]), w([17, 2], [14, 2]), w([14, 2], [14, 0])];
+    const main = mainBuilding([...shed, ...house, partition]);
+    expect(main).toHaveLength(house.length + 1);
+    expect(main).toContain(partition);
+    expect(main.some((x) => shed.includes(x))).toBe(false);
   });
 });

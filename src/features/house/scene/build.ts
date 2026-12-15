@@ -104,11 +104,21 @@ export function partsGeometry(parts: readonly Part[], q: Quality): Map<string, B
   for (const p of parts) {
     const g = partGeometry(p, q);
     const list = bySlot.get(p.slot) ?? [];
-    list.push(g.index ? g : g);
+    list.push(g);
     bySlot.set(p.slot, list);
   }
   const out = new Map<string, BufferGeometry>();
-  for (const [slot, list] of bySlot) {
+  for (const [slot, raw] of bySlot) {
+    // mergeGeometries needs all-indexed or all-non-indexed input.
+    const mixed = raw.length > 1 && raw.some((g) => g.index) && raw.some((g) => !g.index);
+    const list = mixed
+      ? raw.map((g) => {
+          if (!g.index) return g;
+          const flat = g.toNonIndexed();
+          g.dispose();
+          return flat;
+        })
+      : raw;
     const merged = list.length === 1 ? list[0] : mergeGeometries(list, false);
     if (merged) {
       merged.computeBoundingBox();

@@ -45,39 +45,41 @@ export function EmptyState({ title, body, action, onAction, art = 'stars' }: { t
   const { colors, accent } = useTheme();
   return (
     <View style={{ alignItems: 'center', paddingVertical: space[8], paddingHorizontal: space[6], gap: space[3] }}>
-      <Svg width={140} height={110} viewBox="0 0 140 110" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Ellipse cx={70} cy={98} rx={46} ry={7} fill={colors.surfaceSunken} />
-        {art === 'map' ? (
-          <>
-            <Path d="M22 30l30-10 36 10 30-10v62l-30 10-36-10-30 10z" fill={colors.surface} stroke={colors.borderStrong} strokeWidth={2} />
-            <Path d="M52 20v62M88 30v62" stroke={colors.border} strokeWidth={2} />
-            <Path d="M70 36c-8 0-13 6-13 12 0 9 13 20 13 20s13-11 13-20c0-6-5-12-13-12z" fill={colors.love} />
-            <Circle cx={70} cy={48} r={4.5} fill="#FFFFFF" />
-            <Path d="M30 70c10-6 18 4 28-2" stroke={accent.base} strokeWidth={2.5} strokeDasharray="4 5" fill="none" />
-          </>
-        ) : art === 'house' ? (
-          <>
-            <Path d="M30 52L70 22l40 30v40H30z" fill={colors.surface} stroke={colors.borderStrong} strokeWidth={2} />
-            <Path d="M22 56L70 18l48 38" stroke={accent.base} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            <Path d="M60 92V68h20v24" fill={accent.soft} stroke={colors.borderStrong} strokeWidth={2} />
-            <Path d="M70 48c-3-4-9-3-9 2 0 4 9 9 9 9s9-5 9-9c0-5-6-6-9-2z" fill={colors.love} />
-          </>
-        ) : art === 'film' ? (
-          <>
-            <Path d="M28 28h84v58H28z" fill={colors.memoryPaper} stroke={colors.borderStrong} strokeWidth={2} transform="rotate(-6 70 57)" />
-            <Path d="M36 34h68v40H36z" fill={accent.soft} transform="rotate(-6 70 57)" />
-            <Circle cx={56} cy={48} r={6} fill="#FFD98A" />
-            <Path d="M40 72l18-16 14 10 10-6 20 14z" fill={accent.mid} transform="rotate(-6 70 57)" />
-          </>
-        ) : (
-          <>
-            <Circle cx={70} cy={54} r={26} fill={accent.soft} />
-            <Ellipse cx={70} cy={54} rx={44} ry={12} stroke={accent.base} strokeWidth={2.5} fill="none" transform="rotate(-14 70 54)" />
-            <Path d="M112 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill={colors.love} />
-            <Path d="M24 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill={accent.base} />
-          </>
-        )}
-      </Svg>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+        <Svg width={140} height={110} viewBox="0 0 140 110">
+          <Ellipse cx={70} cy={98} rx={46} ry={7} fill={colors.surfaceSunken} />
+          {art === 'map' ? (
+            <>
+              <Path d="M22 30l30-10 36 10 30-10v62l-30 10-36-10-30 10z" fill={colors.surface} stroke={colors.borderStrong} strokeWidth={2} />
+              <Path d="M52 20v62M88 30v62" stroke={colors.border} strokeWidth={2} />
+              <Path d="M70 36c-8 0-13 6-13 12 0 9 13 20 13 20s13-11 13-20c0-6-5-12-13-12z" fill={colors.love} />
+              <Circle cx={70} cy={48} r={4.5} fill="#FFFFFF" />
+              <Path d="M30 70c10-6 18 4 28-2" stroke={accent.base} strokeWidth={2.5} strokeDasharray="4 5" fill="none" />
+            </>
+          ) : art === 'house' ? (
+            <>
+              <Path d="M30 52L70 22l40 30v40H30z" fill={colors.surface} stroke={colors.borderStrong} strokeWidth={2} />
+              <Path d="M22 56L70 18l48 38" stroke={accent.base} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <Path d="M60 92V68h20v24" fill={accent.soft} stroke={colors.borderStrong} strokeWidth={2} />
+              <Path d="M70 48c-3-4-9-3-9 2 0 4 9 9 9 9s9-5 9-9c0-5-6-6-9-2z" fill={colors.love} />
+            </>
+          ) : art === 'film' ? (
+            <>
+              <Path d="M28 28h84v58H28z" fill={colors.memoryPaper} stroke={colors.borderStrong} strokeWidth={2} transform="rotate(-6 70 57)" />
+              <Path d="M36 34h68v40H36z" fill={accent.soft} transform="rotate(-6 70 57)" />
+              <Circle cx={56} cy={48} r={6} fill="#FFD98A" />
+              <Path d="M40 72l18-16 14 10 10-6 20 14z" fill={accent.mid} transform="rotate(-6 70 57)" />
+            </>
+          ) : (
+            <>
+              <Circle cx={70} cy={54} r={26} fill={accent.soft} />
+              <Ellipse cx={70} cy={54} rx={44} ry={12} stroke={accent.base} strokeWidth={2.5} fill="none" transform="rotate(-14 70 54)" />
+              <Path d="M112 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill={colors.love} />
+              <Path d="M24 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill={accent.base} />
+            </>
+          )}
+        </Svg>
+      </View>
       <Text variant="headline" align="center">
         {title}
       </Text>

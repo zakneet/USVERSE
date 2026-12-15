@@ -28,6 +28,8 @@ export function usePresence(coupleId: string | undefined, projectId: string, use
   const last = useRef<Omit<PresenceState, 'at' | 'user'> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSent = useRef(0);
+  // Only broadcast over an open socket; before SUBSCRIBED, supabase-js falls back to REST.
+  const ready = useRef(false);
 
   useEffect(() => {
     if (!coupleId || !userId) return;
@@ -39,20 +41,24 @@ export function usePresence(coupleId: string | undefined, projectId: string, use
     ch.on('broadcast', { event: 'leave' }, ({ payload }) => {
       if ((payload as { user: string }).user !== userId) setPartner(null);
     });
+    ready.current = false;
     ch.subscribe((status) => {
-      if (status === 'SUBSCRIBED' && last.current) void ch.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
+      ready.current = status === 'SUBSCRIBED';
+      if (ready.current && last.current) void ch.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
     });
     channel.current = ch;
     const stale = setInterval(() => setPartner((p) => (p && Date.now() - p.at > STALE_MS ? null : p)), 5000);
     // Heartbeat so a partner who opens the project later still sees us.
     const beat = setInterval(() => {
-      if (last.current) void ch.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
+      if (ready.current && last.current) void ch.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
     }, 5000);
     return () => {
       clearInterval(stale);
       clearInterval(beat);
       if (timer.current) clearTimeout(timer.current);
-      void ch.send({ type: 'broadcast', event: 'leave', payload: { user: userId } }).finally(() => void supabase.removeChannel(ch));
+      const bye = ready.current ? ch.send({ type: 'broadcast', event: 'leave', payload: { user: userId } }) : Promise.resolve();
+      ready.current = false;
+      void bye.finally(() => void supabase.removeChannel(ch));
       channel.current = null;
     };
   }, [coupleId, projectId, userId]);
@@ -65,7 +71,7 @@ export function usePresence(coupleId: string | undefined, projectId: string, use
     timer.current = setTimeout(() => {
       timer.current = null;
       lastSent.current = Date.now();
-      if (channel.current && userId && last.current) void channel.current.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
+      if (channel.current && ready.current && userId && last.current) void channel.current.send({ type: 'broadcast', event: 'presence', payload: { ...last.current, user: userId, at: Date.now() } });
     }, wait);
   };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatLength, hourIn, nextAnniversary, partOfDay, todayIn } from './format';
+import { daysBetween, formatArea, formatLength, hourIn, nextAnniversary, partOfDay, todayIn } from './format';
 
 describe('time zones', () => {
   // 2026-03-29 23:30 UTC: already the 30th in Tunis/Paris (UTC+1/+2), still the 29th in New York.
@@ -32,9 +32,14 @@ describe('anniversaries', () => {
 });
 
 describe('architectural units', () => {
+  // Locales put a (narrow) no-break space before units; compare with plain spaces.
+  const plain = (s: string) => s.replace(/\s/g, ' ');
   it('uses cm below one metre and localised decimals', () => {
-    expect(formatLength(0.85, 'en')).toBe('85 cm');
-    expect(formatLength(3.456, 'en')).toBe('3.46 m');
-    expect(formatLength(3.5, 'fr')).toBe('3,5 m');
+    expect(plain(formatLength(0.85, 'en'))).toBe('85 cm');
+    expect(plain(formatLength(3.456, 'en'))).toBe('3.46 m');
+    expect(plain(formatLength(3.5, 'fr'))).toBe('3,5 m');
+    expect(plain(formatLength(0.85, 'ar'))).toBe('85 سم');
+    expect(plain(formatArea(31.46, 'fr'))).toBe('31,5 m²');
+    expect(plain(formatArea(12, 'ar'))).toBe('12 م²');
   });
 });

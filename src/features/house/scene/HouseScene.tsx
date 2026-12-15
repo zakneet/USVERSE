@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { BackSide, BoxGeometry, BufferGeometry, Color, EdgesGeometry, Float32BufferAttribute, Fog, type Group, LineBasicMaterial, PMREMGenerator, SphereGeometry } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { catalogItem, partsFor } from '../catalog/furniture';
-import { add, scale, wallDir, wallLength, wallPieces, type WallFootprint, openingSpan } from '../model/geometry';
+import { add, mainBuilding, scale, wallDir, wallLength, wallPieces, type WallFootprint, openingSpan } from '../model/geometry';
 import { deriveLevels, levelAbove, metaOf, wallTop, type LevelInfo } from '../model/derive';
 import type { Area, HouseDoc, Item, LightingPreset, Opening, Roof, Stair, Vec2, Vec3, Wall } from '../model/types';
 import {
@@ -564,7 +564,7 @@ const RoofMesh = memo(function RoofMesh({
   levelId: string;
   shadows: boolean;
 }) {
-  const footprint = useMemo(() => footprintBounds(walls.map(([, w]) => w)), [walls]);
+  const footprint = useMemo(() => footprintBounds(mainBuilding(walls.map(([, w]) => w))), [walls]);
   const geo = useMemo(() => (footprint.length || roof.poly?.length ? roofGeometry(roof, footprint, baseY) : null), [roof, footprint, baseY]);
   useEffect(() => () => geo?.dispose(), [geo]);
   if (!geo) return null;

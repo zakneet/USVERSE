@@ -92,18 +92,6 @@ export default function HouseProjects() {
                   <Surface lift="soft" padded={false} style={{ overflow: 'hidden' }}>
                     <View style={{ height: 170, backgroundColor: dark ? colors.studioBg : '#F4EFE6' }}>
                       <PlanThumb doc={p.doc} width={cardW} height={170} ink={dark ? '#E9E3EE' : '#3A3140'} paper={dark ? colors.studioBg : '#F4EFE6'} />
-                      <View style={{ position: 'absolute', top: space[2], right: space[2], flexDirection: 'row', gap: space[1] }}>
-                        <IconButton
-                          icon={Star}
-                          tone="glass"
-                          size={36}
-                          label={p.favorite ? t('house.unfavorite') : t('house.favorite')}
-                          active={p.favorite}
-                          color={p.favorite ? colors.love : undefined}
-                          onPress={() => toggleFav.mutate(p)}
-                        />
-                        <IconButton icon={MoreHorizontal} tone="glass" size={36} label={t('house.projectMenu')} onPress={() => setMenu(p)} />
-                      </View>
                     </View>
                     <View style={{ padding: space[4], gap: 2 }}>
                       <Text variant="subhead" numberOfLines={1}>
@@ -118,6 +106,19 @@ export default function HouseProjects() {
                     </View>
                   </Surface>
                 </Tap>
+                {/* Siblings of the card's pressable, never nested inside it. */}
+                <View style={{ position: 'absolute', top: space[2], end: space[2], flexDirection: 'row', gap: space[1] }}>
+                  <IconButton
+                    icon={Star}
+                    tone="glass"
+                    size={36}
+                    label={p.favorite ? t('house.unfavorite') : t('house.favorite')}
+                    active={p.favorite}
+                    color={p.favorite ? colors.love : undefined}
+                    onPress={() => toggleFav.mutate(p)}
+                  />
+                  <IconButton icon={MoreHorizontal} tone="glass" size={36} label={t('house.projectMenu')} onPress={() => setMenu(p)} />
+                </View>
               </Animated.View>
             );
           })}

@@ -2,7 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
-import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
+import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace } from 'three';
 import type { HouseDoc, Vec2 } from '../model/types';
 import type { Quality } from './build';
 import type { CameraRig, PickHit } from './CameraRig';
@@ -107,7 +107,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
         style={styles.fill}
         frameloop="demand"
         dpr={[1, DPR[opts.quality]]}
-        shadows={opts.quality === 'high' || (opts.quality === 'medium' && Platform.OS === 'web') ? { type: PCFSoftShadowMap } : false}
+        shadows={opts.quality === 'high' || (opts.quality === 'medium' && Platform.OS === 'web') ? { type: PCFShadowMap } : false}
         gl={{ antialias: opts.quality !== 'low', preserveDrawingBuffer: Platform.OS === 'web', powerPreference: 'high-performance' }}
         camera={{ fov: 42, near: 0.05, far: 900, position: [14, 12, 16] }}
         onCreated={({ gl }) => {

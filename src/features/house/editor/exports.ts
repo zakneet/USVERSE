@@ -6,7 +6,7 @@ import type { TFunction } from 'i18next';
 import { catalogItem } from '../catalog/furniture';
 import { finishColor } from '../catalog/materials';
 import { deriveLevels, type LevelInfo } from '../model/derive';
-import { bounds, openingSpan, pointInPolygon, polygonArea, wallDir, wallLeft, wallLength } from '../model/geometry';
+import { bounds, mainBuilding, openingSpan, pointInPolygon, polygonArea, wallDir, wallLeft, wallLength } from '../model/geometry';
 import { HOUSE_SCHEMA_VERSION, type Finish, type HouseDoc, type Vec2 } from '../model/types';
 import { boxCorners, itemSize } from '../scene/HouseScene';
 
@@ -84,7 +84,7 @@ export function materialsCsv(doc: HouseDoc, t: T) {
     for (const [, a] of info.areas) add(t(`house.area.${a.kind}`), a.finish, polygonArea(a.poly));
     for (const [, s] of info.stairs) add(t('house.export.stairs'), s.finish, s.width * s.length);
     for (const [, rf] of info.roofs) {
-      const pts = info.walls.flatMap(([, w]) => [w.a, w.b]);
+      const pts = mainBuilding(info.walls.map(([, w]) => w)).flatMap((w) => [w.a, w.b]);
       if (!pts.length) continue;
       const b = bounds(rf.poly ?? pts);
       const plan = (b.w + rf.overhang * 2) * (b.d + rf.overhang * 2);

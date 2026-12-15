@@ -46,90 +46,92 @@ export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = tru
   };
 
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel={label} accessible={!!label}>
-      <Defs>
-        <LinearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={ac.soft} />
-          <Stop offset="1" stopColor={ac.mid} />
-        </LinearGradient>
-        <ClipPath id={`${id}clip`}>
-          <Circle cx={50} cy={50} r={ring ? 46 : 50} />
-        </ClipPath>
-      </Defs>
-      {ring ? <Circle cx={50} cy={50} r={49} fill="none" stroke={ac.base} strokeWidth={2.2} /> : null}
-      <G clipPath={`url(#${id}clip)`}>
-        <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}bg)`} />
-        <Circle cx={80} cy={22} r={10} fill="#FFFFFF" opacity={0.35} />
-        {back[a.hair] ? <Path d={back[a.hair]} fill={hairDark} /> : null}
-        <Path d="M16 104C18 80 33 71 50 71C67 71 82 80 84 104Z" fill={ac.base} />
-        <Path d="M41 71C44 77 56 77 59 71" fill="none" stroke={shade(ac.base, 0.18)} strokeWidth={2.4} strokeLinecap="round" />
-        <Rect x={44} y={60} width={12} height={13} rx={5} fill={shade(skin, -0.06)} />
-        <Circle cx={50} cy={45} r={23} fill={skin} />
-        <Ellipse cx={27.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
-        <Ellipse cx={72.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
-        {a.hair === 'curly'
-          ? [
-              [32, 34, 8],
-              [40, 26, 8.5],
-              [50, 23, 9],
-              [60, 26, 8.5],
-              [68, 34, 8],
-              [28, 44, 6.5],
-              [72, 44, 6.5],
-            ].map(([cx, cy, r], i) => <Circle key={i} cx={cx} cy={cy} r={r} fill={hair} />)
-          : null}
-        {a.hair === 'bun' ? <Circle cx={50} cy={17} r={9} fill={hair} /> : null}
-        {front[a.hair] ? <Path d={front[a.hair]} fill={hair} opacity={a.hair === 'buzz' ? 0.85 : 1} /> : null}
-        {eye(42)}
-        {eye(58, a.eyes === 'wink')}
-        {a.eyes === 'wink' ? <Path d="M55.2 47.5q2.8-2.6 5.6 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" /> : null}
-        {a.blush ? (
-          <G opacity={0.5}>
-            <Ellipse cx={36.5} cy={53} rx={4.3} ry={2.5} fill="#F08AA4" />
-            <Ellipse cx={63.5} cy={53} rx={4.3} ry={2.5} fill="#F08AA4" />
-          </G>
-        ) : null}
-        {a.accessory === 'freckles'
-          ? [
-              [38, 51],
-              [41, 52.5],
-              [59, 52.5],
-              [62, 51],
-            ].map(([cx, cy], i) => <Circle key={i} cx={cx} cy={cy} r={0.9} fill={shade(skin, -0.3)} />)
-          : null}
-        <Path d="M46 55.5q4 3.6 8 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" />
-        {a.accessory === 'glasses' ? (
-          <G stroke={ink} strokeWidth={1.6} fill="none">
-            <Circle cx={42} cy={47} r={6} />
-            <Circle cx={58} cy={47} r={6} />
-            <Path d="M48 47h4" />
-          </G>
-        ) : null}
-        {a.accessory === 'flower' ? (
-          <G>
-            {[0, 72, 144, 216, 288].map((deg) => (
-              <Circle key={deg} cx={67 + 4 * Math.cos((deg * Math.PI) / 180)} cy={27 + 4 * Math.sin((deg * Math.PI) / 180)} r={3.4} fill="#FFB3C6" />
-            ))}
-            <Circle cx={67} cy={27} r={2.4} fill="#FFD98A" />
-          </G>
-        ) : null}
-        {a.accessory === 'beanie' ? (
-          <G>
-            <Path d="M26 38C27 22 38 14 50 14C62 14 73 22 74 38Z" fill={ac.ink} />
-            <Rect x={24} y={34} width={52} height={8} rx={4} fill={shade(ac.ink, 0.12)} />
-            <Circle cx={50} cy={13} r={4} fill={ac.mid} />
-          </G>
-        ) : null}
-        {a.accessory === 'earring' ? <Circle cx={27.5} cy={55} r={1.9} fill="#FFD98A" stroke="#B8860B" strokeWidth={0.6} /> : null}
-        {a.accessory === 'bow' ? (
-          <G fill="#E5718F">
-            <Path d="M62 22l-9 -5v10z" />
-            <Path d="M62 22l9 -5v10z" />
-            <Circle cx={62} cy={22} r={2.6} fill="#B4386A" />
-          </G>
-        ) : null}
-      </G>
-    </Svg>
+    <View accessible={!!label} accessibilityLabel={label} accessibilityRole={label ? 'image' : undefined} style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox="0 0 100 100">
+        <Defs>
+          <LinearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={ac.soft} />
+            <Stop offset="1" stopColor={ac.mid} />
+          </LinearGradient>
+          <ClipPath id={`${id}clip`}>
+            <Circle cx={50} cy={50} r={ring ? 46 : 50} />
+          </ClipPath>
+        </Defs>
+        {ring ? <Circle cx={50} cy={50} r={49} fill="none" stroke={ac.base} strokeWidth={2.2} /> : null}
+        <G clipPath={`url(#${id}clip)`}>
+          <Rect x={0} y={0} width={100} height={100} fill={`url(#${id}bg)`} />
+          <Circle cx={80} cy={22} r={10} fill="#FFFFFF" opacity={0.35} />
+          {back[a.hair] ? <Path d={back[a.hair]} fill={hairDark} /> : null}
+          <Path d="M16 104C18 80 33 71 50 71C67 71 82 80 84 104Z" fill={ac.base} />
+          <Path d="M41 71C44 77 56 77 59 71" fill="none" stroke={shade(ac.base, 0.18)} strokeWidth={2.4} strokeLinecap="round" />
+          <Rect x={44} y={60} width={12} height={13} rx={5} fill={shade(skin, -0.06)} />
+          <Circle cx={50} cy={45} r={23} fill={skin} />
+          <Ellipse cx={27.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
+          <Ellipse cx={72.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
+          {a.hair === 'curly'
+            ? [
+                [32, 34, 8],
+                [40, 26, 8.5],
+                [50, 23, 9],
+                [60, 26, 8.5],
+                [68, 34, 8],
+                [28, 44, 6.5],
+                [72, 44, 6.5],
+              ].map(([cx, cy, r], i) => <Circle key={i} cx={cx} cy={cy} r={r} fill={hair} />)
+            : null}
+          {a.hair === 'bun' ? <Circle cx={50} cy={17} r={9} fill={hair} /> : null}
+          {front[a.hair] ? <Path d={front[a.hair]} fill={hair} opacity={a.hair === 'buzz' ? 0.85 : 1} /> : null}
+          {eye(42)}
+          {eye(58, a.eyes === 'wink')}
+          {a.eyes === 'wink' ? <Path d="M55.2 47.5q2.8-2.6 5.6 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" /> : null}
+          {a.blush ? (
+            <G opacity={0.5}>
+              <Ellipse cx={36.5} cy={53} rx={4.3} ry={2.5} fill="#F08AA4" />
+              <Ellipse cx={63.5} cy={53} rx={4.3} ry={2.5} fill="#F08AA4" />
+            </G>
+          ) : null}
+          {a.accessory === 'freckles'
+            ? [
+                [38, 51],
+                [41, 52.5],
+                [59, 52.5],
+                [62, 51],
+              ].map(([cx, cy], i) => <Circle key={i} cx={cx} cy={cy} r={0.9} fill={shade(skin, -0.3)} />)
+            : null}
+          <Path d="M46 55.5q4 3.6 8 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" />
+          {a.accessory === 'glasses' ? (
+            <G stroke={ink} strokeWidth={1.6} fill="none">
+              <Circle cx={42} cy={47} r={6} />
+              <Circle cx={58} cy={47} r={6} />
+              <Path d="M48 47h4" />
+            </G>
+          ) : null}
+          {a.accessory === 'flower' ? (
+            <G>
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <Circle key={deg} cx={67 + 4 * Math.cos((deg * Math.PI) / 180)} cy={27 + 4 * Math.sin((deg * Math.PI) / 180)} r={3.4} fill="#FFB3C6" />
+              ))}
+              <Circle cx={67} cy={27} r={2.4} fill="#FFD98A" />
+            </G>
+          ) : null}
+          {a.accessory === 'beanie' ? (
+            <G>
+              <Path d="M26 38C27 22 38 14 50 14C62 14 73 22 74 38Z" fill={ac.ink} />
+              <Rect x={24} y={34} width={52} height={8} rx={4} fill={shade(ac.ink, 0.12)} />
+              <Circle cx={50} cy={13} r={4} fill={ac.mid} />
+            </G>
+          ) : null}
+          {a.accessory === 'earring' ? <Circle cx={27.5} cy={55} r={1.9} fill="#FFD98A" stroke="#B8860B" strokeWidth={0.6} /> : null}
+          {a.accessory === 'bow' ? (
+            <G fill="#E5718F">
+              <Path d="M62 22l-9 -5v10z" />
+              <Path d="M62 22l9 -5v10z" />
+              <Circle cx={62} cy={22} r={2.6} fill="#B4386A" />
+            </G>
+          ) : null}
+        </G>
+      </Svg>
+    </View>
   );
 });
 

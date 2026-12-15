@@ -9,6 +9,7 @@
  * the front of the piece facing +z.
  */
 import type { Vec3 } from '../model/types';
+import { materialOf } from './materials';
 
 export type Shape = 'box' | 'rbox' | 'cyl' | 'sphere' | 'torus';
 
@@ -999,6 +1000,40 @@ export const CATALOG: CatalogItem[] = [
 ];
 
 export const CATALOG_BY_ID = new Map(CATALOG.map((c) => [c.id, c]));
+
+/** Technical parts (screens, flames, keys, tyres, soil, leaves…) keep their material; people restyle the rest. */
+const FIXED_SLOTS = new Set([
+  'black',
+  'bulb',
+  'fire',
+  'flame',
+  'gap',
+  'hob',
+  'inner',
+  'keys',
+  'leaves',
+  'leaves2',
+  'mattress',
+  'nose',
+  'oven',
+  'screen',
+  'sink',
+  'soil',
+  'stems',
+  'trunk',
+  'tyre',
+  'water',
+  'wax',
+]);
+
+export function editableSlots(item: CatalogItem): [slot: string, mat: string][] {
+  return Object.entries(item.slots).filter(([slot, mat]) => {
+    if (FIXED_SLOTS.has(slot)) return false;
+    const d = materialOf(mat);
+    if (d.group === 'other' || d.group === 'glass' || d.group === 'outdoor') return false;
+    return d.uses.some((u) => u === 'furniture' || u === 'fabric' || u === 'counter' || u === 'frame');
+  });
+}
 
 export function catalogItem(id: string): CatalogItem | undefined {
   return CATALOG_BY_ID.get(id);

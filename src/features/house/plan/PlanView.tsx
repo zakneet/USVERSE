@@ -2,13 +2,18 @@ import { memo, useEffect, useMemo, useRef, useState, type ComponentRef } from 'r
 import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
+import { fonts } from '@/design/tokens';
 import { useTheme } from '@/design/theme';
+import i18n from '@/i18n';
 import { catalogItem, partsFor, type Part } from '../catalog/furniture';
 import { finishColor } from '../catalog/materials';
 import { deriveLevels, metaOf, type LevelInfo } from '../model/derive';
-import { add, dist, openingSpan, pointInPolygon, projectOnSegment, scale, wallDir, wallLeft, wallLength } from '../model/geometry';
+import { add, bounds, dist, openingSpan, pointInPolygon, projectOnSegment, scale, wallDir, wallLeft, wallLength } from '../model/geometry';
 import type { HouseDoc, Item, Opening, Stair, Vec2, Wall } from '../model/types';
 import { boxCorners, itemSize } from '../scene/HouseScene';
+
+/** SVG text has no theme inheritance: name the app's font, or the web falls back to a serif. */
+const svgFont = (bold: boolean) => (i18n.language === 'ar' ? (bold ? fonts.arabicBold : fonts.arabic) : bold ? fonts.bodyBold : fonts.body);
 
 export type PlanHit =
   | { kind: 'item'; id: string }
@@ -109,9 +114,16 @@ export function PlanView({ doc, levelId, selection, partner, showDims, draft, ch
   useEffect(() => {
     if (fitted.current || size.w < 10) return;
     fitted.current = true;
+    const pts = info?.walls.flatMap(([, w]) => [w.a, w.b]) ?? [];
+    if (pts.length) {
+      const b = bounds(pts);
+      const pad = Math.max(b.w, b.d) * 0.25 + 1;
+      setCam({ cx: (b.minX + b.maxX) / 2, cz: (b.minZ + b.maxZ) / 2, s: clamp(Math.min(size.w / (b.w + pad * 2), size.h / (b.d + pad * 2)), 8, 160) });
+      return;
+    }
     const [pw, pd] = meta.plot;
     setCam({ cx: 0, cz: 0, s: clamp(Math.min(size.w / (pw * 0.75), size.h / (pd * 0.75)), 8, 160) });
-  }, [size, meta.plot]);
+  }, [size, meta.plot, info]);
 
   const toWorld = (x: number, y: number): Vec2 => {
     const c = camRef.current;
@@ -228,18 +240,29 @@ export function PlanView({ doc, levelId, selection, partner, showDims, draft, ch
                     <ItemSymbol key={id} item={it} px={px} ink={ink} />
                   ))}
                 <Walls info={info} ink={ink} paper={paper} px={px} />
-                {info.rooms.map((r) =>
-                  r.area > 1.2 ? (
+                {info.rooms.map((r) => {
+                  // Labels appear only once the room is wide enough on screen to hold them.
+                  const name = r.tag?.name ?? '';
+                  const xs = r.poly.map((p) => p[0]);
+                  const onScreen = (Math.max(...xs) - Math.min(...xs)) / px;
+                  const showName = !!name && onScreen >= name.length * 7.5 + 10;
+                  const showArea = r.area > 1.2 && onScreen >= 56;
+                  if (!showName && !showArea) return null;
+                  return (
                     <G key={`l${r.key}`}>
-                      <SvgText x={r.label[0]} y={r.label[1]} fontSize={13 * px} fontWeight="700" fill={ink} textAnchor="middle">
-                        {r.tag?.name ?? ''}
-                      </SvgText>
-                      <SvgText x={r.label[0]} y={r.label[1] + 15 * px} fontSize={11 * px} fill={ink} fillOpacity={0.65} textAnchor="middle">
-                        {area(r.area)}
-                      </SvgText>
+                      {showName ? (
+                        <SvgText fontFamily={svgFont(true)} x={r.label[0]} y={r.label[1]} fontSize={13 * px} fill={ink} textAnchor="middle">
+                          {name}
+                        </SvgText>
+                      ) : null}
+                      {showArea ? (
+                        <SvgText fontFamily={svgFont(false)} x={r.label[0]} y={r.label[1] + (showName ? 15 * px : 4 * px)} fontSize={11 * px} fill={ink} fillOpacity={0.65} textAnchor="middle">
+                          {area(r.area)}
+                        </SvgText>
+                      ) : null}
                     </G>
-                  ) : null,
-                )}
+                  );
+                })}
                 {showDims ? <Dimensions info={info} px={px} ink={ink} units={units} /> : null}
                 <Highlight doc={doc} info={info} id={selection} color={accent.base} px={px} handles />
                 {partner ? <Highlight doc={doc} info={info} id={partner.selection} color={partner.color} px={px} /> : null}
@@ -254,7 +277,7 @@ export function PlanView({ doc, levelId, selection, partner, showDims, draft, ch
             {partner?.cursor ? (
               <G>
                 <Circle cx={partner.cursor[0]} cy={partner.cursor[1]} r={11 * px} fill={partner.color} stroke="#fff" strokeWidth={2 * px} />
-                <SvgText x={partner.cursor[0]} y={partner.cursor[1] + 4 * px} fontSize={11 * px} fontWeight="700" fill="#fff" textAnchor="middle">
+                <SvgText fontFamily={svgFont(true)} x={partner.cursor[0]} y={partner.cursor[1] + 4 * px} fontSize={11 * px} fill="#fff" textAnchor="middle">
                   {partner.initial}
                 </SvgText>
               </G>
@@ -507,7 +530,7 @@ function Dimensions({ info, px, ink, units }: { info: LevelInfo; px: number; ink
         return (
           <G key={id}>
             <Line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ink} strokeOpacity={0.5} strokeWidth={0.8 * px} />
-            <SvgText x={m[0]} y={m[1]} fontSize={10 * px} fill={ink} fillOpacity={0.8} textAnchor="middle" transform={`rotate(${ang} ${m[0]} ${m[1]})`}>
+            <SvgText fontFamily={svgFont(false)} x={m[0]} y={m[1]} fontSize={10 * px} fill={ink} fillOpacity={0.8} textAnchor="middle" transform={`rotate(${ang} ${m[0]} ${m[1]})`}>
               {units(L)}
             </SvgText>
           </G>
@@ -571,7 +594,7 @@ function Draft({ draft, px, color, ink, units }: { draft: NonNullable<PlanDraft>
         <Line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={color} strokeWidth={0.2} strokeOpacity={0.55} strokeLinecap="round" />
         <Circle cx={a[0]} cy={a[1]} r={5 * px} fill={color} />
         <Circle cx={b[0]} cy={b[1]} r={5 * px} fill={color} />
-        <SvgText x={m[0]} y={m[1] - 14 * px} fontSize={12 * px} fontWeight="700" fill={ink} textAnchor="middle">
+        <SvgText fontFamily={svgFont(true)} x={m[0]} y={m[1] - 14 * px} fontSize={12 * px} fill={ink} textAnchor="middle">
           {units(dist(a, b))}
         </SvgText>
       </G>
@@ -584,14 +607,14 @@ function Draft({ draft, px, color, ink, units }: { draft: NonNullable<PlanDraft>
   return (
     <G>
       <Rect x={x} y={z} width={w} height={d} fill={color} fillOpacity={0.15} stroke={color} strokeWidth={3 * px} strokeDasharray={`${8 * px} ${5 * px}`} />
-      <SvgText x={x + w / 2} y={z - 8 * px} fontSize={12 * px} fontWeight="700" fill={ink} textAnchor="middle">
+      <SvgText fontFamily={svgFont(true)} x={x + w / 2} y={z - 8 * px} fontSize={12 * px} fill={ink} textAnchor="middle">
         {units(w)}
       </SvgText>
-      <SvgText x={x + w + 8 * px} y={z + d / 2} fontSize={12 * px} fontWeight="700" fill={ink}>
+      <SvgText fontFamily={svgFont(true)} x={x + w + 8 * px} y={z + d / 2} fontSize={12 * px} fill={ink}>
         {units(d)}
       </SvgText>
       {draft.label ? (
-        <SvgText x={x + w / 2} y={z + d / 2} fontSize={12 * px} fill={ink} textAnchor="middle">
+        <SvgText fontFamily={svgFont(false)} x={x + w / 2} y={z + d / 2} fontSize={12 * px} fill={ink} textAnchor="middle">
           {draft.label}
         </SvgText>
       ) : null}

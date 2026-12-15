@@ -79,14 +79,17 @@ export function formatNumber(n: number, locale: string, maxFraction = 1) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: maxFraction }).format(n);
 }
 
-/** Metres with the right precision for architecture: 3.45 m / 85 cm. */
+const unitFormat = (locale: string, unit: 'meter' | 'centimeter', digits: number) => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: digits });
+
+/** Metres with the right precision for architecture: 3.45 m / 85 cm (localized unit names). */
 export function formatLength(m: number, locale: string) {
-  if (Math.abs(m) < 1) return `${formatNumber(Math.round(m * 100), locale, 0)} cm`;
-  return `${formatNumber(m, locale, 2)} m`;
+  if (Math.abs(m) < 1) return unitFormat(locale, 'centimeter', 0).format(Math.round(m * 100));
+  return unitFormat(locale, 'meter', 2).format(m);
 }
 
+/** ECMA-402 has no square-metre unit, so the symbol is chosen per script. */
 export function formatArea(m2: number, locale: string) {
-  return `${formatNumber(m2, locale, 1)} m²`;
+  return `${formatNumber(m2, locale, 1)} ${locale.startsWith('ar') ? 'م²' : 'm²'}`;
 }
 
 export function formatCurrency(amount: number, currency: string, locale: string) {

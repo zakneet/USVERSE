@@ -547,6 +547,7 @@
       "zellige-blush": "Blush zellige",
       "zellige-sage": "Sage zellige"
     },
+    "more": "More",
     "newProject": "New project",
     "noResults": "Nothing found.",
     "op": {
@@ -655,7 +656,10 @@
       "door": "Doors",
       "fabric": "Upholstery",
       "face": "Face",
+      "flowers": "Flowers",
+      "flowers2": "Petals",
       "frame": "Frame",
+      "fur": "Fur",
       "glass": "Glass",
       "handle": "Handles",
       "headboard": "Headboard",

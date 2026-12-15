@@ -5,7 +5,7 @@ import { ScrollView, TextInput, View } from 'react-native';
 import { Button, Chip, IconButton, Pill, SwitchRow, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { fonts, radius, space } from '@/design/tokens';
-import { catalogItem } from '../../catalog/furniture';
+import { catalogItem, editableSlots } from '../../catalog/furniture';
 import { materialOf, type Use } from '../../catalog/materials';
 import type { LevelInfo, RoomInfo } from '../../model/derive';
 import { labelPoint, polygonArea, wallLength } from '../../model/geometry';
@@ -238,26 +238,21 @@ export function Inspector(p: Props) {
           />
         ) : null}
         {c
-          ? Object.entries(c.slots)
-              .filter(([, mat]) => {
-                const d = materialOf(mat);
-                return d.uses.some((u) => u === 'furniture' || u === 'fabric' || u === 'counter' || u === 'frame');
-              })
-              .map(([slot, mat]) => {
-                const d = materialOf(mat);
-                const use: Use = FABRIC_SLOTS.has(slot) || d.group === 'fabric' || d.group === 'leather' ? 'fabric' : slot === 'counter' ? 'counter' : 'furniture';
-                const value: Finish = it.mats?.[slot] ?? { mat };
-                return (
-                  <MaterialStrip
-                    key={slot}
-                    label={t(`house.slot.${slot}`, { defaultValue: slot })}
-                    use={use}
-                    value={value}
-                    tints={use === 'fabric'}
-                    onChange={(f) => patch(p.selection, { mats: { ...(it.mats ?? {}), [slot]: f } }, 'finish')}
-                  />
-                );
-              })
+          ? editableSlots(c).map(([slot, mat]) => {
+              const d = materialOf(mat);
+              const use: Use = FABRIC_SLOTS.has(slot) || d.group === 'fabric' || d.group === 'leather' ? 'fabric' : slot === 'counter' ? 'counter' : 'furniture';
+              const value: Finish = it.mats?.[slot] ?? { mat };
+              return (
+                <MaterialStrip
+                  key={slot}
+                  label={t(`house.slot.${slot}`, { defaultValue: slot })}
+                  use={use}
+                  value={value}
+                  tints={use === 'fabric'}
+                  onChange={(f) => patch(p.selection, { mats: { ...(it.mats ?? {}), [slot]: f } }, 'finish')}
+                />
+              );
+            })
           : null}
       </>
     );
@@ -414,6 +409,7 @@ export function LevelPanel({
   info,
   apply,
   area,
+  units,
   onAddLevel,
   onDeleteLevel,
   canDelete,
@@ -421,6 +417,7 @@ export function LevelPanel({
   info: LevelInfo;
   apply: (ops: HouseOp[], label?: string) => void;
   area: (m2: number) => string;
+  units: (m: number) => string;
   onAddLevel: () => void;
   onDeleteLevel: () => void;
   canDelete: boolean;
@@ -443,15 +440,7 @@ export function LevelPanel({
       <Text variant="caption" tone="muted">
         {[t('house.rooms', { count: info.rooms.length }), total > 0 ? area(total) : null, t('house.itemsCount', { count: info.items.length })].filter(Boolean).join(' · ')}
       </Text>
-      <Stepper
-        label={t('house.inspector.ceilingHeight')}
-        value={info.level.height}
-        min={2.2}
-        max={5}
-        step={0.05}
-        format={(v) => `${r2(v)} m`}
-        onChange={(v) => apply(patchOps(info.id, { height: v }), 'edit')}
-      />
+      <Stepper label={t('house.inspector.ceilingHeight')} value={info.level.height} min={2.2} max={5} step={0.05} format={units} onChange={(v) => apply(patchOps(info.id, { height: v }), 'edit')} />
       {info.roofs.length === 0 ? (
         <>
           <Text variant="label" tone="muted">
