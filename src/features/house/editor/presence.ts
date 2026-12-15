@@ -1,7 +1,7 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import type { Vec2 } from '../model/types';
+import type { HouseOp, Vec2 } from '../model/types';
 
 /** What I share with my partner while we design together (nothing is stored). */
 export type PresenceState = {
@@ -9,8 +9,8 @@ export type PresenceState = {
   level: string | null;
   selection: string | null;
   cursor: Vec2 | null;
-  /** Live drag preview: entity id → patch. */
-  drag: Record<string, Record<string, unknown>> | null;
+  /** Live preview of what I'm dragging or drawing (never stored). */
+  preview: HouseOp[] | null;
   view: '2d' | '3d';
   at: number;
 };

@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import { ACESFilmicToneMapping, PCFSoftShadowMap, SRGBColorSpace } from 'three';
@@ -32,9 +32,10 @@ function RigDriver({ rig }: { rig: CameraRig }) {
 }
 
 export type ViewportHandlers = {
-  onTap: (hit: PickHit | null) => void;
-  /** Return true to start dragging the hit object instead of orbiting. */
-  onDragStart: (hit: PickHit) => boolean;
+  /** `ground` is where the finger meets the active floor plane. */
+  onTap: (hit: PickHit | null, ground: Vec2 | null) => void;
+  /** Return true to drag (move an object, draw) instead of orbiting. */
+  onDragStart: (hit: PickHit | null, ground: Vec2 | null) => boolean;
   onDrag: (ground: Vec2) => void;
   onDragEnd: () => void;
   /** Floor height used for drag projection. */
@@ -51,7 +52,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
   const tap = useTapGesture({
     runOnJS: true,
     maxDistance: 10,
-    onActivate: (e) => h.current.onTap(rig.pick(e.x, e.y)),
+    onActivate: (e) => h.current.onTap(rig.pick(e.x, e.y), rig.groundPoint(e.x, e.y, h.current.dragPlaneY)),
   });
   const orbit = usePanGesture({
     runOnJS: true,
@@ -62,8 +63,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
     },
     onActivate: () => {
       const d = down.current;
-      const hit = d ? rig.pick(d.x, d.y) : null;
-      dragging.current = !!hit && h.current.onDragStart(hit);
+      dragging.current = !!d && !shift.current && h.current.onDragStart(rig.pick(d.x, d.y), rig.groundPoint(d.x, d.y, h.current.dragPlaneY));
     },
     onUpdate: (e) => {
       if (dragging.current) {
@@ -83,7 +83,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
   const gesture = useSimultaneousGestures(pan, pinch, useExclusiveGestures(orbit, tap));
 
   // Desktop: wheel zooms, shift + drag pans.
-  const overlay = useRef<View>(null);
+  const overlay = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const el = overlay.current as unknown as HTMLElement | null;
@@ -131,7 +131,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
 
 /** Virtual joystick for first-person walks. */
 export function WalkPad({ rig, size = 120 }: { rig: CameraRig; size?: number }) {
-  const knob = useRef<View>(null);
+  const knob = useRef<ComponentRef<typeof View>>(null);
   const r = size / 2;
   const move = (tx: number, ty: number) => {
     const l = Math.hypot(tx, ty);

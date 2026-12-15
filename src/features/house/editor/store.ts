@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type { Quality } from '../scene/build';
 import type { CameraMode } from '../scene/CameraRig';
 import { PHASE_FURNISHED } from '../scene/phases';
-import type { AreaKind, HouseDoc, LightingPreset, OpeningKind, RoomKind, StairKind, Vec2 } from '../model/types';
+import type { AreaKind, HouseDoc, HouseOp, LightingPreset, OpeningKind, RoomKind, StairKind, Vec2 } from '../model/types';
 
 export type Tool =
   | { k: 'select' }
@@ -30,15 +30,13 @@ export type EditorOptions = {
   snap: boolean;
 };
 
-type Overrides = Record<string, Record<string, unknown>>;
-
 type EditorState = {
   view: ViewMode;
   tool: Tool;
   level: string | null;
   selection: string | null;
-  /** Live (uncommitted) changes while dragging — shown locally and to the partner. */
-  overrides: Overrides;
+  /** Live, uncommitted ops while dragging or drawing — shown locally and to the partner. */
+  preview: HouseOp[];
   chain: Vec2[];
   options: EditorOptions;
   /** Read-only preview of an older version (before / after). */
@@ -47,8 +45,7 @@ type EditorState = {
   setTool: (t: Tool) => void;
   setLevel: (id: string | null) => void;
   select: (id: string | null) => void;
-  setOverride: (id: string, patch: Record<string, unknown> | null) => void;
-  clearOverrides: () => void;
+  setPreview: (ops: HouseOp[]) => void;
   setChain: (c: Vec2[]) => void;
   setOption: <K extends keyof EditorOptions>(k: K, v: EditorOptions[K]) => void;
   setCompare: (c: EditorState['compare']) => void;
@@ -77,21 +74,15 @@ export const useEditor = create<EditorState>((set, get) => ({
   tool: { k: 'select' },
   level: null,
   selection: null,
-  overrides: {},
+  preview: [],
   chain: [],
   options: initialOptions(),
   compare: null,
   setView: (view) => set({ view }),
-  setTool: (tool) => set({ tool, chain: [], selection: tool.k === 'select' ? get().selection : null }),
-  setLevel: (level) => set({ level, selection: null, chain: [] }),
+  setTool: (tool) => set({ tool, chain: [], preview: [], selection: tool.k === 'select' ? get().selection : null }),
+  setLevel: (level) => set({ level, selection: null, chain: [], preview: [] }),
   select: (selection) => set({ selection }),
-  setOverride: (id, patch) => {
-    const next = { ...get().overrides };
-    if (patch) next[id] = patch;
-    else delete next[id];
-    set({ overrides: next });
-  },
-  clearOverrides: () => set({ overrides: {} }),
+  setPreview: (preview) => set({ preview }),
   setChain: (chain) => set({ chain }),
   setOption: (k, v) => {
     set({ options: { ...get().options, [k]: v } });
@@ -99,7 +90,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
   setCompare: (compare) => set({ compare }),
   reset: () => {
-    set({ view: '3d', tool: { k: 'select' }, level: null, selection: null, overrides: {}, chain: [], options: initialOptions(), compare: null });
+    set({ view: '3d', tool: { k: 'select' }, level: null, selection: null, preview: [], chain: [], options: initialOptions(), compare: null });
     void AsyncStorage.getItem(QUALITY_KEY)
       .then((q) => {
         if (q === 'low' || q === 'medium' || q === 'high') set({ options: { ...get().options, quality: q } });
@@ -107,17 +98,3 @@ export const useEditor = create<EditorState>((set, get) => ({
       .catch(() => undefined);
   },
 }));
-
-/** The document with live drags (mine and my partner's) applied on top. */
-export function withOverrides(doc: HouseDoc, ...layers: Overrides[]): HouseDoc {
-  let out = doc;
-  for (const layer of layers) {
-    for (const [id, patch] of Object.entries(layer)) {
-      const e = out[id];
-      if (!e) continue;
-      if (out === doc) out = { ...doc };
-      out[id] = { ...e, ...patch } as typeof e;
-    }
-  }
-  return out;
-}

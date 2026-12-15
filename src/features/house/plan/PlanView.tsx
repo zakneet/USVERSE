@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Svg, { Circle, Ellipse, G, Line, Path, Polygon, Rect, Text as SvgText } from 'react-native-svg';
@@ -163,7 +163,7 @@ export function PlanView({ doc, levelId, selection, partner, showDims, draft, ch
   const pinch = usePinchGesture({ runOnJS: true, onUpdate: (e) => zoomAt(e.scaleChange, e.focalX, e.focalY) });
   const gesture = useSimultaneousGestures(pan2, pinch, useExclusiveGestures(drag, tap));
 
-  const surface = useRef<View>(null);
+  const surface = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const el = surface.current as unknown as HTMLElement | null;

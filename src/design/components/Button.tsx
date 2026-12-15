@@ -88,6 +88,7 @@ export function IconButton({
   active,
   disabled,
   color,
+  testID,
 }: {
   icon: LucideIcon;
   onPress?: () => void;
@@ -97,6 +98,7 @@ export function IconButton({
   active?: boolean;
   disabled?: boolean;
   color?: string;
+  testID?: string;
 }) {
   const { colors, accent, dark } = useTheme();
   const bg =
@@ -116,6 +118,8 @@ export function IconButton({
     <Tap
       onPress={onPress}
       disabled={disabled}
+      testID={testID}
+      accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active, disabled }}
       hitSlop={size < 44 ? { top: (44 - size) / 2, bottom: (44 - size) / 2, left: (44 - size) / 2, right: (44 - size) / 2 } : undefined}

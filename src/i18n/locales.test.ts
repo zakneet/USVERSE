@@ -1,0 +1,80 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CATALOG, CATEGORIES } from '@/features/house/catalog/furniture';
+import { MATERIALS } from '@/features/house/catalog/materials';
+import ar from './locales/ar.json';
+import en from './locales/en.json';
+import fr from './locales/fr.json';
+
+type Tree = { [k: string]: string | Tree };
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
+function leaves(t: Tree, prefix = ''): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [k, v] of Object.entries(t)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (typeof v === 'string') out.set(key, v);
+    else for (const [kk, vv] of leaves(v, key)) out.set(kk, vv);
+  }
+  return out;
+}
+const base = (keys: Iterable<string>) => new Set([...keys].map((k) => k.replace(PLURAL, '')));
+const vars = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+
+const L = { en: leaves(en as Tree), fr: leaves(fr as Tree), ar: leaves(ar as Tree) };
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) return sourceFiles(p);
+    return /\.tsx?$/.test(f) && !f.endsWith('.test.ts') ? [p] : [];
+  });
+}
+
+describe('translations', () => {
+  it('every language has the same keys as English', () => {
+    const ref = base(L.en.keys());
+    for (const lang of ['fr', 'ar'] as const) {
+      const keys = base(L[lang].keys());
+      expect([...ref].filter((k) => !keys.has(k)), `${lang} missing`).toEqual([]);
+      expect([...keys].filter((k) => !ref.has(k)), `${lang} extra`).toEqual([]);
+    }
+  });
+
+  it('plural keys cover the plural forms of each language', () => {
+    for (const [lang, forms] of [
+      ['en', ['one', 'other']],
+      ['fr', ['one', 'many', 'other']],
+      ['ar', ['zero', 'one', 'two', 'few', 'many', 'other']],
+    ] as const) {
+      const map = L[lang];
+      const plurals = new Set([...map.keys()].filter((k) => PLURAL.test(k)).map((k) => k.replace(PLURAL, '')));
+      for (const p of plurals) for (const f of forms) expect(map.has(`${p}_${f}`), `${lang} ${p}_${f}`).toBe(true);
+    }
+  });
+
+  it('translations keep the same placeholders', () => {
+    for (const [key, text] of L.en) {
+      if (PLURAL.test(key)) continue;
+      for (const lang of ['fr', 'ar'] as const) expect(vars(L[lang].get(key) ?? ''), `${lang} ${key}`).toEqual(vars(text));
+    }
+  });
+
+  it('every key used in the code exists', () => {
+    const known = base(L.en.keys());
+    const missing: string[] = [];
+    for (const file of sourceFiles(join(__dirname, '..'))) {
+      const src = readFileSync(file, 'utf8');
+      for (const m of src.matchAll(/\bt\(\s*'([a-zA-Z0-9_.-]+)'/g)) if (!known.has(m[1])) missing.push(`${m[1]} (${file})`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('names every catalog item, category and material', () => {
+    const known = base(L.en.keys());
+    for (const c of CATALOG) expect(known.has(`house.item.${c.id}`), c.id).toBe(true);
+    for (const c of CATEGORIES) expect(known.has(`house.cat.${c}`), c).toBe(true);
+    for (const m of MATERIALS) expect(known.has(`house.mat.${m.id}`), m.id).toBe(true);
+  });
+});

@@ -110,7 +110,7 @@ export const lightColors = {
   gamePop: palette.mint300,
 };
 
-export type ColorTokens = typeof lightColors;
+export type ColorTokens = { [K in keyof typeof lightColors]: string };
 
 export const darkColors: ColorTokens = {
   bg: palette.plum950,

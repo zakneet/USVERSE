@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../theme';
 import { fonts, radius, space } from '../tokens';
@@ -6,7 +6,7 @@ import { Text } from './Text';
 
 type Props = TextInputProps & { label: string; error?: string | null; hint?: string };
 
-export const Field = forwardRef<TextInput, Props>(function Field({ label, error, hint, style, ...rest }, ref) {
+export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function Field({ label, error, hint, style, ...rest }, ref) {
   const { colors, rtl, lang, accent } = useTheme();
   const [focused, setFocused] = useState(false);
   return (

@@ -14,6 +14,13 @@ export const TEMPLATES: TemplateId[] = ['empty', 'cottage', 'villa'];
 /** Localised labels the template needs (room and level names). */
 export type TemplateNames = { ground: string; upper: string; rooms: Record<RoomKind, string> };
 
+export const ROOM_KINDS: RoomKind[] = ['living', 'kitchen', 'dining', 'bedroom', 'bathroom', 'office', 'hall', 'kids', 'laundry', 'garage', 'other'];
+
+export function templateNames(t: (k: string) => string): TemplateNames {
+  const rooms = Object.fromEntries(ROOM_KINDS.map((k) => [k, t(`house.room.${k}`)])) as Record<RoomKind, string>;
+  return { ground: t('house.levelGround'), upper: t('house.levelUpper'), rooms };
+}
+
 class DocBuilder {
   doc: HouseDoc = {};
   ops: HouseOp[] = [];

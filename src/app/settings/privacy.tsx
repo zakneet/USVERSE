@@ -1,14 +1,13 @@
-import { File, Paths } from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { Download, Eye, HeartCrack, KeyRound, ShieldCheck, UserX } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { Button, Field, ListRow, Screen, Sheet, Surface, SwitchRow, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { purgeAllMyMedia, wipeDeviceVault } from '@/features/places/media';
 import { useSession } from '@/features/session/store';
+import { shareText } from '@/lib/shareFile';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
@@ -38,20 +37,7 @@ export default function PrivacySettings() {
       if (error) throw error;
       const json = JSON.stringify(data, null, 2);
       const name = `usverse-export-${new Date().toISOString().slice(0, 10)}.json`;
-      if (Platform.OS === 'web') {
-        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-      } else {
-        const file = new File(Paths.cache, name);
-        if (file.exists) file.delete();
-        file.create();
-        await file.write(json);
-        await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: t('settings.exportTitle'), UTI: 'public.json' });
-      }
+      await shareText(name, 'application/json', json, t('settings.exportTitle'));
       toast({ title: t('settings.exportReady') });
     } catch (e) {
       toast({ title: t(errorKey(e)), tone: 'danger' });

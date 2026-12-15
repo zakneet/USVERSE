@@ -269,6 +269,11 @@ function wheel(x: number, y: number, z: number, dia: number, wid: number): Part[
 // ───────────────────────────────── the library
 const fab = { fabric: 'boucle-cream', legs: 'oak-natural' };
 
+const pickets = (w: number, h: number) => {
+  const n = Math.max(2, Math.round(w / 0.14));
+  return Array.from({ length: n }, (_, i) => box('wood', -w / 2 + (i + 0.5) * (w / n), 0, 0, 0.09, h, 0.025));
+};
+
 export const CATALOG: CatalogItem[] = [
   // living
   { id: 'sofa-3', cat: 'living', size: [2.2, 0.82, 0.95], slots: fab, build: (w, h, d) => sofa(w, h, d), keywords: ['couch', 'canapé', 'أريكة'] },
@@ -837,7 +842,7 @@ export const CATALOG: CatalogItem[] = [
     size: [2.0, 1.1, 0.06],
     slots: { wood: 'wood-white' },
     build: (w, h) => [
-      ...Array.from({ length: Math.max(2, Math.round(w / 0.14)) }, (_, i, arr) => box('wood', -w / 2 + (i + 0.5) * (w / arr.length), 0, 0, 0.09, h, 0.025)),
+      ...pickets(w, h),
       box('wood', 0, h * 0.25, -0.03, w, 0.07, 0.025),
       box('wood', 0, h * 0.75, -0.03, w, 0.07, 0.025),
     ],

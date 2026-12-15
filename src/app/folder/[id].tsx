@@ -99,7 +99,7 @@ export default function FolderScreen() {
     });
     return [...all, ...uploading];
   }, [items.data, deviceItems, uploading]);
-  const viewable = tiles.filter((x) => x.source !== 'uploading');
+  const viewable = tiles.filter((x): x is Exclude<Tile, { source: 'uploading' }> => x.source !== 'uploading');
 
   // Opened from a "rewind" reminder: start the slideshow once memories load.
   useEffect(() => {
@@ -340,7 +340,7 @@ export default function FolderScreen() {
                 author={authorOf(tile)}
                 onPress={() => {
                   setSlideshow(false);
-                  setViewer(viewable.indexOf(tile));
+                  setViewer(viewable.findIndex((v) => tileId(v) === tileId(tile)));
                 }}
               />
             </View>

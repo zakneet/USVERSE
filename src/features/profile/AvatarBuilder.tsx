@@ -44,7 +44,7 @@ function Options<T extends string>({ items, value, onChange, label, prefix }: { 
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
         {items.map((it) => (
-          <Chip key={it} label={t(`${prefix}.${it}`)} selected={value === it} onPress={() => onChange(it)} />
+          <Chip key={it} label={t(`${prefix}.${String(it)}` as string)} selected={value === it} onPress={() => onChange(it)} />
         ))}
       </ScrollView>
     </View>
