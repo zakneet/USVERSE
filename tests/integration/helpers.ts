@@ -10,11 +10,7 @@ let cached: LocalEnv | null = null;
 export function localEnv(): LocalEnv {
   if (cached) return cached;
   if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    cached = {
-      API_URL: process.env.SUPABASE_URL,
-      ANON_KEY: process.env.SUPABASE_ANON_KEY,
-      SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-    };
+    cached = { API_URL: process.env.SUPABASE_URL, ANON_KEY: process.env.SUPABASE_ANON_KEY, SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY };
     return cached;
   }
   const out = execSync('npx supabase status -o json', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -33,12 +29,7 @@ export async function newUser(name: string): Promise<TestUser> {
   const env = localEnv();
   const email = `${name.toLowerCase()}-${randomUUID().slice(0, 8)}@usverse.test`;
   const password = `pw-${randomUUID()}`;
-  const { data, error } = await admin().auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { display_name: name },
-  });
+  const { data, error } = await admin().auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: name } });
   if (error) throw error;
   const client = createClient(env.API_URL, env.ANON_KEY, { auth: { persistSession: false } });
   const signIn = await client.auth.signInWithPassword({ email, password });

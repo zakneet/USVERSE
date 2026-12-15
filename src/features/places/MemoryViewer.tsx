@@ -130,9 +130,7 @@ export function MemoryViewer({
             <IconButton icon={Prev} label={t('common.previous')} tone="glass" disabled={index === 0} onPress={() => onIndex(index - 1)} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
               {author ? <Avatar spec={author.avatar} accent={author.accent} size={28} ring={false} /> : null}
-              {onCover && tile.source === 'shared' && tile.item.kind === 'photo' ? (
-                <IconButton icon={Heart} label={t('places.setCover')} tone="glass" onPress={() => onCover(tile)} />
-              ) : null}
+              {onCover && tile.source === 'shared' && tile.item.kind === 'photo' ? <IconButton icon={Heart} label={t('places.setCover')} tone="glass" onPress={() => onCover(tile)} /> : null}
               {canDelete(tile) ? <IconButton icon={Trash2} label={t('common.delete')} tone="glass" onPress={() => onDelete(tile)} /> : null}
             </View>
             <IconButton icon={Next} label={t('common.next')} tone="glass" disabled={index >= tiles.length - 1} onPress={() => onIndex(index + 1)} />

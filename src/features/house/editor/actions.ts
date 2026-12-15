@@ -24,27 +24,7 @@ import {
   DEFAULT_WALL_FINISH,
 } from '../model/geometry';
 import { dependents } from '../model/ops';
-import type {
-  Area,
-  AreaKind,
-  Entity,
-  Finish,
-  HouseDoc,
-  HouseOp,
-  Item,
-  Level,
-  Opening,
-  OpeningKind,
-  Roof,
-  RoofKind,
-  RoomKind,
-  RoomTag,
-  Stair,
-  StairKind,
-  Vec2,
-  Vec3,
-  Wall,
-} from '../model/types';
+import type { Area, AreaKind, Entity, Finish, HouseDoc, HouseOp, Item, Level, Opening, OpeningKind, Roof, RoofKind, RoomKind, RoomTag, Stair, StairKind, Vec2, Vec3, Wall } from '../model/types';
 
 export const newId = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -310,12 +290,29 @@ export function areaOps(levelId: string, kind: AreaKind, a: Vec2, b: Vec2): Hous
 }
 
 export function roofOps(levelId: string, kind: RoofKind): HouseOp[] {
-  const roof: Roof = { type: 'roof', level: levelId, kind, pitch: kind === 'flat' ? 2 : kind === 'shed' ? 15 : 32, overhang: kind === 'flat' ? 0.1 : 0.45, finish: { mat: kind === 'flat' ? 'concrete-raw' : 'roof-terracotta' }, poly: null };
+  const roof: Roof = {
+    type: 'roof',
+    level: levelId,
+    kind,
+    pitch: kind === 'flat' ? 2 : kind === 'shed' ? 15 : 32,
+    overhang: kind === 'flat' ? 0.1 : 0.45,
+    finish: { mat: kind === 'flat' ? 'concrete-raw' : 'roof-terracotta' },
+    poly: null,
+  };
   return [create(newId(), roof)];
 }
 
 export function stairOps(levelId: string, kind: StairKind, at: Vec2): HouseOp[] {
-  const st: Stair = { type: 'stair', level: levelId, kind, pos: p2(at), rot: 0, width: kind === 'spiral' ? 1.6 : 1.0, length: kind === 'spiral' ? 1.6 : kind === 'l-shape' ? 3.4 : 3.6, finish: { mat: 'oak-natural' } };
+  const st: Stair = {
+    type: 'stair',
+    level: levelId,
+    kind,
+    pos: p2(at),
+    rot: 0,
+    width: kind === 'spiral' ? 1.6 : 1.0,
+    length: kind === 'spiral' ? 1.6 : kind === 'l-shape' ? 3.4 : 3.6,
+    finish: { mat: 'oak-natural' },
+  };
   return [create(newId(), st)];
 }
 
@@ -334,14 +331,7 @@ type RoomFrame = {
 
 function roomFrame(doc: HouseDoc, info: LevelInfo, room: RoomInfo): RoomFrame {
   const bb = bounds(room.poly);
-  const f: RoomFrame = {
-    minX: bb.minX + 0.12,
-    maxX: bb.maxX - 0.12,
-    minZ: bb.minZ + 0.12,
-    maxZ: bb.maxZ - 0.12,
-    doors: { n: [], s: [], w: [], e: [] },
-    windows: { n: [], s: [], w: [], e: [] },
-  };
+  const f: RoomFrame = { minX: bb.minX + 0.12, maxX: bb.maxX - 0.12, minZ: bb.minZ + 0.12, maxZ: bb.maxZ - 0.12, doors: { n: [], s: [], w: [], e: [] }, windows: { n: [], s: [], w: [], e: [] } };
   for (const [wid, w] of info.walls) {
     const ops = info.openings.get(wid);
     if (!ops) continue;
@@ -507,7 +497,7 @@ export function furnishRoomOps(doc: HouseDoc, info: LevelInfo, room: RoomInfo, k
       against('floor-lamp', s, m + sw / 2 + 0.3);
       against('side-table', s, m - sw / 2 - 0.3);
       const side2 = ns ? (spanLen('w', false) > spanLen('e', false) ? 'w' : 'e') : spanLen('n', false) > spanLen('s', false) ? 'n' : 's';
-      const ap = inward(side2 as Side, (ns ? (f.minZ + f.maxZ) / 2 : (f.minX + f.maxX) / 2), 0.7);
+      const ap = inward(side2 as Side, ns ? (f.minZ + f.maxZ) / 2 : (f.minX + f.maxX) / 2, 0.7);
       put('armchair', ap[0], ap[1], SIDE_ROT[side2 as Side]);
       if (spanLen(side2 as Side, true) > 2.6) against('bookshelf', side2 as Side, mid(side2 as Side, true) + 0.9);
       const corner = inward(o, sideStart(f, o) + 0.45, 0.45);

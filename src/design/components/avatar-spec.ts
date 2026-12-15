@@ -4,14 +4,7 @@ export const HAIR_STYLES = ['short', 'bob', 'long', 'curly', 'bun', 'wavy', 'buz
 export const EYES = ['round', 'happy', 'sleepy', 'wink'] as const;
 export const ACCESSORIES = ['none', 'glasses', 'flower', 'beanie', 'earring', 'bow', 'freckles'] as const;
 
-export type AvatarSpec = {
-  skin: number;
-  hair: (typeof HAIR_STYLES)[number];
-  hairColor: number;
-  eyes: (typeof EYES)[number];
-  accessory: (typeof ACCESSORIES)[number];
-  blush: boolean;
-};
+export type AvatarSpec = { skin: number; hair: (typeof HAIR_STYLES)[number]; hairColor: number; eyes: (typeof EYES)[number]; accessory: (typeof ACCESSORIES)[number]; blush: boolean };
 
 export const defaultAvatar = (seed = 0): AvatarSpec => ({
   skin: seed % SKINS.length,

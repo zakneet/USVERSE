@@ -173,12 +173,7 @@ export function computeFootprints(walls: readonly [string, Wall][]) {
   for (const [id, w] of walls) {
     const l = wallLeft(w);
     const h = w.thickness / 2;
-    footprints.set(id, {
-      La: add(w.a, scale(l, h)),
-      Ra: add(w.a, scale(l, -h)),
-      Lb: add(w.b, scale(l, h)),
-      Rb: add(w.b, scale(l, -h)),
-    });
+    footprints.set(id, { La: add(w.a, scale(l, h)), Ra: add(w.a, scale(l, -h)), Lb: add(w.b, scale(l, h)), Rb: add(w.b, scale(l, -h)) });
   }
 
   const caps: JointCap[] = [];
@@ -266,9 +261,7 @@ export function wallPieces(wall: Wall, fp: WallFootprint, openings: readonly Ope
     const c = add(wall.a, scale(d, t));
     return [add(c, scale(l, h)), add(c, scale(l, -h))];
   };
-  const spans = openings
-    .map((o) => ({ o, ...openingSpan(wall, o) }))
-    .sort((x, y) => x.start - y.start);
+  const spans = openings.map((o) => ({ o, ...openingSpan(wall, o) })).sort((x, y) => x.start - y.start);
 
   const pieces: WallPiece[] = [];
   const push = (t0: number, t1: number, y0: number, y1: number, capStart: boolean, capEnd: boolean) => {
@@ -291,12 +284,7 @@ export function wallPieces(wall: Wall, fp: WallFootprint, openings: readonly Ope
 }
 
 // ───────────────────────────────── room detection
-export type DetectedRoom = {
-  key: string;
-  poly: Vec2[];
-  area: number;
-  label: Vec2;
-};
+export type DetectedRoom = { key: string; poly: Vec2[]; area: number; label: Vec2 };
 
 /**
  * Finds enclosed rooms from the wall centre-lines of one level: walls are
@@ -354,7 +342,10 @@ export function detectRooms(walls: readonly Wall[]): DetectedRoom[] {
   };
   const sortedOut = new Map<string, string[]>();
   for (const [k, set] of adjacency) {
-    sortedOut.set(k, [...set].sort((x, y) => angle(k, x) - angle(k, y)));
+    sortedOut.set(
+      k,
+      [...set].sort((x, y) => angle(k, x) - angle(k, y)),
+    );
   }
 
   const visited = new Set<string>();
@@ -404,11 +395,7 @@ function simplifyCollinear(poly: Vec2[]): Vec2[] {
 // ───────────────────────────────── snapping
 export type SnapResult = { p: Vec2; kind: 'node' | 'wall' | 'grid' | 'angle' | 'free'; wallId?: string };
 
-export function snapPoint(
-  p: Vec2,
-  walls: readonly [string, Wall][],
-  opts: { grid: number; radius: number; anchor?: Vec2 | null; angleStepDeg?: number },
-): SnapResult {
+export function snapPoint(p: Vec2, walls: readonly [string, Wall][], opts: { grid: number; radius: number; anchor?: Vec2 | null; angleStepDeg?: number }): SnapResult {
   let best: SnapResult | null = null;
   let bestD = opts.radius;
   for (const [, w] of walls) {

@@ -1,25 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeFootprints,
-  detectRooms,
-  fitOpening,
-  polygonArea,
-  rectCorners,
-  snapPoint,
-  wallPieces,
-} from './geometry';
+import { computeFootprints, detectRooms, fitOpening, polygonArea, rectCorners, snapPoint, wallPieces } from './geometry';
 import type { Opening, Vec2, Wall } from './types';
 
-const wall = (a: Vec2, b: Vec2, t = 0.2): Wall => ({
-  type: 'wall',
-  level: 'L0',
-  a,
-  b,
-  thickness: t,
-  height: 2.7,
-  left: { mat: 'paint-warm-white' },
-  right: { mat: 'paint-warm-white' },
-});
+const wall = (a: Vec2, b: Vec2, t = 0.2): Wall => ({ type: 'wall', level: 'L0', a, b, thickness: t, height: 2.7, left: { mat: 'paint-warm-white' }, right: { mat: 'paint-warm-white' } });
 
 const loop = (pts: Vec2[]) => pts.map((p, i) => wall(p, pts[(i + 1) % pts.length]));
 
@@ -93,16 +76,7 @@ describe('wall joints', () => {
 
 describe('openings', () => {
   const w = wall([0, 0], [5, 0]);
-  const door: Opening = {
-    type: 'opening',
-    wall: 'w',
-    kind: 'door',
-    offset: 2.5,
-    width: 0.9,
-    height: 2.1,
-    sill: 0,
-    frame: { mat: 'wood-oak' },
-  };
+  const door: Opening = { type: 'opening', wall: 'w', kind: 'door', offset: 2.5, width: 0.9, height: 2.1, sill: 0, frame: { mat: 'wood-oak' } };
 
   it('cuts a real hole: pieces leave the opening volume empty', () => {
     const { footprints } = computeFootprints([['w', w]]);

@@ -2,9 +2,7 @@ import { nextAnniversary, type CalendarDate } from '@/i18n/format';
 import type { ReminderPrefs } from '@/lib/types';
 
 export type RewindFolder = { id: string; title: string; visited_on: CalendarDate; place_name: string | null; count: number };
-export type PlannedReminder =
-  | { kind: 'rewind'; at: Date; folder: RewindFolder }
-  | { kind: 'onthisday'; at: Date; folder: RewindFolder; years: number };
+export type PlannedReminder = { kind: 'rewind'; at: Date; folder: RewindFolder } | { kind: 'onthisday'; at: Date; folder: RewindFolder; years: number };
 
 /** Next cadence slots after `now`, in the device's local time. */
 export function cadenceSlots(prefs: Pick<ReminderPrefs, 'cadence' | 'hour' | 'minute' | 'weekday'>, now: Date, count: number): Date[] {
@@ -46,13 +44,7 @@ export function cadenceSlots(prefs: Pick<ReminderPrefs, 'cadence' | 'hour' | 'mi
  * a folder with photos/videos, and "on this day" anniversaries of visits.
  * Deterministic for a given seed so both devices of one person agree.
  */
-export function planReminders(
-  prefs: ReminderPrefs,
-  folders: RewindFolder[],
-  now: Date,
-  today: CalendarDate,
-  seed = 1,
-): PlannedReminder[] {
+export function planReminders(prefs: ReminderPrefs, folders: RewindFolder[], now: Date, today: CalendarDate, seed = 1): PlannedReminder[] {
   if (!prefs.enabled) return [];
   const withMedia = folders.filter((f) => f.count > 0);
   const out: PlannedReminder[] = [];

@@ -37,13 +37,15 @@ export function deviceTimeZone(): string {
   }
 }
 
-void i18n.use(initReactI18next).init({
-  resources: Object.fromEntries(LANG_CODES.map((l) => [l, { translation: LANGUAGES[l].resources }])),
-  lng: deviceLanguage(),
-  fallbackLng: 'en',
-  interpolation: { escapeValue: false },
-  returnNull: false,
-});
+void i18n
+  .use(initReactI18next)
+  .init({
+    resources: Object.fromEntries(LANG_CODES.map((l) => [l, { translation: LANGUAGES[l].resources }])),
+    lng: deviceLanguage(),
+    fallbackLng: 'en',
+    interpolation: { escapeValue: false },
+    returnNull: false,
+  });
 
 function applyDirection(lang: Lang) {
   const rtl = isRTL(lang);

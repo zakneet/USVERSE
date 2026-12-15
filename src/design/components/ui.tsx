@@ -20,13 +20,7 @@ export function Surface({
   padded?: boolean;
 }) {
   const { colors, accent } = useTheme();
-  const bg = {
-    surface: colors.surface,
-    alt: colors.surfaceAlt,
-    sunken: colors.surfaceSunken,
-    paper: colors.memoryPaper,
-    accent: accent.soft,
-  }[tone];
+  const bg = { surface: colors.surface, alt: colors.surfaceAlt, sunken: colors.surfaceSunken, paper: colors.memoryPaper, accent: accent.soft }[tone];
   return (
     <View
       style={[
@@ -47,21 +41,7 @@ export function Surface({
   );
 }
 
-export function Chip({
-  label,
-  selected,
-  onPress,
-  icon: Icon,
-  emoji,
-  tint,
-}: {
-  label: string;
-  selected?: boolean;
-  onPress?: () => void;
-  icon?: LucideIcon;
-  emoji?: string;
-  tint?: string;
-}) {
+export function Chip({ label, selected, onPress, icon: Icon, emoji, tint }: { label: string; selected?: boolean; onPress?: () => void; icon?: LucideIcon; emoji?: string; tint?: string }) {
   const { colors, accent } = useTheme();
   const active = tint ?? accent.base;
   return (
@@ -105,10 +85,7 @@ export function Segmented<T extends string>({
 }) {
   const { colors } = useTheme();
   return (
-    <View
-      accessibilityRole="tablist"
-      style={{ flexDirection: 'row', backgroundColor: colors.surfaceSunken, borderRadius: radius.pill, padding: 3, gap: 2 }}
-    >
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: colors.surfaceSunken, borderRadius: radius.pill, padding: 3, gap: 2 }}>
       {options.map((o) => {
         const on = o.value === value;
         const Icon = o.icon;
@@ -162,35 +139,12 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
-export function ListRow({
-  icon: Icon,
-  title,
-  subtitle,
-  onPress,
-  right,
-  danger,
-}: {
-  icon?: LucideIcon;
-  title: string;
-  subtitle?: string;
-  onPress?: () => void;
-  right?: ReactNode;
-  danger?: boolean;
-}) {
+export function ListRow({ icon: Icon, title, subtitle, onPress, right, danger }: { icon?: LucideIcon; title: string; subtitle?: string; onPress?: () => void; right?: ReactNode; danger?: boolean }) {
   const { colors } = useTheme();
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 52, paddingVertical: space[2] }}>
       {Icon ? (
-        <View
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: radius.sm,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: danger ? colors.dangerSoft : colors.surfaceAlt,
-          }}
-        >
+        <View style={{ width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: danger ? colors.dangerSoft : colors.surfaceAlt }}>
           <Icon size={18} color={danger ? colors.danger : colors.text} />
         </View>
       ) : null}
@@ -216,34 +170,14 @@ export function ListRow({
   );
 }
 
-export function SwitchRow({
-  title,
-  subtitle,
-  value,
-  onChange,
-  icon,
-}: {
-  title: string;
-  subtitle?: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-  icon?: LucideIcon;
-}) {
+export function SwitchRow({ title, subtitle, value, onChange, icon }: { title: string; subtitle?: string; value: boolean; onChange: (v: boolean) => void; icon?: LucideIcon }) {
   const { colors, accent } = useTheme();
   return (
     <ListRow
       icon={icon}
       title={title}
       subtitle={subtitle}
-      right={
-        <Switch
-          value={value}
-          onValueChange={onChange}
-          accessibilityLabel={title}
-          trackColor={{ true: accent.base, false: colors.borderStrong }}
-          thumbColor="#FFFFFF"
-        />
-      }
+      right={<Switch value={value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: accent.base, false: colors.borderStrong }} thumbColor="#FFFFFF" />}
     />
   );
 }

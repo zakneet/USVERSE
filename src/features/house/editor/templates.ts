@@ -85,14 +85,52 @@ export function templateOps(id: TemplateId, names: TemplateNames): HouseOp[] {
 
 function cottage(b: DocBuilder, L: string, n: TemplateNames) {
   const ext: Finish = { mat: 'paint-cream' };
-  b.walls(L, [[-6, -4.5], [6, -4.5], [6, 4.5], [-6, 4.5]], true, 0.3, ext, PAINT);
+  b.walls(
+    L,
+    [
+      [-6, -4.5],
+      [6, -4.5],
+      [6, 4.5],
+      [-6, 4.5],
+    ],
+    true,
+    0.3,
+    ext,
+    PAINT,
+  );
   const part = (pts: Vec2[], left: Finish = PAINT, right: Finish = PAINT) => b.walls(L, pts, false, 0.12, left, right);
-  part([[-6, 0], [-2, 0], [1, 0]]);
-  part([[-2, -4.5], [-2, 0]]);
-  part([[1, -4.5], [1, 0], [1, 4.5]]);
-  part([[2.8, -4.5], [2.8, -1.5], [2.8, 0.5], [2.8, 4.5]]);
-  part([[2.8, -1.5], [6, -1.5]]);
-  part([[2.8, 0.5], [6, 0.5]], { mat: 'zellige-sage' }, PAINT);
+  part([
+    [-6, 0],
+    [-2, 0],
+    [1, 0],
+  ]);
+  part([
+    [-2, -4.5],
+    [-2, 0],
+  ]);
+  part([
+    [1, -4.5],
+    [1, 0],
+    [1, 4.5],
+  ]);
+  part([
+    [2.8, -4.5],
+    [2.8, -1.5],
+    [2.8, 0.5],
+    [2.8, 4.5],
+  ]);
+  part([
+    [2.8, -1.5],
+    [6, -1.5],
+  ]);
+  part(
+    [
+      [2.8, 0.5],
+      [6, 0.5],
+    ],
+    { mat: 'zellige-sage' },
+    PAINT,
+  );
   // openings
   b.opening(L, [1.9, 4.5], 'door', { width: 1.0, frame: { mat: 'oak-natural' } });
   b.opening(L, [-2.8, 4.5], 'french-door');
@@ -146,11 +184,36 @@ function cottage(b: DocBuilder, L: string, n: TemplateNames) {
 
 function villa(b: DocBuilder, L: string, n: TemplateNames) {
   const ext: Finish = { mat: 'limestone' };
-  b.walls(L, [[-7, -4.5], [7, -4.5], [7, 4.5], [-7, 4.5]], true, 0.3, ext, PAINT);
+  b.walls(
+    L,
+    [
+      [-7, -4.5],
+      [7, -4.5],
+      [7, 4.5],
+      [-7, 4.5],
+    ],
+    true,
+    0.3,
+    ext,
+    PAINT,
+  );
   const part = (pts: Vec2[], left: Finish = PAINT, right: Finish = PAINT) => b.walls(L, pts, false, 0.12, left, right);
-  part([[0, -4.5], [0, 0], [0, 4.5]]);
-  part([[-7, 0], [0, 0], [4, 0], [7, 0]]);
-  part([[4, -4.5], [4, 0], [4, 4.5]]);
+  part([
+    [0, -4.5],
+    [0, 0],
+    [0, 4.5],
+  ]);
+  part([
+    [-7, 0],
+    [0, 0],
+    [4, 0],
+    [7, 0],
+  ]);
+  part([
+    [4, -4.5],
+    [4, 0],
+    [4, 4.5],
+  ]);
   b.opening(L, [-3.5, 4.5], 'full-window', { width: 4.2 });
   b.opening(L, [-7, 2.2], 'sliding-door', { width: 2.6 });
   b.opening(L, [-3.5, -4.5], 'window', { width: 2.4 });
@@ -175,11 +238,35 @@ function villa(b: DocBuilder, L: string, n: TemplateNames) {
   // upper floor
   const u = addLevelOps(deriveLevels(b.doc), n.upper, false);
   b.apply(u.ops);
-  b.walls(u.id, [[-7, -4.5], [7, -4.5], [7, 4.5], [-7, 4.5]], true, 0.3, { mat: 'paint-warm-white' }, PAINT);
+  b.walls(
+    u.id,
+    [
+      [-7, -4.5],
+      [7, -4.5],
+      [7, 4.5],
+      [-7, 4.5],
+    ],
+    true,
+    0.3,
+    { mat: 'paint-warm-white' },
+    PAINT,
+  );
   const up = (pts: Vec2[], left: Finish = PAINT, right: Finish = PAINT) => b.walls(u.id, pts, false, 0.12, left, right);
-  up([[0, -4.5], [0, 0], [0, 4.5]]);
-  up([[0, 0], [4, 0], [7, 0]]);
-  up([[4, -4.5], [4, 0], [4, 4.5]]);
+  up([
+    [0, -4.5],
+    [0, 0],
+    [0, 4.5],
+  ]);
+  up([
+    [0, 0],
+    [4, 0],
+    [7, 0],
+  ]);
+  up([
+    [4, -4.5],
+    [4, 0],
+    [4, 4.5],
+  ]);
   b.opening(u.id, [-3.5, 4.5], 'full-window', { width: 3.6 });
   b.opening(u.id, [-3.5, -4.5], 'window', { width: 2 });
   b.opening(u.id, [-7, 0], 'window');

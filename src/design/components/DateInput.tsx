@@ -31,7 +31,9 @@ export function DateInput({ label, value, onChange }: { label: string; value: st
   }, [d, m, y]);
   const monthFirst = i18n.language === 'en-US';
   const day = <Field key="d" label={t('date.day')} value={d} onChangeText={(v) => setD(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" maxLength={2} style={{ textAlign: 'center' }} />;
-  const month = <Field key="m" label={t('date.month')} value={m} onChangeText={(v) => setM(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" maxLength={2} style={{ textAlign: 'center' }} />;
+  const month = (
+    <Field key="m" label={t('date.month')} value={m} onChangeText={(v) => setM(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" maxLength={2} style={{ textAlign: 'center' }} />
+  );
   const year = <Field key="y" label={t('date.year')} value={y} onChangeText={(v) => setY(v.replace(/\D/g, '').slice(0, 4))} keyboardType="number-pad" maxLength={4} style={{ textAlign: 'center' }} />;
   const parts = monthFirst ? [month, day, year] : [day, month, year];
   const filled = d && m && y.length === 4;

@@ -1,15 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeInDown,
-  FadeOutUp,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, FadeOutUp, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { create } from 'zustand';
@@ -50,19 +41,7 @@ export function OrbitLoader({ size = 56, label }: { size?: number; label?: strin
 }
 
 /** Illustrated empty state — never a blank screen. */
-export function EmptyState({
-  title,
-  body,
-  action,
-  onAction,
-  art = 'stars',
-}: {
-  title: string;
-  body?: string;
-  action?: string;
-  onAction?: () => void;
-  art?: 'stars' | 'map' | 'house' | 'film';
-}) {
+export function EmptyState({ title, body, action, onAction, art = 'stars' }: { title: string; body?: string; action?: string; onAction?: () => void; art?: 'stars' | 'map' | 'house' | 'film' }) {
   const { colors, accent } = useTheme();
   return (
     <View style={{ alignItems: 'center', paddingVertical: space[8], paddingHorizontal: space[6], gap: space[3] }}>

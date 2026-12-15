@@ -38,10 +38,7 @@ export default function RemindersSettings() {
     );
   }
   const set = <K extends keyof ReminderPrefs>(k: K, v: ReminderPrefs[K]) => setDraft({ ...draft, [k]: v });
-  const weekdays = Array.from({ length: 7 }, (_, i) => ({
-    value: i + 1,
-    label: new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + i))),
-  }));
+  const weekdays = Array.from({ length: 7 }, (_, i) => ({ value: i + 1, label: new Intl.DateTimeFormat(i18n.language, { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + i))) }));
 
   async function save() {
     if (!draft) return;

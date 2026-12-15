@@ -40,13 +40,24 @@ const levelsOf = (doc: HouseDoc) => deriveLevels(doc).sort((a, b) => a.level.ind
 const roomOfPoint = (info: LevelInfo, p: Vec2) => info.rooms.find((r) => pointInPolygon(p, r.poly))?.tag?.name ?? '';
 
 export function furnitureCsv(doc: HouseDoc, t: T) {
-  const rows: (string | number)[][] = [[t('house.export.colItem'), t('house.export.colCategory'), t('house.export.colLevel'), t('house.export.colRoom'), 'W (cm)', 'H (cm)', 'D (cm)', t('house.export.colMaterials')]];
+  const rows: (string | number)[][] = [
+    [t('house.export.colItem'), t('house.export.colCategory'), t('house.export.colLevel'), t('house.export.colRoom'), 'W (cm)', 'H (cm)', 'D (cm)', t('house.export.colMaterials')],
+  ];
   for (const info of levelsOf(doc)) {
     for (const [, it] of info.items) {
       const c = catalogItem(it.cat);
       const [w, h, d] = itemSize(it);
       const mats = c ? Object.keys(c.slots).map((slot) => t(`house.mat.${(it.mats?.[slot] ?? { mat: c.slots[slot] }).mat}`)) : [];
-      rows.push([it.name || t(`house.item.${it.cat}`), c ? t(`house.cat.${c.cat}`) : '', info.level.name, roomOfPoint(info, [it.pos[0], it.pos[2]]), cm(w), cm(h), cm(d), [...new Set(mats)].join(' / ')]);
+      rows.push([
+        it.name || t(`house.item.${it.cat}`),
+        c ? t(`house.cat.${c.cat}`) : '',
+        info.level.name,
+        roomOfPoint(info, [it.pos[0], it.pos[2]]),
+        cm(w),
+        cm(h),
+        cm(d),
+        [...new Set(mats)].join(' / '),
+      ]);
     }
   }
   return csv(rows);
@@ -110,8 +121,7 @@ export function planSvg(doc: HouseDoc, levelId: string, t: T, fmt: { units: (m: 
     if (!c) continue;
     const [w, , d] = itemSize(it);
     out.push(`<polygon points="${boxCorners(it.pos[0], it.pos[2], w, d, it.rot).map(pt).join(' ')}" fill="none" stroke="#7A6E80" stroke-width="0.012"/>`);
-    if (!c.flat && w * d > 0.6)
-      out.push(`<text x="${it.pos[0]}" y="${it.pos[2] + 0.06}" font-size="0.14" text-anchor="middle" fill="#7A6E80">${esc(it.name || t(`house.item.${it.cat}`))}</text>`);
+    if (!c.flat && w * d > 0.6) out.push(`<text x="${it.pos[0]}" y="${it.pos[2] + 0.06}" font-size="0.14" text-anchor="middle" fill="#7A6E80">${esc(it.name || t(`house.item.${it.cat}`))}</text>`);
   }
   for (const [id, w] of info.walls) {
     const f = info.footprints.get(id);
@@ -126,7 +136,16 @@ export function planSvg(doc: HouseDoc, levelId: string, t: T, fmt: { units: (m: 
       const a: Vec2 = [w.a[0] + dir[0] * sp.start, w.a[1] + dir[1] * sp.start];
       const e: Vec2 = [w.a[0] + dir[0] * sp.end, w.a[1] + dir[1] * sp.end];
       const h = w.thickness / 2 + 0.01;
-      out.push(`<polygon points="${[[a[0] + n[0] * h, a[1] + n[1] * h], [e[0] + n[0] * h, e[1] + n[1] * h], [e[0] - n[0] * h, e[1] - n[1] * h], [a[0] - n[0] * h, a[1] - n[1] * h]].map((q) => pt(q as Vec2)).join(' ')}" fill="#FBF8F3"/>`);
+      out.push(
+        `<polygon points="${[
+          [a[0] + n[0] * h, a[1] + n[1] * h],
+          [e[0] + n[0] * h, e[1] + n[1] * h],
+          [e[0] - n[0] * h, e[1] - n[1] * h],
+          [a[0] - n[0] * h, a[1] - n[1] * h],
+        ]
+          .map((q) => pt(q as Vec2))
+          .join(' ')}" fill="#FBF8F3"/>`,
+      );
       if (o.kind.includes('window')) {
         out.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${e[0]}" y2="${e[1]}" stroke="#5A8FC8" stroke-width="0.03"/>`);
       } else if (o.kind !== 'arch' && o.kind !== 'sliding-door') {
@@ -149,7 +168,9 @@ export function planSvg(doc: HouseDoc, levelId: string, t: T, fmt: { units: (m: 
       let ang = (Math.atan2(dir[1], dir[0]) * 180) / Math.PI;
       if (ang > 90 || ang < -90) ang += 180;
       out.push(`<line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" stroke="#9A8E9F" stroke-width="0.01"/>`);
-      out.push(`<text x="${mid[0]}" y="${mid[1]}" font-size="0.17" text-anchor="middle" fill="#5D5263" transform="rotate(${ang.toFixed(1)} ${mid[0]} ${mid[1]}) translate(0 -0.05)">${esc(fmt.units(L))}</text>`);
+      out.push(
+        `<text x="${mid[0]}" y="${mid[1]}" font-size="0.17" text-anchor="middle" fill="#5D5263" transform="rotate(${ang.toFixed(1)} ${mid[0]} ${mid[1]}) translate(0 -0.05)">${esc(fmt.units(L))}</text>`,
+      );
     }
   }
   for (const r of info.rooms) {

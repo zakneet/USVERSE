@@ -72,11 +72,7 @@ export default function HouseProjects() {
   });
 
   return (
-    <Screen
-      eyebrow={t('house.eyebrow')}
-      title={t('house.title')}
-      right={<Button label={t('house.newProject')} icon={Plus} size="sm" onPress={() => setCreating(true)} testID="new-project" />}
-    >
+    <Screen eyebrow={t('house.eyebrow')} title={t('house.title')} right={<Button label={t('house.newProject')} icon={Plus} size="sm" onPress={() => setCreating(true)} testID="new-project" />}>
       <Text variant="quote" tone="muted">
         {t('house.tagline')}
       </Text>
@@ -114,9 +110,7 @@ export default function HouseProjects() {
                         {p.name}
                       </Text>
                       <Text variant="caption" tone="muted">
-                        {[t('house.floors', { count: s.floors }), t('house.rooms', { count: s.rooms }), s.area > 0 ? formatArea(s.area, i18n.language) : null]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        {[t('house.floors', { count: s.floors }), t('house.rooms', { count: s.rooms }), s.area > 0 ? formatArea(s.area, i18n.language) : null].filter(Boolean).join(' · ')}
                       </Text>
                       <Text variant="caption" tone="subtle">
                         {t('house.lastEdited', { when: relativeDays(-Math.round((Date.now() - Date.parse(p.updated_at)) / 86400000), i18n.language) })}
@@ -200,14 +194,7 @@ function NewProjectSheet({ open, coupleId, onClose, onCreated }: { open: boolean
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
               testID={`template-${id}`}
-              style={{
-                padding: space[4],
-                borderRadius: radius.md,
-                borderWidth: 2,
-                borderColor: on ? accent.base : colors.border,
-                backgroundColor: on ? accent.soft : colors.surface,
-                gap: 2,
-              }}
+              style={{ padding: space[4], borderRadius: radius.md, borderWidth: 2, borderColor: on ? accent.base : colors.border, backgroundColor: on ? accent.soft : colors.surface, gap: 2 }}
             >
               <Text variant="bodyStrong">{t(`house.template.${id}`)}</Text>
               <Text variant="caption" tone="muted">

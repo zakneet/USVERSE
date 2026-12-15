@@ -133,7 +133,15 @@ export function ProposalCard({
           <Button label={t('house.helper.withdraw')} size="sm" variant="ghost" loading={withdraw.isPending} onPress={() => withdraw.mutate()} />
         ) : (
           <>
-            <Button label={t('house.helper.approve')} icon={Check} size="sm" variant="love" loading={decide.isPending && decide.variables === true} onPress={() => decide.mutate(true)} testID="helper-approve" />
+            <Button
+              label={t('house.helper.approve')}
+              icon={Check}
+              size="sm"
+              variant="love"
+              loading={decide.isPending && decide.variables === true}
+              onPress={() => decide.mutate(true)}
+              testID="helper-approve"
+            />
             <Button label={t('house.helper.decline')} icon={X} size="sm" variant="ghost" loading={decide.isPending && decide.variables === false} onPress={() => decide.mutate(false)} />
           </>
         )}

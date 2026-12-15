@@ -133,7 +133,19 @@ export function ViewSheet({ open, onClose, doc, rig, apply }: { open: boolean; o
           const pose = rig.pose();
           const r = (v: number) => Math.round(v * 100) / 100;
           apply(
-            [{ k: 'create', id: newId(), base: 0, data: { type: 'bookmark', name: t('house.view.bookmarkName', { n: bookmarks.length + 1 }), pos: pose.pos.map(r) as [number, number, number], target: pose.target.map(r) as [number, number, number] } }],
+            [
+              {
+                k: 'create',
+                id: newId(),
+                base: 0,
+                data: {
+                  type: 'bookmark',
+                  name: t('house.view.bookmarkName', { n: bookmarks.length + 1 }),
+                  pos: pose.pos.map(r) as [number, number, number],
+                  target: pose.target.map(r) as [number, number, number],
+                },
+              },
+            ],
             'bookmark',
           );
         }}

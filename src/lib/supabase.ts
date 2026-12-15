@@ -49,12 +49,7 @@ class EncryptedSessionStore {
 }
 
 export const supabase = createClient(url ?? 'http://127.0.0.1:54321', anonKey ?? 'not-configured', {
-  auth: {
-    storage: Platform.OS === 'web' ? undefined : new EncryptedSessionStore(),
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: Platform.OS === 'web',
-  },
+  auth: { storage: Platform.OS === 'web' ? undefined : new EncryptedSessionStore(), autoRefreshToken: true, persistSession: true, detectSessionInUrl: Platform.OS === 'web' },
   realtime: { params: { eventsPerSecond: 20 } },
 });
 

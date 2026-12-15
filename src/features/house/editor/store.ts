@@ -6,13 +6,7 @@ import type { CameraMode } from '../scene/CameraRig';
 import { PHASE_FURNISHED } from '../scene/phases';
 import type { AreaKind, HouseDoc, HouseOp, LightingPreset, OpeningKind, RoomKind, StairKind, Vec2 } from '../model/types';
 
-export type Tool =
-  | { k: 'select' }
-  | { k: 'wall' }
-  | { k: 'room'; kind: RoomKind }
-  | { k: 'opening'; kind: OpeningKind }
-  | { k: 'area'; kind: AreaKind }
-  | { k: 'stair'; kind: StairKind };
+export type Tool = { k: 'select' } | { k: 'wall' } | { k: 'room'; kind: RoomKind } | { k: 'opening'; kind: OpeningKind } | { k: 'area'; kind: AreaKind } | { k: 'stair'; kind: StairKind };
 
 export type ViewMode = '3d' | '2d';
 

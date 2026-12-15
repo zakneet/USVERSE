@@ -4,16 +4,7 @@ import { SupabaseHouseTransport } from '../../src/features/house/sync/supabaseTr
 import type { Item, Opening, Wall } from '../../src/features/house/model/types';
 import { newUser, pairedCouple, sleep, waitFor } from './helpers';
 
-const wall: Wall = {
-  type: 'wall',
-  level: 'L0',
-  a: [0, 0],
-  b: [5, 0],
-  thickness: 0.2,
-  height: 2.7,
-  left: { mat: 'paint-warm-white' },
-  right: { mat: 'plaster-sand' },
-};
+const wall: Wall = { type: 'wall', level: 'L0', a: [0, 0], b: [5, 0], thickness: 0.2, height: 2.7, left: { mat: 'paint-warm-white' }, right: { mat: 'plaster-sand' } };
 const sofa: Item = { type: 'item', level: 'L0', cat: 'sofa-l', pos: [2, 0, 1.5], rot: 0, mats: { fabric: { mat: 'linen-sand' } } };
 
 async function twoEditors() {
@@ -36,14 +27,13 @@ describe('Our Dream House — real backend, two accounts', () => {
     expect(seen.data!.map((r) => r.id)).toContain(projectId);
     const eve = await newUser('Eve');
     expect((await eve.client.from('house_projects').select('id')).data).toHaveLength(0);
-    const hack = await eve.client.rpc('submit_house_ops', {
-      p_project: projectId,
-      p_batch: crypto.randomUUID(),
-      p_ops: [{ k: 'create', id: 'x', data: wall, base: 0 }],
-    });
+    const hack = await eve.client.rpc('submit_house_ops', { p_project: projectId, p_batch: crypto.randomUUID(), p_ops: [{ k: 'create', id: 'x', data: wall, base: 0 }] });
     expect(hack.error).not.toBeNull();
     // clients cannot bypass the op pipeline
-    const direct = await b.client.from('house_projects').update({ doc: {} } as never).eq('id', projectId);
+    const direct = await b.client
+      .from('house_projects')
+      .update({ doc: {} } as never)
+      .eq('id', projectId);
     expect(direct.error).not.toBeNull();
   });
 
@@ -56,16 +46,7 @@ describe('Our Dream House — real backend, two accounts', () => {
     expect((ea.view.s1 as Item).pos).toEqual([2, 0, 1.5]);
     ea.apply([{ k: 'update', id: 's1', patch: { mats: { fabric: { mat: 'velvet-berry' } } }, base: 0 }]);
     await waitFor(() => (eb.view.s1 as Item).mats?.fabric.mat === 'velvet-berry');
-    const win: Opening = {
-      type: 'opening',
-      wall: 'w1',
-      kind: 'full-window',
-      offset: 2.5,
-      width: 2,
-      height: 2.4,
-      sill: 0.1,
-      frame: { mat: 'metal-black' },
-    };
+    const win: Opening = { type: 'opening', wall: 'w1', kind: 'full-window', offset: 2.5, width: 2, height: 2.4, sill: 0.1, frame: { mat: 'metal-black' } };
     ea.apply([{ k: 'create', id: 'o1', data: win, base: 0 }]);
     await waitFor(() => !!eb.view.o1);
   });
@@ -95,9 +76,7 @@ describe('Our Dream House — real backend, two accounts', () => {
     await waitFor(() => !ea.hasUnsaved);
     // eb has not necessarily seen it yet; force an edit based on its stale rev
     const staleBase = 1;
-    eb['pending'].push({
-      batch: { id: crypto.randomUUID(), ops: [{ k: 'update', id: 's1', patch: { pos: [4, 0, 4] }, base: staleBase }] },
-    });
+    eb['pending'].push({ batch: { id: crypto.randomUUID(), ops: [{ k: 'update', id: 's1', patch: { pos: [4, 0, 4] }, base: staleBase }] } });
     void eb.flush();
     await waitFor(() => events.some((e) => e.type === 'conflict'));
     await waitFor(() => JSON.stringify((eb.view.s1 as Item).pos) === JSON.stringify([1, 0, 1]));

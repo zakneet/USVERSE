@@ -102,17 +102,7 @@ export function IconButton({
 }) {
   const { colors, accent, dark } = useTheme();
   const bg =
-    tone === 'primary'
-      ? colors.primary
-      : active
-        ? accent.soft
-        : tone === 'surface'
-          ? colors.surface
-          : tone === 'glass'
-            ? dark
-              ? 'rgba(34,21,42,0.72)'
-              : 'rgba(255,251,246,0.86)'
-            : 'transparent';
+    tone === 'primary' ? colors.primary : active ? accent.soft : tone === 'surface' ? colors.surface : tone === 'glass' ? (dark ? 'rgba(34,21,42,0.72)' : 'rgba(255,251,246,0.86)') : 'transparent';
   const fg = color ?? (tone === 'primary' ? colors.onPrimary : active ? accent.ink : colors.text);
   return (
     <Tap
@@ -139,7 +129,4 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-});
+const styles = StyleSheet.create({ base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' }, row: { flexDirection: 'row', alignItems: 'center', gap: space[2] } });

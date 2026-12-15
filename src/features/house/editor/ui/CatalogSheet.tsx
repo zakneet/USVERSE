@@ -8,11 +8,7 @@ import { fonts, radius, space } from '@/design/tokens';
 import { CATALOG, CATEGORIES, type Category } from '../../catalog/furniture';
 import { Thumb } from './Thumb';
 
-const fold = (s: string) =>
-  s
-    .toLocaleLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+const fold = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** The furniture & decor library: browse by room or search in any language. */
 export function CatalogSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (cat: string) => void }) {
@@ -31,17 +27,7 @@ export function CatalogSheet({ open, onClose, onPick }: { open: boolean; onClose
 
   return (
     <Sheet open={open} onClose={onClose} title={t('house.library')} maxHeight="90%">
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: space[2],
-          paddingHorizontal: space[3],
-          height: 44,
-          borderRadius: radius.pill,
-          backgroundColor: colors.surfaceSunken,
-        }}
-      >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], height: 44, borderRadius: radius.pill, backgroundColor: colors.surfaceSunken }}>
         <Search size={18} color={colors.textMuted} />
         <TextInput
           value={q}

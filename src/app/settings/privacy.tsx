@@ -131,14 +131,7 @@ export default function PrivacySettings() {
 
       <Sheet open={pwOpen} onClose={() => setPwOpen(false)} title={t('settings.changePassword')}>
         <Field label={t('auth.newPassword')} value={pw} onChangeText={setPw} secureTextEntry autoComplete="new-password" hint={t('auth.passwordHint')} />
-        <Field
-          label={t('auth.confirmPassword')}
-          value={pw2}
-          onChangeText={setPw2}
-          secureTextEntry
-          autoComplete="new-password"
-          error={pw2 && pw !== pw2 ? t('auth.passwordMismatch') : null}
-        />
+        <Field label={t('auth.confirmPassword')} value={pw2} onChangeText={setPw2} secureTextEntry autoComplete="new-password" error={pw2 && pw !== pw2 ? t('auth.passwordMismatch') : null} />
         <Button label={t('common.save')} disabled={pw.length < 8 || pw !== pw2} loading={pwBusy} onPress={changePassword} />
       </Sheet>
 
@@ -148,13 +141,7 @@ export default function PrivacySettings() {
           {t('settings.localWipe')}
         </Text>
         <Field label={t('settings.typeToConfirm', { word })} value={typed} onChangeText={setTyped} autoCapitalize="characters" autoCorrect={false} />
-        <Button
-          label={danger === 'close' ? t('settings.closeSpaceConfirm') : t('settings.deleteAccountConfirm')}
-          variant="danger"
-          disabled={!matches}
-          loading={dangerBusy}
-          onPress={runDanger}
-        />
+        <Button label={danger === 'close' ? t('settings.closeSpaceConfirm') : t('settings.deleteAccountConfirm')} variant="danger" disabled={!matches} loading={dangerBusy} onPress={runDanger} />
         <Text variant="caption" tone="muted" style={{ color: colors.textSubtle }}>
           {t('settings.irreversible')}
         </Text>

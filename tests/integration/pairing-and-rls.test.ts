@@ -70,11 +70,7 @@ describe('row level security', () => {
     const { a, b, coupleId } = await pairedCouple();
     const outsider = await newUser('Eve');
 
-    const folder = await a.client
-      .from('memory_folders')
-      .insert({ couple_id: coupleId, title: 'Sidi Bou Said', place_name: 'Sidi Bou Said', latitude: 36.87, longitude: 10.34 })
-      .select()
-      .single();
+    const folder = await a.client.from('memory_folders').insert({ couple_id: coupleId, title: 'Sidi Bou Said', place_name: 'Sidi Bou Said', latitude: 36.87, longitude: 10.34 }).select().single();
     expect(folder.error).toBeNull();
 
     // partner sees it, outsider does not
@@ -84,9 +80,7 @@ describe('row level security', () => {
     // outsider cannot write into the couple
     const intrude = await outsider.client.from('memory_folders').insert({ couple_id: coupleId, title: 'x' });
     expect(intrude.error).not.toBeNull();
-    const intrudeItem = await outsider.client
-      .from('memory_items')
-      .insert({ couple_id: coupleId, folder_id: folder.data!.id, kind: 'note', body: 'hi' });
+    const intrudeItem = await outsider.client.from('memory_items').insert({ couple_id: coupleId, folder_id: folder.data!.id, kind: 'note', body: 'hi' });
     expect(intrudeItem.error).not.toBeNull();
 
     // profiles: partner visible, outsider invisible
@@ -132,9 +126,7 @@ describe('row level security', () => {
     expect(up.error).toBeNull();
     expect((await b.client.storage.from('memories').download(path)).error).toBeNull();
     expect((await outsider.client.storage.from('memories').download(path)).error).not.toBeNull();
-    const intrude = await outsider.client.storage
-      .from('memories')
-      .upload(`${coupleId}/f1/x.jpg`, new Blob([new Uint8Array([1])], { type: 'image/jpeg' }));
+    const intrude = await outsider.client.storage.from('memories').upload(`${coupleId}/f1/x.jpg`, new Blob([new Uint8Array([1])], { type: 'image/jpeg' }));
     expect(intrude.error).not.toBeNull();
     // private area: only the owner
     const privPath = `${coupleId}/private/${a.id}/secret.jpg`;

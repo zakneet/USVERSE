@@ -5,11 +5,7 @@ import { motion } from '../tokens';
 
 const APressable = Animated.createAnimatedComponent(Pressable);
 
-export type TapProps = Omit<PressableProps, 'style'> & {
-  style?: StyleProp<ViewStyle>;
-  haptic?: 'light' | 'medium' | 'select' | 'none';
-  pressScale?: number;
-};
+export type TapProps = Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; haptic?: 'light' | 'medium' | 'select' | 'none'; pressScale?: number };
 
 export function haptic(kind: 'light' | 'medium' | 'select' | 'success' | 'warning' = 'light') {
   if (Platform.OS === 'web') return;

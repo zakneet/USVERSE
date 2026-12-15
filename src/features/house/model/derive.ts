@@ -102,7 +102,7 @@ export function deriveLevels(doc: HouseDoc): LevelInfo[] {
 /** Level directly above, if any. */
 export function levelAbove(levels: readonly LevelInfo[], id: string) {
   const i = levels.findIndex((l) => l.id === id);
-  return i >= 0 ? levels[i + 1] ?? null : null;
+  return i >= 0 ? (levels[i + 1] ?? null) : null;
 }
 
 export function roomAt(info: LevelInfo, p: Vec2): RoomInfo | null {

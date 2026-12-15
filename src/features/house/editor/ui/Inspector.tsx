@@ -136,7 +136,13 @@ export function Inspector(p: Props) {
     title = it.name || t(`house.item.${it.cat}`);
     actions = (
       <>
-        <IconButton icon={it.locked ? Lock : LockOpen} label={it.locked ? t('house.inspector.unlock') : t('house.inspector.lock')} size={36} active={!!it.locked} onPress={() => patch(p.selection, { locked: !it.locked })} />
+        <IconButton
+          icon={it.locked ? Lock : LockOpen}
+          label={it.locked ? t('house.inspector.unlock') : t('house.inspector.lock')}
+          size={36}
+          active={!!it.locked}
+          onPress={() => patch(p.selection, { locked: !it.locked })}
+        />
         <IconButton
           icon={Copy}
           label={t('house.inspector.duplicate')}
@@ -178,10 +184,46 @@ export function Inspector(p: Props) {
           </Tap>
           <IconButton icon={RotateCw} label="↻ 90°" size={36} onPress={() => rot(-90)} disabled={!!it.locked} />
         </View>
-        <Stepper label={t('house.inspector.width')} value={size[0]} min={Math.max(0.05, base[0] * 0.3)} max={base[0] * 3} step={0.05} format={p.units} onChange={(v) => setSize(0, v)} disabled={!!it.locked} />
-        <Stepper label={t('house.inspector.depth')} value={size[2]} min={Math.max(0.02, base[2] * 0.3)} max={base[2] * 3} step={0.05} format={p.units} onChange={(v) => setSize(2, v)} disabled={!!it.locked} />
-        <Stepper label={t('house.inspector.height')} value={size[1]} min={Math.max(0.01, base[1] * 0.3)} max={base[1] * 3} step={0.05} format={p.units} onChange={(v) => setSize(1, v)} disabled={!!it.locked} />
-        <Stepper label={t('house.inspector.elevation')} value={it.pos[1]} min={0} max={p.info.level.height} step={0.05} format={p.units} onChange={(v) => patch(p.selection, { pos: [it.pos[0], r3(v), it.pos[2]] })} disabled={!!it.locked} />
+        <Stepper
+          label={t('house.inspector.width')}
+          value={size[0]}
+          min={Math.max(0.05, base[0] * 0.3)}
+          max={base[0] * 3}
+          step={0.05}
+          format={p.units}
+          onChange={(v) => setSize(0, v)}
+          disabled={!!it.locked}
+        />
+        <Stepper
+          label={t('house.inspector.depth')}
+          value={size[2]}
+          min={Math.max(0.02, base[2] * 0.3)}
+          max={base[2] * 3}
+          step={0.05}
+          format={p.units}
+          onChange={(v) => setSize(2, v)}
+          disabled={!!it.locked}
+        />
+        <Stepper
+          label={t('house.inspector.height')}
+          value={size[1]}
+          min={Math.max(0.01, base[1] * 0.3)}
+          max={base[1] * 3}
+          step={0.05}
+          format={p.units}
+          onChange={(v) => setSize(1, v)}
+          disabled={!!it.locked}
+        />
+        <Stepper
+          label={t('house.inspector.elevation')}
+          value={it.pos[1]}
+          min={0}
+          max={p.info.level.height}
+          step={0.05}
+          format={p.units}
+          onChange={(v) => patch(p.selection, { pos: [it.pos[0], r3(v), it.pos[2]] })}
+          disabled={!!it.locked}
+        />
         {it.size ? <Button label={t('house.inspector.resetSize')} size="sm" variant="ghost" onPress={() => patch(p.selection, { size: null })} /> : null}
         {c?.mount !== 'ceiling' && !c?.flat ? (
           <Button
@@ -259,7 +301,12 @@ export function Inspector(p: Props) {
       <>
         <ChipRow>
           {STAIR_KINDS.map((k) => (
-            <Chip key={k} label={t(`house.stair.${k}`)} selected={k === s.kind} onPress={() => patch(p.selection, { kind: k, ...(k === 'spiral' ? { width: 1.6, length: 1.6 } : { width: 1, length: k === 'l-shape' ? 3.4 : 3.6 }) })} />
+            <Chip
+              key={k}
+              label={t(`house.stair.${k}`)}
+              selected={k === s.kind}
+              onPress={() => patch(p.selection, { kind: k, ...(k === 'spiral' ? { width: 1.6, length: 1.6 } : { width: 1, length: k === 'l-shape' ? 3.4 : 3.6 }) })}
+            />
           ))}
         </ChipRow>
         <View style={{ flexDirection: 'row', gap: space[2] }}>
@@ -282,7 +329,9 @@ export function Inspector(p: Props) {
             <Chip key={k} label={t(`house.roof.${k}`)} selected={k === rf.kind} onPress={() => patch(p.selection, { kind: k, pitch: k === 'flat' ? 2 : k === 'shed' ? 15 : 32 })} />
           ))}
         </ChipRow>
-        {rf.kind !== 'flat' ? <Stepper label={t('house.inspector.pitch')} value={rf.pitch} min={5} max={60} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => patch(p.selection, { pitch: v })} /> : null}
+        {rf.kind !== 'flat' ? (
+          <Stepper label={t('house.inspector.pitch')} value={rf.pitch} min={5} max={60} step={1} format={(v) => `${Math.round(v)}°`} onChange={(v) => patch(p.selection, { pitch: v })} />
+        ) : null}
         <Stepper label={t('house.inspector.overhang')} value={rf.overhang} min={0} max={1.5} step={0.05} format={p.units} onChange={(v) => patch(p.selection, { overhang: v })} />
         <MaterialStrip label={t('house.inspector.covering')} use={rf.kind === 'flat' ? 'floor' : 'roof'} value={rf.finish} onChange={(f) => patch(p.selection, { finish: f }, 'finish')} />
       </>
@@ -361,7 +410,21 @@ function RoomPanel(p: Props & { room: RoomInfo }) {
 }
 
 /** Level-wide actions when nothing is selected. */
-export function LevelPanel({ info, apply, area, onAddLevel, onDeleteLevel, canDelete }: { info: LevelInfo; apply: (ops: HouseOp[], label?: string) => void; area: (m2: number) => string; onAddLevel: () => void; onDeleteLevel: () => void; canDelete: boolean }) {
+export function LevelPanel({
+  info,
+  apply,
+  area,
+  onAddLevel,
+  onDeleteLevel,
+  canDelete,
+}: {
+  info: LevelInfo;
+  apply: (ops: HouseOp[], label?: string) => void;
+  area: (m2: number) => string;
+  onAddLevel: () => void;
+  onDeleteLevel: () => void;
+  canDelete: boolean;
+}) {
   const { t } = useTranslation();
   const [name, setName] = useState(info.level.name);
   const input = useInputStyle();
@@ -380,7 +443,15 @@ export function LevelPanel({ info, apply, area, onAddLevel, onDeleteLevel, canDe
       <Text variant="caption" tone="muted">
         {[t('house.rooms', { count: info.rooms.length }), total > 0 ? area(total) : null, t('house.itemsCount', { count: info.items.length })].filter(Boolean).join(' · ')}
       </Text>
-      <Stepper label={t('house.inspector.ceilingHeight')} value={info.level.height} min={2.2} max={5} step={0.05} format={(v) => `${r2(v)} m`} onChange={(v) => apply(patchOps(info.id, { height: v }), 'edit')} />
+      <Stepper
+        label={t('house.inspector.ceilingHeight')}
+        value={info.level.height}
+        min={2.2}
+        max={5}
+        step={0.05}
+        format={(v) => `${r2(v)} m`}
+        onChange={(v) => apply(patchOps(info.id, { height: v }), 'edit')}
+      />
       {info.roofs.length === 0 ? (
         <>
           <Text variant="label" tone="muted">
@@ -416,7 +487,25 @@ function ChipRow({ children }: { children: ReactNode }) {
 
 const pillBtn = (bg: string) => ({ height: 36, paddingHorizontal: space[3], borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center' as const, justifyContent: 'center' as const });
 
-export function Stepper({ label, value, min, max, step, format, onChange, disabled }: { label: string; value: number; min: number; max: number; step: number; format: (v: number) => string; onChange: (v: number) => void; disabled?: boolean }) {
+export function Stepper({
+  label,
+  value,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  format: (v: number) => string;
+  onChange: (v: number) => void;
+  disabled?: boolean;
+}) {
   const { colors } = useTheme();
   const set = (v: number) => {
     const next = r3(Math.min(max, Math.max(min, Math.round(v / step) * step)));
@@ -435,4 +524,3 @@ export function Stepper({ label, value, min, max, step, format, onChange, disabl
     </View>
   );
 }
-

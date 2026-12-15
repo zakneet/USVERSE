@@ -39,15 +39,7 @@ export function ThemeProvider({ children, accent = 'lavender' }: { children: Rea
 
   const dark = pref === 'system' ? system === 'dark' : pref === 'dark';
   const value = useMemo<ThemeValue>(
-    () => ({
-      colors: dark ? darkColors : lightColors,
-      dark,
-      pref,
-      setPref,
-      rtl: isRTL(i18n.language),
-      lang: i18n.language,
-      accent: accents[accent] ?? accents.lavender,
-    }),
+    () => ({ colors: dark ? darkColors : lightColors, dark, pref, setPref, rtl: isRTL(i18n.language), lang: i18n.language, accent: accents[accent] ?? accents.lavender }),
     [dark, pref, setPref, i18n.language, accent],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -9,10 +9,7 @@ import type { HouseTransport, TransportStatus } from './transport';
  * exact same rules.
  */
 export class MemoryHouseServer {
-  private projects = new Map<
-    string,
-    { doc: HouseDoc; revs: Record<string, Record<string, [number, string]>>; rev: number; log: RemoteBatch[] }
-  >();
+  private projects = new Map<string, { doc: HouseDoc; revs: Record<string, Record<string, [number, string]>>; rev: number; log: RemoteBatch[] }>();
   private listeners = new Map<string, Set<(b: RemoteBatch) => void>>();
   trimmedBefore = 0;
 
@@ -108,7 +105,10 @@ export class MemoryTransport implements HouseTransport {
   async fetchSince(projectId: string, afterRev: number) {
     this.assertOnline();
     if (afterRev < this.server.trimmedBefore) return null;
-    return this.server.state(projectId).log.filter((b) => b.rev > afterRev).map((b) => structuredClone(b));
+    return this.server
+      .state(projectId)
+      .log.filter((b) => b.rev > afterRev)
+      .map((b) => structuredClone(b));
   }
 
   async submit(projectId: string, batch: Batch) {

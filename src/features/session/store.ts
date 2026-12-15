@@ -81,14 +81,7 @@ export const useSession = create<SessionState>((set, get) => ({
         world = (w.data as World) ?? null;
       }
       const typed = profile as Profile;
-      set({
-        profile: typed,
-        couple,
-        partner,
-        world,
-        error: null,
-        status: !typed.onboarded ? 'needsProfile' : couple ? 'ready' : 'needsPair',
-      });
+      set({ profile: typed, couple, partner, world, error: null, status: !typed.onboarded ? 'needsProfile' : couple ? 'ready' : 'needsPair' });
     } catch (err) {
       set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
     }

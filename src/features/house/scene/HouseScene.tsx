@@ -1,25 +1,28 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { Platform } from 'react-native';
-import {
-  BackSide,
-  BoxGeometry,
-  BufferGeometry,
-  Color,
-  EdgesGeometry,
-  Float32BufferAttribute,
-  Fog,
-  type Group,
-  LineBasicMaterial,
-  PMREMGenerator,
-  SphereGeometry,
-} from 'three';
+import { BackSide, BoxGeometry, BufferGeometry, Color, EdgesGeometry, Float32BufferAttribute, Fog, type Group, LineBasicMaterial, PMREMGenerator, SphereGeometry } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { catalogItem, partsFor } from '../catalog/furniture';
 import { add, scale, wallDir, wallLength, wallPieces, type WallFootprint, openingSpan } from '../model/geometry';
 import { deriveLevels, levelAbove, metaOf, wallTop, type LevelInfo } from '../model/derive';
 import type { Area, HouseDoc, Item, LightingPreset, Opening, Roof, Stair, Vec2, Vec3, Wall } from '../model/types';
-import { ceilingGeometry, floorGeometry, footprintBounds, groundGeometry, offsetPolygon, openingParts, openingTransform, partsGeometry, poolGeometry, prismGeometry, roofGeometry, stairParts, wallGeometry, type Quality } from './build';
+import {
+  ceilingGeometry,
+  floorGeometry,
+  footprintBounds,
+  groundGeometry,
+  offsetPolygon,
+  openingParts,
+  openingTransform,
+  partsGeometry,
+  poolGeometry,
+  prismGeometry,
+  roofGeometry,
+  stairParts,
+  wallGeometry,
+  type Quality,
+} from './build';
 import type { CameraRig } from './CameraRig';
 import { LIGHTING, sunDirection } from './lighting';
 import { materialFor, setGlow, type MaterialVariant } from './materials3d';
@@ -68,7 +71,10 @@ export function HouseScene({ doc, opts, rig }: { doc: HouseDoc; opts: SceneOptio
   const levels = useMemo(() => deriveLevels(doc), [doc]);
   const [, meta] = metaOf(doc);
   const preset = opts.lighting ?? meta.lighting;
-  const activeIdx = Math.max(0, levels.findIndex((l) => l.id === opts.activeLevel));
+  const activeIdx = Math.max(
+    0,
+    levels.findIndex((l) => l.id === opts.activeLevel),
+  );
   const visible = levels.filter((_, i) => opts.showAllLevels || i <= activeIdx);
   const active = levels[activeIdx];
   const explode = useExplode(opts.exploded);
@@ -80,7 +86,11 @@ export function HouseScene({ doc, opts, rig }: { doc: HouseDoc; opts: SceneOptio
     for (const [id, w] of active.walls) {
       const fp = active.footprints.get(id);
       if (!fp) continue;
-      for (const pc of wallPieces(w, fp, (active.openings.get(id) ?? []).map(([, o]) => o))) {
+      for (const pc of wallPieces(
+        w,
+        fp,
+        (active.openings.get(id) ?? []).map(([, o]) => o),
+      )) {
         if (pc.y0 > 0.4 || pc.y1 < 1.0) continue;
         const [L0, R0, R1, L1] = pc.quad;
         segs.push([L0, L1], [R0, R1], [L0, R0], [L1, R1]);
@@ -102,15 +112,7 @@ export function HouseScene({ doc, opts, rig }: { doc: HouseDoc; opts: SceneOptio
       <Atmosphere preset={preset} quality={opts.quality} />
       {explode.value < 0.02 ? <Ground plot={meta.plot} levels={levels} phase={opts.phase} quality={opts.quality} /> : <ExplodedFloorGrid />}
       {visible.map((info, i) => (
-        <LevelGroup
-          key={info.id}
-          info={info}
-          levels={levels}
-          opts={opts}
-          isTop={i === visible.length - 1}
-          explode={explode}
-          order={i}
-        />
+        <LevelGroup key={info.id} info={info} levels={levels} opts={opts} isTop={i === visible.length - 1} explode={explode} order={i} />
       ))}
       <SelectionBox doc={doc} levels={levels} id={opts.selection} color={opts.accent} />
       <SelectionBox doc={doc} levels={levels} id={opts.partnerSelection} color={opts.partnerAccent} dashed />
@@ -368,13 +370,38 @@ function Floors({ info, q, shadows }: { info: LevelInfo; q: Quality; shadows: bo
   return (
     <group>
       {info.rooms.map((r) => (
-        <FloorMesh key={r.key} poly={r.poly} finish={r.tag?.floor.mat ?? 'oak-natural'} tint={r.tag?.floor.tint ?? null} q={q} shadows={shadows} pickId={r.tagId ?? `room:${r.key}`} levelId={info.id} />
+        <FloorMesh
+          key={r.key}
+          poly={r.poly}
+          finish={r.tag?.floor.mat ?? 'oak-natural'}
+          tint={r.tag?.floor.tint ?? null}
+          q={q}
+          shadows={shadows}
+          pickId={r.tagId ?? `room:${r.key}`}
+          levelId={info.id}
+        />
       ))}
     </group>
   );
 }
 
-const FloorMesh = memo(function FloorMesh({ poly, finish, tint, q, shadows, pickId, levelId }: { poly: Vec2[]; finish: string; tint: string | null; q: Quality; shadows: boolean; pickId: string; levelId: string }) {
+const FloorMesh = memo(function FloorMesh({
+  poly,
+  finish,
+  tint,
+  q,
+  shadows,
+  pickId,
+  levelId,
+}: {
+  poly: Vec2[];
+  finish: string;
+  tint: string | null;
+  q: Quality;
+  shadows: boolean;
+  pickId: string;
+  levelId: string;
+}) {
   const geo = useMemo(() => floorGeometry(poly, 0.004), [poly]);
   useEffect(() => () => geo.dispose(), [geo]);
   return <mesh geometry={geo} material={materialFor({ mat: finish, tint }, q)} receiveShadow={shadows} userData={{ pick: 'room', id: pickId, level: levelId }} />;
@@ -423,20 +450,25 @@ const WallMesh = memo(
     shadows: boolean;
     levelId: string;
   }) {
-    const geo = useMemo(() => wallGeometry(wall, wallPieces(wall, fp, (openings ?? []).map(([, o]) => o)), maxY), [wall, fp, openings, maxY]);
+    const geo = useMemo(
+      () =>
+        wallGeometry(
+          wall,
+          wallPieces(
+            wall,
+            fp,
+            (openings ?? []).map(([, o]) => o),
+          ),
+          maxY,
+        ),
+      [wall, fp, openings, maxY],
+    );
     useEffect(() => () => geo.dispose(), [geo]);
     const v: MaterialVariant = structure ? 'structure' : 'default';
     const mats = useMemo(() => [materialFor(wall.left, q, v), materialFor(wall.right, q, v), materialFor('plaster', q, v)], [wall.left, wall.right, q, v]);
     return <mesh geometry={geo} material={mats} castShadow={shadows} receiveShadow={shadows} userData={{ pick: 'wall', id, level: levelId }} />;
   },
-  (a, b) =>
-    a.wall === b.wall &&
-    a.openings === b.openings &&
-    a.q === b.q &&
-    a.maxY === b.maxY &&
-    a.structure === b.structure &&
-    a.shadows === b.shadows &&
-    fpKey(a.fp) === fpKey(b.fp),
+  (a, b) => a.wall === b.wall && a.openings === b.openings && a.q === b.q && a.maxY === b.maxY && a.structure === b.structure && a.shadows === b.shadows && fpKey(a.fp) === fpKey(b.fp),
 );
 
 const CapMesh = memo(function CapMesh({ poly, height, q, structure }: { poly: Vec2[]; height: number; q: Quality; structure: boolean }) {
@@ -457,7 +489,7 @@ const OpeningMesh = memo(function OpeningMesh({ id, wall, opening, q, cut, level
   return (
     <group position={t.position} rotation={[0, t.rotationY, 0]} userData={{ pick: 'opening', id, level: levelId }}>
       {[...geos.entries()].map(([slot, g]) => (
-        <mesh key={slot} geometry={g} material={materialFor(slot === 'frame' || slot === 'leaf' ? opening.frame : OPENING_SLOTS[slot] ?? 'wood-white', q)} />
+        <mesh key={slot} geometry={g} material={materialFor(slot === 'frame' || slot === 'leaf' ? opening.frame : (OPENING_SLOTS[slot] ?? 'wood-white'), q)} />
       ))}
     </group>
   );
@@ -478,16 +510,7 @@ const ItemMesh = memo(function ItemMesh({ id, item, q, levelId, shadows }: { id:
 });
 
 // ───────────────────────────────── areas, roofs, stairs
-const AREA_THICKNESS: Record<Area['kind'], number> = {
-  terrace: 0.12,
-  pool: 0,
-  driveway: 0.04,
-  lawn: 0.03,
-  path: 0.05,
-  balcony: 0.2,
-  deck: 0.18,
-  'garden-bed': 0.32,
-};
+const AREA_THICKNESS: Record<Area['kind'], number> = { terrace: 0.12, pool: 0, driveway: 0.04, lawn: 0.03, path: 0.05, balcony: 0.2, deck: 0.18, 'garden-bed': 0.32 };
 
 const AreaMesh = memo(function AreaMesh({ id, area, q, levelId }: { id: string; area: Area; q: Quality; levelId: string }) {
   const geo = useMemo(() => {
@@ -504,9 +527,7 @@ const AreaMesh = memo(function AreaMesh({ id, area, q, levelId }: { id: string; 
   return (
     <group userData={{ pick: 'area', id, level: levelId }}>
       <mesh geometry={geo} material={material} receiveShadow />
-      {railing
-        ? [...railing.entries()].map(([slot, g]) => <mesh key={slot} geometry={g} material={materialFor(slot === 'glass' ? 'glass-clear' : 'metal-black', q)} />)
-        : null}
+      {railing ? [...railing.entries()].map(([slot, g]) => <mesh key={slot} geometry={g} material={materialFor(slot === 'glass' ? 'glass-clear' : 'metal-black', q)} />) : null}
     </group>
   );
 });
@@ -526,12 +547,36 @@ function railingParts(poly: Vec2[]) {
   return parts;
 }
 
-const RoofMesh = memo(function RoofMesh({ id, roof, walls, baseY, q, levelId, shadows }: { id: string; roof: Roof; walls: [string, Wall][]; baseY: number; q: Quality; levelId: string; shadows: boolean }) {
+const RoofMesh = memo(function RoofMesh({
+  id,
+  roof,
+  walls,
+  baseY,
+  q,
+  levelId,
+  shadows,
+}: {
+  id: string;
+  roof: Roof;
+  walls: [string, Wall][];
+  baseY: number;
+  q: Quality;
+  levelId: string;
+  shadows: boolean;
+}) {
   const footprint = useMemo(() => footprintBounds(walls.map(([, w]) => w)), [walls]);
   const geo = useMemo(() => (footprint.length || roof.poly?.length ? roofGeometry(roof, footprint, baseY) : null), [roof, footprint, baseY]);
   useEffect(() => () => geo?.dispose(), [geo]);
   if (!geo) return null;
-  return <mesh geometry={geo} material={[materialFor(roof.finish, q, 'double'), materialFor('plaster', q, 'double')]} castShadow={shadows} receiveShadow={shadows} userData={{ pick: 'roof', id, level: levelId }} />;
+  return (
+    <mesh
+      geometry={geo}
+      material={[materialFor(roof.finish, q, 'double'), materialFor('plaster', q, 'double')]}
+      castShadow={shadows}
+      receiveShadow={shadows}
+      userData={{ pick: 'roof', id, level: levelId }}
+    />
+  );
 });
 
 const StairMesh = memo(function StairMesh({ id, stair, rise, q, levelId }: { id: string; stair: Stair; rise: number; q: Quality; levelId: string }) {
@@ -613,4 +658,3 @@ export function boxCorners(cx: number, cz: number, w: number, d: number, rot: nu
   const pt = (lx: number, lz: number): Vec2 => [cx + lx * c + lz * s, cz - lx * s + lz * c];
   return [pt(-w / 2, -d / 2), pt(w / 2, -d / 2), pt(w / 2, d / 2), pt(-w / 2, d / 2)];
 }
-

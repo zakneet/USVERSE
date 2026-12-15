@@ -7,10 +7,7 @@ import { radius, space } from '@/design/tokens';
 import type { MemoryItem, Profile } from '@/lib/types';
 import { useMediaUri, type DeviceItem } from './media';
 
-export type Tile =
-  | { source: 'shared'; item: MemoryItem }
-  | { source: 'device'; item: DeviceItem }
-  | { source: 'uploading'; id: string; uri: string; kind: 'photo' | 'video' };
+export type Tile = { source: 'shared'; item: MemoryItem } | { source: 'device'; item: DeviceItem } | { source: 'uploading'; id: string; uri: string; kind: 'photo' | 'video' };
 
 export const tileId = (t: Tile) => (t.source === 'uploading' ? t.id : t.item.id);
 
@@ -21,9 +18,7 @@ function SharedVisual({ item }: { item: MemoryItem }) {
     return uri ? (
       <Image source={{ uri }} style={{ flex: 1 }} contentFit="cover" transition={200} recyclingKey={item.id} />
     ) : (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken }}>
-        {error ? <Text variant="caption">⚠︎</Text> : <OrbitLoader size={28} />}
-      </View>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSunken }}>{error ? <Text variant="caption">⚠︎</Text> : <OrbitLoader size={28} />}</View>
     );
   }
   if (item.kind === 'video') {
@@ -60,8 +55,18 @@ export function MemoryTile({ tile, author, onPress }: { tile: Tile; author?: Pro
   const { colors } = useTheme();
   const tilt = (tileId(tile).charCodeAt(0) % 5) - 2;
   return (
-    <Tap onPress={onPress} pressScale={0.96} disabled={tile.source === 'uploading'} accessibilityLabel={tile.source === 'shared' ? tile.item.caption ?? tile.item.kind : 'memory'}>
-      <View style={{ aspectRatio: tile.source === 'shared' && tile.item.kind === 'note' ? 0.9 : 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.surface, transform: [{ rotate: `${tilt * 0.6}deg` }], borderWidth: 4, borderColor: colors.memoryPaper }}>
+    <Tap onPress={onPress} pressScale={0.96} disabled={tile.source === 'uploading'} accessibilityLabel={tile.source === 'shared' ? (tile.item.caption ?? tile.item.kind) : 'memory'}>
+      <View
+        style={{
+          aspectRatio: tile.source === 'shared' && tile.item.kind === 'note' ? 0.9 : 1,
+          borderRadius: radius.md,
+          overflow: 'hidden',
+          backgroundColor: colors.surface,
+          transform: [{ rotate: `${tilt * 0.6}deg` }],
+          borderWidth: 4,
+          borderColor: colors.memoryPaper,
+        }}
+      >
         {tile.source === 'shared' ? <SharedVisual item={tile.item} /> : null}
         {tile.source === 'device' ? (
           tile.item.kind === 'photo' ? (

@@ -21,14 +21,7 @@ export async function forgetProjectCache(projectId: string) {
   await AsyncStorage.removeItem(`usverse.house.${projectId}`);
 }
 
-export type ProjectState = {
-  doc: HouseDoc;
-  status: SyncStatus;
-  rev: number;
-  canUndo: boolean;
-  canRedo: boolean;
-  unsaved: number;
-};
+export type ProjectState = { doc: HouseDoc; status: SyncStatus; rev: number; canUndo: boolean; canRedo: boolean; unsaved: number };
 
 export function useHouseProject(projectId: string, onConflict: (c: Conflict[], label?: string) => void, onRemote?: (authorId: string | null, label?: string | null) => void) {
   const engine = useMemo(() => new HouseSyncEngine(new SupabaseHouseTransport(supabase), projectId, asyncStore), [projectId]);
@@ -37,8 +30,7 @@ export function useHouseProject(projectId: string, onConflict: (c: Conflict[], l
   cb.current = { onConflict, onRemote };
 
   useEffect(() => {
-    const sync = () =>
-      setState({ doc: engine.view, status: engine.status, rev: engine.rev, canUndo: engine.canUndo, canRedo: engine.canRedo, unsaved: engine.pending.length });
+    const sync = () => setState({ doc: engine.view, status: engine.status, rev: engine.rev, canUndo: engine.canUndo, canRedo: engine.canRedo, unsaved: engine.pending.length });
     const off = engine.on((e) => {
       if (e.type === 'conflict') cb.current.onConflict(e.conflicts, e.label);
       if (e.type === 'remote') cb.current.onRemote?.(e.batch.authorId, e.batch.label);
@@ -56,11 +48,5 @@ export function useHouseProject(projectId: string, onConflict: (c: Conflict[], l
     };
   }, [engine]);
 
-  return {
-    ...state,
-    engine,
-    apply: (ops: HouseOp[], label?: string) => engine.apply(ops, label),
-    undo: () => engine.undo(),
-    redo: () => engine.redo(),
-  };
+  return { ...state, engine, apply: (ops: HouseOp[], label?: string) => engine.apply(ops, label), undo: () => engine.undo(), redo: () => engine.redo() };
 }

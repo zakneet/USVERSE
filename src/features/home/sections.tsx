@@ -103,10 +103,7 @@ function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind)
       testID={`nudge-${kind}`}
     >
       <Animated.View
-        style={[
-          { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-          style,
-        ]}
+        style={[{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, style]}
       >
         <Text style={{ fontSize: 26, lineHeight: 32 }}>{NUDGE_EMOJI[kind]}</Text>
       </Animated.View>
@@ -153,13 +150,7 @@ export function WeatherPair() {
   const mine = data?.find((c) => c.user_id === me.id);
   const theirs = data?.find((c) => c.user_id !== me.id && c.shared);
   const cell = (who: string, c: MoodCheckin | undefined, avatar: React.ReactNode, isMe: boolean) => (
-    <Tap
-      onPress={isMe ? () => router.push('/checkin') : undefined}
-      disabled={!isMe}
-      pressScale={0.97}
-      accessibilityLabel={c ? `${who}: ${t(`checkin.mood.${c.mood}`)}` : who}
-      style={{ flex: 1 }}
-    >
+    <Tap onPress={isMe ? () => router.push('/checkin') : undefined} disabled={!isMe} pressScale={0.97} accessibilityLabel={c ? `${who}: ${t(`checkin.mood.${c.mood}`)}` : who} style={{ flex: 1 }}>
       <Surface lift="flat" tone="alt" style={{ gap: space[2], minHeight: 112 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           {avatar}
@@ -310,9 +301,7 @@ export function DreamHouseCard() {
           {latest ? latest.name : t('house.tagline')}
         </Text>
         <Text variant="caption" color={colors.studioLine}>
-          {latest
-            ? t('house.lastEdited', { when: relativeDays(-Math.round((Date.now() - Date.parse(latest.updated_at)) / 86400000), i18n.language) })
-            : t('house.startCta')}
+          {latest ? t('house.lastEdited', { when: relativeDays(-Math.round((Date.now() - Date.parse(latest.updated_at)) / 86400000), i18n.language) }) : t('house.startCta')}
         </Text>
       </View>
     </Tap>
@@ -335,10 +324,7 @@ export function ComingUp() {
   const [kind, setKind] = useState<EventKind>('other');
   const today = todayIn(tz);
 
-  const upcoming = [
-    ...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []),
-    ...(data ?? []),
-  ]
+  const upcoming = [...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []), ...(data ?? [])]
     .map((e) => {
       const when = e.yearly ? nextAnniversary(e.starts_on, today) : { date: e.starts_on, inDays: daysBetween(today, e.starts_on), years: 0 };
       return { ...e, when };

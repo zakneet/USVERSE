@@ -23,16 +23,12 @@ async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Pr
 export function useFolders() {
   return useQuery({
     queryKey: keys.folders,
-    queryFn: () =>
-      unwrap<MemoryFolder[]>(supabase.from('memory_folders').select('*').order('visited_on', { ascending: false }).order('created_at', { ascending: false })),
+    queryFn: () => unwrap<MemoryFolder[]>(supabase.from('memory_folders').select('*').order('visited_on', { ascending: false }).order('created_at', { ascending: false })),
   });
 }
 
 export function useFolder(id: string) {
-  return useQuery({
-    queryKey: keys.folder(id),
-    queryFn: () => unwrap<MemoryFolder>(supabase.from('memory_folders').select('*').eq('id', id).single()),
-  });
+  return useQuery({ queryKey: keys.folder(id), queryFn: () => unwrap<MemoryFolder>(supabase.from('memory_folders').select('*').eq('id', id).single()) });
 }
 
 export function useItems(folderId: string) {
@@ -66,10 +62,7 @@ export function useItemCounts() {
 }
 
 export function useEvents() {
-  return useQuery({
-    queryKey: keys.events,
-    queryFn: () => unwrap<CoupleEvent[]>(supabase.from('couple_events').select('*').order('starts_on')),
-  });
+  return useQuery({ queryKey: keys.events, queryFn: () => unwrap<CoupleEvent[]>(supabase.from('couple_events').select('*').order('starts_on')) });
 }
 
 export function useCheckins() {
@@ -89,20 +82,13 @@ export function useCheckins() {
 export function useProjects() {
   return useQuery({
     queryKey: keys.projects,
-    queryFn: () =>
-      unwrap<HouseProject[]>(
-        supabase.from('house_projects').select('id, couple_id, name, style, favorite, rev, created_at, updated_at').order('updated_at', { ascending: false }),
-      ),
+    queryFn: () => unwrap<HouseProject[]>(supabase.from('house_projects').select('id, couple_id, name, style, favorite, rev, created_at, updated_at').order('updated_at', { ascending: false })),
   });
 }
 
 export function useReminderPrefs() {
   const uid = useSession((s) => s.profile?.id);
-  return useQuery({
-    queryKey: keys.reminders,
-    enabled: !!uid,
-    queryFn: () => unwrap<ReminderPrefs>(supabase.from('memory_reminders').select('*').eq('user_id', uid!).single()),
-  });
+  return useQuery({ queryKey: keys.reminders, enabled: !!uid, queryFn: () => unwrap<ReminderPrefs>(supabase.from('memory_reminders').select('*').eq('user_id', uid!).single()) });
 }
 
 export function useSendNudge() {

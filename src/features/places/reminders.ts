@@ -11,9 +11,7 @@ import { planReminders } from './rewind';
 const isNative = Platform.OS !== 'web';
 
 if (isNative) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-  });
+  Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
 }
 
 export async function notificationsAllowed() {
@@ -58,11 +56,7 @@ export function useMemoryReminderScheduler() {
     (async () => {
       if (!(await notificationsAllowed())) return;
       const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-      await Promise.all(
-        scheduled
-          .filter((n) => n.content.data?.usverse === 'memory')
-          .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
-      );
+      await Promise.all(scheduled.filter((n) => n.content.data?.usverse === 'memory').map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
       if (cancelled) return;
       const plan = planReminders(
         prefs,
@@ -74,14 +68,8 @@ export function useMemoryReminderScheduler() {
       for (const p of plan) {
         const preview = me.notification_previews;
         const date = formatCalendarDate(p.folder.visited_on, i18n.language, 'medium');
-        const title = !preview
-          ? t('reminders.privateTitle')
-          : p.kind === 'onthisday'
-            ? t('reminders.onThisDayTitle', { count: p.years })
-            : t('reminders.rewindTitle', { title: p.folder.title });
-        const body = !preview
-          ? t('reminders.privateBody')
-          : t('reminders.rewindBody', { date, place: p.folder.place_name ?? p.folder.title, count: p.folder.count });
+        const title = !preview ? t('reminders.privateTitle') : p.kind === 'onthisday' ? t('reminders.onThisDayTitle', { count: p.years }) : t('reminders.rewindTitle', { title: p.folder.title });
+        const body = !preview ? t('reminders.privateBody') : t('reminders.rewindBody', { date, place: p.folder.place_name ?? p.folder.title, count: p.folder.count });
         await Notifications.scheduleNotificationAsync({
           content: { title, body, data: { usverse: 'memory', url: `/folder/${p.folder.id}?rewind=1` } },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at },

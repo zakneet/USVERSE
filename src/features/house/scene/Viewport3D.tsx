@@ -49,11 +49,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
   const down = useRef<{ x: number; y: number } | null>(null);
   const shift = useRef(false);
 
-  const tap = useTapGesture({
-    runOnJS: true,
-    maxDistance: 10,
-    onActivate: (e) => h.current.onTap(rig.pick(e.x, e.y), rig.groundPoint(e.x, e.y, h.current.dragPlaneY)),
-  });
+  const tap = useTapGesture({ runOnJS: true, maxDistance: 10, onActivate: (e) => h.current.onTap(rig.pick(e.x, e.y), rig.groundPoint(e.x, e.y, h.current.dragPlaneY)) });
   const orbit = usePanGesture({
     runOnJS: true,
     maxPointers: 1,
@@ -142,16 +138,20 @@ export function WalkPad({ rig, size = 120 }: { rig: CameraRig; size?: number }) 
     rig.move = { f: -y / r, s: x / r };
     rig.invalidate();
   };
-  const pad = usePanGesture({
-    runOnJS: true,
-    minDistance: 0,
-    onUpdate: (e) => move(e.translationX, e.translationY),
-    onFinalize: () => move(0, 0),
-  });
+  const pad = usePanGesture({ runOnJS: true, minDistance: 0, onUpdate: (e) => move(e.translationX, e.translationY), onFinalize: () => move(0, 0) });
   return (
     <GestureDetector gesture={pad}>
       <View
-        style={{ width: size, height: size, borderRadius: r, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.6)', alignItems: 'center', justifyContent: 'center' }}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: r,
+          backgroundColor: 'rgba(255,255,255,0.22)',
+          borderWidth: 1.5,
+          borderColor: 'rgba(255,255,255,0.6)',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
         accessibilityRole="adjustable"
       >
         <View ref={knob} style={{ width: size * 0.42, height: size * 0.42, borderRadius: size, backgroundColor: 'rgba(255,255,255,0.92)' }} />

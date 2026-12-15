@@ -6,12 +6,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/design/theme';
 import type { MemoryFolder } from '@/lib/types';
 
-export type LoveMapProps = {
-  folders: MemoryFolder[];
-  selectedId?: string | null;
-  onSelect: (id: string) => void;
-  height: number;
-};
+export type LoveMapProps = { folders: MemoryFolder[]; selectedId?: string | null; onSelect: (id: string) => void; height: number };
 
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap();
@@ -35,13 +30,7 @@ export function LoveMap({ folders, selectedId, onSelect, height }: LoveMapProps)
   const { colors, accent, dark } = useTheme();
   const pinned = useMemo(() => folders.filter((f) => f.latitude != null && f.longitude != null), [folders]);
   const points = useMemo(() => pinned.map((f) => [f.latitude!, f.longitude!] as [number, number]), [pinned]);
-  const path = useMemo(
-    () =>
-      [...pinned]
-        .sort((a, b) => a.visited_on.localeCompare(b.visited_on))
-        .map((f) => [f.latitude!, f.longitude!] as [number, number]),
-    [pinned],
-  );
+  const path = useMemo(() => [...pinned].sort((a, b) => a.visited_on.localeCompare(b.visited_on)).map((f) => [f.latitude!, f.longitude!] as [number, number]), [pinned]);
   return (
     <View style={{ height, borderRadius: 28, overflow: 'hidden', backgroundColor: colors.surfaceSunken }}>
       <MapContainer center={points[0] ?? [30, 10]} zoom={points.length ? 5 : 2} style={{ height: '100%', width: '100%' }} attributionControl>

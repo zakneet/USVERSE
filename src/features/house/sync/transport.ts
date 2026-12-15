@@ -8,9 +8,5 @@ export interface HouseTransport {
   /** Batches with rev > afterRev, ascending. Returns null when history was trimmed. */
   fetchSince(projectId: string, afterRev: number): Promise<RemoteBatch[] | null>;
   submit(projectId: string, batch: Batch): Promise<SubmitResult>;
-  subscribe(
-    projectId: string,
-    onBatch: (batch: RemoteBatch) => void,
-    onStatus: (status: TransportStatus) => void,
-  ): () => void;
+  subscribe(projectId: string, onBatch: (batch: RemoteBatch) => void, onStatus: (status: TransportStatus) => void): () => void;
 }

@@ -1,18 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { create } from 'zustand';
 import { Avatar, haptic, Text } from '@/design/components';
@@ -22,15 +11,7 @@ import { usePartner } from '@/features/session/store';
 import { supabase } from '@/lib/supabase';
 import type { NudgeKind } from '@/lib/types';
 
-export const NUDGE_EMOJI: Record<NudgeKind, string> = {
-  hug: '🤗',
-  kiss: '💋',
-  thinking: '💭',
-  proud: '🌟',
-  miss: '🥺',
-  flower: '🌷',
-  laugh: '😂',
-};
+export const NUDGE_EMOJI: Record<NudgeKind, string> = { hug: '🤗', kiss: '💋', thinking: '💭', proud: '🌟', miss: '🥺', flower: '🌷', laugh: '😂' };
 
 type Delivery = { id: string; kind: NudgeKind };
 type DeliveryState = { queue: Delivery[]; push: (d: Delivery) => void; pop: () => void };

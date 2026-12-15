@@ -11,20 +11,7 @@ import { applyOps } from '../model/ops';
 import type { HouseDoc, HouseOp, RoomKind, Vec2 } from '../model/types';
 import type { PlanDraft, PlanHit } from '../plan/PlanView';
 import type { PickHit } from '../scene/CameraRig';
-import {
-  areaOps,
-  defaultWallStyle,
-  dragItemTarget,
-  itemOps,
-  moveNodeOps,
-  moveWallOps,
-  newId,
-  openingOps,
-  roomRectOps,
-  slideOpeningOps,
-  stairOps,
-  wallChainOps,
-} from './actions';
+import { areaOps, defaultWallStyle, dragItemTarget, itemOps, moveNodeOps, moveWallOps, newId, openingOps, roomRectOps, slideOpeningOps, stairOps, wallChainOps } from './actions';
 import { useEditor } from './store';
 
 export const ROOM_FLOOR: Record<RoomKind, string> = {
@@ -87,8 +74,7 @@ export function useEditorController({ doc, apply, roomName, units, onPointer, on
       return { d, info: ls.find((l) => l.id === s().level) ?? ls[0] };
     };
     const g = () => (s().options.snap ? 0.05 : 0);
-    const snap = (inf: LevelInfo, p: Vec2, anchor?: Vec2 | null, walls = inf.walls) =>
-      s().options.snap ? snapPoint(p, walls, { grid: 0.05, radius: 0.22, anchor, angleStepDeg: 45 }).p : p;
+    const snap = (inf: LevelInfo, p: Vec2, anchor?: Vec2 | null, walls = inf.walls) => (s().options.snap ? snapPoint(p, walls, { grid: 0.05, radius: 0.22, anchor, angleStepDeg: 45 }).p : p);
     const setPreview = (ops: HouseOp[]) => s().setPreview(ops);
     const commit = (ops: HouseOp[], label: string, selectId?: string | null) => {
       if (ops.length) deps.current.apply(ops, label);
@@ -309,7 +295,7 @@ export function useEditorController({ doc, apply, roomName, units, onPointer, on
           if (h && hit?.level && hit.level !== s().level && s().tool.k === 'select') {
             s().setLevel(hit.level);
           }
-          const p = s().tool.k === 'opening' && hit ? ([hit.point[0], hit.point[2]] as Vec2) : ground ?? (hit ? ([hit.point[0], hit.point[2]] as Vec2) : null);
+          const p = s().tool.k === 'opening' && hit ? ([hit.point[0], hit.point[2]] as Vec2) : (ground ?? (hit ? ([hit.point[0], hit.point[2]] as Vec2) : null));
           if (p) tap(p, h);
           else if (s().tool.k === 'select') s().select(null);
         },

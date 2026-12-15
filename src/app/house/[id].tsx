@@ -83,7 +83,7 @@ export default function HouseEditor() {
   const partnerProfile = useSession((s) => s.partner);
   const couple = useSession((s) => s.couple);
   const partnerName = partnerProfile?.nickname || partnerProfile?.display_name || t('house.partner');
-  const partnerColor = partnerProfile ? accents[partnerProfile.accent]?.base ?? colors.love : colors.love;
+  const partnerColor = partnerProfile ? (accents[partnerProfile.accent]?.base ?? colors.love) : colors.love;
   const units = useCallback((m: number) => formatLength(m, i18n.language), [i18n.language]);
   const area = useCallback((m2: number) => formatArea(m2, i18n.language), [i18n.language]);
 
@@ -535,7 +535,21 @@ export default function HouseEditor() {
 
           {/* Camera modes (3D) */}
           {ed.view === '3d' && !compare ? (
-            <View style={[{ position: 'absolute', bottom: space[3], left: space[3], flexDirection: 'row', gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: dark ? 'rgba(34,21,42,0.85)' : 'rgba(255,255,255,0.92)' }, elevation.soft]}>
+            <View
+              style={[
+                {
+                  position: 'absolute',
+                  bottom: space[3],
+                  left: space[3],
+                  flexDirection: 'row',
+                  gap: 4,
+                  padding: 4,
+                  borderRadius: radius.pill,
+                  backgroundColor: dark ? 'rgba(34,21,42,0.85)' : 'rgba(255,255,255,0.92)',
+                },
+                elevation.soft,
+              ]}
+            >
               {CAMERAS.map((c) => (
                 <IconButton
                   key={c.mode}
@@ -566,7 +580,23 @@ export default function HouseEditor() {
             </Animated.View>
           ) : null}
           {hint ? (
-            <Animated.View entering={FadeIn} exiting={FadeOut} pointerEvents="none" style={[{ position: 'absolute', top: 60, alignSelf: 'center', paddingHorizontal: space[4], paddingVertical: space[2], borderRadius: radius.pill, backgroundColor: 'rgba(30,22,36,0.86)', maxWidth: '90%' }]}>
+            <Animated.View
+              entering={FadeIn}
+              exiting={FadeOut}
+              pointerEvents="none"
+              style={[
+                {
+                  position: 'absolute',
+                  top: 60,
+                  alignSelf: 'center',
+                  paddingHorizontal: space[4],
+                  paddingVertical: space[2],
+                  borderRadius: radius.pill,
+                  backgroundColor: 'rgba(30,22,36,0.86)',
+                  maxWidth: '90%',
+                },
+              ]}
+            >
               <Text variant="caption" color="#FFFFFF" align="center">
                 {hint}
               </Text>
@@ -575,7 +605,24 @@ export default function HouseEditor() {
 
           {/* Before / after */}
           {compare ? (
-            <Animated.View entering={FadeInDown} style={[{ position: 'absolute', top: 60, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[2], paddingLeft: space[4], borderRadius: radius.pill, backgroundColor: colors.studioPanel }, elevation.lifted]}>
+            <Animated.View
+              entering={FadeInDown}
+              style={[
+                {
+                  position: 'absolute',
+                  top: 60,
+                  alignSelf: 'center',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: space[2],
+                  padding: space[2],
+                  paddingLeft: space[4],
+                  borderRadius: radius.pill,
+                  backgroundColor: colors.studioPanel,
+                },
+                elevation.lifted,
+              ]}
+            >
               <Eye size={16} color={colors.textMuted} />
               <Text variant="label" numberOfLines={1} style={{ maxWidth: 220 }}>
                 {t('house.versions.viewing', { name: compare.name })}
@@ -586,7 +633,15 @@ export default function HouseEditor() {
 
           {/* Dream helper: my draft and pending proposals */}
           <View style={{ position: 'absolute', top: 56, right: space[3], width: Math.min(320, width - space[6]), gap: space[2] }} pointerEvents="box-none">
-            {draft ? <DraftCard title={draft.title} count={draft.ops.filter((o) => o.k === 'create').length} sending={sendDraft.isPending} onSend={() => sendDraft.mutate(draft)} onDiscard={() => setDraft(null)} /> : null}
+            {draft ? (
+              <DraftCard
+                title={draft.title}
+                count={draft.ops.filter((o) => o.k === 'create').length}
+                sending={sendDraft.isPending}
+                onSend={() => sendDraft.mutate(draft)}
+                onDiscard={() => setDraft(null)}
+              />
+            ) : null}
             {pendingProposals.slice(0, 2).map((p) => (
               <ProposalCard
                 key={p.id}
@@ -605,7 +660,13 @@ export default function HouseEditor() {
 
           {/* Phone: inspector docked above the tool rail */}
           {!wide && showPanel && panel ? (
-            <Animated.View entering={FadeInDown} style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '48%', backgroundColor: colors.studioPanel, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg }, elevation.floating]}>
+            <Animated.View
+              entering={FadeInDown}
+              style={[
+                { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '48%', backgroundColor: colors.studioPanel, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+                elevation.floating,
+              ]}
+            >
               {panel}
             </Animated.View>
           ) : null}
@@ -624,7 +685,14 @@ export default function HouseEditor() {
       ) : null}
       {!wide ? railView : <View style={{ height: insets.bottom }} />}
 
-      <CatalogSheet open={sheet === 'library'} onClose={() => { setSheet(null); setRail('select'); }} onPick={placeItem} />
+      <CatalogSheet
+        open={sheet === 'library'}
+        onClose={() => {
+          setSheet(null);
+          setRail('select');
+        }}
+        onPick={placeItem}
+      />
       <ViewSheet open={sheet === 'view'} onClose={() => setSheet(null)} doc={house.doc} rig={rig} apply={house.apply} />
       <VersionsSheet
         open={sheet === 'versions'}

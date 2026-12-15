@@ -37,8 +37,14 @@ describe('translations', () => {
     const ref = base(L.en.keys());
     for (const lang of ['fr', 'ar'] as const) {
       const keys = base(L[lang].keys());
-      expect([...ref].filter((k) => !keys.has(k)), `${lang} missing`).toEqual([]);
-      expect([...keys].filter((k) => !ref.has(k)), `${lang} extra`).toEqual([]);
+      expect(
+        [...ref].filter((k) => !keys.has(k)),
+        `${lang} missing`,
+      ).toEqual([]);
+      expect(
+        [...keys].filter((k) => !ref.has(k)),
+        `${lang} extra`,
+      ).toEqual([]);
     }
   });
 

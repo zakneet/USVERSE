@@ -186,12 +186,19 @@ class Builder {
       // Outward normal of edge a→b in plan space.
       const nrm = norm(ccw ? [d[1], -d[0]] : [-d[1], d[0]]);
       const o = outward ? nrm : scale(nrm, -1);
-      this.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [o[0], 0, o[1]], [
-        [run, y0],
-        [run + l, y0],
-        [run + l, y1],
-        [run, y1],
-      ]);
+      this.quad(
+        [a[0], y0, a[1]],
+        [b[0], y0, b[1]],
+        [b[0], y1, b[1]],
+        [a[0], y1, a[1]],
+        [o[0], 0, o[1]],
+        [
+          [run, y0],
+          [run + l, y0],
+          [run + l, y1],
+          [run, y1],
+        ],
+      );
       run += l;
     }
   }
@@ -309,34 +316,62 @@ export function wallGeometry(wall: Wall, pieces: readonly WallPiece[], maxY = In
     if (y1 - y0 < 1e-4) continue;
     const [L0, R0, R1, L1] = pc.quad;
     const P = (p: Vec2, y: number): Vec3 => [p[0], y, p[1]];
-    left.quad(P(L0, y0), P(L1, y0), P(L1, y1), P(L0, y1), [l[0], 0, l[1]], [
-      [pc.t0, y0],
-      [pc.t1, y0],
-      [pc.t1, y1],
-      [pc.t0, y1],
-    ]);
-    right.quad(P(R0, y0), P(R1, y0), P(R1, y1), P(R0, y1), [-l[0], 0, -l[1]], [
-      [-pc.t0, y0],
-      [-pc.t1, y0],
-      [-pc.t1, y1],
-      [-pc.t0, y1],
-    ]);
+    left.quad(
+      P(L0, y0),
+      P(L1, y0),
+      P(L1, y1),
+      P(L0, y1),
+      [l[0], 0, l[1]],
+      [
+        [pc.t0, y0],
+        [pc.t1, y0],
+        [pc.t1, y1],
+        [pc.t0, y1],
+      ],
+    );
+    right.quad(
+      P(R0, y0),
+      P(R1, y0),
+      P(R1, y1),
+      P(R0, y1),
+      [-l[0], 0, -l[1]],
+      [
+        [-pc.t0, y0],
+        [-pc.t1, y0],
+        [-pc.t1, y1],
+        [-pc.t0, y1],
+      ],
+    );
     const quad = [L0, R0, R1, L1];
     other.polygon(quad, y1, true);
     if (y0 > 1e-3) other.polygon(quad, y0, false);
     const t = wall.thickness;
-    other.quad(P(L0, y0), P(R0, y0), P(R0, y1), P(L0, y1), [-d[0], 0, -d[1]], [
-      [0, y0],
-      [t, y0],
-      [t, y1],
-      [0, y1],
-    ]);
-    other.quad(P(R1, y0), P(L1, y0), P(L1, y1), P(R1, y1), [d[0], 0, d[1]], [
-      [0, y0],
-      [t, y0],
-      [t, y1],
-      [0, y1],
-    ]);
+    other.quad(
+      P(L0, y0),
+      P(R0, y0),
+      P(R0, y1),
+      P(L0, y1),
+      [-d[0], 0, -d[1]],
+      [
+        [0, y0],
+        [t, y0],
+        [t, y1],
+        [0, y1],
+      ],
+    );
+    other.quad(
+      P(R1, y0),
+      P(L1, y0),
+      P(L1, y1),
+      P(R1, y1),
+      [d[0], 0, d[1]],
+      [
+        [0, y0],
+        [t, y0],
+        [t, y1],
+        [0, y1],
+      ],
+    );
   }
   const b = new Builder();
   for (const [src, mat] of [
@@ -413,12 +448,19 @@ export function poolGeometry(poly: readonly Vec2[], depth: number) {
     const b = poly[(i + 1) % poly.length];
     const A = outer[i];
     const B = outer[(i + 1) % poly.length];
-    coping.quad([a[0], 0.04, a[1]], [b[0], 0.04, b[1]], [B[0], 0.04, B[1]], [A[0], 0.04, A[1]], [0, 1, 0], [
-      [a[0], -a[1]],
-      [b[0], -b[1]],
-      [B[0], -B[1]],
-      [A[0], -A[1]],
-    ]);
+    coping.quad(
+      [a[0], 0.04, a[1]],
+      [b[0], 0.04, b[1]],
+      [B[0], 0.04, B[1]],
+      [A[0], 0.04, A[1]],
+      [0, 1, 0],
+      [
+        [a[0], -a[1]],
+        [b[0], -b[1]],
+        [B[0], -B[1]],
+        [A[0], -A[1]],
+      ],
+    );
   }
   coping.sides(outer, -0.02, 0.04);
   const b = new Builder();
@@ -460,12 +502,19 @@ export function roofGeometry(roof: Roof, footprint: readonly Vec2[], baseY: numb
       const b = p[(i + 1) % p.length];
       const A = inner[i];
       const B = inner[(i + 1) % p.length];
-      ends.quad([a[0], baseY + 0.55, a[1]], [b[0], baseY + 0.55, b[1]], [B[0], baseY + 0.55, B[1]], [A[0], baseY + 0.55, A[1]], [0, 1, 0], [
-        [0, 0],
-        [1, 0],
-        [1, 0.1],
-        [0, 0.1],
-      ]);
+      ends.quad(
+        [a[0], baseY + 0.55, a[1]],
+        [b[0], baseY + 0.55, b[1]],
+        [B[0], baseY + 0.55, B[1]],
+        [A[0], baseY + 0.55, A[1]],
+        [0, 1, 0],
+        [
+          [0, 0],
+          [1, 0],
+          [1, 0.1],
+          [0, 0.1],
+        ],
+      );
     }
   } else {
     const bb = bounds(poly);
@@ -508,7 +557,7 @@ export function roofGeometry(roof: Roof, footprint: readonly Vec2[], baseY: numb
       const c10 = P(U, baseY, 0);
       const c11 = P(U, baseY, V);
       const c01 = P(0, baseY, V);
-      const sl = (V / 2) / Math.cos(pitch);
+      const sl = V / 2 / Math.cos(pitch);
       for (const up of [true, false]) {
         const e: Vec3 = up ? [0, 1, 0] : [0, -1, 0];
         shell.quad(c00, c10, r1, r0, e, [
@@ -699,7 +748,9 @@ export function stairParts(st: Stair, rise: number): Part[] {
         ? bx('rail', mx, f.y0 + (sh * f.steps) / 2 + 0.88, mz, 0.04, 0.04, hyp, [ang * Math.sign(-f.dirZ) * -1, 0, 0])
         : bx('rail', mx, f.y0 + (sh * f.steps) / 2 + 0.88, mz, hyp, 0.04, 0.04, [0, 0, ang]),
     );
-    parts.push(f.dirZ ? bx('glass', mx, f.y0 + (sh * f.steps) / 2, mz, 0.012, 0.85, hyp, [ang * Math.sign(-f.dirZ) * -1, 0, 0]) : bx('glass', mx, f.y0 + (sh * f.steps) / 2, mz, hyp, 0.85, 0.012, [0, 0, ang]));
+    parts.push(
+      f.dirZ ? bx('glass', mx, f.y0 + (sh * f.steps) / 2, mz, 0.012, 0.85, hyp, [ang * Math.sign(-f.dirZ) * -1, 0, 0]) : bx('glass', mx, f.y0 + (sh * f.steps) / 2, mz, hyp, 0.85, 0.012, [0, 0, ang]),
+    );
   }
   return parts;
 }

@@ -92,7 +92,10 @@ const itemArea = (it: Item) => {
 export function PlanView({ doc, levelId, selection, partner, showDims, draft, chain, snapMark, handlers, units, area }: Props) {
   const { colors, accent, dark } = useTheme();
   const levels = useMemo(() => deriveLevels(doc), [doc]);
-  const idx = Math.max(0, levels.findIndex((l) => l.id === levelId));
+  const idx = Math.max(
+    0,
+    levels.findIndex((l) => l.id === levelId),
+  );
   const info = levels[idx];
   const below = idx > 0 ? levels[idx - 1] : null;
   const [, meta] = metaOf(doc);
@@ -328,7 +331,7 @@ function OpeningSymbol({ wall, o, ink, paper, px }: { wall: Wall; o: Opening; in
     const n = scale(l, side);
     const tip = add(hinge, scale(n, leaf));
     const end = add(hinge, scale(d, dirSign * leaf));
-    const sweep = (dirSign > 0) === side > 0 ? 1 : 0;
+    const sweep = dirSign > 0 === side > 0 ? 1 : 0;
     return (
       <G>
         <Line x1={hinge[0]} y1={hinge[1]} x2={tip[0]} y2={tip[1]} stroke={ink} strokeWidth={sw * 1.4} />
@@ -434,7 +437,17 @@ const ItemSymbol = memo(function ItemSymbol({ item, px, ink }: { item: Item; px:
             transform={`translate(${s.x} ${s.z}) rotate(${(-s.rot * 180) / Math.PI})`}
           />
         ) : (
-          <Ellipse key={i} cx={s.x} cy={s.z} rx={s.w / 2} ry={s.d / 2} fill={s.ring ? 'none' : color(s.slot)} stroke={s.ring ? color(s.slot) : ink} strokeOpacity={s.ring ? 1 : 0.35} strokeWidth={(s.ring ? 3 : 0.8) * px} />
+          <Ellipse
+            key={i}
+            cx={s.x}
+            cy={s.z}
+            rx={s.w / 2}
+            ry={s.d / 2}
+            fill={s.ring ? 'none' : color(s.slot)}
+            stroke={s.ring ? color(s.slot) : ink}
+            strokeOpacity={s.ring ? 1 : 0.35}
+            strokeWidth={(s.ring ? 3 : 0.8) * px}
+          />
         ),
       )}
     </G>
@@ -466,7 +479,12 @@ const StairSymbol = memo(function StairSymbol({ stair, px, ink }: { stair: Stair
     <G transform={`translate(${stair.pos[0]} ${stair.pos[1]}) rotate(${deg})`}>
       <Rect x={-stair.width / 2} y={-stair.length / 2} width={stair.width} height={stair.length} fill="#E9DCC8" stroke={ink} strokeWidth={1.4 * px} />
       {lines}
-      <Path d={`M 0 ${stair.length / 2 - 0.2} L 0 ${-stair.length / 2 + 0.3} M -0.15 ${-stair.length / 2 + 0.5} L 0 ${-stair.length / 2 + 0.3} L 0.15 ${-stair.length / 2 + 0.5}`} stroke={ink} strokeWidth={1.6 * px} fill="none" />
+      <Path
+        d={`M 0 ${stair.length / 2 - 0.2} L 0 ${-stair.length / 2 + 0.3} M -0.15 ${-stair.length / 2 + 0.5} L 0 ${-stair.length / 2 + 0.3} L 0.15 ${-stair.length / 2 + 0.5}`}
+        stroke={ink}
+        strokeWidth={1.6 * px}
+        fill="none"
+      />
     </G>
   );
 });
@@ -509,16 +527,22 @@ function Highlight({ doc, info, id, color, px, handles }: { doc: HouseDoc; info:
   if (!e) return null;
   if (e.type === 'item') {
     const [w, , d] = itemSize(e);
-    return <Polygon points={pts(boxCorners(e.pos[0], e.pos[2], w + 0.06, d + 0.06, e.rot))} fill="none" stroke={color} strokeWidth={2.5 * px} strokeDasharray={handles ? undefined : `${6 * px} ${4 * px}`} />;
+    return (
+      <Polygon
+        points={pts(boxCorners(e.pos[0], e.pos[2], w + 0.06, d + 0.06, e.rot))}
+        fill="none"
+        stroke={color}
+        strokeWidth={2.5 * px}
+        strokeDasharray={handles ? undefined : `${6 * px} ${4 * px}`}
+      />
+    );
   }
   if (e.type === 'wall') {
     const fp = info.footprints.get(id);
     return (
       <G>
         {fp ? <Polygon points={pts([fp.La, fp.Lb, fp.Rb, fp.Ra])} fill={color} fillOpacity={0.55} stroke={color} strokeWidth={2 * px} /> : null}
-        {handles
-          ? [e.a, e.b].map((p, i) => <Circle key={i} cx={p[0]} cy={p[1]} r={9 * px} fill="#fff" stroke={color} strokeWidth={3 * px} />)
-          : null}
+        {handles ? [e.a, e.b].map((p, i) => <Circle key={i} cx={p[0]} cy={p[1]} r={9 * px} fill="#fff" stroke={color} strokeWidth={3 * px} />) : null}
       </G>
     );
   }

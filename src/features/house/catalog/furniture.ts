@@ -26,18 +26,7 @@ export type Part = {
   top?: number;
 };
 
-export type Category =
-  | 'living'
-  | 'dining'
-  | 'bedroom'
-  | 'kitchen'
-  | 'bathroom'
-  | 'office'
-  | 'kids'
-  | 'decor'
-  | 'lighting'
-  | 'plants'
-  | 'outdoor';
+export type Category = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'bathroom' | 'office' | 'kids' | 'decor' | 'lighting' | 'plants' | 'outdoor';
 
 export const CATEGORIES: Category[] = ['living', 'dining', 'bedroom', 'kitchen', 'bathroom', 'office', 'kids', 'decor', 'lighting', 'plants', 'outdoor'];
 
@@ -62,13 +51,7 @@ export type CatalogItem = {
 };
 
 // ───────────────────────────────── part helpers (y = bottom of the part)
-const box = (slot: string, x: number, y: number, z: number, w: number, h: number, d: number, r?: Vec3): Part => ({
-  s: 'box',
-  slot,
-  p: [x, y + h / 2, z],
-  d: [w, h, d],
-  r,
-});
+const box = (slot: string, x: number, y: number, z: number, w: number, h: number, d: number, r?: Vec3): Part => ({ s: 'box', slot, p: [x, y + h / 2, z], d: [w, h, d], r });
 const rbox = (slot: string, x: number, y: number, z: number, w: number, h: number, d: number, rad = 0.04, r?: Vec3): Part => ({
   s: 'rbox',
   slot,
@@ -77,14 +60,7 @@ const rbox = (slot: string, x: number, y: number, z: number, w: number, h: numbe
   rad: Math.min(rad, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001),
   r,
 });
-const cyl = (slot: string, x: number, y: number, z: number, dia: number, h: number, top = 1, r?: Vec3, diaZ = dia): Part => ({
-  s: 'cyl',
-  slot,
-  p: [x, y + h / 2, z],
-  d: [dia, h, diaZ],
-  top,
-  r,
-});
+const cyl = (slot: string, x: number, y: number, z: number, dia: number, h: number, top = 1, r?: Vec3, diaZ = dia): Part => ({ s: 'cyl', slot, p: [x, y + h / 2, z], d: [dia, h, diaZ], top, r });
 const ball = (slot: string, x: number, y: number, z: number, dx: number, dy = dx, dz = dx): Part => ({ s: 'sphere', slot, p: [x, y, z], d: [dx, dy, dz] });
 const ring = (slot: string, x: number, y: number, z: number, dia: number, tube: number, r?: Vec3): Part => ({ s: 'torus', slot, p: [x, y, z], d: [dia, tube, dia], r });
 
@@ -136,11 +112,7 @@ function armchair(w: number, h: number, d: number): Part[] {
 }
 
 function lounge(w: number, h: number, d: number): Part[] {
-  return [
-    ...legs('legs', w - 0.1, d - 0.1, 0.22, 0.05, 0.035, true),
-    rbox('fabric', 0, 0.2, 0.04, w, 0.16, d - 0.08, 0.07),
-    rbox('fabric', 0, 0.3, -d / 2 + 0.2, w, h - 0.3, 0.2, 0.09, [-0.3, 0, 0]),
-  ];
+  return [...legs('legs', w - 0.1, d - 0.1, 0.22, 0.05, 0.035, true), rbox('fabric', 0, 0.2, 0.04, w, 0.16, d - 0.08, 0.07), rbox('fabric', 0, 0.3, -d / 2 + 0.2, w, h - 0.3, 0.2, 0.09, [-0.3, 0, 0])];
 }
 
 function bed(w: number, h: number, d: number): Part[] {
@@ -163,11 +135,7 @@ function bed(w: number, h: number, d: number): Part[] {
 
 function table(w: number, h: number, d: number, round = false): Part[] {
   if (round) {
-    return [
-      cyl('top', 0, h - 0.035, 0, w, 0.035, 1, undefined, d),
-      cyl('base', 0, 0.02, 0, 0.12, h - 0.055, 0.8),
-      cyl('base', 0, 0, 0, Math.min(w, d) * 0.55, 0.03, 0.9),
-    ];
+    return [cyl('top', 0, h - 0.035, 0, w, 0.035, 1, undefined, d), cyl('base', 0, 0.02, 0, 0.12, h - 0.055, 0.8), cyl('base', 0, 0, 0, Math.min(w, d) * 0.55, 0.03, 0.9)];
   }
   return [rbox('top', 0, h - 0.04, 0, w, 0.04, d, 0.008), ...legs('base', w, d, h - 0.04, 0.07, 0.05)];
 }
@@ -281,7 +249,13 @@ export const CATALOG: CatalogItem[] = [
   { id: 'sectional', cat: 'living', size: [2.8, 0.82, 1.7], slots: { fabric: 'linen-oat', legs: 'walnut' }, build: sectional },
   { id: 'armchair', cat: 'living', size: [0.85, 0.85, 0.85], slots: { fabric: 'velvet-emerald', legs: 'walnut' }, build: armchair },
   { id: 'lounge-chair', cat: 'living', size: [0.75, 0.8, 0.85], slots: { fabric: 'leather-cognac', legs: 'walnut' }, build: lounge },
-  { id: 'bean-bag', cat: 'living', size: [0.9, 0.7, 0.9], slots: { fabric: 'velvet-lavender' }, build: (w, h, d) => [ball('fabric', 0, h * 0.45, 0, w, h * 0.9, d), ball('fabric', 0, h * 0.7, -d * 0.2, w * 0.7, h * 0.6, d * 0.4)] },
+  {
+    id: 'bean-bag',
+    cat: 'living',
+    size: [0.9, 0.7, 0.9],
+    slots: { fabric: 'velvet-lavender' },
+    build: (w, h, d) => [ball('fabric', 0, h * 0.45, 0, w, h * 0.9, d), ball('fabric', 0, h * 0.7, -d * 0.2, w * 0.7, h * 0.6, d * 0.4)],
+  },
   { id: 'pouf', cat: 'living', size: [0.5, 0.42, 0.5], slots: { fabric: 'boucle-cream' }, build: (w, h, d) => [cyl('fabric', 0, 0, 0, w, h, 0.95, undefined, d)] },
   {
     id: 'coffee-table',
@@ -291,7 +265,13 @@ export const CATALOG: CatalogItem[] = [
     build: (w, h, d) => [...table(w, h, d), box('top', 0, 0.12, 0, w - 0.14, 0.025, d - 0.14)],
   },
   { id: 'coffee-table-round', cat: 'living', size: [0.9, 0.38, 0.9], slots: { top: 'marble-carrara', base: 'brass' }, build: (w, h, d) => table(w, h, d, true) },
-  { id: 'side-table', cat: 'living', size: [0.45, 0.55, 0.45], slots: { top: 'travertine', base: 'travertine' }, build: (w, h, d) => [cyl('top', 0, h - 0.04, 0, w, 0.04, 1, undefined, d), cyl('base', 0, 0, 0, w * 0.45, h - 0.04, 0.8)] },
+  {
+    id: 'side-table',
+    cat: 'living',
+    size: [0.45, 0.55, 0.45],
+    slots: { top: 'travertine', base: 'travertine' },
+    build: (w, h, d) => [cyl('top', 0, h - 0.04, 0, w, 0.04, 1, undefined, d), cyl('base', 0, 0, 0, w * 0.45, h - 0.04, 0.8)],
+  },
   { id: 'tv-unit', cat: 'living', size: [1.8, 0.5, 0.42], slots: { body: 'walnut', legs: 'metal-black', gap: 'wood-black', handle: 'brass' }, build: (w, h, d) => cabinet(w, h, d, 3, 0, 0.1, false) },
   {
     id: 'tv',
@@ -337,17 +317,30 @@ export const CATALOG: CatalogItem[] = [
   { id: 'dining-chair', cat: 'dining', size: [0.46, 0.82, 0.5], slots: { seat: 'linen-oat', frame: 'oak-natural' }, build: (w, h, d) => chair(w, h, d) },
   { id: 'bench', cat: 'dining', size: [1.4, 0.45, 0.38], slots: { top: 'oak-natural', base: 'oak-natural' }, build: (w, h, d) => table(w, h, d) },
   { id: 'bar-stool', cat: 'dining', size: [0.4, 0.75, 0.4], slots: { seat: 'leather-cognac', frame: 'brass' }, build: (w, h) => stool(w, h) },
-  {
-    id: 'sideboard',
-    cat: 'dining',
-    size: [1.6, 0.8, 0.45],
-    slots: { body: 'lacquer-sage', legs: 'brass', gap: 'wood-black', handle: 'brass' },
-    build: (w, h, d) => cabinet(w, h, d, 4, 0, 0.14),
-  },
+  { id: 'sideboard', cat: 'dining', size: [1.6, 0.8, 0.45], slots: { body: 'lacquer-sage', legs: 'brass', gap: 'wood-black', handle: 'brass' }, build: (w, h, d) => cabinet(w, h, d, 4, 0, 0.14) },
   // bedroom
-  { id: 'bed-double', cat: 'bedroom', size: [1.6, 1.05, 2.1], slots: { frame: 'oak-natural', mattress: 'mattress', headboard: 'linen-oat', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'velvet-blush' }, build: bed, keywords: ['bed', 'lit', 'سرير'] },
-  { id: 'bed-king', cat: 'bedroom', size: [1.9, 1.15, 2.15], slots: { frame: 'walnut', mattress: 'mattress', headboard: 'velvet-lavender', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'linen-sage' }, build: bed },
-  { id: 'bed-single', cat: 'bedroom', size: [0.95, 0.95, 2.0], slots: { frame: 'ash-white', mattress: 'mattress', headboard: 'linen-oat', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'paint-peach' }, build: bed },
+  {
+    id: 'bed-double',
+    cat: 'bedroom',
+    size: [1.6, 1.05, 2.1],
+    slots: { frame: 'oak-natural', mattress: 'mattress', headboard: 'linen-oat', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'velvet-blush' },
+    build: bed,
+    keywords: ['bed', 'lit', 'سرير'],
+  },
+  {
+    id: 'bed-king',
+    cat: 'bedroom',
+    size: [1.9, 1.15, 2.15],
+    slots: { frame: 'walnut', mattress: 'mattress', headboard: 'velvet-lavender', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'linen-sage' },
+    build: bed,
+  },
+  {
+    id: 'bed-single',
+    cat: 'bedroom',
+    size: [0.95, 0.95, 2.0],
+    slots: { frame: 'ash-white', mattress: 'mattress', headboard: 'linen-oat', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'paint-peach' },
+    build: bed,
+  },
   {
     id: 'nightstand',
     cat: 'bedroom',
@@ -519,7 +512,15 @@ export const CATALOG: CatalogItem[] = [
       cyl('tap', 0, h - 0.15, -d / 2 + 0.06, 0.025, 0.26, 1),
     ],
   },
-  { id: 'bath-mirror', cat: 'bathroom', size: [0.7, 0.9, 0.03], slots: { frame: 'brass', mirror: 'chrome' }, mount: 'wall', elevation: 1.15, build: (w, h, d) => [rbox('frame', 0, 0, 0, w, h, d, 0.3), box('mirror', 0, 0.02, d / 2, w - 0.04, h - 0.04, 0.003)] },
+  {
+    id: 'bath-mirror',
+    cat: 'bathroom',
+    size: [0.7, 0.9, 0.03],
+    slots: { frame: 'brass', mirror: 'chrome' },
+    mount: 'wall',
+    elevation: 1.15,
+    build: (w, h, d) => [rbox('frame', 0, 0, 0, w, h, d, 0.3), box('mirror', 0, 0.02, d / 2, w - 0.04, h - 0.04, 0.003)],
+  },
   {
     id: 'towel-rail',
     cat: 'bathroom',
@@ -539,11 +540,7 @@ export const CATALOG: CatalogItem[] = [
     cat: 'bathroom',
     size: [0.6, 0.85, 0.6],
     slots: { body: 'plastic-white', door: 'glass-tinted', ring: 'chrome' },
-    build: (w, h, d) => [
-      rbox('body', 0, 0, 0, w, h, d, 0.02),
-      cyl('door', 0, h * 0.42 - 0.18, d / 2, 0.34, 0.02, 1, [Math.PI / 2, 0, 0]),
-      ring('ring', 0, h * 0.42, d / 2 + 0.01, 0.38, 0.02),
-    ],
+    build: (w, h, d) => [rbox('body', 0, 0, 0, w, h, d, 0.02), cyl('door', 0, h * 0.42 - 0.18, d / 2, 0.34, 0.02, 1, [Math.PI / 2, 0, 0]), ring('ring', 0, h * 0.42, d / 2 + 0.01, 0.38, 0.02)],
   },
   // office
   {
@@ -559,7 +556,9 @@ export const CATALOG: CatalogItem[] = [
     size: [0.62, 1.1, 0.62],
     slots: { seat: 'wool-grey', frame: 'metal-black' },
     build: (w, h) => [
-      ...Array.from({ length: 5 }, (_, i) => box('frame', Math.cos((i * 2 * Math.PI) / 5) * w * 0.22, 0.05, Math.sin((i * 2 * Math.PI) / 5) * w * 0.22, w * 0.45, 0.03, 0.04, [0, -(i * 2 * Math.PI) / 5, 0])),
+      ...Array.from({ length: 5 }, (_, i) =>
+        box('frame', Math.cos((i * 2 * Math.PI) / 5) * w * 0.22, 0.05, Math.sin((i * 2 * Math.PI) / 5) * w * 0.22, w * 0.45, 0.03, 0.04, [0, -(i * 2 * Math.PI) / 5, 0]),
+      ),
       ...Array.from({ length: 5 }, (_, i) => ball('frame', Math.cos((i * 2 * Math.PI) / 5) * w * 0.44, 0.03, Math.sin((i * 2 * Math.PI) / 5) * w * 0.44, 0.06)),
       cyl('frame', 0, 0.06, 0, 0.05, 0.38, 1),
       rbox('seat', 0, 0.44, 0.02, w * 0.8, 0.08, w * 0.78, 0.04),
@@ -572,9 +571,20 @@ export const CATALOG: CatalogItem[] = [
     size: [0.62, 0.45, 0.2],
     slots: { screen: 'screen', frame: 'metal-black' },
     elevation: 0.75,
-    build: (w, h, d) => [box('frame', 0, 0, 0, 0.22, 0.015, d), box('frame', 0, 0, -d / 4, 0.04, h * 0.5, 0.02), box('frame', 0, h * 0.3, -d / 4 + 0.02, w, h * 0.7, 0.025), box('screen', 0, h * 0.3 + 0.01, -d / 4 + 0.033, w - 0.02, h * 0.7 - 0.02, 0.003)],
+    build: (w, h, d) => [
+      box('frame', 0, 0, 0, 0.22, 0.015, d),
+      box('frame', 0, 0, -d / 4, 0.04, h * 0.5, 0.02),
+      box('frame', 0, h * 0.3, -d / 4 + 0.02, w, h * 0.7, 0.025),
+      box('screen', 0, h * 0.3 + 0.01, -d / 4 + 0.033, w - 0.02, h * 0.7 - 0.02, 0.003),
+    ],
   },
-  { id: 'filing-cabinet', cat: 'office', size: [0.42, 0.65, 0.5], slots: { body: 'lacquer-navy', legs: 'metal-black', gap: 'wood-black', handle: 'brass' }, build: (w, h, d) => cabinet(w, h, d, 0, 3, 0.05) },
+  {
+    id: 'filing-cabinet',
+    cat: 'office',
+    size: [0.42, 0.65, 0.5],
+    slots: { body: 'lacquer-navy', legs: 'metal-black', gap: 'wood-black', handle: 'brass' },
+    build: (w, h, d) => cabinet(w, h, d, 0, 3, 0.05),
+  },
   { id: 'bookcase', cat: 'office', size: [0.8, 2.0, 0.32], slots: { body: 'walnut', books: 'paint-plum', books2: 'paint-peach', books3: 'paint-sage' }, build: (w, h, d) => shelf(w, h, d) },
   // kids
   {
@@ -606,7 +616,13 @@ export const CATALOG: CatalogItem[] = [
       ...[0.25, 0.45, 0.65, 0.85].map((t) => box('frame', w / 2 + 0.03, h * 0.6 * t, d / 2 - 0.3, 0.03, 0.03, 0.4)),
     ],
   },
-  { id: 'toy-chest', cat: 'kids', size: [0.8, 0.5, 0.45], slots: { body: 'paint-peach', lid: 'paint-sky' }, build: (w, h, d) => [rbox('body', 0, 0, 0, w, h - 0.06, d, 0.03), rbox('lid', 0, h - 0.07, 0, w + 0.02, 0.07, d + 0.02, 0.03)] },
+  {
+    id: 'toy-chest',
+    cat: 'kids',
+    size: [0.8, 0.5, 0.45],
+    slots: { body: 'paint-peach', lid: 'paint-sky' },
+    build: (w, h, d) => [rbox('body', 0, 0, 0, w, h - 0.06, d, 0.03), rbox('lid', 0, h - 0.07, 0, w + 0.02, 0.07, d + 0.02, 0.03)],
+  },
   {
     id: 'teepee',
     cat: 'kids',
@@ -642,7 +658,11 @@ export const CATALOG: CatalogItem[] = [
     size: [0.22, 0.28, 0.08],
     slots: { frame: 'brass', photo: 'paint-blush' },
     elevation: 0.75,
-    build: (w, h, d) => [box('frame', 0, 0, 0, w, h, 0.02, [-0.15, 0, 0]), box('photo', 0, 0.02, 0.012, w - 0.04, h - 0.04, 0.003, [-0.15, 0, 0]), box('frame', 0, 0, -d / 2 + 0.01, 0.02, h * 0.7, 0.02, [0.4, 0, 0])],
+    build: (w, h, d) => [
+      box('frame', 0, 0, 0, w, h, 0.02, [-0.15, 0, 0]),
+      box('photo', 0, 0.02, 0.012, w - 0.04, h - 0.04, 0.003, [-0.15, 0, 0]),
+      box('frame', 0, 0, -d / 2 + 0.01, 0.02, h * 0.7, 0.02, [0.4, 0, 0]),
+    ],
   },
   {
     id: 'wall-art',
@@ -651,9 +671,21 @@ export const CATALOG: CatalogItem[] = [
     slots: { frame: 'oak-natural', art: 'paint-peach', art2: 'paint-lavender' },
     mount: 'wall',
     elevation: 1.3,
-    build: (w, h, d) => [box('frame', 0, 0, 0, w, h, d), box('art', 0, 0.04, d / 2, w - 0.08, h - 0.08, 0.003), cyl('art2', w * 0.12, h * 0.45, d / 2 + 0.002, h * 0.42, 0.002, 1, [Math.PI / 2, 0, 0])],
+    build: (w, h, d) => [
+      box('frame', 0, 0, 0, w, h, d),
+      box('art', 0, 0.04, d / 2, w - 0.08, h - 0.08, 0.003),
+      cyl('art2', w * 0.12, h * 0.45, d / 2 + 0.002, h * 0.42, 0.002, 1, [Math.PI / 2, 0, 0]),
+    ],
   },
-  { id: 'mirror-round', cat: 'decor', size: [0.8, 0.8, 0.03], slots: { frame: 'brass', mirror: 'chrome' }, mount: 'wall', elevation: 1.2, build: (w, h, d) => [cyl('frame', 0, h / 2 - d / 2, 0, w, d, 1, [Math.PI / 2, 0, 0], h), cyl('mirror', 0, h / 2 - d / 2, 0.005, w - 0.05, d, 1, [Math.PI / 2, 0, 0], h - 0.05)] },
+  {
+    id: 'mirror-round',
+    cat: 'decor',
+    size: [0.8, 0.8, 0.03],
+    slots: { frame: 'brass', mirror: 'chrome' },
+    mount: 'wall',
+    elevation: 1.2,
+    build: (w, h, d) => [cyl('frame', 0, h / 2 - d / 2, 0, w, d, 1, [Math.PI / 2, 0, 0], h), cyl('mirror', 0, h / 2 - d / 2, 0.005, w - 0.05, d, 1, [Math.PI / 2, 0, 0], h - 0.05)],
+  },
   {
     id: 'vase-flowers',
     cat: 'decor',
@@ -678,7 +710,10 @@ export const CATALOG: CatalogItem[] = [
     elevation: 0.75,
     build: (w, h, d) => [
       box('tray', 0, 0, 0, w, 0.01, d),
-      ...[-1, 0, 1].flatMap((i) => [cyl('wax', i * w * 0.3, 0.01, 0, 0.06, h * (0.55 + (i + 1) * 0.15), 1), ball('flame', i * w * 0.3, 0.01 + h * (0.55 + (i + 1) * 0.15) + 0.02, 0, 0.018, 0.035, 0.018)]),
+      ...[-1, 0, 1].flatMap((i) => [
+        cyl('wax', i * w * 0.3, 0.01, 0, 0.06, h * (0.55 + (i + 1) * 0.15), 1),
+        ball('flame', i * w * 0.3, 0.01 + h * (0.55 + (i + 1) * 0.15) + 0.02, 0, 0.018, 0.035, 0.018),
+      ]),
     ],
   },
   {
@@ -693,7 +728,7 @@ export const CATALOG: CatalogItem[] = [
       ...Array.from({ length: 12 }, (_, i) => {
         const side = i < 6 ? -1 : 1;
         const k = i % 6;
-        return box('fabric', side * (w / 2 - 0.05 - k * 0.07), 0.01, (k % 2 ? 0.02 : -0.02), 0.08, h - 0.07, d * 0.4);
+        return box('fabric', side * (w / 2 - 0.05 - k * 0.07), 0.01, k % 2 ? 0.02 : -0.02, 0.08, h - 0.07, d * 0.4);
       }),
     ],
   },
@@ -703,7 +738,8 @@ export const CATALOG: CatalogItem[] = [
     size: [0.3, 0.15, 0.22],
     slots: { books: 'paint-terracotta', books2: 'paint-sage', books3: 'paper' },
     elevation: 0.4,
-    build: (w, h, d) => [0, 1, 2].map((i) => box(['books', 'books2', 'books3'][i], (rand(i) - 0.5) * 0.03, (i * h) / 3, 0, w - i * 0.03, h / 3 - 0.004, d - i * 0.02, [0, (rand(i + 4) - 0.5) * 0.4, 0])),
+    build: (w, h, d) =>
+      [0, 1, 2].map((i) => box(['books', 'books2', 'books3'][i], (rand(i) - 0.5) * 0.03, (i * h) / 3, 0, w - i * 0.03, h / 3 - 0.004, d - i * 0.02, [0, (rand(i + 4) - 0.5) * 0.4, 0])),
   },
   {
     id: 'sculpture',
@@ -713,10 +749,38 @@ export const CATALOG: CatalogItem[] = [
     elevation: 0.75,
     build: (w, h) => [box('base', 0, 0, 0, w * 0.7, 0.05, w * 0.7), ring('stone', 0, h * 0.55, 0, w * 0.8, w * 0.12), ball('stone', 0, h * 0.15, 0, w * 0.35)],
   },
-  { id: 'clock', cat: 'decor', size: [0.4, 0.4, 0.04], slots: { face: 'paper', frame: 'metal-black' }, mount: 'wall', elevation: 1.8, build: (w, h, d) => [ring('frame', 0, h / 2, 0, w, 0.025), cyl('face', 0, h / 2 - d / 2, -0.005, w - 0.04, d * 0.5, 1, [Math.PI / 2, 0, 0], h - 0.04), box('frame', 0.05, h / 2, d / 4, 0.12, 0.012, 0.005, [0, 0, 0.5]), box('frame', 0, h / 2 + 0.05, d / 4, 0.01, 0.15, 0.005)] },
+  {
+    id: 'clock',
+    cat: 'decor',
+    size: [0.4, 0.4, 0.04],
+    slots: { face: 'paper', frame: 'metal-black' },
+    mount: 'wall',
+    elevation: 1.8,
+    build: (w, h, d) => [
+      ring('frame', 0, h / 2, 0, w, 0.025),
+      cyl('face', 0, h / 2 - d / 2, -0.005, w - 0.04, d * 0.5, 1, [Math.PI / 2, 0, 0], h - 0.04),
+      box('frame', 0.05, h / 2, d / 4, 0.12, 0.012, 0.005, [0, 0, 0.5]),
+      box('frame', 0, h / 2 + 0.05, d / 4, 0.01, 0.15, 0.005),
+    ],
+  },
   // lighting
-  { id: 'floor-lamp', cat: 'lighting', size: [0.4, 1.6, 0.4], slots: { base: 'brass', shade: 'lamp-glow', bulb: 'lamp-glow' }, light: true, build: (w, h) => [cyl('base', 0, 0, 0, w * 0.65, 0.03, 1), cyl('base', 0, 0.03, 0, 0.025, h - 0.3, 1), ...lampShade('shade', 0, h - 0.32, 0, w, 0.32)] },
-  { id: 'table-lamp', cat: 'lighting', size: [0.3, 0.48, 0.3], slots: { base: 'ceramic-glaze', shade: 'lamp-glow', bulb: 'lamp-glow' }, light: true, elevation: 0.55, build: (w, h) => [ball('base', 0, h * 0.2, 0, w * 0.55, h * 0.42, w * 0.55), cyl('base', 0, h * 0.38, 0, 0.02, h * 0.2, 1), ...lampShade('shade', 0, h * 0.58, 0, w, h * 0.42)] },
+  {
+    id: 'floor-lamp',
+    cat: 'lighting',
+    size: [0.4, 1.6, 0.4],
+    slots: { base: 'brass', shade: 'lamp-glow', bulb: 'lamp-glow' },
+    light: true,
+    build: (w, h) => [cyl('base', 0, 0, 0, w * 0.65, 0.03, 1), cyl('base', 0, 0.03, 0, 0.025, h - 0.3, 1), ...lampShade('shade', 0, h - 0.32, 0, w, 0.32)],
+  },
+  {
+    id: 'table-lamp',
+    cat: 'lighting',
+    size: [0.3, 0.48, 0.3],
+    slots: { base: 'ceramic-glaze', shade: 'lamp-glow', bulb: 'lamp-glow' },
+    light: true,
+    elevation: 0.55,
+    build: (w, h) => [ball('base', 0, h * 0.2, 0, w * 0.55, h * 0.42, w * 0.55), cyl('base', 0, h * 0.38, 0, 0.02, h * 0.2, 1), ...lampShade('shade', 0, h * 0.58, 0, w, h * 0.42)],
+  },
   {
     id: 'pendant',
     cat: 'lighting',
@@ -726,8 +790,25 @@ export const CATALOG: CatalogItem[] = [
     mount: 'ceiling',
     build: (w, h) => [cyl('cord', 0, 0.25, 0, 0.012, h - 0.25, 1), cyl('cord', 0, h - 0.02, 0, 0.1, 0.02, 1), cyl('shade', 0, 0.02, 0, w, 0.24, 0.25), ball('bulb', 0, 0.04, 0, 0.12)],
   },
-  { id: 'ceiling-light', cat: 'lighting', size: [0.5, 0.12, 0.5], slots: { shade: 'lamp-glow', base: 'plastic-white' }, light: true, mount: 'ceiling', build: (w, h, d) => [cyl('base', 0, h - 0.02, 0, w * 0.4, 0.02, 1), ball('shade', 0, h * 0.5, 0, w, h * 0.8, d)] },
-  { id: 'wall-sconce', cat: 'lighting', size: [0.18, 0.3, 0.18], slots: { base: 'brass', shade: 'lamp-glow', bulb: 'lamp-glow' }, light: true, mount: 'wall', elevation: 1.7, build: (w, h, d) => [box('base', 0, 0, -d / 2 + 0.01, 0.1, h * 0.5, 0.02), box('base', 0, h * 0.2, -d / 4, 0.02, 0.02, d / 2), ...lampShade('shade', 0, h * 0.25, 0.01, w * 0.8, h * 0.55)] },
+  {
+    id: 'ceiling-light',
+    cat: 'lighting',
+    size: [0.5, 0.12, 0.5],
+    slots: { shade: 'lamp-glow', base: 'plastic-white' },
+    light: true,
+    mount: 'ceiling',
+    build: (w, h, d) => [cyl('base', 0, h - 0.02, 0, w * 0.4, 0.02, 1), ball('shade', 0, h * 0.5, 0, w, h * 0.8, d)],
+  },
+  {
+    id: 'wall-sconce',
+    cat: 'lighting',
+    size: [0.18, 0.3, 0.18],
+    slots: { base: 'brass', shade: 'lamp-glow', bulb: 'lamp-glow' },
+    light: true,
+    mount: 'wall',
+    elevation: 1.7,
+    build: (w, h, d) => [box('base', 0, 0, -d / 2 + 0.01, 0.1, h * 0.5, 0.02), box('base', 0, h * 0.2, -d / 4, 0.02, 0.02, d / 2), ...lampShade('shade', 0, h * 0.25, 0.01, w * 0.8, h * 0.55)],
+  },
   {
     id: 'fairy-lights',
     cat: 'lighting',
@@ -745,23 +826,52 @@ export const CATALOG: CatalogItem[] = [
   },
   // plants
   { id: 'monstera', cat: 'plants', size: [0.8, 1.1, 0.8], slots: { pot: 'terracotta-pot', soil: 'soil', leaves: 'leaf', leaves2: 'leaf-light' }, build: (w, h) => plant(w, h, 11) },
-  { id: 'fiddle-leaf', cat: 'plants', size: [0.6, 1.8, 0.6], slots: { pot: 'ceramic-glaze', soil: 'soil', trunk: 'oak-natural', leaves: 'leaf', leaves2: 'leaf-light' }, build: (w, h) => plant(w, h, 14, 0.35, true) },
-  { id: 'small-plant', cat: 'plants', size: [0.3, 0.4, 0.3], slots: { pot: 'ceramic-glaze', soil: 'soil', leaves: 'leaf-light', leaves2: 'leaf' }, elevation: 0, build: (w, h) => plant(w, h, 6, 0.14) },
+  {
+    id: 'fiddle-leaf',
+    cat: 'plants',
+    size: [0.6, 1.8, 0.6],
+    slots: { pot: 'ceramic-glaze', soil: 'soil', trunk: 'oak-natural', leaves: 'leaf', leaves2: 'leaf-light' },
+    build: (w, h) => plant(w, h, 14, 0.35, true),
+  },
+  {
+    id: 'small-plant',
+    cat: 'plants',
+    size: [0.3, 0.4, 0.3],
+    slots: { pot: 'ceramic-glaze', soil: 'soil', leaves: 'leaf-light', leaves2: 'leaf' },
+    elevation: 0,
+    build: (w, h) => plant(w, h, 6, 0.14),
+  },
   {
     id: 'cactus',
     cat: 'plants',
     size: [0.35, 0.9, 0.35],
     slots: { pot: 'terracotta-pot', soil: 'soil', leaves: 'leaf' },
-    build: (w, h) => [cyl('pot', 0, 0, 0, w * 0.7, 0.25, 1.15), cyl('leaves', 0, 0.25, 0, w * 0.35, h - 0.3, 0.9), ball('leaves', 0, h - 0.05, 0, w * 0.32), cyl('leaves', w * 0.22, h * 0.5, 0, w * 0.18, h * 0.22, 0.9), ball('leaves', w * 0.22, h * 0.72, 0, w * 0.17)],
+    build: (w, h) => [
+      cyl('pot', 0, 0, 0, w * 0.7, 0.25, 1.15),
+      cyl('leaves', 0, 0.25, 0, w * 0.35, h - 0.3, 0.9),
+      ball('leaves', 0, h - 0.05, 0, w * 0.32),
+      cyl('leaves', w * 0.22, h * 0.5, 0, w * 0.18, h * 0.22, 0.9),
+      ball('leaves', w * 0.22, h * 0.72, 0, w * 0.17),
+    ],
   },
-  { id: 'olive-tree', cat: 'plants', size: [1.0, 2.2, 1.0], slots: { pot: 'terracotta-pot', soil: 'soil', trunk: 'oak-natural', leaves: 'leaf', leaves2: 'linen-sage' }, build: (w, h) => plant(w, h, 16, 0.5, true) },
+  {
+    id: 'olive-tree',
+    cat: 'plants',
+    size: [1.0, 2.2, 1.0],
+    slots: { pot: 'terracotta-pot', soil: 'soil', trunk: 'oak-natural', leaves: 'leaf', leaves2: 'linen-sage' },
+    build: (w, h) => plant(w, h, 16, 0.5, true),
+  },
   {
     id: 'hanging-plant',
     cat: 'plants',
     size: [0.4, 0.7, 0.4],
     slots: { pot: 'ceramic-glaze', cord: 'linen-oat', leaves: 'leaf', leaves2: 'leaf-light' },
     mount: 'ceiling',
-    build: (w, h) => [cyl('cord', 0, h * 0.45, 0, 0.01, h * 0.55, 1), cyl('pot', 0, h * 0.25, 0, w * 0.6, h * 0.2, 1.2), ...Array.from({ length: 8 }, (_, i) => ball(i % 2 ? 'leaves' : 'leaves2', Math.cos(i) * w * 0.3, h * 0.05 + rand(i) * h * 0.3, Math.sin(i) * w * 0.3, w * 0.25, w * 0.35, w * 0.2))],
+    build: (w, h) => [
+      cyl('cord', 0, h * 0.45, 0, 0.01, h * 0.55, 1),
+      cyl('pot', 0, h * 0.25, 0, w * 0.6, h * 0.2, 1.2),
+      ...Array.from({ length: 8 }, (_, i) => ball(i % 2 ? 'leaves' : 'leaves2', Math.cos(i) * w * 0.3, h * 0.05 + rand(i) * h * 0.3, Math.sin(i) * w * 0.3, w * 0.25, w * 0.35, w * 0.2)),
+    ],
   },
   // outdoor
   { id: 'tree', cat: 'outdoor', size: [3.0, 5.0, 3.0], slots: { trunk: 'walnut', leaves: 'leaf', leaves2: 'leaf-light' }, build: (w, h) => tree(w, h) },
@@ -791,7 +901,12 @@ export const CATALOG: CatalogItem[] = [
     cat: 'outdoor',
     size: [0.7, 0.8, 1.95],
     slots: { frame: 'teak', cushion: 'cotton-white' },
-    build: (w, h, d) => [...legs('frame', w, d, 0.28, 0.06, 0.05), box('frame', 0, 0.28, 0.25, w, 0.05, d - 0.5), rbox('cushion', 0, 0.33, 0.25, w - 0.06, 0.06, d - 0.55, 0.02), rbox('cushion', 0, 0.36, -d / 2 + 0.32, w - 0.06, 0.06, 0.65, 0.02, [0.85, 0, 0])],
+    build: (w, h, d) => [
+      ...legs('frame', w, d, 0.28, 0.06, 0.05),
+      box('frame', 0, 0.28, 0.25, w, 0.05, d - 0.5),
+      rbox('cushion', 0, 0.33, 0.25, w - 0.06, 0.06, d - 0.55, 0.02),
+      rbox('cushion', 0, 0.36, -d / 2 + 0.32, w - 0.06, 0.06, 0.65, 0.02, [0.85, 0, 0]),
+    ],
   },
   {
     id: 'parasol',
@@ -800,19 +915,18 @@ export const CATALOG: CatalogItem[] = [
     slots: { canopy: 'cotton-white', pole: 'teak', base: 'concrete-raw' },
     build: (w, h) => [cyl('base', 0, 0, 0, 0.5, 0.08, 1), cyl('pole', 0, 0.08, 0, 0.05, h - 0.08, 1), cyl('canopy', 0, h - 0.5, 0, w, 0.45, 0.04)],
   },
-  {
-    id: 'outdoor-dining',
-    cat: 'outdoor',
-    size: [1.8, 0.75, 0.95],
-    slots: { top: 'teak', base: 'teak' },
-    build: (w, h, d) => table(w, h, d),
-  },
+  { id: 'outdoor-dining', cat: 'outdoor', size: [1.8, 0.75, 0.95], slots: { top: 'teak', base: 'teak' }, build: (w, h, d) => table(w, h, d) },
   {
     id: 'bbq',
     cat: 'outdoor',
     size: [1.2, 1.1, 0.6],
     slots: { body: 'steel-brushed', lid: 'metal-black', legs: 'metal-black' },
-    build: (w, h, d) => [...legs('legs', w * 0.6, d, h * 0.55, 0.03, 0.04), box('body', 0, h * 0.55, 0, w * 0.6, 0.25, d), cyl('lid', -w * 0.3 + 0.0, h * 0.8, 0, w * 0.6, d, 1, [Math.PI / 2, 0, Math.PI / 2], 0.4), box('body', w * 0.4, h * 0.75, 0, w * 0.35, 0.03, d)],
+    build: (w, h, d) => [
+      ...legs('legs', w * 0.6, d, h * 0.55, 0.03, 0.04),
+      box('body', 0, h * 0.55, 0, w * 0.6, 0.25, d),
+      cyl('lid', -w * 0.3 + 0.0, h * 0.8, 0, w * 0.6, d, 1, [Math.PI / 2, 0, Math.PI / 2], 0.4),
+      box('body', w * 0.4, h * 0.75, 0, w * 0.35, 0.03, d),
+    ],
   },
   {
     id: 'fire-pit',
@@ -841,11 +955,7 @@ export const CATALOG: CatalogItem[] = [
     cat: 'outdoor',
     size: [2.0, 1.1, 0.06],
     slots: { wood: 'wood-white' },
-    build: (w, h) => [
-      ...pickets(w, h),
-      box('wood', 0, h * 0.25, -0.03, w, 0.07, 0.025),
-      box('wood', 0, h * 0.75, -0.03, w, 0.07, 0.025),
-    ],
+    build: (w, h) => [...pickets(w, h), box('wood', 0, h * 0.25, -0.03, w, 0.07, 0.025), box('wood', 0, h * 0.75, -0.03, w, 0.07, 0.025)],
   },
   {
     id: 'lamp-post',
@@ -853,7 +963,12 @@ export const CATALOG: CatalogItem[] = [
     size: [0.35, 2.4, 0.35],
     slots: { metal: 'metal-black', glass: 'lamp-glow' },
     light: true,
-    build: (w, h) => [cyl('metal', 0, 0, 0, w * 0.6, 0.1, 0.8), cyl('metal', 0, 0.1, 0, 0.07, h - 0.5, 1), box('glass', 0, h - 0.4, 0, w * 0.75, 0.32, w * 0.75), cyl('metal', 0, h - 0.08, 0, w, 0.08, 0.2)],
+    build: (w, h) => [
+      cyl('metal', 0, 0, 0, w * 0.6, 0.1, 0.8),
+      cyl('metal', 0, 0.1, 0, 0.07, h - 0.5, 1),
+      box('glass', 0, h - 0.4, 0, w * 0.75, 0.32, w * 0.75),
+      cyl('metal', 0, h - 0.08, 0, w, 0.08, 0.2),
+    ],
   },
   {
     id: 'car',

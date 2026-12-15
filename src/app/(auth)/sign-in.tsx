@@ -27,9 +27,7 @@ export default function SignIn() {
       setError(t('auth.enterEmailFirst'));
       return;
     }
-    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: Linking.createURL('/settings/privacy'),
-    });
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: Linking.createURL('/settings/privacy') });
     if (err) setError(t(errorKey(err)));
     else toast({ title: t('auth.resetSent'), body: email.trim() });
   }
@@ -37,16 +35,7 @@ export default function SignIn() {
   return (
     <Screen back eyebrow={t('brand.name')} title={t('auth.signInTitle')}>
       <Surface style={{ gap: space[4] }}>
-        <Field
-          label={t('auth.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          testID="email"
-        />
+        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" testID="email" />
         <Field
           label={t('auth.password')}
           value={password}

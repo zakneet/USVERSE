@@ -5,25 +5,14 @@ import { Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import type { MemoryFolder } from '@/lib/types';
 
-export type LoveMapProps = {
-  folders: MemoryFolder[];
-  selectedId?: string | null;
-  onSelect: (id: string) => void;
-  height: number;
-};
+export type LoveMapProps = { folders: MemoryFolder[]; selectedId?: string | null; onSelect: (id: string) => void; height: number };
 
 /** Native Love Map: every pinned folder, joined by the dotted path of "us". */
 export function LoveMap({ folders, selectedId, onSelect, height }: LoveMapProps) {
   const { colors, accent, dark } = useTheme();
   const map = useRef<MapView>(null);
   const pinned = useMemo(() => folders.filter((f) => f.latitude != null && f.longitude != null), [folders]);
-  const path = useMemo(
-    () =>
-      [...pinned]
-        .sort((a, b) => a.visited_on.localeCompare(b.visited_on))
-        .map((f) => ({ latitude: f.latitude!, longitude: f.longitude! })),
-    [pinned],
-  );
+  const path = useMemo(() => [...pinned].sort((a, b) => a.visited_on.localeCompare(b.visited_on)).map((f) => ({ latitude: f.latitude!, longitude: f.longitude! })), [pinned]);
 
   useEffect(() => {
     if (!pinned.length) return;

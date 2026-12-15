@@ -25,9 +25,7 @@ import { restoreLanguage } from '@/i18n';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 2, refetchOnWindowFocus: false } },
-});
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 2, refetchOnWindowFocus: false } } });
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({

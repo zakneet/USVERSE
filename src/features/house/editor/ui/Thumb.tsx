@@ -38,12 +38,60 @@ function partFaces(p: Part): { pts: Vec3[]; n: Vec3 }[] {
     const y = h / 2;
     const z = d / 2;
     return [
-      { n: [1, 0, 0], pts: [[x, -y, -z], [x, y, -z], [x, y, z], [x, -y, z]] },
-      { n: [-1, 0, 0], pts: [[-x, -y, z], [-x, y, z], [-x, y, -z], [-x, -y, -z]] },
-      { n: [0, 1, 0], pts: [[-x, y, -z], [-x, y, z], [x, y, z], [x, y, -z]] },
-      { n: [0, -1, 0], pts: [[-x, -y, -z], [x, -y, -z], [x, -y, z], [-x, -y, z]] },
-      { n: [0, 0, 1], pts: [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]] },
-      { n: [0, 0, -1], pts: [[x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z]] },
+      {
+        n: [1, 0, 0],
+        pts: [
+          [x, -y, -z],
+          [x, y, -z],
+          [x, y, z],
+          [x, -y, z],
+        ],
+      },
+      {
+        n: [-1, 0, 0],
+        pts: [
+          [-x, -y, z],
+          [-x, y, z],
+          [-x, y, -z],
+          [-x, -y, -z],
+        ],
+      },
+      {
+        n: [0, 1, 0],
+        pts: [
+          [-x, y, -z],
+          [-x, y, z],
+          [x, y, z],
+          [x, y, -z],
+        ],
+      },
+      {
+        n: [0, -1, 0],
+        pts: [
+          [-x, -y, -z],
+          [x, -y, -z],
+          [x, -y, z],
+          [-x, -y, z],
+        ],
+      },
+      {
+        n: [0, 0, 1],
+        pts: [
+          [-x, -y, z],
+          [x, -y, z],
+          [x, y, z],
+          [-x, y, z],
+        ],
+      },
+      {
+        n: [0, 0, -1],
+        pts: [
+          [x, -y, -z],
+          [-x, -y, -z],
+          [-x, y, -z],
+          [x, y, -z],
+        ],
+      },
     ];
   }
   if (p.s === 'sphere') {
@@ -65,12 +113,15 @@ function partFaces(p: Part): { pts: Vec3[]; n: Vec3 }[] {
   }
   // cylinder / torus as an 8-sided prism
   const seg = 10;
-  const top = p.s === 'cyl' ? p.top ?? 1 : 1;
+  const top = p.s === 'cyl' ? (p.top ?? 1) : 1;
   const hh = p.s === 'torus' ? Math.max(h, 0.01) / 2 : h / 2;
   const ring = (y: number, k: number) => Array.from({ length: seg }, (_, i): Vec3 => [((Math.cos((i / seg) * Math.PI * 2) * w) / 2) * k, y, ((Math.sin((i / seg) * Math.PI * 2) * d) / 2) * k]);
   const lo = ring(-hh, 1);
   const hi = ring(hh, top);
-  const faces: { pts: Vec3[]; n: Vec3 }[] = [{ pts: [...hi].reverse(), n: [0, 1, 0] }, { pts: lo, n: [0, -1, 0] }];
+  const faces: { pts: Vec3[]; n: Vec3 }[] = [
+    { pts: [...hi].reverse(), n: [0, 1, 0] },
+    { pts: lo, n: [0, -1, 0] },
+  ];
   for (let i = 0; i < seg; i++) {
     const j = (i + 1) % seg;
     const a = ((i + 0.5) / seg) * Math.PI * 2;

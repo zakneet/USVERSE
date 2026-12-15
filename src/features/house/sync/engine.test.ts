@@ -18,16 +18,7 @@ async function setup() {
   return { server, ta, tb, a, b };
 }
 
-const wall: Wall = {
-  type: 'wall',
-  level: 'L0',
-  a: [0, 0],
-  b: [4, 0],
-  thickness: 0.2,
-  height: 2.7,
-  left: { mat: 'paint-warm-white' },
-  right: { mat: 'paint-warm-white' },
-};
+const wall: Wall = { type: 'wall', level: 'L0', a: [0, 0], b: [4, 0], thickness: 0.2, height: 2.7, left: { mat: 'paint-warm-white' }, right: { mat: 'paint-warm-white' } };
 const sofa: Item = { type: 'item', level: 'L0', cat: 'sofa-l', pos: [1, 0, 1], rot: 0, mats: { fabric: { mat: 'linen-sand' } } };
 
 describe('collaborative house sync', () => {

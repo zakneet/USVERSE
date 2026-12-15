@@ -199,7 +199,7 @@ function painter(def: MaterialDef, base: RGB, alt: RGB): Painter {
             if (d < best) {
               second = best;
               best = d;
-              id = (((c % 8) + 8) % 8) * 17 + (((r + dr) % 8) + 8) % 8;
+              id = (((c % 8) + 8) % 8) * 17 + ((((r + dr) % 8) + 8) % 8);
             } else if (d < second) second = d;
           }
         }

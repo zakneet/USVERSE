@@ -179,17 +179,7 @@ function InvitePanel() {
         <Tap onPress={share} accessibilityLabel={t('pair.shareCode')} pressScale={0.98}>
           <View style={{ flexDirection: 'row', gap: space[2] }} testID="invite-code">
             {invitation.code.split('').map((ch, i) => (
-              <View
-                key={i}
-                style={{
-                  width: 44,
-                  height: 56,
-                  borderRadius: radius.sm,
-                  backgroundColor: accent.soft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <View key={i} style={{ width: 44, height: 56, borderRadius: radius.sm, backgroundColor: accent.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Text variant="title" color={accent.ink}>
                   {ch}
                 </Text>
@@ -271,7 +261,12 @@ function JoinPanel() {
         label={t('pair.enterCode')}
         value={code}
         onChangeText={(v) => {
-          setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
+          setCode(
+            v
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, '')
+              .slice(0, 6),
+          );
           setPreview(null);
         }}
         autoCapitalize="characters"
@@ -288,12 +283,7 @@ function JoinPanel() {
           <Text variant="headline" align="center">
             {t('pair.previewTitle', { name: preview.display_name })}
           </Text>
-          <Chip
-            label={t('pair.consent', { name: preview.display_name })}
-            selected={consent}
-            onPress={() => setConsent(!consent)}
-            icon={Heart}
-          />
+          <Chip label={t('pair.consent', { name: preview.display_name })} selected={consent} onPress={() => setConsent(!consent)} icon={Heart} />
           <Text variant="caption" tone="subtle" align="center">
             {t('pair.consentHint')}
           </Text>

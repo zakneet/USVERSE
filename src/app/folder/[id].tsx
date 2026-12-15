@@ -7,39 +7,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  Field,
-  haptic,
-  IconButton,
-  ListRow,
-  OrbitLoader,
-  Screen,
-  Segmented,
-  Sheet,
-  Surface,
-  Tap,
-  Text,
-  toast,
-} from '@/design/components';
+import { Button, EmptyState, ErrorState, Field, haptic, IconButton, ListRow, OrbitLoader, Screen, Segmented, Sheet, Surface, Tap, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { keys, useFolder, useItems } from '@/features/couple/api';
 import { askNotifications } from '@/features/places/reminders';
 import { FolderForm, type FolderDraft } from '@/features/places/FolderForm';
-import {
-  addDeviceItem,
-  deleteMedia,
-  extFor,
-  listDeviceItems,
-  removeDeviceFolder,
-  removeDeviceItem,
-  storagePathFor,
-  uploadMedia,
-  type DeviceItem,
-} from '@/features/places/media';
+import { addDeviceItem, deleteMedia, extFor, listDeviceItems, removeDeviceFolder, removeDeviceItem, storagePathFor, uploadMedia, type DeviceItem } from '@/features/places/media';
 import { MemoryTile, tileId, type Tile } from '@/features/places/MemoryTile';
 import { MemoryViewer } from '@/features/places/MemoryViewer';
 import { useSession } from '@/features/session/store';
@@ -124,14 +98,7 @@ export default function FolderScreen() {
       toast({ title: t('places.mediaDenied'), tone: 'warning' });
       return;
     }
-    const opts: ImagePicker.ImagePickerOptions = {
-      mediaTypes: ['images', 'videos'],
-      quality: 0.82,
-      videoMaxDuration: 120,
-      allowsMultipleSelection: !camera,
-      selectionLimit: 20,
-      exif: false,
-    };
+    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images', 'videos'], quality: 0.82, videoMaxDuration: 120, allowsMultipleSelection: !camera, selectionLimit: 20, exif: false };
     const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled) return;
     for (const asset of res.assets) {
@@ -147,17 +114,19 @@ export default function FolderScreen() {
       try {
         const path = storagePathFor(couple.id, id, f.is_private, me.id, extFor(mime));
         await uploadMedia(path, asset.uri, mime);
-        const { error } = await supabase.from('memory_items').insert({
-          couple_id: couple.id,
-          folder_id: id,
-          kind,
-          storage_path: path,
-          mime,
-          width: asset.width ?? null,
-          height: asset.height ?? null,
-          duration_ms: asset.duration ? Math.round(asset.duration) : null,
-          taken_at: null,
-        });
+        const { error } = await supabase
+          .from('memory_items')
+          .insert({
+            couple_id: couple.id,
+            folder_id: id,
+            kind,
+            storage_path: path,
+            mime,
+            width: asset.width ?? null,
+            height: asset.height ?? null,
+            duration_ms: asset.duration ? Math.round(asset.duration) : null,
+            taken_at: null,
+          });
         if (error) {
           await deleteMedia(path);
           throw error;
@@ -174,9 +143,7 @@ export default function FolderScreen() {
 
   async function addText(kind: 'note' | 'sticker', value: string) {
     setBusy(true);
-    const { error } = await supabase
-      .from('memory_items')
-      .insert({ couple_id: couple.id, folder_id: id, kind, body: kind === 'note' ? value : null, sticker: kind === 'sticker' ? value : null });
+    const { error } = await supabase.from('memory_items').insert({ couple_id: couple.id, folder_id: id, kind, body: kind === 'note' ? value : null, sticker: kind === 'sticker' ? value : null });
     setBusy(false);
     if (error) toast({ title: t(errorKey(error)), tone: 'danger' });
     else {
@@ -376,7 +343,13 @@ export default function FolderScreen() {
       <Sheet open={stickerOpen} onClose={() => setStickerOpen(false)} title={t('places.addSticker')}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
           {STICKERS.map((s) => (
-            <Tap key={s} haptic="medium" onPress={() => addText('sticker', s)} accessibilityLabel={s} style={{ width: 64, height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }}>
+            <Tap
+              key={s}
+              haptic="medium"
+              onPress={() => addText('sticker', s)}
+              accessibilityLabel={s}
+              style={{ width: 64, height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }}
+            >
               <Text style={{ fontSize: 34, lineHeight: 40 }}>{s}</Text>
             </Tap>
           ))}
@@ -427,7 +400,17 @@ function AddButton({ icon: Icon, label, onPress, disabled, testID }: { icon: typ
       disabled={disabled}
       accessibilityLabel={label}
       testID={testID}
-      style={{ flexGrow: 1, minWidth: 120, flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[3], height: 48, borderRadius: radius.md, backgroundColor: colors.surfaceAlt }}
+      style={{
+        flexGrow: 1,
+        minWidth: 120,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[2],
+        paddingHorizontal: space[3],
+        height: 48,
+        borderRadius: radius.md,
+        backgroundColor: colors.surfaceAlt,
+      }}
     >
       <Icon size={18} color={colors.text} />
       <Text variant="label">{label}</Text>

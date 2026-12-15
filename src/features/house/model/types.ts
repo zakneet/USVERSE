@@ -37,15 +37,7 @@ export type Wall = {
   right: Finish;
 };
 
-export type OpeningKind =
-  | 'door'
-  | 'double-door'
-  | 'sliding-door'
-  | 'french-door'
-  | 'window'
-  | 'full-window'
-  | 'bay-window'
-  | 'arch';
+export type OpeningKind = 'door' | 'double-door' | 'sliding-door' | 'french-door' | 'window' | 'full-window' | 'bay-window' | 'arch';
 
 export type Opening = {
   type: 'opening';
@@ -87,18 +79,7 @@ export type RoomTag = {
   ceiling?: boolean | null;
 };
 
-export type RoomKind =
-  | 'living'
-  | 'kitchen'
-  | 'dining'
-  | 'bedroom'
-  | 'bathroom'
-  | 'office'
-  | 'hall'
-  | 'kids'
-  | 'laundry'
-  | 'garage'
-  | 'other';
+export type RoomKind = 'living' | 'kitchen' | 'dining' | 'bedroom' | 'bathroom' | 'office' | 'hall' | 'kids' | 'laundry' | 'garage' | 'other';
 
 export type RoofKind = 'flat' | 'gable' | 'hip' | 'shed';
 
@@ -147,12 +128,7 @@ export type Meta = {
   northDeg?: number | null;
 };
 
-export type Bookmark = {
-  type: 'bookmark';
-  name: string;
-  pos: Vec3;
-  target: Vec3;
-};
+export type Bookmark = { type: 'bookmark'; name: string; pos: Vec3; target: Vec3 };
 
 export type Entity = Level | Wall | Opening | Item | RoomTag | Roof | Area | Stair | Meta | Bookmark;
 export type EntityType = Entity['type'];
@@ -172,22 +148,8 @@ export type Batch = {
   label?: string;
 };
 
-export type RemoteBatch = {
-  rev: number;
-  batchId: string;
-  authorId: string | null;
-  ops: HouseOp[];
-  label?: string | null;
-};
+export type RemoteBatch = { rev: number; batchId: string; authorId: string | null; ops: HouseOp[]; label?: string | null };
 
-export type Conflict = {
-  id: string;
-  field?: string;
-  reason: 'exists' | 'missing' | 'modified';
-  by?: string;
-  rev?: number;
-};
+export type Conflict = { id: string; field?: string; reason: 'exists' | 'missing' | 'modified'; by?: string; rev?: number };
 
-export type SubmitResult =
-  | { status: 'ok' | 'duplicate'; rev: number }
-  | { status: 'conflict'; rev: number; conflicts: Conflict[] };
+export type SubmitResult = { status: 'ok' | 'duplicate'; rev: number } | { status: 'conflict'; rev: number; conflicts: Conflict[] };

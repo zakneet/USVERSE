@@ -36,21 +36,7 @@ export type Pattern =
   | 'seam'
   | 'slate';
 
-export type MaterialGroup =
-  | 'wood'
-  | 'stone'
-  | 'concrete'
-  | 'ceramic'
-  | 'metal'
-  | 'glass'
-  | 'fabric'
-  | 'leather'
-  | 'paint'
-  | 'wallpaper'
-  | 'brick'
-  | 'outdoor'
-  | 'roof'
-  | 'other';
+export type MaterialGroup = 'wood' | 'stone' | 'concrete' | 'ceramic' | 'metal' | 'glass' | 'fabric' | 'leather' | 'paint' | 'wallpaper' | 'brick' | 'outdoor' | 'roof' | 'other';
 
 export type Use = 'floor' | 'wall' | 'furniture' | 'fabric' | 'frame' | 'roof' | 'outdoor' | 'counter';
 
@@ -72,16 +58,17 @@ export type MaterialDef = {
   sheen?: number;
 };
 
-const m = (
-  id: string,
-  group: MaterialGroup,
-  base: string,
-  pattern: Pattern,
-  scale: number,
-  rough: number,
-  uses: Use[],
-  extra: Partial<MaterialDef> = {},
-): MaterialDef => ({ id, group, base, pattern, scale, rough, metal: 0, uses, ...extra });
+const m = (id: string, group: MaterialGroup, base: string, pattern: Pattern, scale: number, rough: number, uses: Use[], extra: Partial<MaterialDef> = {}): MaterialDef => ({
+  id,
+  group,
+  base,
+  pattern,
+  scale,
+  rough,
+  metal: 0,
+  uses,
+  ...extra,
+});
 
 export const MATERIALS: MaterialDef[] = [
   // wood
@@ -207,22 +194,7 @@ export function materialsFor(use: Use): MaterialDef[] {
   return MATERIALS.filter((x) => x.uses.includes(use));
 }
 
-export const MATERIAL_GROUPS: MaterialGroup[] = [
-  'paint',
-  'wallpaper',
-  'wood',
-  'stone',
-  'ceramic',
-  'concrete',
-  'brick',
-  'fabric',
-  'leather',
-  'metal',
-  'glass',
-  'outdoor',
-  'roof',
-  'other',
-];
+export const MATERIAL_GROUPS: MaterialGroup[] = ['paint', 'wallpaper', 'wood', 'stone', 'ceramic', 'concrete', 'brick', 'fabric', 'leather', 'metal', 'glass', 'outdoor', 'roof', 'other'];
 
 /** sRGB hex → [r, g, b] 0..255 */
 export function hexRgb(hex: string): [number, number, number] {

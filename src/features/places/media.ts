@@ -45,17 +45,7 @@ export async function addDeviceItem(folderId: string, src: { uri: string; mime: 
   const ext = src.mime.split('/')[1]?.replace('quicktime', 'mov').replace('jpeg', 'jpg') ?? 'bin';
   const dest = new File(vaultDir('device', folderId), `${id}.${ext}`);
   await new File(src.uri).copy(dest);
-  const item: DeviceItem = {
-    id,
-    folderId,
-    kind: src.kind,
-    uri: dest.uri,
-    mime: src.mime,
-    caption,
-    createdAt: new Date().toISOString(),
-    width: src.width ?? null,
-    height: src.height ?? null,
-  };
+  const item: DeviceItem = { id, folderId, kind: src.kind, uri: dest.uri, mime: src.mime, caption, createdAt: new Date().toISOString(), width: src.width ?? null, height: src.height ?? null };
   const items = await listDeviceItems(folderId);
   await AsyncStorage.setItem(indexKey(folderId), JSON.stringify([...items, item]));
   return item;
@@ -156,9 +146,7 @@ export function useMediaUri(path: string | null | undefined) {
 }
 
 export const extFor = (mime: string) =>
-  ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'video/mp4': 'mp4', 'video/quicktime': 'mov' })[mime] ??
-  mime.split('/')[1] ??
-  'bin';
+  ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'video/mp4': 'mp4', 'video/quicktime': 'mov' })[mime] ?? mime.split('/')[1] ?? 'bin';
 
 // ───────────────────────────────── cleanup
 async function removeInChunks(paths: string[]) {

@@ -21,17 +21,8 @@ export function Text({ variant = 'body', color, tone = 'default', align = 'start
     const isDisplay = t.family === 'display' || t.family === 'displayItalic' || t.family === 'bodyBold' || weight === 'bold';
     family = isDisplay ? fonts.arabicBold : t.family === 'bodyMedium' || weight === 'medium' ? fonts.arabicMedium : fonts.arabic;
   }
-  const toneColor = {
-    default: colors.text,
-    muted: colors.textMuted,
-    subtle: colors.textSubtle,
-    inverse: colors.textInverse,
-    love: colors.love,
-    danger: colors.danger,
-    success: colors.success,
-  }[tone];
-  const textAlign: TextStyle['textAlign'] =
-    align === 'center' ? 'center' : align === 'end' ? (rtl ? 'left' : 'right') : rtl ? 'right' : 'left';
+  const toneColor = { default: colors.text, muted: colors.textMuted, subtle: colors.textSubtle, inverse: colors.textInverse, love: colors.love, danger: colors.danger, success: colors.success }[tone];
+  const textAlign: TextStyle['textAlign'] = align === 'center' ? 'center' : align === 'end' ? (rtl ? 'left' : 'right') : rtl ? 'right' : 'left';
   return (
     <RNText
       maxFontSizeMultiplier={1.6}

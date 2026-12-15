@@ -36,11 +36,7 @@ export default function Places() {
   const sel = folders.data?.find((f) => f.id === selected);
 
   return (
-    <Screen
-      eyebrow={t('places.eyebrow')}
-      title={t('places.title')}
-      right={<Button label={t('places.new')} icon={Plus} size="sm" onPress={() => router.push('/folder/new')} testID="new-folder" />}
-    >
+    <Screen eyebrow={t('places.eyebrow')} title={t('places.title')} right={<Button label={t('places.new')} icon={Plus} size="sm" onPress={() => router.push('/folder/new')} testID="new-folder" />}>
       <Text tone="muted">{t('places.subtitle')}</Text>
       <Segmented
         value={view}
@@ -88,13 +84,7 @@ export default function Places() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
               {list.map((f, i) => (
                 <View key={f.id} style={{ width: `${100 / cols - 3}%`, flexGrow: 1, maxWidth: `${100 / cols}%` }}>
-                  <FolderCard
-                    folder={f}
-                    index={i}
-                    count={counts.data?.get(f.id)?.total ?? 0}
-                    cover={counts.data?.get(f.id)?.cover}
-                    onPress={() => router.push(`/folder/${f.id}`)}
-                  />
+                  <FolderCard folder={f} index={i} count={counts.data?.get(f.id)?.total ?? 0} cover={counts.data?.get(f.id)?.cover} onPress={() => router.push(`/folder/${f.id}`)} />
                 </View>
               ))}
             </View>

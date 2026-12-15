@@ -53,7 +53,12 @@ export function ExportSheet({
       setBusy(null);
     }
   };
-  const right = (id: string) => (busy === id ? <Text variant="caption" tone="muted">{t('common.working')}</Text> : undefined);
+  const right = (id: string) =>
+    busy === id ? (
+      <Text variant="caption" tone="muted">
+        {t('common.working')}
+      </Text>
+    ) : undefined;
 
   return (
     <Sheet open={open} onClose={onClose} title={t('house.export.title')}>

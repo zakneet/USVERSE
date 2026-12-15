@@ -50,7 +50,7 @@ export type MaterialVariant = 'default' | 'double' | 'structure' | 'ghost';
  * standard elsewhere. Materials are cached forever: the library is finite.
  */
 export function materialFor(finish: Finish | string | null | undefined, q: Quality, variant: MaterialVariant = 'default'): MeshStandardMaterial {
-  const f: Finish = typeof finish === 'string' ? { mat: finish } : finish ?? { mat: 'paint-warm-white' };
+  const f: Finish = typeof finish === 'string' ? { mat: finish } : (finish ?? { mat: 'paint-warm-white' });
   const def = materialOf(variant === 'structure' ? 'concrete-raw' : f.mat);
   const tint = variant === 'structure' ? null : f.tint;
   const key = `${def.id}|${tint ?? ''}|${q}|${variant}`;

@@ -9,7 +9,19 @@ import { templateOps, type TemplateNames } from './templates';
 const names: TemplateNames = {
   ground: 'Ground',
   upper: 'Upper',
-  rooms: { living: 'Living', kitchen: 'Kitchen', dining: 'Dining', bedroom: 'Bedroom', bathroom: 'Bath', office: 'Office', hall: 'Hall', kids: 'Kids', laundry: 'Laundry', garage: 'Garage', other: 'Room' },
+  rooms: {
+    living: 'Living',
+    kitchen: 'Kitchen',
+    dining: 'Dining',
+    bedroom: 'Bedroom',
+    bathroom: 'Bath',
+    office: 'Office',
+    hall: 'Hall',
+    kids: 'Kids',
+    laundry: 'Laundry',
+    garage: 'Garage',
+    other: 'Room',
+  },
 };
 
 function base() {

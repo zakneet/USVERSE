@@ -17,11 +17,7 @@ type UndoEntry = {
   ackRev: number | null;
 };
 
-export type EngineEvent =
-  | { type: 'change' }
-  | { type: 'conflict'; conflicts: Conflict[]; label?: string }
-  | { type: 'remote'; batch: RemoteBatch }
-  | { type: 'error'; message: string };
+export type EngineEvent = { type: 'change' } | { type: 'conflict'; conflicts: Conflict[]; label?: string } | { type: 'remote'; batch: RemoteBatch } | { type: 'error'; message: string };
 
 export interface PendingStore {
   load(projectId: string): Promise<{ doc: HouseDoc; rev: number; pending: Batch[] } | null>;
@@ -307,11 +303,7 @@ export class HouseSyncEngine {
   private async persist() {
     if (!this.store) return;
     try {
-      await this.store.save(this.projectId, {
-        doc: this.confirmed,
-        rev: this.rev,
-        pending: this.pending.map((p) => p.batch),
-      });
+      await this.store.save(this.projectId, { doc: this.confirmed, rev: this.rev, pending: this.pending.map((p) => p.batch) });
     } catch {
       // Cache persistence is best-effort; the server stays authoritative.
     }

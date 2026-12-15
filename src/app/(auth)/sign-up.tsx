@@ -26,11 +26,7 @@ export default function SignUp() {
     if (!valid) return;
     setBusy(true);
     setError(null);
-    const { data, error: err } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: { data: { display_name: name.trim() } },
-    });
+    const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim() } } });
     setBusy(false);
     if (err) {
       setError(t(errorKey(err)));
@@ -58,16 +54,7 @@ export default function SignUp() {
       <Text tone="muted">{t('auth.signUpBody')}</Text>
       <Surface style={{ gap: space[4] }}>
         <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" textContentType="givenName" maxLength={60} testID="name" />
-        <Field
-          label={t('auth.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-          testID="email"
-        />
+        <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" testID="email" />
         <Field
           label={t('auth.password')}
           value={password}

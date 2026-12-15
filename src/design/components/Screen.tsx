@@ -72,13 +72,7 @@ export function ScreenHeader({ title, eyebrow, back, right }: { title?: string; 
   const { t } = useTranslation();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 48 }}>
-      {back ? (
-        <IconButton
-          icon={rtl ? ArrowRight : ArrowLeft}
-          label={t('common.back')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
-      ) : null}
+      {back ? <IconButton icon={rtl ? ArrowRight : ArrowLeft} label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
       <View style={{ flex: 1 }}>
         {eyebrow ? (
           <Text variant="overline" tone="muted">

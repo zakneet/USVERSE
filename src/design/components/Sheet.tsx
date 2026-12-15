@@ -41,12 +41,7 @@ export function Sheet({
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
         {open ? (
           <Animated.View entering={reduced ? undefined : FadeIn.duration(200)} exiting={FadeOut.duration(180)} style={StyleSheet.absoluteFill}>
-            <Pressable
-              style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-            />
+            <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
           </Animated.View>
         ) : null}
         <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="box-none">
@@ -81,11 +76,7 @@ export function Sheet({
                   <IconButton icon={X} label="Close" onPress={onClose} size={36} tone="plain" />
                 </View>
               ) : null}
-              <ScrollView
-                contentContainerStyle={{ padding: space[5], gap: space[4] }}
-                keyboardShouldPersistTaps="handled"
-                bounces={false}
-              >
+              <ScrollView contentContainerStyle={{ padding: space[5], gap: space[4] }} keyboardShouldPersistTaps="handled" bounces={false}>
                 {children}
               </ScrollView>
               {footer ? <View style={{ paddingHorizontal: space[5], paddingTop: space[2] }}>{footer}</View> : null}

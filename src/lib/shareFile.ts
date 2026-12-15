@@ -1,12 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
-const UTI: Record<string, string> = {
-  'application/json': 'public.json',
-  'text/csv': 'public.comma-separated-values-text',
-  'image/svg+xml': 'public.svg-image',
-  'image/png': 'public.png',
-};
+const UTI: Record<string, string> = { 'application/json': 'public.json', 'text/csv': 'public.comma-separated-values-text', 'image/svg+xml': 'public.svg-image', 'image/png': 'public.png' };
 
 /** Writes text to a temporary file and opens the system share sheet. */
 export async function shareText(name: string, mime: string, text: string, title?: string) {

@@ -63,15 +63,7 @@ export default function Home() {
 
       <Animated.View entering={FadeInDown.delay(80).duration(500)} style={{ gap: space[3] }}>
         <View>
-          <Universe
-            width={uw}
-            height={Math.round(uw * 0.62)}
-            biome={world?.biome}
-            level={progress.level}
-            me={me}
-            partner={partner}
-            label={t('home.universeLabel', { level: progress.level })}
-          />
+          <Universe width={uw} height={Math.round(uw * 0.62)} biome={world?.biome} level={progress.level} me={me} partner={partner} label={t('home.universeLabel', { level: progress.level })} />
           <View style={{ position: 'absolute', top: space[3], left: space[3], right: space[3], flexDirection: 'row', justifyContent: 'space-between' }}>
             <View style={{ paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.82)' }}>
               <Text variant="label" color="#2B1A22">

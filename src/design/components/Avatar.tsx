@@ -4,14 +4,7 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, St
 import { accentOf } from '../theme';
 import { HAIR_COLORS, normalizeAvatar, SKINS, type AvatarSpec } from './avatar-spec';
 
-type Props = {
-  spec?: Partial<AvatarSpec> | null;
-  accent?: string | null;
-  size?: number;
-  ring?: boolean;
-  seed?: number;
-  label?: string;
-};
+type Props = { spec?: Partial<AvatarSpec> | null; accent?: string | null; size?: number; ring?: boolean; seed?: number; label?: string };
 
 function shade(hex: string, amt: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -89,9 +82,7 @@ export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = tru
         {front[a.hair] ? <Path d={front[a.hair]} fill={hair} opacity={a.hair === 'buzz' ? 0.85 : 1} /> : null}
         {eye(42)}
         {eye(58, a.eyes === 'wink')}
-        {a.eyes === 'wink' ? (
-          <Path d="M55.2 47.5q2.8-2.6 5.6 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" />
-        ) : null}
+        {a.eyes === 'wink' ? <Path d="M55.2 47.5q2.8-2.6 5.6 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" /> : null}
         {a.blush ? (
           <G opacity={0.5}>
             <Ellipse cx={36.5} cy={53} rx={4.3} ry={2.5} fill="#F08AA4" />
@@ -117,13 +108,7 @@ export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = tru
         {a.accessory === 'flower' ? (
           <G>
             {[0, 72, 144, 216, 288].map((deg) => (
-              <Circle
-                key={deg}
-                cx={67 + 4 * Math.cos((deg * Math.PI) / 180)}
-                cy={27 + 4 * Math.sin((deg * Math.PI) / 180)}
-                r={3.4}
-                fill="#FFB3C6"
-              />
+              <Circle key={deg} cx={67 + 4 * Math.cos((deg * Math.PI) / 180)} cy={27 + 4 * Math.sin((deg * Math.PI) / 180)} r={3.4} fill="#FFB3C6" />
             ))}
             <Circle cx={67} cy={27} r={2.4} fill="#FFD98A" />
           </G>

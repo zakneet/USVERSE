@@ -20,14 +20,7 @@ function Swatches({ colors, value, onChange, label }: { colors: readonly string[
             accessibilityLabel={`${label} ${i + 1}`}
             accessibilityState={{ selected: value === i }}
             onPress={() => onChange(i)}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              backgroundColor: c,
-              borderWidth: 3,
-              borderColor: value === i ? theme.colors.text : 'transparent',
-            }}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c, borderWidth: 3, borderColor: value === i ? theme.colors.text : 'transparent' }}
           />
         ))}
       </View>
@@ -51,17 +44,7 @@ function Options<T extends string>({ items, value, onChange, label, prefix }: { 
   );
 }
 
-export function AvatarBuilder({
-  spec,
-  onChange,
-  accent,
-  onAccent,
-}: {
-  spec: AvatarSpec;
-  onChange: (s: AvatarSpec) => void;
-  accent: AccentName;
-  onAccent: (a: AccentName) => void;
-}) {
+export function AvatarBuilder({ spec, onChange, accent, onAccent }: { spec: AvatarSpec; onChange: (s: AvatarSpec) => void; accent: AccentName; onAccent: (a: AccentName) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const set = <K extends keyof AvatarSpec>(k: K, v: AvatarSpec[K]) => onChange({ ...spec, [k]: v });

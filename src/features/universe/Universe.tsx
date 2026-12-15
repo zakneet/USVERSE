@@ -1,15 +1,6 @@
 import { memo, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Avatar } from '@/design/components';
 import type { AvatarSpec } from '@/design/components/avatar-spec';
@@ -69,23 +60,11 @@ export const Universe = memo(function Universe({
   const ih = iw * 0.62;
   const ix = (width - iw) / 2;
   const iy = height * 0.3;
-  const stars = useMemo(
-    () =>
-      Array.from({ length: night ? 26 : 10 }, (_, i) => ({
-        x: ((i * 97) % 100) / 100,
-        y: ((i * 61) % 55) / 100,
-        r: i % 3 === 0 ? 1.8 : 1.1,
-      })),
-    [night],
-  );
+  const stars = useMemo(() => Array.from({ length: night ? 26 : 10 }, (_, i) => ({ x: ((i * 97) % 100) / 100, y: ((i * 61) % 55) / 100, r: i % 3 === 0 ? 1.8 : 1.1 })), [night]);
   const avatarSize = Math.round(iw * 0.16);
 
   return (
-    <View
-      accessible={!!label}
-      accessibilityLabel={label}
-      style={{ width, height, borderRadius: rounded, overflow: 'hidden' }}
-    >
+    <View accessible={!!label} accessibilityLabel={label} style={{ width, height, borderRadius: rounded, overflow: 'hidden' }}>
       <Svg width={width} height={height} style={{ position: 'absolute' }}>
         <Defs>
           <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -209,10 +188,7 @@ export const Universe = memo(function Universe({
       </Animated.View>
 
       {/* a small moon companion orbiting the island */}
-      <Animated.View
-        pointerEvents="none"
-        style={[{ position: 'absolute', left: width / 2 - iw * 0.55, top: iy + ih * 0.35 - iw * 0.55, width: iw * 1.1, height: iw * 1.1 }, orbitStyle]}
-      >
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: width / 2 - iw * 0.55, top: iy + ih * 0.35 - iw * 0.55, width: iw * 1.1, height: iw * 1.1 }, orbitStyle]}>
         <View style={{ position: 'absolute', left: iw * 0.55 - 7, top: 0 }}>
           <Svg width={14} height={14}>
             <Circle cx={7} cy={7} r={6} fill={night ? '#FFE9A8' : '#FFFFFF'} opacity={0.95} />
