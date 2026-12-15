@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CATEGORIES, editableSlots } from '@/features/house/catalog/furniture';
 import { MATERIALS } from '@/features/house/catalog/materials';
+import { BANKS, GAME_IDS, GAMES } from '@/features/games/model';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
@@ -88,5 +89,20 @@ describe('translations', () => {
     const known = base(L.en.keys());
     const missing = CATALOG.flatMap((c) => editableSlots(c).map(([slot]) => slot)).filter((s) => !known.has(`house.slot.${s}`));
     expect([...new Set(missing)]).toEqual([]);
+  });
+
+  it('has every game and every card of every game deck', () => {
+    const known = base(L.en.keys());
+    const need = GAME_IDS.flatMap((g) => [`games.g.${g}.name`, `games.g.${g}.tagline`, `games.g.${g}.how`, `games.style.${GAMES[g].style}`]);
+    need.push(...['this-or-that', 'would-you-rather', 'mind-reader', 'future-predictions'].map((g) => `games.g.${g}.ask`));
+    for (const [bank, n] of Object.entries(BANKS)) {
+      for (let i = 0; i < n; i++) {
+        if (bank === 'tot' || bank === 'wyr') need.push(`games.c.${bank}.${i}.a`, `games.c.${bank}.${i}.b`);
+        else if (bank === 'trivia') need.push(`games.c.trivia.${i}.q`, ...[0, 1, 2, 3].map((k) => `games.c.trivia.${i}.a${k}`));
+        else need.push(`games.c.${bank}.${i}`);
+      }
+      expect(known.has(`games.c.${bank}.${n}`) || known.has(`games.c.${bank}.${n}.a`) || known.has(`games.c.${bank}.${n}.q`), `${bank} has more cards than BANKS says`).toBe(false);
+    }
+    expect(need.filter((k) => !known.has(k))).toEqual([]);
   });
 });

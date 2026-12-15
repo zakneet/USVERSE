@@ -150,6 +150,774 @@
     "other": "Autre",
     "trip": "Voyage"
   },
+  "games": {
+    "all": "Tous les jeux",
+    "anytime": "Quand vous voulez",
+    "backToGames": "Retour aux jeux",
+    "bingo": {
+      "bingo_many": "Bingo ! {{count}} lignes complètes",
+      "bingo_one": "Bingo ! Une ligne complète",
+      "bingo_other": "Bingo ! {{count}} lignes complètes",
+      "celebrate": "Fêter ça et fermer la grille",
+      "how": "Touchez une case quand ça arrive entre vous. Rien ne presse : la grille reste ouverte aussi longtemps que vous voulez."
+    },
+    "c": {
+      "bingo": {
+        "0": "On a ri aux larmes",
+        "1": "On a partagé un repas",
+        "10": "Eu une vraie discussion",
+        "11": "Partagé une chanson",
+        "12": "Prévu un rendez-vous",
+        "13": "Fait un compliment sincère",
+        "14": "Pris le petit-déjeuner ensemble",
+        "15": "Joué à un jeu ici",
+        "16": "Appelé juste pour dire coucou",
+        "17": "Préparé une boisson à l’autre",
+        "18": "Regardé un film ensemble",
+        "19": "Pris une photo ensemble",
+        "2": "Envoyé un selfie idiot",
+        "20": "Repensé à un souvenir drôle",
+        "21": "Fait une surprise à l’autre",
+        "22": "Découvert un nouvel endroit",
+        "23": "Dit « tu me manques »",
+        "3": "Dit merci pour une petite chose",
+        "4": "Dansé dans la cuisine",
+        "5": "Essayé quelque chose de nouveau",
+        "6": "Regardé un coucher de soleil",
+        "7": "Cuisiné ensemble",
+        "8": "Envoyé un mot doux",
+        "9": "Marché main dans la main"
+      },
+      "dare": {
+        "0": "Envoie un vocal où tu chantes une ligne de ta chanson préférée.",
+        "1": "Fais ta meilleure imitation de moi pendant dix secondes.",
+        "10": "Organise notre prochain rendez-vous à voix haute en trente secondes.",
+        "11": "Montre-moi la photo de quelque chose qui te fait penser à moi.",
+        "12": "Ne parle qu’en posant des questions jusqu’à ton prochain tour.",
+        "13": "Fais un discours de deux phrases sur pourquoi je suis génial·e.",
+        "14": "Montre-moi la dernière chose qui t’a fait rire.",
+        "15": "Invente-moi un nouveau surnom et explique-le.",
+        "2": "Écris un poème de trois vers sur mon sourire.",
+        "3": "Prends le selfie le plus loufoque possible, maintenant, et partage-le.",
+        "4": "Fais-moi un compliment avec un accent inventé.",
+        "5": "Raconte notre premier rendez-vous comme un documentaire animalier.",
+        "6": "Danse quinze secondes sur la dernière chanson que tu as écoutée.",
+        "7": "Raconte-moi une blague. Une très mauvaise compte aussi.",
+        "8": "Dessine mon portrait en moins d’une minute et montre-le-moi.",
+        "9": "Dis-moi quelque chose que tu aimes chez moi de trois façons différentes."
+      },
+      "doodle": {
+        "0": "Un chat amoureux",
+        "1": "Notre maison de rêve",
+        "10": "Un robot qui offre des fleurs",
+        "11": "Votre animal préféré",
+        "12": "La vue depuis notre fenêtre",
+        "13": "Une toute petite planète rien qu’à nous",
+        "14": "Un gâteau d’anniversaire de couple",
+        "15": "Un pingouin avec une écharpe",
+        "16": "Notre prochain voyage",
+        "17": "Un cactus heureux",
+        "18": "Une montgolfière",
+        "19": "La Lune qui pique-nique",
+        "2": "Votre partenaire en super-héros",
+        "3": "Un dragon qui prépare le petit-déjeuner",
+        "4": "Notre premier rendez-vous",
+        "5": "Un nuage en forme de cœur",
+        "6": "Le sandwich parfait",
+        "7": "Un escargot en vacances",
+        "8": "Nous deux, très vieux et très heureux",
+        "9": "Un jour de pluie"
+      },
+      "emoji": {
+        "0": "Un pique-nique sous la pluie",
+        "1": "Un petit-déjeuner au lit",
+        "10": "Regarder les étoiles",
+        "11": "Un voyage à Paris",
+        "12": "Adopter un chiot",
+        "13": "Une soirée film avec du pop-corn",
+        "14": "Camper à la montagne",
+        "15": "Une journée à la plage",
+        "16": "Planter un jardin",
+        "17": "Une fête surprise",
+        "18": "Danser à un concert",
+        "19": "Cuisiner le dîner ensemble",
+        "2": "Un road trip jusqu’à la mer",
+        "3": "Notre premier rendez-vous",
+        "4": "Emménager dans un nouveau chez-soi",
+        "5": "Un dimanche paresseux",
+        "6": "Se perdre en vacances",
+        "7": "Préparer un gâteau d’anniversaire",
+        "8": "Une bataille de boules de neige",
+        "9": "Apprendre à danser"
+      },
+      "future": {
+        "0": "Où passerons-nous nos prochaines vacances ?",
+        "1": "Qui de nous deux apprendra une nouvelle chose en premier, et laquelle ?",
+        "10": "Quelle sera notre chanson de l’année ?",
+        "11": "Quel endroit de la carte visiterons-nous ensuite ?",
+        "12": "Que finirons-nous enfin par faire ensemble ?",
+        "13": "De quoi serez-vous le plus fier ou la plus fière dans un an ?",
+        "2": "À quoi ressemblera notre maison dans cinq ans ?",
+        "3": "Que ferons-nous un dimanche matin dans dix ans ?",
+        "4": "Quelle sera notre prochaine grande aventure ?",
+        "5": "De quoi rirons-nous à la même époque l’an prochain ?",
+        "6": "Quelle nouvelle tradition allons-nous lancer ?",
+        "7": "Quel plat deviendra notre recette signature ?",
+        "8": "Où fêterons-nous notre prochain anniversaire ?",
+        "9": "Comment s’appellera notre futur animal ?"
+      },
+      "mind": {
+        "0": "Un fruit",
+        "1": "Quelque chose qu’on trouve à la plage",
+        "10": "Une ville pour un week-end",
+        "11": "Quelque chose de doux",
+        "12": "Un dessert",
+        "13": "Une saison",
+        "14": "Quelque chose à emporter en pique-nique",
+        "15": "Un jeu pour un jour de pluie",
+        "16": "Quelque chose qui est toujours dans notre frigo",
+        "17": "Une fleur",
+        "18": "Un son qui vous fait sourire",
+        "19": "Un petit cadeau qui vous ferait plaisir",
+        "2": "Une couleur qui nous ressemble",
+        "3": "Un aliment du petit-déjeuner",
+        "4": "Un animal qui serait notre mascotte",
+        "5": "Quelque chose dans le ciel",
+        "6": "Un endroit parfait pour un baiser",
+        "7": "Une garniture de pizza",
+        "8": "Quelque chose qui sent bon",
+        "9": "Un mot pour un dimanche paresseux"
+      },
+      "mission": {
+        "0": "Complimente son rire sans que ce soit évident.",
+        "1": "Glisse le mot « ananas » naturellement dans une conversation.",
+        "10": "Envoie-lui une photo du ciel, sans raison.",
+        "11": "Fais-lui un câlin d’au moins dix secondes.",
+        "12": "Porte sa couleur préférée aujourd’hui.",
+        "13": "Fais-le ou fais-la rire avant midi.",
+        "14": "Appelle-le ou appelle-la par un surnom jamais utilisé.",
+        "15": "Demande-lui conseil pour une petite chose.",
+        "2": "Prépare-lui une boisson sans qu’on te le demande.",
+        "3": "Fais-lui dire « oui » trois fois de suite.",
+        "4": "Laisse un petit cœur quelque part où il ou elle le trouvera.",
+        "5": "Fredonne la même chanson trois fois aujourd’hui.",
+        "6": "Interroge-le ou interroge-la sur quelque chose qu’il ou elle aime, et écoute vraiment.",
+        "7": "Ajoute un « merci » de plus dans ta journée.",
+        "8": "Fais-lui raconter son meilleur moment de la semaine.",
+        "9": "Parle d’un endroit que tu aimerais visiter ensemble."
+      },
+      "story": {
+        "0": "Le jour où notre chat a appris à parler, il n’avait qu’une chose à nous dire…",
+        "1": "Nous avons trouvé une vieille carte glissée dans un livre de bibliothèque.",
+        "2": "Notre montgolfière a dérivé vers une île qui n’était sur aucune carte.",
+        "3": "À minuit, la boulangerie d’en bas s’est mise à briller.",
+        "4": "Le mot sur le frigo disait : « N’ouvrez pas la boîte bleue avant vendredi. »",
+        "5": "En rentrant, le train s’est arrêté à une gare qui n’existait pas.",
+        "6": "Quelqu’un a déposé un minuscule œuf de dragon devant notre porte.",
+        "7": "Les nouveaux voisins étaient très polis, mais leur jardin bougeait la nuit.",
+        "8": "Au réveil, toutes les horloges de la ville s’étaient arrêtées à 7 h 14.",
+        "9": "Une carte postale est arrivée avec quarante ans de retard, adressée à nous deux."
+      },
+      "tot": {
+        "0": {
+          "a": "Café",
+          "b": "Thé"
+        },
+        "1": {
+          "a": "Lever de soleil",
+          "b": "Coucher de soleil"
+        },
+        "10": {
+          "a": "Escapade en ville",
+          "b": "Cabane dans les bois"
+        },
+        "11": {
+          "a": "Crêpes",
+          "b": "Gaufres"
+        },
+        "12": {
+          "a": "Danser",
+          "b": "Chanter"
+        },
+        "13": {
+          "a": "Tout prévoir",
+          "b": "Improviser"
+        },
+        "14": {
+          "a": "Lève-tôt",
+          "b": "Couche-tard"
+        },
+        "15": {
+          "a": "Lettre manuscrite",
+          "b": "Message vocal"
+        },
+        "16": {
+          "a": "Pluie sur la vitre",
+          "b": "Soleil sur le visage"
+        },
+        "17": {
+          "a": "Jeux de société",
+          "b": "Jeux vidéo"
+        },
+        "18": {
+          "a": "Pizza",
+          "b": "Sushis"
+        },
+        "19": {
+          "a": "Road trip",
+          "b": "Voyage en train"
+        },
+        "2": {
+          "a": "Montagne",
+          "b": "Plage"
+        },
+        "20": {
+          "a": "Câlins",
+          "b": "Bisous"
+        },
+        "21": {
+          "a": "Musée",
+          "b": "Parc d’attractions"
+        },
+        "22": {
+          "a": "Cuisiner ensemble",
+          "b": "Se faire livrer"
+        },
+        "23": {
+          "a": "Étoiles",
+          "b": "Feux d’artifice"
+        },
+        "3": {
+          "a": "Chats",
+          "b": "Chiens"
+        },
+        "4": {
+          "a": "Sucré",
+          "b": "Salé"
+        },
+        "5": {
+          "a": "Soirée film à la maison",
+          "b": "Dîner au restaurant"
+        },
+        "6": {
+          "a": "Messages",
+          "b": "Appels"
+        },
+        "7": {
+          "a": "Été",
+          "b": "Hiver"
+        },
+        "8": {
+          "a": "Livres",
+          "b": "Films"
+        },
+        "9": {
+          "a": "Petit-déjeuner au lit",
+          "b": "Pique-nique au parc"
+        }
+      },
+      "trivia": {
+        "0": {
+          "a0": "Vénus",
+          "a1": "Mars",
+          "a2": "Jupiter",
+          "a3": "Mercure",
+          "q": "Quelle planète porte le nom de la déesse romaine de l’amour ?"
+        },
+        "1": {
+          "a0": "Quatre",
+          "a1": "Deux",
+          "a2": "Trois",
+          "a3": "Six",
+          "q": "Combien de cavités compte le cœur humain ?"
+        },
+        "10": {
+          "a0": "Le papier",
+          "a1": "L’argent",
+          "a2": "Le bois",
+          "a3": "Le cristal",
+          "q": "Quel est le cadeau traditionnel de la première année de mariage ?"
+        },
+        "11": {
+          "a0": "L’ocytocine",
+          "a1": "L’adrénaline",
+          "a2": "L’insuline",
+          "a3": "La mélatonine",
+          "q": "Quelle hormone surnomme-t-on souvent « l’hormone des câlins » ?"
+        },
+        "12": {
+          "a0": "Gustav Klimt",
+          "a1": "Pablo Picasso",
+          "a2": "Claude Monet",
+          "a3": "Vincent van Gogh",
+          "q": "Qui a peint « Le Baiser », célèbre pour ses feuilles d’or ?"
+        },
+        "13": {
+          "a0": "Les cygnes",
+          "a1": "Les canards",
+          "a2": "Les hérons",
+          "a3": "Les pélicans",
+          "q": "Quels oiseaux sont célèbres pour former un cœur avec leur cou ?"
+        },
+        "14": {
+          "a0": "La Nuit des rois",
+          "a1": "Hamlet",
+          "a2": "Macbeth",
+          "a3": "Othello",
+          "q": "Quelle pièce de Shakespeare commence par « Si la musique est l’aliment de l’amour, jouez encore » ?"
+        },
+        "15": {
+          "a0": "Les cadenas d’amour",
+          "a1": "Les bougies flottantes",
+          "a2": "Les cœurs peints",
+          "a3": "Les lettres en bouteille",
+          "q": "Le pont des Arts, à Paris, est devenu célèbre pour quel geste romantique ?"
+        },
+        "2": {
+          "a0": "La rose rouge",
+          "a1": "La tulipe",
+          "a2": "Le lys",
+          "a3": "La marguerite",
+          "q": "Quelle fleur est la plus associée à la Saint-Valentin ?"
+        },
+        "3": {
+          "a0": "Un caillou",
+          "a1": "Un poisson",
+          "a2": "Une plume",
+          "a3": "Un coquillage",
+          "q": "Qu’offrent les manchots papous à leur partenaire pour le séduire ?"
+        },
+        "4": {
+          "a0": "Les loutres de mer",
+          "a1": "Les dauphins",
+          "a2": "Les phoques",
+          "a3": "Les castors",
+          "q": "Quels animaux sont connus pour se tenir la patte en dormant ?"
+        },
+        "5": {
+          "a0": "L’Inde",
+          "a1": "Le Pakistan",
+          "a2": "L’Iran",
+          "a3": "La Turquie",
+          "q": "Le Taj Mahal a été bâti en mémoire d’une épouse aimée. Dans quel pays se trouve-t-il ?"
+        },
+        "6": {
+          "a0": "Vérone",
+          "a1": "Venise",
+          "a2": "Florence",
+          "a3": "Milan",
+          "q": "Dans quelle ville se déroule Roméo et Juliette ?"
+        },
+        "7": {
+          "a0": "Qixi",
+          "a1": "La fête des Lanternes",
+          "a2": "La fête de la Mi-Automne",
+          "a3": "La fête des Bateaux-Dragons",
+          "q": "Quelle fête célèbre l’amour le septième jour du septième mois lunaire ?"
+        },
+        "8": {
+          "a0": "Un bisou",
+          "a1": "Un câlin",
+          "a2": "Un secret",
+          "a3": "Une promesse",
+          "q": "Dans « XOXO », que signifie généralement le X ?"
+        },
+        "9": {
+          "a0": "L’argent",
+          "a1": "L’or",
+          "a2": "La perle",
+          "a3": "Le papier",
+          "q": "Quel est le cadeau traditionnel des 25 ans de mariage ?"
+        }
+      },
+      "truth": {
+        "0": "Quelle a été ta toute première impression de moi ?",
+        "1": "Quelle petite chose que je fais illumine ta journée ?",
+        "10": "Quelle journée avec moi aimerais-tu revivre ?",
+        "11": "Qu’aimerais-tu que je comprenne mieux chez toi ?",
+        "12": "Quelle est ta façon préférée dont je montre que je tiens à toi ?",
+        "13": "Quelle est la chose la plus gênante que tu aies faite pour m’impressionner ?",
+        "14": "Quel petit objectif as-tu ce mois-ci ?",
+        "15": "Qu’est-ce qui t’a fait sourire aujourd’hui ?",
+        "2": "Quand as-tu compris que je te plaisais vraiment ?",
+        "3": "Quel rêve ne m’as-tu pas encore raconté ?",
+        "4": "Quelle est ta photo préférée de nous, et pourquoi ?",
+        "5": "Quelle chanson te fait penser à moi ?",
+        "6": "Qu’aimerais-tu qu’on essaie ensemble ?",
+        "7": "Quel est le moment le plus drôle qu’on ait partagé ?",
+        "8": "Laquelle de mes habitudes trouves-tu secrètement mignonne ?",
+        "9": "Qu’as-tu failli me dire sans le faire ?"
+      },
+      "who": {
+        "0": "Plat réconfortant préféré",
+        "1": "Destination de vacances rêvée",
+        "10": "Première chose que je fais le matin",
+        "11": "Un film que je pourrais revoir encore et encore",
+        "12": "Surprise d’anniversaire idéale",
+        "13": "Façon préférée d’être réconforté·e",
+        "14": "Une peur que j’avouerais",
+        "15": "Odeur préférée",
+        "16": "Le superpouvoir que je choisirais",
+        "17": "Ma commande au café",
+        "18": "Ce que j’achèterais avec une prime surprise",
+        "19": "Souvenir préféré de nous deux",
+        "2": "Chanson de karaoké fétiche",
+        "3": "Plus grande manie qui agace",
+        "4": "Métier rêvé quand j’étais enfant",
+        "5": "Dimanche paresseux idéal",
+        "6": "Emoji le plus utilisé",
+        "7": "Un aliment que je ne supporte pas",
+        "8": "Saison préférée",
+        "9": "Talent caché"
+      },
+      "wyr": {
+        "0": {
+          "a": "Pique-niquer sur la Lune",
+          "b": "Dîner sous la mer"
+        },
+        "1": {
+          "a": "Revivre notre premier rendez-vous",
+          "b": "Nous voir dans dix ans"
+        },
+        "10": {
+          "a": "Savoir voler",
+          "b": "Savoir se téléporter"
+        },
+        "11": {
+          "a": "Avoir un générique quand vous entrez dans une pièce",
+          "b": "Avoir un narrateur pour votre vie"
+        },
+        "12": {
+          "a": "Ne manger que de la pizza pour toujours",
+          "b": "Ne plus jamais manger de pizza"
+        },
+        "13": {
+          "a": "Parler toutes les langues",
+          "b": "Jouer de tous les instruments"
+        },
+        "14": {
+          "a": "Se réveiller à Paris",
+          "b": "Se réveiller à Tokyo"
+        },
+        "15": {
+          "a": "Parler aux animaux",
+          "b": "Parler aux plantes"
+        },
+        "16": {
+          "a": "Écrire un livre ensemble",
+          "b": "Faire un film ensemble"
+        },
+        "17": {
+          "a": "Vivre au bord de la mer",
+          "b": "Vivre à la montagne"
+        },
+        "18": {
+          "a": "Une journée cocooning sous la neige",
+          "b": "Une journée farniente à la plage"
+        },
+        "19": {
+          "a": "Revivre votre plus belle journée",
+          "b": "Ne plus jamais faire la corvée que vous détestez"
+        },
+        "2": {
+          "a": "Vivre dans une cabane dans les arbres",
+          "b": "Vivre sur une péniche"
+        },
+        "3": {
+          "a": "Ne parler qu’en chuchotant pendant une journée",
+          "b": "Ne parler qu’en chantant pendant une journée"
+        },
+        "4": {
+          "a": "Avoir un dragon de compagnie",
+          "b": "Avoir une licorne de compagnie"
+        },
+        "5": {
+          "a": "Manger un petit-déjeuner à chaque repas",
+          "b": "Manger un dessert à chaque repas"
+        },
+        "6": {
+          "a": "Passer un an à voyager ensemble",
+          "b": "Passer un an à construire notre maison de rêve"
+        },
+        "7": {
+          "a": "Échanger nos vies pendant une journée",
+          "b": "Échanger nos voix pendant une journée"
+        },
+        "8": {
+          "a": "Danser sous la pluie",
+          "b": "Regarder les étoiles sur un toit"
+        },
+        "9": {
+          "a": "Recevoir un voyage surprise",
+          "b": "Recevoir une fête surprise"
+        }
+      }
+    },
+    "choice": {
+      "differ": "Choix différents",
+      "guess": "Devinez maintenant le choix de {{name}}",
+      "same": "Même choix !",
+      "sameCount_many": "Même choix {{count}} fois",
+      "sameCount_one": "Même choix {{count}} fois",
+      "sameCount_other": "Même choix {{count}} fois",
+      "scoreLabel": "Bonnes devinettes",
+      "theyKnew": "{{name}} avait deviné votre choix",
+      "theyMissed": "{{name}} s’est trompé·e sur votre choix",
+      "youKnew": "Vous aviez deviné le choix de {{name}}",
+      "youMissed": "Raté pour le choix de {{name}}",
+      "youPicked": "Vous avez choisi : {{what}}",
+      "yours": "Votre choix"
+    },
+    "continue": "Reprendre",
+    "different": "Différent",
+    "doodle": {
+      "clear": "Effacer le dessin",
+      "color": "Couleur de l’encre",
+      "draw": "Dessinez ceci",
+      "note": "Votre dessin reste caché jusqu’à ce que vous ayez fini tous les deux.",
+      "undo": "Annuler le dernier trait"
+    },
+    "emoji": {
+      "clear": "Effacer",
+      "guessLabel": "Votre proposition",
+      "guessPlaceholder": "Qu’est-ce que ça peut être ?",
+      "guessing": "{{name}} cherche…",
+      "itWas": "Le secret était",
+      "keyboard": "Votre indice, uniquement en emoji",
+      "secret": "Votre secret à faire deviner",
+      "teamScore": "Trouvés ensemble",
+      "theirClue": "L’indice de {{name}}",
+      "yourClue": "Votre indice"
+    },
+    "end": "Terminer la partie",
+    "endBody": "Elle se termine aussi pour {{name}}. Les réponses déjà données restent enregistrées.",
+    "endTitle": "Terminer cette partie ?",
+    "eyebrow": "Jeux",
+    "finished": "Terminé",
+    "future": {
+      "kept": "Gardé dans votre historique de jeux, pour y repenser un jour.",
+      "label": "Votre prédiction",
+      "placeholder": "Écrivez ce que vous voyez venir…"
+    },
+    "g": {
+      "couple-trivia": {
+        "how": "Répondez à chaque question de votre côté. Vous voyez qui avait raison quand vous avez répondu tous les deux.",
+        "name": "Quiz du couple",
+        "tagline": "Des anecdotes d’amour du monde entier"
+      },
+      "doodle-duel": {
+        "how": "Vous recevez le même thème et le dessinez en secret. Les dessins apparaissent côte à côte quand vous avez fini tous les deux.",
+        "name": "Duel de gribouillis",
+        "tagline": "Dessinez la même chose, puis comparez"
+      },
+      "emoji-detective": {
+        "how": "L’un reçoit un secret et le décrit uniquement en emoji. L’autre devine. Puis vous échangez.",
+        "name": "Détective emoji",
+        "tagline": "Dites-le uniquement en emoji"
+      },
+      "future-predictions": {
+        "ask": "Prédisez-le",
+        "how": "Chacun écrit une prédiction en secret. Elles sont révélées ensemble et gardées pour que vous puissiez y repenser un jour.",
+        "name": "Prédictions",
+        "tagline": "Devinez ce qui vous attend tous les deux"
+      },
+      "love-bingo": {
+        "how": "Touchez une case quand ça arrive entre vous. Une ligne complète, c’est bingo. La grille reste ouverte aussi longtemps que vous voulez.",
+        "name": "Bingo de l’amour",
+        "tagline": "Des petits moments, une grille partagée"
+      },
+      "memory-match": {
+        "how": "Retournez deux cartes chacun votre tour. Une paire, et vous rejouez ; raté, et c’est au tour de {{name}}.",
+        "name": "Memory",
+        "tagline": "Trouvez toutes les paires sur un plateau partagé"
+      },
+      "mind-reader": {
+        "ask": "Pensez à la même chose",
+        "how": "Un thème apparaît. Vous et {{name}} écrivez en secret la première chose qui vous vient. Des réponses identiques, c’est la télépathie.",
+        "name": "Télépathie",
+        "tagline": "Pensez au même mot au même moment"
+      },
+      "puzzle-partners": {
+        "how": "Toucher un cœur l’inverse, ainsi que ses voisins. Trouvez ensemble comment tous les allumer.",
+        "name": "Puzzle à deux",
+        "tagline": "Allumez tous les cœurs, ensemble"
+      },
+      "secret-mission": {
+        "how": "Chacun choisit une mission secrète à accomplir aujourd’hui sans que l’autre la remarque. Ensuite, devinez la mission de l’autre et révélez-les.",
+        "name": "Mission secrète",
+        "tagline": "Une attention douce, incognito"
+      },
+      "story-together": {
+        "how": "Une première phrase vous lance. Vous et {{name}} ajoutez une ligne chacun votre tour jusqu’à la fin de l’histoire.",
+        "name": "Histoire à deux",
+        "tagline": "Une histoire, une ligne à la fois"
+      },
+      "this-or-that": {
+        "ask": "Ceci ou cela ?",
+        "how": "Choisissez votre camp, puis devinez celui de {{name}}. Les deux réponses sont révélées ensemble.",
+        "name": "Ceci ou cela",
+        "tagline": "Des choix rapides, puis devinez les siens"
+      },
+      "truth-or-dare": {
+        "how": "Choisissez chacun votre tour action ou vérité. Vous pouvez toujours passer, sans vous justifier.",
+        "name": "Action ou vérité",
+        "tagline": "Des vérités tendres et des défis doux"
+      },
+      "two-truths": {
+        "how": "Chacun votre tour, écrivez deux choses vraies et un mensonge sur vous. L’autre essaie de trouver le mensonge.",
+        "name": "Deux vérités, un mensonge",
+        "tagline": "Démasquez le mensonge"
+      },
+      "who-knows": {
+        "how": "Chacun son tour : l’un répond sur lui-même, l’autre devine. Celui qui a répondu décide si ça compte.",
+        "name": "Qui connaît qui",
+        "tagline": "Vous connaissez-vous vraiment ?"
+      },
+      "would-you-rather": {
+        "ask": "Tu préfères…",
+        "how": "Choisissez ce que vous préféreriez, puis devinez le choix de {{name}}. Les deux réponses sont révélées ensemble.",
+        "name": "Tu préfères",
+        "tagline": "Des dilemmes rêveurs à deux"
+      }
+    },
+    "hereNow": "{{name}} est là",
+    "inProgress": "En cours",
+    "inSync": "Sur la même longueur d’onde !",
+    "invite": "{{name}} a lancé {{game}}",
+    "inviteBody": "Rejoignez la partie depuis l’onglet Jouer.",
+    "judge": {
+      "gotIt": "Trouvé ! Un point.",
+      "no": "Pas tout à fait",
+      "notThisTime": "Pas cette fois",
+      "yes": "Trouvé"
+    },
+    "keepPlaying": "Continuer à jouer",
+    "linesLabel": "Lignes",
+    "lockIn": "Valider",
+    "memory": {
+      "allFound": "Toutes les paires trouvées, ensemble !",
+      "card": "Carte {{n}}",
+      "pairs": "Paires trouvées"
+    },
+    "minutes_many": "{{count}} min",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "mission": {
+      "bothGuessed": "Vous avez deviné tous les deux. Prêts ?",
+      "done": "Mission accomplie !",
+      "doneNote": "Bravo. Maintenant, faites comme si de rien n’était.",
+      "guessAsk": "Quelle était la mission de {{name}}, d’après vous ?",
+      "guessEyebrow": "À vous de jouer les détectives",
+      "guessLabel": "Votre hypothèse",
+      "guessPlaceholder": "Je pense que la mission était…",
+      "others": "En voir d’autres",
+      "pick": "Choisissez votre mission secrète",
+      "pickBody": "Choisissez-en une et accomplissez-la aujourd’hui sans que {{name}} s’en aperçoive.",
+      "reveal": "Révéler les missions",
+      "secretNote": "{{name}} ne la verra qu’au moment de la révélation.",
+      "theirGuess": "L’hypothèse de {{name}}",
+      "theyChoose": "{{name}} choisit sa mission…",
+      "theyDid": "{{name}} a accompli sa mission. Avez-vous remarqué quelque chose ?",
+      "theyOnIt": "{{name}} est en mission secrète…",
+      "yourGuess": "Votre hypothèse",
+      "yours": "Votre mission secrète"
+    },
+    "next": "Manche suivante",
+    "overBody": "Merci d’avoir joué avec {{name}}.",
+    "overTitle": "Et voilà !",
+    "playAgain": "Rejouer",
+    "playedOn": "Joué {{when}}",
+    "playedTogether": "Joués ensemble",
+    "puzzle": {
+      "board": "{{lit}} cœurs allumés sur {{total}}",
+      "goal": "Allumez tous les cœurs. Toucher un cœur l’inverse, ainsi que ses voisins : réfléchissez-y ensemble.",
+      "off": "Cœur éteint",
+      "on": "Cœur allumé",
+      "solved_many": "Tous les cœurs brillent, en {{count}} touches !",
+      "solved_one": "Tous les cœurs brillent, en {{count}} seule touche !",
+      "solved_other": "Tous les cœurs brillent, en {{count}} touches !",
+      "taps": "Touches"
+    },
+    "round": "Manche {{n}} sur {{total}}",
+    "roundsLabel": "Manches",
+    "sealedNote": "Vos réponses restent cachées jusqu’à ce que {{name}} ait répondu aussi.",
+    "seeResult": "Voir les résultats",
+    "send": "Envoyer",
+    "start": "Commencer",
+    "startedBy": "Lancé par {{name}}",
+    "stopped": "Arrêté",
+    "stoppedBody": "Les réponses déjà données sont toujours là.",
+    "stoppedTitle": "Cette partie a été arrêtée",
+    "story": {
+      "endHere": "Finir l’histoire ici",
+      "finish": "Terminer notre histoire",
+      "nextLine": "Votre ligne",
+      "ours": "Notre histoire",
+      "placeholder": "Et puis…",
+      "progress": "{{n}} lignes sur {{total}}"
+    },
+    "style": {
+      "team": "Un seul plateau partagé",
+      "together": "Réponses en même temps",
+      "turns": "Chacun son tour"
+    },
+    "subtitle": "Répondez chacun de votre côté, découvrez ensemble. Personne ne voit une réponse avant que vous ayez joué tous les deux.",
+    "teamNote": "Vous et {{name}} jouez sur le même plateau, en direct.",
+    "theirTurn": "Au tour de {{name}}",
+    "thinking": "{{name}} réfléchit…",
+    "title": "Jouer à deux",
+    "tod": {
+      "answerLabel": "Votre réponse",
+      "answerPlaceholder": "Écrivez-la ici, ou dites-la à voix haute",
+      "answered": "Répondu",
+      "answering": "{{name}} répond…",
+      "choosing": "{{name}} choisit action ou vérité…",
+      "dare": "Action",
+      "daring": "{{name}} relève le défi…",
+      "didIt": "C’est fait !",
+      "doneNote": "C’est fait. Bien joué !",
+      "pass": "Passer celle-ci",
+      "passNote": "On peut toujours passer. Pas de points, pas de pression, pas besoin d’expliquer.",
+      "passed": "{{name}} : passé, et c’est très bien",
+      "passedShort": "Passé",
+      "truth": "Vérité"
+    },
+    "trivia": {
+      "eyebrow": "Quiz de l’amour",
+      "right": "Bonne réponse",
+      "scoreLabel": "Bonnes réponses"
+    },
+    "turnsNote": "Vous jouez chacun votre tour avec {{name}}. Chaque coup apparaît en direct chez vous deux.",
+    "two": {
+      "guessed": "Choix : {{name}}",
+      "spot": "Où est le mensonge de {{name}} ?",
+      "statement": "Affirmation {{n}}",
+      "theLie": "Le mensonge",
+      "thisIsTheLie": "C’est le mensonge",
+      "write": "Écrivez deux choses vraies sur vous et un mensonge, puis indiquez le mensonge.",
+      "yourTurn": "À vous de raconter",
+      "yours": "Vos trois affirmations"
+    },
+    "waitingBody": "Votre réponse est verrouillée. Elle s’affichera pour vous deux dès que {{name}} aura répondu.",
+    "waitingFor": "En attente de {{name}}",
+    "who": {
+      "aboutThem": "À propos de {{name}}",
+      "aboutYou": "À propos de vous",
+      "judgeAsk": "{{name}} a-t-il ou elle trouvé ?",
+      "looksSame": "On dirait la même réponse !",
+      "scoreLabel": "Points",
+      "waitJudge": "{{name}} décide si ça compte…",
+      "yourGuess": "Ce que vous pensez de {{name}}",
+      "yourTruth": "Votre vraie réponse"
+    },
+    "words": {
+      "label": "Votre mot",
+      "placeholder": "Un mot ou quelques-uns",
+      "syncLabel": "Esprits connectés"
+    },
+    "you": "Vous",
+    "yourTurn": "À vous"
+  },
   "home": {
     "addEvent": "Ajouter une date",
     "allUnlocked": "Tout est débloqué — votre monde est complet",
@@ -1018,6 +1786,7 @@
     "house": "Maison rêvée",
     "me": "Moi",
     "places": "Lieux",
+    "play": "Jouer",
     "us": "Nous"
   },
   "universe": {
