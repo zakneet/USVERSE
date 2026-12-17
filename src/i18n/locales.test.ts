@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, CATEGORIES, editableSlots } from '@/features/house/catalog/furniture';
 import { MATERIALS } from '@/features/house/catalog/materials';
 import { BANKS, GAME_IDS, GAMES } from '@/features/games/model';
+import { MISSIONS } from '@/features/parallel/model';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
@@ -104,5 +105,12 @@ describe('translations', () => {
       expect(known.has(`games.c.${bank}.${n}`) || known.has(`games.c.${bank}.${n}.a`) || known.has(`games.c.${bank}.${n}.q`), `${bank} has more cards than BANKS says`).toBe(false);
     }
     expect(need.filter((k) => !known.has(k))).toEqual([]);
+  });
+
+  it('has every Parallel Day mission, and no more', () => {
+    const known = base(L.en.keys());
+    expect(MISSIONS.map((_, i) => `parallel.m.${i}`).filter((k) => !known.has(k))).toEqual([]);
+    expect(known.has(`parallel.m.${MISSIONS.length}`)).toBe(false);
+    for (const k of [...known].filter((k) => k.startsWith('home.')) as string[]) expect(k).not.toMatch(/^home\.mission/);
   });
 });

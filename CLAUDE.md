@@ -101,19 +101,19 @@ Done and tested:
   - Exports.
 - **15 games:** code, database, strings in three languages, unit and integration tests. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
+- **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
 - **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
 Next, in this order:
-1. **Parallel Day missions:** both partners get the same mission and do it in their own day. The results are revealed together.
-2. **Date Lab and Our Future:**
+1. **Date Lab and Our Future:**
    - Date Lab: date ideas, planning and saving dates, with budgets in the local currency.
    - Our Future: a shared board of goals and dreams.
-3. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters and games played. Achievements must not use streaks.
-4. **Push notifications and Dream House comments:**
+2. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters, Parallel Days and games played. Achievements must not use streaks.
+3. **Push notifications and Dream House comments:**
    - Push notifications use expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
    - Dream House comments need a UI. The `house_comments` table already exists.
-5. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+4. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

@@ -12,6 +12,9 @@ const KNOWN = [
   'project_too_large',
   'invalid_letter',
   'invalid_open_date',
+  'invalid_day',
+  'invalid_answer',
+  'already_revealed',
 ] as const;
 
 export function errorKey(err: unknown): string {

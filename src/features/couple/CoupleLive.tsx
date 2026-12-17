@@ -7,6 +7,8 @@ import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
 import { letterKeys } from '@/features/letters/api';
 import type { Letter } from '@/features/letters/model';
+import { parallelKeys, type ParallelData } from '@/features/parallel/api';
+import type { Entry } from '@/features/parallel/model';
 import { useMemoryReminderScheduler } from '@/features/places/reminders';
 import { useSession } from '@/features/session/store';
 import { supabase } from '@/lib/supabase';
@@ -75,6 +77,14 @@ export function CoupleLive() {
         if (l.kind === 'letter') push({ id: l.id, kind: 'letter' });
         else if (l.kind === 'capsule') toast({ title: t('letters.arrivedCapsule', { name: partnerName() }), tone: 'love' });
         else toast({ title: t('letters.arrivedNote', { name: partnerName() }), tone: 'love' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'parallel_entries', filter }, (p) => {
+        const e = p.new as Partial<Entry>;
+        const mineThatDay = qc.getQueryData<ParallelData>(parallelKeys.all)?.entries.some((x) => x.day === e.day && x.user_id === me.id);
+        void qc.invalidateQueries({ queryKey: parallelKeys.all });
+        if (p.eventType !== 'INSERT' || !e.day || e.user_id === me.id) return;
+        // Only that the partner answered, never what.
+        toast({ title: mineThatDay ? t('parallel.revealedToast') : t('parallel.partnerDone', { name: partnerName() }), tone: 'love' });
       })
       .subscribe();
 

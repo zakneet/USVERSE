@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { CalendarHeart, ChevronRight, Hourglass, House, Mail, MapPin, Plus, Sparkles } from 'lucide-react-native';
+import { CalendarHeart, ChevronRight, Hourglass, House, Lock, Mail, MapPin, PenLine, Plus, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -15,6 +15,8 @@ import { GAME_ICONS } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
 import { useLetters } from '@/features/letters/api';
 import { daysUntil, nextCapsule, unread } from '@/features/letters/model';
+import { useParallelDays } from '@/features/parallel/api';
+import { missionFor, stateOf } from '@/features/parallel/model';
 import { useSession } from '@/features/session/store';
 import { daysBetween, formatCalendarDate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
@@ -195,35 +197,43 @@ export function WeatherPair() {
   );
 }
 
-// ───────────────────────────────── today's little mission
-export function DailyMission() {
+// ───────────────────────────────── parallel day
+export function ParallelDayCard() {
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
-  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
   const coupleId = useSession((s) => s.couple?.id ?? '');
-  const today = todayIn(tz);
-  // Same mission for both partners on the same day (seeded by couple + date).
-  const seed = [...(coupleId + today)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const i = seed % 12;
+  const today = todayIn(me?.timezone ?? 'UTC');
+  const { data } = useParallelDays(today);
+  const name = partner?.nickname || partner?.display_name || '';
+  const state = me && data ? stateOf(data.entries, me.id, today) : 'todo';
+  const mission = missionFor(coupleId, today);
+  const status = t(`parallel.home.${state}`, { name });
+  const action = state === 'revealed' ? t('parallel.home.see') : state === 'waiting' ? t('parallel.home.open') : t('parallel.home.do');
   return (
     <Surface tone="paper" style={{ gap: space[3] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
         <Sparkles size={16} color={colors.love} />
         <Text variant="overline" color={colors.love}>
-          {t('home.mission')}
+          {t('parallel.title')}
         </Text>
       </View>
       <Text variant="quote" color={colors.memoryInk}>
-        {t(`missions.${i}`)}
+        {t(`parallel.m.${mission}`)}
+      </Text>
+      <Text variant="caption" tone="muted" testID="home-parallel-status">
+        {status}
       </Text>
       <Button
-        label={t('home.missionAction')}
-        variant="secondary"
+        label={action}
+        variant={state === 'revealed' || state === 'yourTurn' ? 'primary' : 'secondary'}
         size="sm"
-        icon={Plus}
-        onPress={() => router.push({ pathname: '/folder/new', params: { title: t(`missions.${i}`) } })}
+        icon={state === 'revealed' ? Sparkles : state === 'waiting' ? Lock : PenLine}
+        onPress={() => router.push('/parallel')}
         style={{ alignSelf: 'flex-start' }}
+        testID="home-parallel"
       />
     </Surface>
   );

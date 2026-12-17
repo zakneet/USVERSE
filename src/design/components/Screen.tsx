@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { ScrollView, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ScrollView, View, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
@@ -20,6 +20,7 @@ export function Screen({
   background,
   contentStyle,
   refreshControl,
+  scrollRef,
   padded = true,
 }: {
   children: ReactNode;
@@ -31,6 +32,7 @@ export function Screen({
   background?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   refreshControl?: ScrollViewProps['refreshControl'];
+  scrollRef?: Ref<ScrollViewInstance>;
   padded?: boolean;
 }) {
   const { colors } = useTheme();
@@ -52,7 +54,7 @@ export function Screen({
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {background}
       {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} showsVerticalScrollIndicator={false}>
           {header}
           {children}
         </ScrollView>
