@@ -13,6 +13,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon: Icon,
+  mirror,
   loading,
   disabled,
   style,
@@ -25,6 +26,8 @@ export function Button({
   variant?: Variant;
   size?: 'sm' | 'md' | 'lg';
   icon?: LucideIcon;
+  /** Flip the icon horizontally, for arrows in right-to-left layouts. */
+  mirror?: boolean;
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -69,7 +72,7 @@ export function Button({
         <ActivityIndicator color={p.fg} />
       ) : (
         <View style={styles.row}>
-          {Icon ? <Icon size={size === 'sm' ? 16 : 19} color={p.fg} strokeWidth={2.2} /> : null}
+          {Icon ? <Icon size={size === 'sm' ? 16 : 19} color={p.fg} strokeWidth={2.2} style={mirror ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
           <Text variant={size === 'sm' ? 'label' : 'bodyStrong'} color={p.fg} numberOfLines={1}>
             {label}
           </Text>

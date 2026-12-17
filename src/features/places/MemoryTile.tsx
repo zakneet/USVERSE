@@ -28,7 +28,7 @@ function SharedVisual({ item }: { item: MemoryItem }) {
           <Play size={20} color="#FFF" fill="#FFF" />
         </View>
         {item.duration_ms ? (
-          <Text variant="caption" color="#FFF" style={{ position: 'absolute', bottom: 8, right: 10 }}>
+          <Text variant="caption" color="#FFF" style={{ position: 'absolute', bottom: 8, end: 10 }}>
             {Math.round(item.duration_ms / 1000)}s
           </Text>
         ) : null}
@@ -86,12 +86,12 @@ export function MemoryTile({ tile, author, onPress }: { tile: Tile; author?: Pro
           </View>
         ) : null}
         {tile.source === 'device' ? (
-          <View style={{ position: 'absolute', top: 6, right: 6, padding: 5, borderRadius: 10, backgroundColor: '#22152ACC' }}>
+          <View style={{ position: 'absolute', top: 6, end: 6, padding: 5, borderRadius: 10, backgroundColor: '#22152ACC' }}>
             <Smartphone size={12} color="#FFF" />
           </View>
         ) : null}
         {author ? (
-          <View style={{ position: 'absolute', bottom: 6, left: 6 }}>
+          <View style={{ position: 'absolute', bottom: 6, start: 6 }}>
             <Avatar spec={author.avatar} accent={author.accent} size={22} ring={false} />
           </View>
         ) : null}

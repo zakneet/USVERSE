@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, type ComponentRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace } from 'three';
@@ -43,6 +44,7 @@ export type ViewportHandlers = {
 };
 
 export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: SceneOptions; rig: CameraRig; handlers: ViewportHandlers }) {
+  const { t } = useTranslation();
   const h = useRef(handlers);
   h.current = handlers;
   const dragging = useRef(false);
@@ -119,7 +121,7 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
         <HouseScene doc={doc} opts={opts} rig={rig} />
       </Canvas>
       <GestureDetector gesture={gesture}>
-        <View ref={overlay} style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel="3D" />
+        <View ref={overlay} style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t('house.view3d')} />
       </GestureDetector>
     </View>
   );

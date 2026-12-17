@@ -384,7 +384,7 @@ export function DreamHouseCard() {
   return (
     <Tap onPress={() => (latest ? router.push(`/house/${latest.id}`) : router.push('/(app)/house'))} pressScale={0.98} accessibilityLabel={t('house.title')}>
       <View style={{ borderRadius: radius.xl, padding: space[5], backgroundColor: colors.studioInk, gap: space[2], overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', right: -20, top: -10, opacity: 0.12 }}>
+        <View style={{ position: 'absolute', end: -20, top: -10, opacity: 0.12 }}>
           <House size={160} color={colors.studioBg} />
         </View>
         <Text variant="overline" color={colors.studioLine}>

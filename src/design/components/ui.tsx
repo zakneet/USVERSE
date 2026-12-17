@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { elevation, radius, space } from '../tokens';
 import { Tap } from './Pressable';
@@ -171,11 +171,20 @@ export function ListRow({ icon: Icon, title, subtitle, onPress, right, danger }:
 }
 
 export function SwitchRow({ title, subtitle, value, onChange, icon }: { title: string; subtitle?: string; value: boolean; onChange: (v: boolean) => void; icon?: LucideIcon }) {
-  const { colors, accent, rtl } = useTheme();
-  const toggle = <Switch value={value} onValueChange={onChange} accessibilityLabel={title} trackColor={{ true: accent.base, false: colors.borderStrong }} thumbColor="#FFFFFF" />;
-  // The web switch positions its knob for left-to-right only; mirror it whole in
-  // right-to-left layouts, as native switches do (on = towards the start).
-  const right = Platform.OS === 'web' && rtl ? <View style={{ direction: 'ltr', transform: [{ scaleX: -1 }] }}>{toggle}</View> : toggle;
+  const { colors, accent } = useTheme();
+  // On the web the knob follows the root View's `dir` (see app/_layout.tsx): in
+  // right-to-left layouts "on" moves it towards the start, as native switches do.
+  // `activeThumbColor` is web-only: without it the "on" knob is teal there.
+  const right = (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      accessibilityLabel={title}
+      trackColor={{ true: accent.base, false: colors.borderStrong }}
+      thumbColor="#FFFFFF"
+      {...({ activeThumbColor: '#FFFFFF' } as object)}
+    />
+  );
   return <ListRow icon={icon} title={title} subtitle={subtitle} right={right} />;
 }
 

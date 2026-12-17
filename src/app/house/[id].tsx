@@ -79,7 +79,7 @@ export default function HouseEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const projectId = String(id);
   const { t, i18n } = useTranslation();
-  const { colors, dark, accent } = useTheme();
+  const { colors, dark, accent, rtl } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
@@ -465,7 +465,7 @@ export default function HouseEditor() {
     <View
       style={[
         { backgroundColor: colors.studioPanel, borderColor: colors.studioLine, gap: 2, padding: 6 },
-        wide ? { width: 76, borderRightWidth: 1, alignItems: 'stretch' } : { flexDirection: 'row', borderTopWidth: 1, paddingBottom: Math.max(insets.bottom, 6) },
+        wide ? { width: 76, borderEndWidth: 1, alignItems: 'stretch' } : { flexDirection: 'row', borderTopWidth: 1, paddingBottom: Math.max(insets.bottom, 6) },
       ]}
       accessibilityRole="toolbar"
     >
@@ -527,7 +527,7 @@ export default function HouseEditor() {
           borderColor: colors.studioLine,
         }}
       >
-        <IconButton icon={ChevronLeft} label={t('common.back')} tone="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/house'))} />
+        <IconButton icon={ChevronLeft} mirror={rtl} label={t('common.back')} tone="plain" onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/house'))} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text variant="bodyStrong" numberOfLines={1}>
             {project.data?.name ?? ''}
@@ -605,7 +605,7 @@ export default function HouseEditor() {
                 {
                   position: 'absolute',
                   bottom: space[3],
-                  left: space[3],
+                  start: space[3],
                   flexDirection: 'row',
                   gap: 4,
                   padding: 4,
@@ -632,7 +632,7 @@ export default function HouseEditor() {
             </View>
           ) : null}
           {ed.view === '3d' && camMode === 'walk' ? (
-            <View style={{ position: 'absolute', right: space[4], bottom: space[4] }}>
+            <View style={{ position: 'absolute', end: space[4], bottom: space[4] }}>
               <WalkPad rig={rig} />
             </View>
           ) : null}
@@ -681,7 +681,7 @@ export default function HouseEditor() {
                   alignItems: 'center',
                   gap: space[2],
                   padding: space[2],
-                  paddingLeft: space[4],
+                  paddingStart: space[4],
                   borderRadius: radius.pill,
                   backgroundColor: colors.studioPanel,
                 },
@@ -697,7 +697,7 @@ export default function HouseEditor() {
           ) : null}
 
           {/* Dream helper: my draft and pending proposals */}
-          <View style={{ position: 'absolute', top: 56, right: space[3], width: Math.min(320, width - space[6]), gap: space[2] }} pointerEvents="box-none">
+          <View style={{ position: 'absolute', top: 56, end: space[3], width: Math.min(320, width - space[6]), gap: space[2] }} pointerEvents="box-none">
             {draft ? (
               <DraftCard
                 title={draft.title}
@@ -728,7 +728,7 @@ export default function HouseEditor() {
             <Animated.View
               entering={FadeInDown}
               style={[
-                { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '48%', backgroundColor: colors.studioPanel, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+                { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '48%', backgroundColor: colors.studioPanel, borderTopStartRadius: radius.lg, borderTopEndRadius: radius.lg },
                 elevation.floating,
               ]}
             >
@@ -736,12 +736,12 @@ export default function HouseEditor() {
             </Animated.View>
           ) : null}
         </View>
-        {wide ? <View style={{ width: 340, backgroundColor: colors.studioPanel, borderLeftWidth: 1, borderColor: colors.studioLine }}>{panel}</View> : null}
+        {wide ? <View style={{ width: 340, backgroundColor: colors.studioPanel, borderStartWidth: 1, borderColor: colors.studioLine }}>{panel}</View> : null}
       </View>
 
       {subtools ? (
-        <View style={{ backgroundColor: colors.studioPanel, borderTopWidth: 1, borderColor: colors.studioLine, paddingVertical: space[2], paddingLeft: wide ? 76 + space[3] : space[3] }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2], paddingRight: space[3] }}>
+        <View style={{ backgroundColor: colors.studioPanel, borderTopWidth: 1, borderColor: colors.studioLine, paddingVertical: space[2], paddingStart: wide ? 76 + space[3] : space[3] }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2], paddingEnd: space[3] }}>
             {subtools.map((s) => (
               <Chip key={s.key} label={s.label} selected={s.on} onPress={s.pick} />
             ))}

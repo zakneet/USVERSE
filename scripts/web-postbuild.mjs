@@ -40,7 +40,8 @@ const head = [
 ].join('\n    ');
 
 let html = readFileSync(index, 'utf8');
-if (!html.includes('manifest.webmanifest')) html = html.replace('</head>', `    ${head}\n  </head>`);
+// Safe to run again: an earlier block (from another base path) is replaced.
+html = html.replace(/\s*<!-- install -->[\s\S]*?<!-- \/install -->/, '').replace('</head>', `    <!-- install -->\n    ${head}\n    <!-- /install -->\n  </head>`);
 html = html.replace(/<meta name="viewport" content="[^"]*"\s*\/?>/, '<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">');
 writeFileSync(index, html);
 

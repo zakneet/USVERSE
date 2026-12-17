@@ -49,7 +49,7 @@ export const MaterialStrip = memo(function MaterialStrip({ label, use, value, on
                 justifyContent: 'center',
               }}
             >
-              {m.alt ? <View style={{ position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: m.alt }} /> : null}
+              {m.alt ? <View style={{ position: 'absolute', end: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: m.alt }} /> : null}
               {on ? <Check size={16} color={luma(m.base) > 0.6 ? '#2A2030' : '#FFFFFF'} /> : null}
             </Tap>
           );

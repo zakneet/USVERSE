@@ -83,7 +83,8 @@ function Root() {
     );
   }
   return (
-    <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: colors.bg }}>
+    // `dir` tells React Native Web how to resolve start/end styles; native platforms use the style.
+    <View {...({ dir: rtl ? 'rtl' : 'ltr' } as object)} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: colors.bg }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade_from_bottom' }}>
         <Stack.Protected guard={status === 'unconfigured' || status === 'error'}>

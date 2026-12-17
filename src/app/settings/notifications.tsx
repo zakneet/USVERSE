@@ -25,7 +25,7 @@ const NOTE: Partial<Record<DeviceState | 'not-ready', string>> = {
 /** Each partner decides what reaches their own lock screen, device by device. */
 export default function NotificationSettings() {
   const { t } = useTranslation();
-  const { colors, accent } = useTheme();
+  const { colors, accent, rtl } = useTheme();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);
   const patchProfile = useSession((s) => s.patchProfile);
@@ -120,7 +120,7 @@ export default function NotificationSettings() {
         ) : null}
         {state === 'on' ? (
           <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-            <Button label={t('notifications.test')} icon={Send} variant="soft" size="sm" loading={busy} onPress={test} testID="push-test" />
+            <Button label={t('notifications.test')} icon={Send} mirror={rtl} variant="soft" size="sm" loading={busy} onPress={test} testID="push-test" />
             <Button label={t('notifications.turnOff')} variant="ghost" size="sm" disabled={busy} onPress={disable} testID="push-off" />
           </View>
         ) : state === 'off' || state === 'not-ready' ? (

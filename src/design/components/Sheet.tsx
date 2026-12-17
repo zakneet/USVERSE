@@ -1,5 +1,6 @@
 import { X } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +26,7 @@ export function Sheet({
   maxHeight?: `${number}%` | number;
 }) {
   const { colors, rtl } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const [visible, setVisible] = useState(open);
@@ -41,7 +43,7 @@ export function Sheet({
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr' }}>
         {open ? (
           <Animated.View entering={reduced ? undefined : FadeIn.duration(200)} exiting={FadeOut.duration(180)} style={StyleSheet.absoluteFill}>
-            <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
+            <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />
           </Animated.View>
         ) : null}
         <View style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="box-none">
@@ -53,8 +55,8 @@ export function Sheet({
               style={[
                 {
                   backgroundColor: colors.bgElevated,
-                  borderTopLeftRadius: radius.xl,
-                  borderTopRightRadius: radius.xl,
+                  borderTopStartRadius: radius.xl,
+                  borderTopEndRadius: radius.xl,
                   maxHeight,
                   paddingBottom: Math.max(insets.bottom, space[4]),
                   shadowColor: colors.shadow,
@@ -73,7 +75,7 @@ export function Sheet({
                   <Text variant="headline" style={{ flex: 1 }} accessibilityRole="header">
                     {title}
                   </Text>
-                  <IconButton icon={X} label="Close" onPress={onClose} size={36} tone="plain" />
+                  <IconButton icon={X} label={t('common.close')} onPress={onClose} size={36} tone="plain" />
                 </View>
               ) : null}
               <ScrollView contentContainerStyle={{ padding: space[5], gap: space[4] }} keyboardShouldPersistTaps="handled" bounces={false}>

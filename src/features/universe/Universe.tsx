@@ -107,7 +107,7 @@ export const Universe = memo(function Universe({
         <Cloud w={70} opacity={night ? 0.2 : 0.7} />
       </Animated.View>
 
-      <Animated.View style={[{ position: 'absolute', left: ix, top: iy, width: iw, height: ih + iw * 0.2 }, islandStyle]}>
+      <Animated.View style={[{ position: 'absolute', /* rtl: physical (scene coordinates) */ left: ix, top: iy, width: iw, height: ih + iw * 0.2 }, islandStyle]}>
         <Svg width={iw} height={ih + iw * 0.2} viewBox="0 0 200 145">
           {has.has('rainbow') ? (
             <G opacity={0.55} fill="none" strokeWidth={4}>
@@ -176,7 +176,7 @@ export const Universe = memo(function Universe({
           ) : null}
         </Svg>
         {me || partner ? (
-          <View style={{ position: 'absolute', left: iw * 0.18 - avatarSize / 2, top: ih * 0.42 - avatarSize * 0.9, flexDirection: 'row' }}>
+          <View style={{ position: 'absolute', /* rtl: physical (scene coordinates) */ left: iw * 0.18 - avatarSize / 2, top: ih * 0.42 - avatarSize * 0.9, flexDirection: 'row' }}>
             {me ? <Avatar spec={me.avatar} accent={me.accent} size={avatarSize} ring={false} /> : null}
             {partner ? (
               <View style={{ marginStart: -avatarSize * 0.2 }}>
@@ -188,8 +188,11 @@ export const Universe = memo(function Universe({
       </Animated.View>
 
       {/* a small moon companion orbiting the island */}
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: width / 2 - iw * 0.55, top: iy + ih * 0.35 - iw * 0.55, width: iw * 1.1, height: iw * 1.1 }, orbitStyle]}>
-        <View style={{ position: 'absolute', left: iw * 0.55 - 7, top: 0 }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: 'absolute', /* rtl: physical (scene coordinates) */ left: width / 2 - iw * 0.55, top: iy + ih * 0.35 - iw * 0.55, width: iw * 1.1, height: iw * 1.1 }, orbitStyle]}
+      >
+        <View style={{ position: 'absolute', /* rtl: physical (scene coordinates) */ left: iw * 0.55 - 7, top: 0 }}>
           <Svg width={14} height={14}>
             <Circle cx={7} cy={7} r={6} fill={night ? '#FFE9A8' : '#FFFFFF'} opacity={0.95} />
           </Svg>
@@ -197,7 +200,7 @@ export const Universe = memo(function Universe({
       </Animated.View>
 
       {has.has('islet') ? (
-        <View style={{ position: 'absolute', right: width * 0.06, top: height * 0.22 }}>
+        <View style={{ position: 'absolute', /* rtl: physical (scene coordinates) */ right: width * 0.06, top: height * 0.22 }}>
           <Svg width={54} height={34} viewBox="0 0 54 34">
             <Path d="M4 12 C10 26 20 32 27 34 C34 32 44 26 50 12 Z" fill={sky.rock} />
             <Ellipse cx={27} cy={12} rx={23} ry={6} fill={sky.ground} />

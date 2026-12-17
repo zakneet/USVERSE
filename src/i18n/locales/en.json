@@ -1570,6 +1570,7 @@
       "window": "Window"
     },
     "opening3d": "Opening your house…",
+    "view3d": "3D view of your house",
     "partner": "Your partner",
     "partnerHere": "{{name}} is looking at this too",
     "partnerOnline": "{{name}} is here",

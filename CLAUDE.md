@@ -61,6 +61,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 - `npm run typecheck`
 - `npm test`: unit tests (Vitest). Files Vitest loads must not import `react-native` or `lucide-react-native`, so keep rules and models in plain TypeScript (like `src/features/games/logic.ts` and `src/features/house/model`).
 - `npm run test:integration`: needs the local Supabase stack. Covers pairing, RLS, Dream House sync and games.
+- `npm run test:e2e`: the right-to-left browser test (`tests/e2e/rtl.mjs`). Needs the local stack and `npx expo start --web` on port 8081; set `E2E_SHOTS=<folder>` to keep screenshots.
 - `npx prettier --write <files you touched>`. Settings are in `.prettierrc`: single quotes, width 200, `objectWrap: collapse`.
 - `npx expo lint` needs network access to expo.dev. The project has no ESLint config yet.
 
@@ -79,6 +80,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Plural forms: English one/other; French one/many/other; Arabic zero/one/two/few/many/other.
   - `src/i18n/locales.test.ts` fails on missing keys, plural forms or placeholders, on any `t('…')` key missing from the files, and on missing game cards.
   - Locale-aware dates, lengths and areas are in `src/i18n/format.ts`.
+  - Right-to-left: use `start`/`end`, `marginStart`, `paddingEnd`, `borderTopStartRadius` and so on, never left/right; mirror arrows and Send icons with `mirror`. A line that really means a physical side says `rtl: physical`. On the web, start/end follow the `dir` on the root View in `app/_layout.tsx`. `src/i18n/rtl.test.ts` enforces this and also fails on hardcoded labels, titles and placeholders.
 - **Games (`src/features/games`):**
   - Answers are sealed moves. RLS hides them until both partners have answered the same round and slot (`game_slot_open`).
   - Each move bumps `game_sessions.rev`, and clients refetch when it changes.
@@ -116,9 +118,10 @@ Done and tested:
 - **Push notifications:** Web Push for the installed web app and Expo push for native builds, sent by the `notify` Edge Function. Settings per device and per category, previews off by default, a test button. Tested end to end against a stand-in push service; a real browser subscription could not be tried in the cloud session (its network blocks Google's push registration host).
 - **Settings:** profile, private notes, notifications, privacy (export, delete, unpair) and reminders.
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
+- **Time zones and right-to-left:** `tests/integration/time-zones.test.ts` (phone and server agree on today in ±45-minute and ±14-hour zones; a couple 25 hours apart shares 23 hours of each Parallel Day; capsules open at 9:00 in the writer's zone) and `tests/e2e/rtl.mjs` (Arabic layout in the browser).
 
 Next:
-1. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+1. **Go live:** the owner creates the Supabase project and adds the GitHub secrets (see Deployment). Both partners then use the web app: Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

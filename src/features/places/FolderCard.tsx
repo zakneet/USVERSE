@@ -24,12 +24,12 @@ export function FolderCard({ folder, count, cover, onPress, index = 0 }: { folde
           {uri ? <Image source={{ uri }} style={{ position: 'absolute', inset: 0 }} contentFit="cover" transition={250} /> : null}
           {!uri ? <Text style={{ fontSize: 44, lineHeight: 52 }}>{folder.emoji ?? '📍'}</Text> : null}
           {uri ? (
-            <View style={{ position: 'absolute', top: 8, left: 8, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFFEE', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', top: 8, start: 8, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFFEE', alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 18, lineHeight: 22 }}>{folder.emoji ?? '📍'}</Text>
             </View>
           ) : null}
           {folder.is_private ? (
-            <View style={{ position: 'absolute', top: 8, right: 8, padding: 6, borderRadius: 12, backgroundColor: '#22152ACC' }}>
+            <View style={{ position: 'absolute', top: 8, end: 8, padding: 6, borderRadius: 12, backgroundColor: '#22152ACC' }}>
               <Lock size={12} color="#FFF" />
             </View>
           ) : null}
