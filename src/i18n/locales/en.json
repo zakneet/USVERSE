@@ -263,7 +263,8 @@
     "invalid_answer": "Add a few words or a photo first (up to 280 characters).",
     "invalid_day": "This day can no longer be answered.",
     "invalid_dream": "Give the dream a name (up to 80 characters) and a year between 2000 and 2200.",
-    "invalid_plan": "Check the plan: it needs a name, and the budget must be a positive amount."
+    "invalid_plan": "Check the plan: it needs a name, and the budget must be a positive amount.",
+    "invalid_counter": "Give the counter a name (up to 40 characters) and an emoji."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -2081,6 +2082,82 @@
     "errorBody": "Check your connection and try again.",
     "errorTitle": "We couldn’t reach USVERSE",
     "title": "Almost ready"
+  },
+  "story": {
+    "counters": {
+      "delete": "Delete this counter",
+      "deleteConfirm": "Yes, delete it",
+      "edit": "Edit the counter",
+      "emptyBody": "Count the little things you share: films, sunsets, sushi nights. Either of you can add one.",
+      "emptyTitle": "Your first counter",
+      "last": "Last time: {{date}}",
+      "longPress": "Long-press to rename or delete",
+      "minus": "One less: {{title}}",
+      "never": "Not yet",
+      "new": "New counter",
+      "plus": "One more: {{title}}",
+      "suggest": {
+        "films": "Films together",
+        "sunsets": "Sunsets watched",
+        "sushi": "Sushi nights",
+        "trips": "Trips together"
+      },
+      "titleLabel": "What are you counting?",
+      "titlePlaceholder": "Pancake Sundays"
+    },
+    "eyebrow": "Everything we’ve shared",
+    "home": {
+      "empty": "Every moment you share lands here.",
+      "moments_one": "{{count}} moment · {{reached}} milestones",
+      "moments_other": "{{count}} moments · {{reached}} milestones"
+    },
+    "m": {
+      "allGames": "Played every game",
+      "dates5": "Five dates lived",
+      "days100": "100 days together",
+      "days1000": "1,000 days together",
+      "dreamLived": "A dream come true",
+      "firstCapsule": "First time capsule",
+      "firstDate": "First date from the lab",
+      "firstDream": "First shared dream",
+      "firstGame": "First game together",
+      "firstHouse": "First dream house",
+      "firstLetter": "First love letter",
+      "firstMatch": "First date match",
+      "firstParallel": "First Parallel Day",
+      "firstPlace": "First place saved",
+      "games25": "25 games played",
+      "parallel10": "Ten Parallel Days",
+      "places10": "Ten places together",
+      "words25": "25 messages written",
+      "year1": "One year together"
+    },
+    "moment": {
+      "began": "Our story began",
+      "capsuleOpened": "A time capsule opened",
+      "capsuleSealed": "{{name}} sealed a time capsule",
+      "capsuleSealedMine": "You sealed a time capsule",
+      "date": "A date we lived",
+      "dream": "A dream come true",
+      "games_one": "We played a game",
+      "games_other": "We played {{count}} games",
+      "house": "We started a dream house",
+      "joined": "We joined USVERSE together",
+      "letter": "{{name}} wrote you a letter",
+      "letterMine": "You wrote a letter",
+      "parallel": "A Parallel Day, revealed together"
+    },
+    "noStreaks": "Milestones only add up. Nothing is ever lost for a quiet day.",
+    "progress": "{{n}} of {{of}}",
+    "reachedCount_one": "{{count}} of {{total}} milestones reached",
+    "reachedCount_other": "{{count}} of {{total}} milestones reached",
+    "reachedOn": "Reached on {{date}}",
+    "tab": {
+      "counters": "Counters",
+      "milestones": "Milestones",
+      "timeline": "Timeline"
+    },
+    "title": "Our story"
   },
   "tabs": {
     "house": "Dream house",

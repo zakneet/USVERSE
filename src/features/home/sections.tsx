@@ -13,6 +13,8 @@ import { NUDGE_EMOJI } from '@/features/couple/Delivery';
 import { useDateLikes, usePlannedDates } from '@/features/datelab/api';
 import { groupDates, matches } from '@/features/datelab/model';
 import { useFuture } from '@/features/future/api';
+import { useStorySource } from '@/features/story/api';
+import { milestones, timeline } from '@/features/story/model';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_ICONS } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
@@ -279,6 +281,39 @@ export function PlanTogether() {
         {tile(t('future.title'), futureLine, '🌠', accents.lavender, () => router.push('/future'), 'home-future')}
       </View>
     </View>
+  );
+}
+
+// ───────────────────────────────── our story
+export function StoryCard() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
+  const { data } = useStorySource();
+  const reached = data ? milestones(data, tz, GAME_IDS.length).filter((m) => m.reached) : [];
+  const latest = reached.sort((a, b) => (a.reached! < b.reached! ? 1 : -1))[0];
+  const moments = data ? timeline(data, tz).length : 0;
+  const line = latest ? `${latest.emoji} ${t(`story.m.${latest.id}`)} · ${formatCalendarDate(latest.reached!, i18n.language, 'medium')}` : t('story.home.empty');
+  return (
+    <Tap onPress={() => router.push('/story')} pressScale={0.98} accessibilityRole="button" accessibilityLabel={`${t('story.title')}. ${line}`} testID="home-story">
+      <View style={{ borderRadius: radius.xl, padding: space[5], gap: space[2], backgroundColor: accents.honey.soft }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text variant="overline" color={accents.honey.ink}>
+            {t('story.title')}
+          </Text>
+          <ChevronRight size={20} color={accents.honey.ink} style={i18n.dir() === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined} />
+        </View>
+        <Text variant="bodyStrong" color={colors.memoryInk}>
+          {line}
+        </Text>
+        {moments ? (
+          <Text variant="caption" color={accents.honey.ink}>
+            {t('story.home.moments', { count: moments, reached: reached.length })}
+          </Text>
+        ) : null}
+      </View>
+    </Tap>
   );
 }
 

@@ -275,7 +275,8 @@
     "invalid_answer": "أضف بضع كلمات أو صورة أولًا (حتى 280 حرفًا).",
     "invalid_day": "لم يعد ممكنًا الإجابة عن هذا اليوم.",
     "invalid_dream": "أعطِ الحلم اسمًا (حتى 80 حرفًا) وسنة بين 2000 و2200.",
-    "invalid_plan": "راجع الخطة: تحتاج إلى اسم، ويجب أن تكون الميزانية مبلغًا موجبًا."
+    "invalid_plan": "راجع الخطة: تحتاج إلى اسم، ويجب أن تكون الميزانية مبلغًا موجبًا.",
+    "invalid_counter": "أعطِ العدّاد اسمًا (حتى 40 حرفًا) ورمزًا تعبيريًا."
   },
   "events": {
     "anniversary": "ذكرى سنوية",
@@ -2181,6 +2182,94 @@
     "errorBody": "تحقّق من اتصالك وحاول مجددًا.",
     "errorTitle": "تعذّر الوصول إلى USVERSE",
     "title": "أوشكنا"
+  },
+  "story": {
+    "counters": {
+      "delete": "حذف هذا العدّاد",
+      "deleteConfirm": "نعم، احذفه",
+      "edit": "تعديل العدّاد",
+      "emptyBody": "عُدّا الأشياء الصغيرة التي تتشاركانها: أفلام، غروب الشمس، أمسيات السوشي. يمكن لأيٍّ منكما إضافة عدّاد.",
+      "emptyTitle": "عدّادكما الأول",
+      "last": "آخر مرة: {{date}}",
+      "longPress": "اضغط مطولًا لإعادة التسمية أو الحذف",
+      "minus": "واحد أقل: {{title}}",
+      "never": "ليس بعد",
+      "new": "عدّاد جديد",
+      "plus": "واحد أكثر: {{title}}",
+      "suggest": {
+        "films": "أفلام معًا",
+        "sunsets": "غروب شاهدناه",
+        "sushi": "أمسيات سوشي",
+        "trips": "رحلات معًا"
+      },
+      "titleLabel": "ماذا تعدّان؟",
+      "titlePlaceholder": "فطائر يوم الأحد"
+    },
+    "eyebrow": "كل ما تشاركناه",
+    "home": {
+      "empty": "كل لحظة تتشاركانها تصل إلى هنا.",
+      "moments_zero": "لا لحظات بعد · {{reached}} محطات",
+      "moments_one": "لحظة واحدة · {{reached}} محطات",
+      "moments_two": "لحظتان · {{reached}} محطات",
+      "moments_few": "{{count}} لحظات · {{reached}} محطات",
+      "moments_many": "{{count}} لحظة · {{reached}} محطات",
+      "moments_other": "{{count}} لحظة · {{reached}} محطات"
+    },
+    "m": {
+      "allGames": "لعبنا كل الألعاب",
+      "dates5": "خمسة مواعيد عشناها",
+      "days100": "100 يوم معًا",
+      "days1000": "1000 يوم معًا",
+      "dreamLived": "حلم تحقق",
+      "firstCapsule": "أول كبسولة زمنية",
+      "firstDate": "أول موعد من المختبر",
+      "firstDream": "أول حلم مشترك",
+      "firstGame": "أول لعبة معًا",
+      "firstHouse": "أول بيت أحلام",
+      "firstLetter": "أول رسالة حب",
+      "firstMatch": "أول فكرة مشتركة",
+      "firstParallel": "أول يوم موازٍ",
+      "firstPlace": "أول مكان محفوظ",
+      "games25": "25 لعبة",
+      "parallel10": "عشرة أيام موازية",
+      "places10": "عشرة أماكن معًا",
+      "words25": "25 رسالة مكتوبة",
+      "year1": "سنة معًا"
+    },
+    "moment": {
+      "began": "بدأت قصتنا",
+      "capsuleOpened": "فُتحت كبسولة زمنية",
+      "capsuleSealed": "كبسولة زمنية من {{name}}",
+      "capsuleSealedMine": "ختمتَ كبسولة زمنية",
+      "date": "موعد عشناه",
+      "dream": "حلم تحقق",
+      "games_zero": "لم نلعب",
+      "games_one": "لعبنا لعبة",
+      "games_two": "لعبنا لعبتين",
+      "games_few": "لعبنا {{count}} ألعاب",
+      "games_many": "لعبنا {{count}} لعبة",
+      "games_other": "لعبنا {{count}} لعبة",
+      "house": "بدأنا بيت أحلام",
+      "joined": "انضممنا إلى USVERSE معًا",
+      "letter": "رسالة من {{name}}",
+      "letterMine": "كتبتَ رسالة",
+      "parallel": "يوم موازٍ انكشف معًا"
+    },
+    "noStreaks": "المحطات تتراكم فقط. لا شيء يضيع في يوم هادئ.",
+    "progress": "{{n}} من {{of}}",
+    "reachedCount_zero": "لم تُبلغ أي محطة من {{total}} بعد",
+    "reachedCount_one": "محطة واحدة من {{total}}",
+    "reachedCount_two": "محطتان من {{total}}",
+    "reachedCount_few": "{{count}} محطات من {{total}}",
+    "reachedCount_many": "{{count}} محطة من {{total}}",
+    "reachedCount_other": "{{count}} محطة من {{total}}",
+    "reachedOn": "بُلغت في {{date}}",
+    "tab": {
+      "counters": "العدّادات",
+      "milestones": "المحطات",
+      "timeline": "الخط الزمني"
+    },
+    "title": "قصتنا"
   },
   "tabs": {
     "house": "بيت الأحلام",

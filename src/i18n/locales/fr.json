@@ -266,7 +266,8 @@
     "invalid_answer": "Ajoute quelques mots ou une photo d’abord (280 caractères au plus).",
     "invalid_day": "Il n’est plus possible de répondre pour ce jour.",
     "invalid_dream": "Donne un nom au rêve (80 caractères au plus) et une année entre 2000 et 2200.",
-    "invalid_plan": "Vérifie le projet : il lui faut un nom, et le budget doit être un montant positif."
+    "invalid_plan": "Vérifie le projet : il lui faut un nom, et le budget doit être un montant positif.",
+    "invalid_counter": "Donne un nom au compteur (40 caractères au plus) et un émoji."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -2106,6 +2107,85 @@
     "errorBody": "Vérifiez votre connexion et réessayez.",
     "errorTitle": "Impossible de joindre USVERSE",
     "title": "Presque prêt"
+  },
+  "story": {
+    "counters": {
+      "delete": "Supprimer ce compteur",
+      "deleteConfirm": "Oui, le supprimer",
+      "edit": "Modifier le compteur",
+      "emptyBody": "Comptez les petites choses que vous partagez : films, couchers de soleil, soirées sushis. Chacun peut en ajouter.",
+      "emptyTitle": "Votre premier compteur",
+      "last": "Dernière fois : {{date}}",
+      "longPress": "Appui long pour renommer ou supprimer",
+      "minus": "Un de moins : {{title}}",
+      "never": "Pas encore",
+      "new": "Nouveau compteur",
+      "plus": "Un de plus : {{title}}",
+      "suggest": {
+        "films": "Films ensemble",
+        "sunsets": "Couchers de soleil",
+        "sushi": "Soirées sushis",
+        "trips": "Voyages ensemble"
+      },
+      "titleLabel": "Qu’est-ce que vous comptez ?",
+      "titlePlaceholder": "Dimanches crêpes"
+    },
+    "eyebrow": "Tout ce qu’on a partagé",
+    "home": {
+      "empty": "Chaque moment partagé arrive ici.",
+      "moments_one": "{{count}} moment · {{reached}} étapes",
+      "moments_many": "{{count}} de moments · {{reached}} étapes",
+      "moments_other": "{{count}} moments · {{reached}} étapes"
+    },
+    "m": {
+      "allGames": "Tous les jeux essayés",
+      "dates5": "Cinq rendez-vous vécus",
+      "days100": "100 jours ensemble",
+      "days1000": "1 000 jours ensemble",
+      "dreamLived": "Un rêve réalisé",
+      "firstCapsule": "Première capsule temporelle",
+      "firstDate": "Premier rendez-vous du labo",
+      "firstDream": "Premier rêve partagé",
+      "firstGame": "Premier jeu ensemble",
+      "firstHouse": "Première maison de rêve",
+      "firstLetter": "Première lettre d’amour",
+      "firstMatch": "Première idée en commun",
+      "firstParallel": "Première journée parallèle",
+      "firstPlace": "Premier lieu enregistré",
+      "games25": "25 parties jouées",
+      "parallel10": "Dix journées parallèles",
+      "places10": "Dix lieux ensemble",
+      "words25": "25 messages écrits",
+      "year1": "Un an ensemble"
+    },
+    "moment": {
+      "began": "Notre histoire a commencé",
+      "capsuleOpened": "Une capsule temporelle s’est ouverte",
+      "capsuleSealed": "{{name}} a scellé une capsule temporelle",
+      "capsuleSealedMine": "Tu as scellé une capsule temporelle",
+      "date": "Un rendez-vous vécu",
+      "dream": "Un rêve réalisé",
+      "games_one": "Nous avons joué à un jeu",
+      "games_many": "Nous avons joué à {{count}} de jeux",
+      "games_other": "Nous avons joué à {{count}} jeux",
+      "house": "Nous avons commencé une maison de rêve",
+      "joined": "Nous avons rejoint USVERSE ensemble",
+      "letter": "{{name}} t’a écrit une lettre",
+      "letterMine": "Tu as écrit une lettre",
+      "parallel": "Une journée parallèle, révélée ensemble"
+    },
+    "noStreaks": "Les étapes ne font que s’additionner. Rien ne se perd pendant un jour calme.",
+    "progress": "{{n}} sur {{of}}",
+    "reachedCount_one": "{{count}} étape atteinte sur {{total}}",
+    "reachedCount_many": "{{count}} d’étapes atteintes sur {{total}}",
+    "reachedCount_other": "{{count}} étapes atteintes sur {{total}}",
+    "reachedOn": "Atteinte le {{date}}",
+    "tab": {
+      "counters": "Compteurs",
+      "milestones": "Étapes",
+      "timeline": "Chronologie"
+    },
+    "title": "Notre histoire"
   },
   "tabs": {
     "house": "Maison rêvée",

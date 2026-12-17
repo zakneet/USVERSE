@@ -7,7 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Chip, CouplePortrait, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { ComingUp, DaysTogether, DreamHouseCard, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, RecentPlaces, WeatherPair } from '@/features/home/sections';
+import { ComingUp, DaysTogether, DreamHouseCard, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, RecentPlaces, StoryCard, WeatherPair } from '@/features/home/sections';
 import { useSession } from '@/features/session/store';
 import { BIOMES, nextUnlock, progressFor } from '@/features/universe/progress';
 import { Universe } from '@/features/universe/Universe';
@@ -93,6 +93,7 @@ export default function Home() {
       <RecentPlaces />
       <DreamHouseCard />
       <ComingUp />
+      <StoryCard />
 
       <Sheet open={biomeOpen} onClose={() => setBiomeOpen(false)} title={t('home.changeWorld')}>
         <Text tone="muted">{t('home.changeWorldBody')}</Text>

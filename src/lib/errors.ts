@@ -17,6 +17,7 @@ const KNOWN = [
   'already_revealed',
   'invalid_plan',
   'invalid_dream',
+  'invalid_counter',
 ] as const;
 
 export function errorKey(err: unknown): string {

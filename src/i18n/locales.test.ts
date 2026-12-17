@@ -7,6 +7,7 @@ import { BANKS, GAME_IDS, GAMES } from '@/features/games/model';
 import { IDEAS, VIBES } from '@/features/datelab/model';
 import { CATEGORIES as DREAM_CATEGORIES, STATUSES } from '@/features/future/model';
 import { MISSIONS } from '@/features/parallel/model';
+import { milestones } from '@/features/story/model';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
@@ -120,6 +121,16 @@ describe('translations', () => {
     ];
     expect(need.filter((k) => !known.has(k))).toEqual([]);
     expect(known.has(`dates.idea.${IDEAS.length}`)).toBe(false);
+  });
+
+  it('names every milestone', () => {
+    const known = base(L.en.keys());
+    const ids = milestones(
+      { startedOn: null, pairedAt: '2026-01-01T00:00:00Z', events: [], folders: [], letters: [], parallel: [], dates: [], likes: [], dreams: [], games: [], houses: [] },
+      'UTC',
+      15,
+    ).map((m) => `story.m.${m.id}`);
+    expect(ids.filter((k) => !known.has(k))).toEqual([]);
   });
 
   it('has every Parallel Day mission, and no more', () => {

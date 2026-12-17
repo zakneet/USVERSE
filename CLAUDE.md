@@ -91,7 +91,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 
 Done and tested:
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners.
-- **Home:** animated greeting, avatars, live mini universe, daily mission, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, recent places, letters card, game shortcuts.
+- **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, Coming up, Our Story card, recent places, letters card, plan-together tiles, game shortcuts.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
   - Building parts: walls, levels, openings, roofs, stairs, pools.
@@ -104,15 +104,15 @@ Done and tested:
 - **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
 - **Date Lab (`src/features/datelab`, routes `dates/*`):** 36 date ideas (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
 - **Our Future (`src/features/future`, routes `future/*`):** shared board of dreams (Dreaming, Planning, Lived it) with category, target year and a checklist of steps.
+- **Our Story (`src/features/story`, route `story`):** a timeline of everything shared (events, places, letters, capsules, Parallel Days, dates lived, dreams, houses, games per local day), 19 milestones without streaks (`story.m.<id>`, checked by `locales.test.ts`), and shared counters (`trackers`: films, sushi… with +/−, never below 0).
 - **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
 Next, in this order:
-1. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters, Parallel Days, dates lived, dreams lived and games played. Achievements must not use streaks.
-2. **Push notifications and Dream House comments:**
+1. **Push notifications and Dream House comments:**
    - Push notifications use expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
    - Dream House comments need a UI. The `house_comments` table already exists.
-3. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+2. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

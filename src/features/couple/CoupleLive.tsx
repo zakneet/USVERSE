@@ -7,6 +7,7 @@ import { dateKeys } from '@/features/datelab/api';
 import type { Like, PlannedDate } from '@/features/datelab/model';
 import { futureKeys } from '@/features/future/api';
 import type { FutureItem } from '@/features/future/model';
+import { storyKeys } from '@/features/story/api';
 import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
 import { letterKeys } from '@/features/letters/api';
@@ -107,6 +108,7 @@ export function CoupleLive() {
         if (p.eventType === 'INSERT' && f.created_by && f.created_by !== me.id) toast({ title: t('future.partnerAdded', { name: partnerName(), title: f.title ?? '' }), tone: 'love' });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'future_steps', filter }, () => void qc.invalidateQueries({ queryKey: futureKeys.all }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trackers', filter }, () => void qc.invalidateQueries({ queryKey: storyKeys.trackers }))
       .subscribe();
 
     // Unseen nudges sent while the app was closed are delivered on open.
