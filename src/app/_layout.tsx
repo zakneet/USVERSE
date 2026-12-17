@@ -105,6 +105,11 @@ function Root() {
           <Stack.Screen name="letters/[id]" />
           <Stack.Screen name="letters/write" options={{ presentation: 'modal' }} />
           <Stack.Screen name="parallel" />
+          <Stack.Screen name="dates/index" />
+          <Stack.Screen name="dates/plan" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="future/index" />
+          <Stack.Screen name="future/[id]" />
+          <Stack.Screen name="future/edit" options={{ presentation: 'modal' }} />
           <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings/reminders" />
           <Stack.Screen name="settings/profile" />

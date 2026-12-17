@@ -60,7 +60,7 @@ export default function WriteLetter() {
         onSuccess: () => {
           haptic('success');
           toast({ title: kind === 'capsule' && openDay ? t('letters.sealed', { date: formatCalendarDate(openDay, i18n.language) }) : t('letters.sent', { name }), tone: 'love' });
-          router.back();
+          router.canGoBack() ? router.back() : router.replace('/letters');
         },
         onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }),
       },

@@ -102,18 +102,17 @@ Done and tested:
 - **15 games:** code, database, strings in three languages, unit and integration tests. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
 - **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
+- **Date Lab (`src/features/datelab`, routes `dates/*`):** 36 date ideas (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
+- **Our Future (`src/features/future`, routes `future/*`):** shared board of dreams (Dreaming, Planning, Lived it) with category, target year and a checklist of steps.
 - **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
 Next, in this order:
-1. **Date Lab and Our Future:**
-   - Date Lab: date ideas, planning and saving dates, with budgets in the local currency.
-   - Our Future: a shared board of goals and dreams.
-2. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters, Parallel Days and games played. Achievements must not use streaks.
-3. **Push notifications and Dream House comments:**
+1. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters, Parallel Days, dates lived, dreams lived and games played. Achievements must not use streaks.
+2. **Push notifications and Dream House comments:**
    - Push notifications use expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
    - Dream House comments need a UI. The `house_comments` table already exists.
-4. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+3. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

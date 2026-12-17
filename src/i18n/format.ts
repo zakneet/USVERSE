@@ -92,8 +92,13 @@ export function formatArea(m2: number, locale: string) {
   return `${formatNumber(m2, locale, 1)} ${locale.startsWith('ar') ? 'م²' : 'm²'}`;
 }
 
+/** A money amount: whole amounts without decimals, others with the currency's usual decimals. */
 export function formatCurrency(amount: number, currency: string, locale: string) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, ...(Number.isInteger(amount) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}) }).format(amount);
+  } catch {
+    return `${formatNumber(amount, locale, 2)} ${currency}`;
+  }
 }
 
 export function relativeDays(days: number, locale: string) {

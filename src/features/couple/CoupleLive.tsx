@@ -3,6 +3,10 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/design/components';
 import { keys } from '@/features/couple/api';
+import { dateKeys } from '@/features/datelab/api';
+import type { Like, PlannedDate } from '@/features/datelab/model';
+import { futureKeys } from '@/features/future/api';
+import type { FutureItem } from '@/features/future/model';
 import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
 import { letterKeys } from '@/features/letters/api';
@@ -86,6 +90,23 @@ export function CoupleLive() {
         // Only that the partner answered, never what.
         toast({ title: mineThatDay ? t('parallel.revealedToast') : t('parallel.partnerDone', { name: partnerName() }), tone: 'love' });
       })
+      // A partner's heart only reaches this device when it is a match (RLS).
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'date_likes', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: dateKeys.likes });
+        const l = p.new as Partial<Like>;
+        if (p.eventType === 'INSERT' && l.user_id && l.user_id !== me.id && typeof l.idea === 'number') toast({ title: t('dates.matchTitle'), body: t(`dates.idea.${l.idea}`), tone: 'love' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'planned_dates', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: dateKeys.dates });
+        const d = p.new as Partial<PlannedDate>;
+        if (p.eventType === 'INSERT' && d.created_by && d.created_by !== me.id) toast({ title: t('dates.partnerPlanned', { name: partnerName(), title: d.title ?? '' }), tone: 'love' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'future_items', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: futureKeys.all });
+        const f = p.new as Partial<FutureItem>;
+        if (p.eventType === 'INSERT' && f.created_by && f.created_by !== me.id) toast({ title: t('future.partnerAdded', { name: partnerName(), title: f.title ?? '' }), tone: 'love' });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'future_steps', filter }, () => void qc.invalidateQueries({ queryKey: futureKeys.all }))
       .subscribe();
 
     // Unseen nudges sent while the app was closed are delivered on open.

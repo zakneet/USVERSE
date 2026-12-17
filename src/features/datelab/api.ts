@@ -1,0 +1,84 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import type { Like, PlannedDate } from './model';
+
+export const dateKeys = { likes: ['date-likes'] as const, dates: ['planned-dates'] as const };
+
+export function useDateLikes() {
+  return useQuery({
+    queryKey: dateKeys.likes,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('date_likes').select('*');
+      if (error) throw error;
+      return data as Like[];
+    },
+  });
+}
+
+export function useToggleLike() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (idea: number) => {
+      const { data, error } = await supabase.rpc('toggle_date_like', { p_idea: idea });
+      if (error) throw error;
+      return data as { liked: boolean; match: boolean };
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: dateKeys.likes }),
+  });
+}
+
+export function usePlannedDates() {
+  return useQuery({
+    queryKey: dateKeys.dates,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('planned_dates').select('*').order('created_at', { ascending: false }).limit(500);
+      if (error) throw error;
+      return data as PlannedDate[];
+    },
+  });
+}
+
+export type DateDraft = { id: string | null; title: string; idea: number | null; notes: string; plannedOn: string | null; place: string; budget: number | null; currency: string };
+
+export function useSaveDate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (d: DateDraft) => {
+      const { data, error } = await supabase.rpc('save_date', {
+        p_id: d.id,
+        p_title: d.title,
+        p_idea: d.idea,
+        p_notes: d.notes || null,
+        p_planned_on: d.plannedOn,
+        p_place: d.place || null,
+        p_budget: d.budget,
+        p_currency: d.budget === null ? null : d.currency,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: dateKeys.dates }),
+  });
+}
+
+export function useSetDateStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { id: string; status: PlannedDate['status'] }) => {
+      const { error } = await supabase.rpc('set_date_status', { p_id: v.id, p_status: v.status });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: dateKeys.dates }),
+  });
+}
+
+export function useDeleteDate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc('delete_date', { p_id: id });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: dateKeys.dates }),
+  });
+}

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, CATEGORIES, editableSlots } from '@/features/house/catalog/furniture';
 import { MATERIALS } from '@/features/house/catalog/materials';
 import { BANKS, GAME_IDS, GAMES } from '@/features/games/model';
+import { IDEAS, VIBES } from '@/features/datelab/model';
+import { CATEGORIES as DREAM_CATEGORIES, STATUSES } from '@/features/future/model';
 import { MISSIONS } from '@/features/parallel/model';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
@@ -105,6 +107,19 @@ describe('translations', () => {
       expect(known.has(`games.c.${bank}.${n}`) || known.has(`games.c.${bank}.${n}.a`) || known.has(`games.c.${bank}.${n}.q`), `${bank} has more cards than BANKS says`).toBe(false);
     }
     expect(need.filter((k) => !known.has(k))).toEqual([]);
+  });
+
+  it('names every date idea, vibe, budget, dream category and status', () => {
+    const known = base(L.en.keys());
+    const need = [
+      ...IDEAS.map((_, i) => `dates.idea.${i}`),
+      ...VIBES.map((v) => `dates.vibe.${v}`),
+      ...[0, 1, 2, 3].flatMap((b) => [`dates.budget.${b}`, `dates.maxBudget.${b}`]),
+      ...DREAM_CATEGORIES.map((c) => `future.cat.${c}`),
+      ...STATUSES.flatMap((s) => [`future.status.${s}`, `future.empty.${s}.title`, `future.empty.${s}.body`]),
+    ];
+    expect(need.filter((k) => !known.has(k))).toEqual([]);
+    expect(known.has(`dates.idea.${IDEAS.length}`)).toBe(false);
   });
 
   it('has every Parallel Day mission, and no more', () => {

@@ -29,6 +29,12 @@ export function deviceLanguage(): Lang {
   return 'en';
 }
 
+/** The device region's currency (ISO 4217), for budgets. */
+export function deviceCurrency(): string {
+  for (const l of getLocales()) if (l.currencyCode && /^[A-Z]{3}$/.test(l.currencyCode)) return l.currencyCode;
+  return 'EUR';
+}
+
 export function deviceTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { CalendarHeart, ChevronRight, Hourglass, House, Lock, Mail, MapPin, PenLine, Plus, Sparkles } from 'lucide-react-native';
+import { CalendarHeart, ChevronRight, Hourglass, House, Lock, Mail, MapPin, PenLine, Plus, Sparkles, Wine } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -10,6 +10,9 @@ import { accentOf, useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { useAddEvent, useCheckins, useEvents, useFolders, useItemCounts, useProjects, useSendNudge } from '@/features/couple/api';
 import { NUDGE_EMOJI } from '@/features/couple/Delivery';
+import { useDateLikes, usePlannedDates } from '@/features/datelab/api';
+import { groupDates, matches } from '@/features/datelab/model';
+import { useFuture } from '@/features/future/api';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_ICONS } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
@@ -239,6 +242,46 @@ export function ParallelDayCard() {
   );
 }
 
+// ───────────────────────────────── plan together
+export function PlanTogether() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const me = useSession((s) => s.profile);
+  const today = todayIn(me?.timezone ?? 'UTC');
+  const plans = usePlannedDates();
+  const likes = useDateLikes();
+  const future = useFuture();
+  const next = groupDates(plans.data ?? [], today).upcoming[0];
+  const matchCount = me ? matches(likes.data ?? [], me.id).length : 0;
+  const dreams = (future.data?.items ?? []).filter((i) => i.status !== 'done').length;
+  const dateLine = next ? `${formatCalendarDate(next.planned_on!, i18n.language, 'medium')} · ${next.title}` : matchCount ? t('dates.home.matches', { count: matchCount }) : t('dates.home.empty');
+  const futureLine = dreams ? t('future.home.count', { count: dreams }) : t('future.home.empty');
+  const tile = (title: string, line: string, emoji: string, tint: (typeof accents)[keyof typeof accents], onPress: () => void, testID: string) => (
+    <Tap onPress={onPress} pressScale={0.97} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} style={{ flex: 1 }} testID={testID}>
+      <View style={{ flex: 1, minHeight: 132, padding: space[4], gap: space[2], borderRadius: radius.xl, backgroundColor: tint.soft }}>
+        <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+          {emoji}
+        </Text>
+        <Text variant="bodyStrong" color={tint.ink}>
+          {title}
+        </Text>
+        <Text variant="caption" color={tint.ink} numberOfLines={2} style={{ opacity: 0.85 }}>
+          {line}
+        </Text>
+      </View>
+    </Tap>
+  );
+  return (
+    <View>
+      <SectionTitle title={t('home.planTogether')} />
+      <View style={{ flexDirection: 'row', gap: space[3] }}>
+        {tile(t('dates.title'), dateLine, '🥂', accents.peach, () => router.push('/dates'), 'home-dates')}
+        {tile(t('future.title'), futureLine, '🌠', accents.lavender, () => router.push('/future'), 'home-future')}
+      </View>
+    </View>
+  );
+}
+
 // ───────────────────────────────── places
 export function RecentPlaces() {
   const { t, i18n } = useTranslation();
@@ -339,10 +382,19 @@ export function ComingUp() {
   const [kind, setKind] = useState<EventKind>('other');
   const today = todayIn(tz);
 
-  const upcoming = [...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []), ...(data ?? [])]
+  const router = useRouter();
+  const plans = usePlannedDates();
+  const dated = (plans.data ?? [])
+    .filter((d) => d.status === 'planned' && d.planned_on)
+    .map((d) => ({ id: `date-${d.id}`, title: d.title, starts_on: d.planned_on!, yearly: false, kind: 'other' as EventKind, isDate: true }));
+  const upcoming = [
+    ...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []),
+    ...(data ?? []),
+    ...dated,
+  ]
     .map((e) => {
       const when = e.yearly ? nextAnniversary(e.starts_on, today) : { date: e.starts_on, inDays: daysBetween(today, e.starts_on), years: 0 };
-      return { ...e, when };
+      return { ...e, isDate: 'isDate' in e && e.isDate === true, when };
     })
     .filter((e) => e.when.inDays >= 0)
     .sort((a, b) => a.when.inDays - b.when.inDays)
@@ -358,7 +410,14 @@ export function ComingUp() {
       ) : (
         <View style={{ gap: space[2] }}>
           {upcoming.map((e) => (
-            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Tap
+              key={e.id}
+              disabled={!e.isDate}
+              onPress={() => router.push('/dates')}
+              accessibilityRole={e.isDate ? 'button' : undefined}
+              accessibilityLabel={`${e.title}. ${formatCalendarDate(e.when.date, i18n.language)}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}
+            >
               <View style={{ width: 52, alignItems: 'center', paddingVertical: 6, borderRadius: radius.sm, backgroundColor: accent.soft }}>
                 <Text variant="caption" color={accent.ink}>
                   {formatCalendarDate(e.when.date, i18n.language, 'short')}
@@ -371,8 +430,8 @@ export function ComingUp() {
                   {e.yearly && e.when.years > 0 ? ` · ${t('home.years', { count: e.when.years })}` : ''}
                 </Text>
               </View>
-              <CalendarHeart size={18} color={colors.textSubtle} />
-            </View>
+              {e.isDate ? <Wine size={18} color={colors.love} /> : <CalendarHeart size={18} color={colors.textSubtle} />}
+            </Tap>
           ))}
         </View>
       )}

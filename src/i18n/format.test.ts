@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatArea, formatLength, hourIn, isolate, nextAnniversary, partOfDay, todayIn } from './format';
+import { daysBetween, formatArea, formatCurrency, formatLength, hourIn, isolate, nextAnniversary, partOfDay, todayIn } from './format';
 
 describe('time zones', () => {
   // 2026-03-29 23:30 UTC: already the 30th in Tunis/Paris (UTC+1/+2), still the 29th in New York.
@@ -48,5 +48,14 @@ describe('isolate', () => {
   it('wraps typed text in first-strong isolates and leaves empty text alone', () => {
     expect(isolate('mangue!')).toBe('⁨mangue!⁩');
     expect(isolate('')).toBe('');
+  });
+});
+
+describe('formatCurrency', () => {
+  it('keeps cents when there are some, and drops ".00" otherwise', () => {
+    expect(formatCurrency(25.5, 'EUR', 'en')).toBe('€25.50');
+    expect(formatCurrency(25, 'EUR', 'en')).toBe('€25');
+    expect(formatCurrency(25.5, 'EUR', 'fr').replace(/\s/g, ' ')).toBe('25,50 €');
+    expect(formatCurrency(12.5, 'TND', 'en')).toMatch(/12\.500/); // dinar has three decimals
   });
 });
