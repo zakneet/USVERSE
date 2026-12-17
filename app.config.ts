@@ -11,7 +11,6 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: process.env.IOS_BUNDLE_ID ?? 'app.usverse',
     supportsTablet: true,
-    icon: './assets/expo.icon',
     infoPlist: {
       NSLocationWhenInUseUsageDescription:
         'USVERSE uses your location only when you choose to pin a memory folder to the place you are visiting.',
@@ -46,7 +45,8 @@ const config: ExpoConfig = {
     'expo-video',
     'expo-sharing',
   ],
-  experiments: { typedRoutes: true, reactCompiler: true },
+  // EXPO_BASE_URL is set when the web build is served from a sub-path, such as GitHub Pages (/USVERSE).
+  experiments: { typedRoutes: true, reactCompiler: true, ...(process.env.EXPO_BASE_URL ? { baseUrl: process.env.EXPO_BASE_URL } : {}) },
   extra: { router: {}, eas: { projectId: process.env.EAS_PROJECT_ID } },
 };
 

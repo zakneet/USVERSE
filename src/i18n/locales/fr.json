@@ -136,6 +136,7 @@
     "not_paired": "Vous devez être relié·e à votre partenaire.",
     "project_too_large": "Ce projet est trop volumineux.",
     "rate_limited": "Trop de demandes. Patientez un instant.",
+    "signup_disabled": "Les inscriptions sont fermées : cet espace est réservé à vous deux.",
     "slow_down": "Doucement — réessayez dans un instant.",
     "too_many_attempts": "Trop de tentatives. Réessayez plus tard.",
     "user_exists": "Un compte existe déjà avec cet e-mail.",

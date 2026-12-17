@@ -45,6 +45,15 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 4. `npx expo start --web`, or `npx expo start` for phones (Expo Go or a development build).
 5. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
 
+## Deployment
+
+`.github/workflows/deploy.yml` runs on every push to `claude/usverse-main`. It checks the app, applies the migrations to the hosted Supabase project, then publishes the web app on GitHub Pages at `https://zakneet.github.io/USVERSE/`. Phones install it with "Add to Home Screen".
+
+- The workflow needs two repository secrets, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, and the project ref in the `SUPABASE_PROJECT_REF` variable or in `supabase/project-ref`. Pages must be set to deploy from GitHub Actions.
+- Supabase's built-in mailer only reaches the project's team, so the workflow confirms accounts at sign-up. Once both partners have an account, close sign-ups: set `USVERSE_SIGNUPS=closed` or commit `supabase/signups-closed`.
+- `scripts/web-postbuild.mjs` adds the install manifest and icons, and the `404.html` fallback that GitHub Pages needs.
+- To check a production build locally: `EXPO_BASE_URL=/USVERSE npx expo export --platform web`, then serve `dist` under `/USVERSE`.
+
 ## Checks before every commit
 
 - `npm run typecheck`

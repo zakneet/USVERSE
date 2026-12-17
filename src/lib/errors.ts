@@ -21,6 +21,7 @@ export function errorKey(err: unknown): string {
   if (code === 'user_already_exists' || msg.includes('already registered')) return 'errors.user_exists';
   if (code === 'weak_password' || msg.includes('password should')) return 'errors.weak_password';
   if (code === 'email_not_confirmed') return 'errors.email_not_confirmed';
+  if (code === 'signup_disabled' || msg.includes('signups not allowed')) return 'errors.signup_disabled';
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') return 'errors.rate_limited';
   if (code === 'validation_failed' || msg.includes('invalid email') || msg.includes('unable to validate email')) return 'errors.invalid_email';
   if (msg.includes('network') || msg.includes('fetch') || msg.includes('timeout') || msg.includes('offline')) return 'errors.network';
