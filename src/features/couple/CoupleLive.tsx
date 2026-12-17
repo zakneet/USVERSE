@@ -5,6 +5,8 @@ import { toast } from '@/design/components';
 import { keys } from '@/features/couple/api';
 import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
+import { letterKeys } from '@/features/letters/api';
+import type { Letter } from '@/features/letters/model';
 import { useMemoryReminderScheduler } from '@/features/places/reminders';
 import { useSession } from '@/features/session/store';
 import { supabase } from '@/lib/supabase';
@@ -64,6 +66,15 @@ export function CoupleLive() {
         if (p.eventType === 'INSERT' && g.created_by && g.created_by !== me.id) {
           toast({ title: t('games.invite', { name: partnerName(), game: t(`games.g.${g.game}.name`) }), body: t('games.inviteBody'), tone: 'love' });
         }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'letters', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: letterKeys.all });
+        const l = p.new as Partial<Letter>;
+        if (p.eventType !== 'INSERT' || !l.id || l.sender_id === me.id) return;
+        // Content never appears in a toast: only who wrote and what kind of letter.
+        if (l.kind === 'letter') push({ id: l.id, kind: 'letter' });
+        else if (l.kind === 'capsule') toast({ title: t('letters.arrivedCapsule', { name: partnerName() }), tone: 'love' });
+        else toast({ title: t('letters.arrivedNote', { name: partnerName() }), tone: 'love' });
       })
       .subscribe();
 

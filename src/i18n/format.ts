@@ -116,3 +116,31 @@ export function partOfDay(hour: number): 'morning' | 'afternoon' | 'evening' | '
  * the other direction ("mangue!" in an Arabic screen stays "mangue!").
  */
 export const isolate = (text: string) => (text ? `\u2068${text}\u2069` : text);
+
+/** Offset of a time zone from UTC at a given instant, in milliseconds. */
+function zoneOffsetMs(instant: number, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(new Date(instant));
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - instant;
+}
+
+/** The instant when a calendar date reaches `hour`:00 in a time zone (DST-safe). */
+export function zonedInstant(date: CalendarDate, hour: number, timeZone: string): Date {
+  const { y, m, day } = parseCalendarDate(date);
+  const wall = Date.UTC(y, m - 1, day, hour);
+  try {
+    const first = wall - zoneOffsetMs(wall, timeZone);
+    return new Date(wall - zoneOffsetMs(first, timeZone));
+  } catch {
+    return new Date(y, m - 1, day, hour);
+  }
+}

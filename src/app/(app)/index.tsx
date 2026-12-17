@@ -7,7 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Chip, CouplePortrait, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { ComingUp, DailyMission, DaysTogether, DreamHouseCard, LoveRow, PlayTogether, RecentPlaces, WeatherPair } from '@/features/home/sections';
+import { ComingUp, DailyMission, DaysTogether, DreamHouseCard, LettersCard, LoveRow, PlayTogether, RecentPlaces, WeatherPair } from '@/features/home/sections';
 import { useSession } from '@/features/session/store';
 import { BIOMES, nextUnlock, progressFor } from '@/features/universe/progress';
 import { Universe } from '@/features/universe/Universe';
@@ -85,6 +85,7 @@ export default function Home() {
 
       <DaysTogether />
       <LoveRow />
+      <LettersCard />
       <WeatherPair />
       <DailyMission />
       <PlayTogether />

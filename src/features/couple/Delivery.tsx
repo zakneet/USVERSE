@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,7 +14,8 @@ import type { NudgeKind } from '@/lib/types';
 
 export const NUDGE_EMOJI: Record<NudgeKind, string> = { hug: '🤗', kiss: '💋', thinking: '💭', proud: '🌟', miss: '🥺', flower: '🌷', laugh: '😂' };
 
-type Delivery = { id: string; kind: NudgeKind };
+/** A nudge, or a letter that has just arrived (opened on tap). */
+type Delivery = { id: string; kind: NudgeKind | 'letter' };
 type DeliveryState = { queue: Delivery[]; push: (d: Delivery) => void; pop: () => void };
 export const useDeliveries = create<DeliveryState>((set, get) => ({
   queue: [],
@@ -39,6 +41,7 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
   const { t } = useTranslation();
   const { colors } = useTheme();
   const partner = usePartner();
+  const router = useRouter();
   const reduced = useReducedMotion();
   const y = useSharedValue(reduced ? 0 : 420);
   const flap = useSharedValue(0);
@@ -53,7 +56,7 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
       card.value = withDelay(950, withSpring(1, { damping: 12, stiffness: 140 }));
       emoji.value = withDelay(1150, withSequence(withSpring(1.35, { damping: 6 }), withSpring(1)));
     }
-    void supabase.from('nudges').update({ seen_at: new Date().toISOString() }).eq('id', delivery.id);
+    if (delivery.kind !== 'letter') void supabase.from('nudges').update({ seen_at: new Date().toISOString() }).eq('id', delivery.id);
     const timer = setTimeout(onDone, 6000);
     return () => clearTimeout(timer);
   }, [delivery.id, onDone, reduced, y, flap, card, emoji]);
@@ -62,14 +65,19 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
   const flapStyle = useAnimatedStyle(() => ({ transform: [{ perspective: 600 }, { rotateX: `${flap.value * 180}deg` }], zIndex: flap.value > 0.5 ? 0 : 3 }));
   const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -card.value * 90 }], opacity: Math.min(1, card.value * 1.4) }));
   const emojiStyle = useAnimatedStyle(() => ({ transform: [{ scale: emoji.value }] }));
+  const label =
+    delivery.kind === 'letter' ? t('letters.arrived', { name: partner?.display_name ?? '' }) : t('nudges.received', { name: partner?.display_name ?? '', what: t(`nudges.kind.${delivery.kind}`) });
 
   return (
     <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(250)} style={[StyleSheet.absoluteFill, { zIndex: 50 }]}>
       <Pressable
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' }]}
-        onPress={onDone}
+        onPress={() => {
+          onDone();
+          if (delivery.kind === 'letter') router.push(`/letters/${delivery.id}`);
+        }}
         accessibilityRole="button"
-        accessibilityLabel={t('nudges.received', { name: partner?.display_name ?? '', what: t(`nudges.kind.${delivery.kind}`) })}
+        accessibilityLabel={label}
       >
         <Animated.View style={[{ width: 260, height: 180 }, envelope]}>
           <Animated.View
@@ -92,9 +100,9 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
             ]}
           >
             <Avatar spec={partner?.avatar} accent={partner?.accent} size={56} seed={3} />
-            <Animated.Text style={[{ fontSize: 34 }, emojiStyle]}>{NUDGE_EMOJI[delivery.kind]}</Animated.Text>
+            <Animated.Text style={[{ fontSize: 34 }, emojiStyle]}>{delivery.kind === 'letter' ? '💌' : NUDGE_EMOJI[delivery.kind]}</Animated.Text>
             <Text variant="bodyStrong" align="center" color={colors.memoryInk}>
-              {t('nudges.received', { name: partner?.display_name ?? '', what: t(`nudges.kind.${delivery.kind}`) })}
+              {label}
             </Text>
           </Animated.View>
           <View style={{ position: 'absolute', bottom: 0, width: 260, height: 150, zIndex: 4 }}>

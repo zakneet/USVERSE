@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { CalendarHeart, ChevronRight, House, MapPin, Plus, Sparkles } from 'lucide-react-native';
+import { CalendarHeart, ChevronRight, Hourglass, House, Mail, MapPin, Plus, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -13,6 +13,8 @@ import { NUDGE_EMOJI } from '@/features/couple/Delivery';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_ICONS } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
+import { useLetters } from '@/features/letters/api';
+import { daysUntil, nextCapsule, unread } from '@/features/letters/model';
 import { useSession } from '@/features/session/store';
 import { daysBetween, formatCalendarDate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
@@ -447,5 +449,58 @@ export function PlayTogether() {
         )}
       </ScrollView>
     </View>
+  );
+}
+
+// ───────────────────────────────── letters & time capsules
+export function LettersCard() {
+  const { t, i18n } = useTranslation();
+  const router = useRouter();
+  const { colors } = useTheme();
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
+  const name = partner?.nickname || partner?.display_name || '';
+  const { data } = useLetters();
+  const fresh = me && data ? unread(data, me.id) : [];
+  const capsule = me && data ? nextCapsule(data, me.id) : null;
+  const days = capsule ? daysUntil(capsule.opens_at) : 0;
+  const line = fresh.length
+    ? t('letters.unreadCount', { count: fresh.length, name })
+    : capsule
+      ? t('letters.capsuleWaiting', { name, when: days > 0 ? t('letters.inDays', { count: days }) : t('letters.today') })
+      : t('letters.homeEmpty', { name });
+  return (
+    <Tap onPress={() => router.push('/letters')} pressScale={0.98} accessibilityLabel={`${t('letters.title')}. ${line}`} testID="home-letters">
+      <View
+        style={{
+          borderRadius: radius.xl,
+          padding: space[5],
+          backgroundColor: colors.memoryPaper,
+          borderWidth: 1,
+          borderColor: fresh.length ? colors.love : colors.border,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space[4],
+        }}
+      >
+        <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: accents.rose.soft }}>
+          {capsule && !fresh.length ? <Hourglass size={24} color={accents.rose.ink} /> : <Mail size={24} color={accents.rose.ink} />}
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="overline" tone="muted">
+            {t('letters.title')}
+          </Text>
+          <Text variant="bodyStrong" color={colors.memoryInk}>
+            {line}
+          </Text>
+          {capsule && fresh.length ? (
+            <Text variant="caption" tone="muted">
+              {t('letters.capsuleWaiting', { name, when: days > 0 ? t('letters.inDays', { count: days }) : t('letters.today') })}
+            </Text>
+          ) : null}
+        </View>
+        <ChevronRight size={20} color={colors.textSubtle} style={i18n.dir() === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined} />
+      </View>
+    </Tap>
   );
 }

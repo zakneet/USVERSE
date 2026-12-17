@@ -88,6 +88,7 @@ export function IconButton({
   active,
   disabled,
   color,
+  mirror,
   testID,
 }: {
   icon: LucideIcon;
@@ -98,6 +99,8 @@ export function IconButton({
   active?: boolean;
   disabled?: boolean;
   color?: string;
+  /** Flip the icon horizontally, for arrows in right-to-left layouts. */
+  mirror?: boolean;
   testID?: string;
 }) {
   const { colors, accent, dark } = useTheme();
@@ -124,7 +127,7 @@ export function IconButton({
         borderColor: colors.border,
       }}
     >
-      <Icon size={Math.round(size * 0.45)} color={fg} strokeWidth={2.1} />
+      <Icon size={Math.round(size * 0.45)} color={fg} strokeWidth={2.1} style={mirror ? { transform: [{ scaleX: -1 }] } : undefined} />
     </Tap>
   );
 }

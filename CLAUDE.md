@@ -87,11 +87,11 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Presence and live previews go over broadcast.
   - Also has versions, plus helper proposals that need the partner's approval.
 
-## Where things stand (15 December 2026)
+## Where things stand (17 December 2026)
 
 Done and tested:
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners.
-- **Home:** animated greeting, avatars, live mini universe, daily mission, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, recent places, game shortcuts.
+- **Home:** animated greeting, avatars, live mini universe, daily mission, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, recent places, letters card, game shortcuts.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
   - Building parts: walls, levels, openings, roofs, stairs, pools.
@@ -99,26 +99,21 @@ Done and tested:
   - Furnishing: furniture, materials and lighting.
   - Collaboration: live sync, undo/redo, versions, helper proposals.
   - Exports.
-- **15 games:** code, database, strings in three languages, unit and integration tests.
+- **15 games:** code, database, strings in three languages, unit and integration tests. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
+- **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
 - **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
+- **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
 Next, in this order:
-1. **Finish testing the games.** Already checked on the web with two accounts:
-   - This or That, Mind Reader, Memory Match, Two Truths, Story Together and Doodle Duel;
-   - the invite toast, round sync, ending a game, and Arabic right-to-left layout at phone width.
-
-   Not yet checked in a browser: Who Knows Who, Truth or Dare, Emoji Detective, Couple Trivia, Puzzle Partners, Future Predictions, Love Bingo and Secret Mission. Their rules have unit tests. Nothing has been checked on a real phone yet, in particular finger drawing in Doodle Duel.
-2. **Parallel Day missions:** both partners get the same mission and do it in their own day. The results are revealed together.
-3. **Future Message Machine / time capsules:** letters that unlock on a date. The lock is enforced in the database, not just hidden in the UI.
-4. **Messages and love letters** with the signature animated delivery (reuse `src/features/couple/Delivery.tsx`), plus notification privacy options such as hiding content on the lock screen.
-5. **Date Lab and Our Future:**
+1. **Parallel Day missions:** both partners get the same mission and do it in their own day. The results are revealed together.
+2. **Date Lab and Our Future:**
    - Date Lab: date ideas, planning and saving dates, with budgets in the local currency.
    - Our Future: a shared board of goals and dreams.
-6. **Trackers, a shared timeline and achievements.** The timeline covers events, memories and games played. Achievements must not use streaks.
-7. **Push notifications and Dream House comments:**
-   - Push notifications use expo-notifications. The `push_tokens` table already exists.
+3. **Trackers, a shared timeline and achievements.** The timeline covers events, memories, letters and games played. Achievements must not use streaks.
+4. **Push notifications and Dream House comments:**
+   - Push notifications use expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
    - Dream House comments need a UI. The `house_comments` table already exists.
-8. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+5. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
 - a migration with RLS and RPCs;
