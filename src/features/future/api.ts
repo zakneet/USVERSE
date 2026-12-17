@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { FutureCategory, FutureItem, FutureStatus, FutureStep } from './model';
+import { announce } from '@/features/notifications/push';
 
 export const futureKeys = { all: ['future'] as const };
 
@@ -33,9 +34,11 @@ function useRpc<V>(fn: (v: V) => PromiseLike<{ error: unknown; data?: unknown }>
 }
 
 export const useSaveFutureItem = () =>
-  useRpc((v: { id: string | null; title: string; note: string; category: FutureCategory; targetYear: number | null }) =>
-    supabase.rpc('save_future_item', { p_id: v.id, p_title: v.title, p_note: v.note || null, p_category: v.category, p_target_year: v.targetYear }),
-  );
+  useRpc(async (v: { id: string | null; title: string; note: string; category: FutureCategory; targetYear: number | null }) => {
+    const res = await supabase.rpc('save_future_item', { p_id: v.id, p_title: v.title, p_note: v.note || null, p_category: v.category, p_target_year: v.targetYear });
+    if (!res.error && !v.id) announce('dream', res.data as string);
+    return res;
+  });
 export const useSetFutureStatus = () => useRpc((v: { id: string; status: FutureStatus }) => supabase.rpc('set_future_status', { p_id: v.id, p_status: v.status }));
 export const useDeleteFutureItem = () => useRpc((id: string) => supabase.rpc('delete_future_item', { p_id: id }));
 export const useAddStep = () => useRpc((v: { item: string; title: string }) => supabase.rpc('add_future_step', { p_item: v.item, p_title: v.title }));

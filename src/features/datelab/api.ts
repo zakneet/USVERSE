@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Like, PlannedDate } from './model';
+import { announce } from '@/features/notifications/push';
 
 export const dateKeys = { likes: ['date-likes'] as const, dates: ['planned-dates'] as const };
 
@@ -21,7 +22,9 @@ export function useToggleLike() {
     mutationFn: async (idea: number) => {
       const { data, error } = await supabase.rpc('toggle_date_like', { p_idea: idea });
       if (error) throw error;
-      return data as { liked: boolean; match: boolean };
+      const res = data as { liked: boolean; match: boolean };
+      if (res.match) announce('match', idea);
+      return res;
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: dateKeys.likes }),
   });
@@ -55,6 +58,7 @@ export function useSaveDate() {
         p_currency: d.budget === null ? null : d.currency,
       });
       if (error) throw error;
+      if (!d.id) announce('date', data as string);
       return data as string;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: dateKeys.dates }),

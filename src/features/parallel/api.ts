@@ -3,6 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import { extFor, uploadMedia } from '@/features/places/media';
 import { supabase } from '@/lib/supabase';
 import { shiftDay, type Answer, type Entry } from './model';
+import { announce } from '@/features/notifications/push';
 
 export const parallelKeys = { all: ['parallel'] as const };
 
@@ -38,6 +39,7 @@ export function useAnswerParallel() {
       }
       const { data, error } = await supabase.rpc('answer_parallel_day', { p_day: v.day, p_body: v.body.trim() || null, p_photo_path: path });
       if (error) throw error;
+      announce('parallel', v.day);
       return data as { revealed: boolean };
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: parallelKeys.all }),

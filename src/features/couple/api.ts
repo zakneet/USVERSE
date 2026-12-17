@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/features/session/store';
 import { supabase } from '@/lib/supabase';
 import type { CoupleEvent, HouseProject, MemoryFolder, MemoryItem, MoodCheckin, NudgeKind, ReminderPrefs } from '@/lib/types';
+import { announce } from '@/features/notifications/push';
 
 export const keys = {
   folders: ['folders'] as const,
@@ -95,8 +96,9 @@ export function useSendNudge() {
   const couple = useSession((s) => s.couple);
   return useMutation({
     mutationFn: async (kind: NudgeKind) => {
-      const { error } = await supabase.from('nudges').insert({ couple_id: couple!.id, kind });
+      const { data, error } = await supabase.from('nudges').insert({ couple_id: couple!.id, kind }).select('id').single();
       if (error) throw error;
+      announce('nudge', data.id);
     },
   });
 }

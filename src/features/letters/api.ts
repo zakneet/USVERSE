@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Letter, LetterKind } from './model';
+import { announce } from '@/features/notifications/push';
 
 export const letterKeys = { all: ['letters'] as const };
 
@@ -32,6 +33,7 @@ export function useSendLetter() {
     mutationFn: async (v: { kind: LetterKind; body: string; title?: string | null; opensAt?: Date | null }) => {
       const { data, error } = await supabase.rpc('send_letter', { p_kind: v.kind, p_body: v.body, p_title: v.title ?? null, p_opens_at: v.opensAt?.toISOString() ?? null });
       if (error) throw error;
+      announce('letter', data as string);
       return data as string;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: letterKeys.all }),

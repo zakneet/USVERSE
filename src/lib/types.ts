@@ -14,6 +14,9 @@ export type Profile = {
   locale: string;
   timezone: string;
   notification_previews: boolean;
+  push_love: boolean;
+  push_play: boolean;
+  push_plans: boolean;
   onboarded: boolean;
 };
 

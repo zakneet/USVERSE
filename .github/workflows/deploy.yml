@@ -1,4 +1,4 @@
-# Checks the app, updates the Supabase database, then publishes the web app on GitHub Pages.
+# Checks the app, updates the Supabase database and the push function, then publishes the web app on GitHub Pages.
 # Needs, in the repository settings:
 #   Secrets and variables > Actions > Secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD
 #   Secrets and variables > Actions > Variables: SUPABASE_PROJECT_REF (or commit it in supabase/project-ref)
@@ -67,6 +67,22 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
             -d "{\"site_url\":\"$SITE/\",\"uri_allow_list\":\"$SITE/**\",\"mailer_autoconfirm\":true,\"disable_signup\":$CLOSED,\"password_min_length\":8}" > /dev/null
           echo "Sign-ups closed: $CLOSED"
+      - name: Push notifications
+        run: |
+          REF="${{ steps.ref.outputs.ref }}"
+          SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          # The Web Push keys are made once and kept as Supabase secrets: new keys
+          # would silently cut off every phone that already turned notifications on.
+          SECRETS=$(supabase secrets list --project-ref "$REF")
+          if ! grep -q VAPID_PRIVATE_KEY <<< "$SECRETS"; then
+            node scripts/vapid-keys.mjs > "$RUNNER_TEMP/vapid.env"
+            supabase secrets set --project-ref "$REF" --env-file "$RUNNER_TEMP/vapid.env" > /dev/null
+            rm "$RUNNER_TEMP/vapid.env"
+            echo "Created the Web Push keys"
+          fi
+          supabase secrets set --project-ref "$REF" "VAPID_SUBJECT=$SITE" > /dev/null
+          # The function checks the caller's session itself.
+          supabase functions deploy notify --project-ref "$REF" --no-verify-jwt
 
   web:
     needs: database

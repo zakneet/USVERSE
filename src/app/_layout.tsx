@@ -113,6 +113,7 @@ function Root() {
           <Stack.Screen name="story" />
           <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings/reminders" />
+          <Stack.Screen name="settings/notifications" />
           <Stack.Screen name="settings/profile" />
           <Stack.Screen name="settings/notes" />
         </Stack.Protected>

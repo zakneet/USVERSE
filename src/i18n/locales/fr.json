@@ -268,7 +268,8 @@
     "invalid_dream": "Donne un nom au rêve (80 caractères au plus) et une année entre 2000 et 2200.",
     "invalid_plan": "Vérifie le projet : il lui faut un nom, et le budget doit être un montant positif.",
     "invalid_counter": "Donne un nom au compteur (40 caractères au plus) et un émoji.",
-    "invalid_comment": "Un commentaire doit faire entre 1 et 1 000 caractères."
+    "invalid_comment": "Un commentaire doit faire entre 1 et 1 000 caractères.",
+    "invalid_device": "Impossible d’enregistrer cet appareil pour les notifications."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -1919,6 +1920,35 @@
     "subtitle": "Rien que pour vous.",
     "title": "Carnet privé"
   },
+  "notifications": {
+    "blocked": "Les notifications sont bloquées pour USVERSE. Autorise-les dans les réglages du navigateur ou du téléphone, puis reviens ici.",
+    "device": "Cet appareil",
+    "disabled": "Notifications désactivées sur cet appareil",
+    "enabled": "Notifications activées sur cet appareil",
+    "installFirst": "Sur iPhone et iPad, ajoute d’abord USVERSE à l’écran d’accueil (Partager, puis Sur l’écran d’accueil). Ouvre-le depuis là pour activer les notifications.",
+    "intro": "USVERSE te prévient quand {{name}} fait quelque chose pour toi. Une notification ne contient jamais ce que l’un de vous a écrit.",
+    "love": "Mots doux et tendresse",
+    "loveHint": "Câlins, mots, lettres et capsules temporelles",
+    "nativeUnavailable": "Les notifications sur ce téléphone demandent l’app USVERSE installée. En attendant, l’app web peut les recevoir.",
+    "notReady": "Les notifications ne sont pas encore configurées sur le serveur.",
+    "off": "Désactivées sur cet appareil",
+    "on": "Activées sur cet appareil",
+    "plans": "Projets et rêves",
+    "plansHint": "Matchs de rendez-vous, projets, rêves, commentaires sur la maison et nouveaux lieux",
+    "play": "Jeux et Journée parallèle",
+    "playHint": "Invitations à jouer, réponses et révélations",
+    "preview": "À quoi ressemble une notification",
+    "recheck": "Vérifier à nouveau",
+    "subtitle": "Ce qui arrive sur ton écran verrouillé",
+    "test": "M’envoyer un test",
+    "testNone": "Active d’abord les notifications sur un appareil.",
+    "testSent": "Test envoyé. Il devrait arriver dans quelques secondes.",
+    "title": "Notifications",
+    "turnOff": "Désactiver sur cet appareil",
+    "turnOn": "Activer les notifications",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Essaie une version récente de Chrome, Edge, Firefox ou Safari.",
+    "what": "Ce qui te sera signalé"
+  },
   "nudges": {
     "kind": {
       "flower": "une fleur",
@@ -2054,6 +2084,22 @@
     "pronouns": "Pronoms",
     "pronounsPlaceholder": "elle, il, iel…",
     "skin": "Peau"
+  },
+  "push": {
+    "answered": "{{name}} a répondu à la Journée parallèle du jour",
+    "capsule": "{{name}} a scellé une capsule temporelle pour toi ⏳",
+    "comment": "{{name}} a commenté votre maison de rêve 🏡",
+    "date": "{{name}} a prévu un rendez-vous 🥂",
+    "dream": "{{name}} a ajouté un rêve à votre avenir ✨",
+    "game": "{{name}} t’invite à jouer 🎲",
+    "generic": "Du nouveau t’attend dans USVERSE",
+    "letter": "{{name}} t’a envoyé une lettre 💌",
+    "match": "C’est un match ! Vous avez mis un cœur à la même idée de rendez-vous 💞",
+    "note": "{{name}} t’a envoyé un mot",
+    "place": "{{name}} a enregistré un nouveau lieu 📍",
+    "revealed": "Vos réponses de la Journée parallèle sont révélées 🌗",
+    "testBody": "C’est ainsi qu’USVERSE te préviendra.",
+    "testTitle": "Les notifications sont activées ✨"
   },
   "reminders": {
     "allow": "Autoriser les notifications",

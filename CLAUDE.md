@@ -43,14 +43,16 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 2. `npx supabase start` (the first run downloads images), then `npx supabase db reset` to apply `supabase/migrations`.
 3. Copy `.env.example` to `.env`. Fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from `npx supabase status`. `.env` is git-ignored: never commit it.
 4. `npx expo start --web`, or `npx expo start` for phones (Expo Go or a development build).
-5. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
+5. Optional, for push notifications: `npm run functions` serves the Edge Functions (`supabase/functions`) with throwaway Web Push keys in the git-ignored `supabase/functions/.env`. The push integration tests skip themselves when it is not running.
+6. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on every push to `claude/usverse-main`. It checks the app, applies the migrations to the hosted Supabase project, then publishes the web app on GitHub Pages at `https://zakneet.github.io/USVERSE/`. Phones install it with "Add to Home Screen".
+`.github/workflows/deploy.yml` runs on every push to `claude/usverse-main`. It checks the app, applies the migrations to the hosted Supabase project, deploys the `notify` Edge Function (creating the Web Push keys once, as Supabase secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: never replace them, or every subscribed phone goes silent), then publishes the web app on GitHub Pages at `https://zakneet.github.io/USVERSE/`. Phones install it with "Add to Home Screen".
 
 - The workflow needs two repository secrets, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, and the project ref in the `SUPABASE_PROJECT_REF` variable or in `supabase/project-ref`. Pages must be set to deploy from GitHub Actions.
 - Supabase's built-in mailer only reaches the project's team, so the workflow confirms accounts at sign-up. Once both partners have an account, close sign-ups: set `USVERSE_SIGNUPS=closed` or commit `supabase/signups-closed`.
+- Notifications on phones: on iPhone and iPad, web push only works after "Add to Home Screen" (iOS 16.4 or later). Then Me → Notifications → Turn on, and "Send me a test".
 - `scripts/web-postbuild.mjs` adds the install manifest and icons, and the `404.html` fallback that GitHub Pages needs.
 - To check a production build locally: `EXPO_BASE_URL=/USVERSE npx expo export --platform web`, then serve `dist` under `/USVERSE`.
 
@@ -82,6 +84,12 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Each move bumps `game_sessions.rev`, and clients refetch when it changes.
   - Both phones derive the game state from the session seed and the visible moves, using the deterministic random generator in `model.ts`.
   - Cards live in the locale files as `games.c.<bank>.<n>`. `BANKS` in `model.ts` holds the deck sizes, so change both together.
+- **Push notifications (`src/features/notifications`, `supabase/functions/notify`):**
+  - After an action, the app calls `announce(kind, id)`. The function checks that the event exists, belongs to the caller's couple, is from the last 10 minutes and was not announced yet (`push_events`), then sends to the partner's devices.
+  - Web Push is implemented with WebCrypto only (`supabase/functions/_shared/webpush.ts`, tested against the RFC 8291 vector); native builds go through Expo's push service and need `EAS_PROJECT_ID`. The service worker is `public/sw.js`.
+  - The function uses plain `fetch`, no npm imports, and only sends to known push services.
+  - A push never contains anything a partner wrote. With previews off (the default) it does not name the partner either. Recipients choose categories (`push_love`, `push_play`, `push_plans`).
+  - Push texts live in the locale files under `push.*`; `npm run push-strings` copies them into the function, and `npm test` fails when they drift.
 - **Dream House (`src/features/house`):**
   - Sync is an op-log with gapless revision numbers and field-level conflict handling (`sync/`).
   - Presence and live previews go over broadcast.
@@ -105,12 +113,12 @@ Done and tested:
 - **Date Lab (`src/features/datelab`, routes `dates/*`):** 36 date ideas (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
 - **Our Future (`src/features/future`, routes `future/*`):** shared board of dreams (Dreaming, Planning, Lived it) with category, target year and a checklist of steps.
 - **Our Story (`src/features/story`, route `story`):** a timeline of everything shared (events, places, letters, capsules, Parallel Days, dates lived, dreams, houses, games per local day), 19 milestones without streaks (`story.m.<id>`, checked by `locales.test.ts`), and shared counters (`trackers`: films, sushi… with +/−, never below 0).
-- **Settings:** profile, private notes, privacy (export, delete, unpair) and reminders.
+- **Push notifications:** Web Push for the installed web app and Expo push for native builds, sent by the `notify` Edge Function. Settings per device and per category, previews off by default, a test button. Tested end to end against a stand-in push service; a real browser subscription could not be tried in the cloud session (its network blocks Google's push registration host).
+- **Settings:** profile, private notes, notifications, privacy (export, delete, unpair) and reminders.
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
-Next, in this order:
-1. **Push notifications** with expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
-2. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
+Next:
+1. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

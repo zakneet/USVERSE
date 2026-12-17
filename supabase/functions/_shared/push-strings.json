@@ -1,0 +1,68 @@
+{
+  "en": {
+    "push": {
+      "answered": "{{name}} answered today’s Parallel Day",
+      "capsule": "{{name}} sealed a time capsule for you ⏳",
+      "comment": "{{name}} commented on your dream house 🏡",
+      "date": "{{name}} planned a date 🥂",
+      "dream": "{{name}} added a dream to your future ✨",
+      "game": "{{name}} invited you to play 🎲",
+      "generic": "Something new is waiting for you in USVERSE",
+      "letter": "{{name}} sent you a letter 💌",
+      "match": "It’s a match! You both hearted the same date idea 💞",
+      "note": "{{name}} sent you a note",
+      "place": "{{name}} saved a new place 📍",
+      "revealed": "Your Parallel Day answers are revealed 🌗",
+      "testBody": "This is how USVERSE will reach you.",
+      "testTitle": "Notifications are on ✨"
+    },
+    "nudge": {
+      "received": "{{name}} sent you {{what}}",
+      "kind": { "flower": "a flower", "hug": "a hug", "kiss": "a kiss", "laugh": "a laugh", "miss": "I miss you", "proud": "proud of you", "thinking": "thinking of you" }
+    }
+  },
+  "fr": {
+    "push": {
+      "answered": "{{name}} a répondu à la Journée parallèle du jour",
+      "capsule": "{{name}} a scellé une capsule temporelle pour toi ⏳",
+      "comment": "{{name}} a commenté votre maison de rêve 🏡",
+      "date": "{{name}} a prévu un rendez-vous 🥂",
+      "dream": "{{name}} a ajouté un rêve à votre avenir ✨",
+      "game": "{{name}} t’invite à jouer 🎲",
+      "generic": "Du nouveau t’attend dans USVERSE",
+      "letter": "{{name}} t’a envoyé une lettre 💌",
+      "match": "C’est un match ! Vous avez mis un cœur à la même idée de rendez-vous 💞",
+      "note": "{{name}} t’a envoyé un mot",
+      "place": "{{name}} a enregistré un nouveau lieu 📍",
+      "revealed": "Vos réponses de la Journée parallèle sont révélées 🌗",
+      "testBody": "C’est ainsi qu’USVERSE te préviendra.",
+      "testTitle": "Les notifications sont activées ✨"
+    },
+    "nudge": {
+      "received": "{{name}} vous envoie {{what}}",
+      "kind": { "flower": "une fleur", "hug": "un câlin", "kiss": "un bisou", "laugh": "un éclat de rire", "miss": "tu me manques", "proud": "je suis fier·e de toi", "thinking": "une pensée" }
+    }
+  },
+  "ar": {
+    "push": {
+      "answered": "إجابة {{name}} على اليوم الموازي جاهزة",
+      "capsule": "كبسولة زمنية مختومة لك من {{name}} ⏳",
+      "comment": "تعليق جديد من {{name}} على بيت أحلامكما 🏡",
+      "date": "موعد جديد في خطتكما من {{name}} 🥂",
+      "dream": "حلم جديد لمستقبلكما من {{name}} ✨",
+      "game": "دعوة للعب من {{name}} 🎲",
+      "generic": "شيء جديد بانتظارك في USVERSE",
+      "letter": "رسالة جديدة من {{name}} 💌",
+      "match": "تطابق! أعجبتكما فكرة الموعد نفسها 💞",
+      "note": "ملاحظة جديدة من {{name}}",
+      "place": "مكان جديد محفوظ من {{name}} 📍",
+      "revealed": "انكشفت إجاباتكما في اليوم الموازي 🌗",
+      "testBody": "هكذا سيصلك USVERSE.",
+      "testTitle": "الإشعارات مفعّلة ✨"
+    },
+    "nudge": {
+      "received": "أرسل لك {{name}} {{what}}",
+      "kind": { "flower": "زهرة", "hug": "عناقًا", "kiss": "قبلة", "laugh": "ضحكة", "miss": "اشتقت إليك", "proud": "فخور بك", "thinking": "أفكر فيك" }
+    }
+  }
+}

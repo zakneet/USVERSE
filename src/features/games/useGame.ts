@@ -6,6 +6,7 @@ import i18n from '@/i18n';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { players, type Answered, type GameId, type GameMove, type GameSession } from './model';
+import { announce } from '@/features/notifications/push';
 
 export const gameKeys = { list: ['games'] as const, one: (id: string) => ['game', id] as const };
 
@@ -40,6 +41,7 @@ export function useStartGame() {
     mutationFn: async ({ game, rounds }: { game: GameId; rounds: number }) => {
       const { data, error } = await supabase.rpc('start_game', { p_game: game, p_rounds: rounds });
       if (error) throw error;
+      announce('game', data as string);
       return data as string;
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: gameKeys.list }),

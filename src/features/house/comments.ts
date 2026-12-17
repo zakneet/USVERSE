@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { announce } from '@/features/notifications/push';
 
 export type HouseComment = { id: string; project_id: string; author_id: string; entity_id: string | null; body: string; created_at: string; resolved_at: string | null; resolved_by: string | null };
 
@@ -25,8 +26,9 @@ export function useAddComment(projectId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (v: { body: string; entity: string | null }) => {
-      const { error } = await supabase.rpc('add_house_comment', { p_project: projectId, p_entity: v.entity, p_body: v.body });
+      const { data, error } = await supabase.rpc('add_house_comment', { p_project: projectId, p_entity: v.entity, p_body: v.body });
       if (error) throw error;
+      announce('comment', data as string);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: commentKeys.project(projectId) }),
   });

@@ -45,3 +45,6 @@ example
 # local env
 .env
 .env.local
+
+# Local Edge Function secrets (throwaway keys, see scripts/serve-functions.mjs)
+supabase/functions/.env

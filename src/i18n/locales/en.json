@@ -265,7 +265,8 @@
     "invalid_dream": "Give the dream a name (up to 80 characters) and a year between 2000 and 2200.",
     "invalid_plan": "Check the plan: it needs a name, and the budget must be a positive amount.",
     "invalid_counter": "Give the counter a name (up to 40 characters) and an emoji.",
-    "invalid_comment": "Comments need 1 to 1,000 characters."
+    "invalid_comment": "Comments need 1 to 1,000 characters.",
+    "invalid_device": "This device couldn’t be registered for notifications."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -1896,6 +1897,35 @@
     "subtitle": "Just for you.",
     "title": "Private notebook"
   },
+  "notifications": {
+    "blocked": "Notifications are blocked for USVERSE. Allow them in your browser or phone settings, then come back.",
+    "device": "This device",
+    "disabled": "Notifications are off on this device",
+    "enabled": "Notifications are on for this device",
+    "installFirst": "On iPhone and iPad, add USVERSE to your Home Screen first (Share, then Add to Home Screen). Open it from there to turn on notifications.",
+    "intro": "USVERSE lets you know when {{name}} does something for you. A notification never contains what either of you wrote.",
+    "love": "Love notes & affection",
+    "loveHint": "Hugs, notes, letters and time capsules",
+    "nativeUnavailable": "Notifications on this phone need the installed USVERSE app. The web app can receive them meanwhile.",
+    "notReady": "Notifications aren’t set up on the server yet.",
+    "off": "Off on this device",
+    "on": "On for this device",
+    "plans": "Plans & dreams",
+    "plansHint": "Date matches, plans, dreams, house comments and new places",
+    "play": "Games & Parallel Day",
+    "playHint": "Game invites, answers and reveals",
+    "preview": "How a notification looks",
+    "recheck": "Check again",
+    "subtitle": "What reaches your lock screen",
+    "test": "Send me a test",
+    "testNone": "Turn notifications on for a device first.",
+    "testSent": "Test sent. It should arrive in a few seconds.",
+    "title": "Notifications",
+    "turnOff": "Turn off on this device",
+    "turnOn": "Turn on notifications",
+    "unsupported": "This browser can’t receive notifications. Try a recent Chrome, Edge, Firefox or Safari.",
+    "what": "What you hear about"
+  },
   "nudges": {
     "kind": {
       "flower": "a flower",
@@ -2029,6 +2059,22 @@
     "pronouns": "Pronouns",
     "pronounsPlaceholder": "she/her, he/him, they/them…",
     "skin": "Skin"
+  },
+  "push": {
+    "answered": "{{name}} answered today’s Parallel Day",
+    "capsule": "{{name}} sealed a time capsule for you ⏳",
+    "comment": "{{name}} commented on your dream house 🏡",
+    "date": "{{name}} planned a date 🥂",
+    "dream": "{{name}} added a dream to your future ✨",
+    "game": "{{name}} invited you to play 🎲",
+    "generic": "Something new is waiting for you in USVERSE",
+    "letter": "{{name}} sent you a letter 💌",
+    "match": "It’s a match! You both hearted the same date idea 💞",
+    "note": "{{name}} sent you a note",
+    "place": "{{name}} saved a new place 📍",
+    "revealed": "Your Parallel Day answers are revealed 🌗",
+    "testBody": "This is how USVERSE will reach you.",
+    "testTitle": "Notifications are on ✨"
   },
   "reminders": {
     "allow": "Allow notifications",

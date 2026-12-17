@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Bell, Languages, LogOut, Moon, NotebookPen, PencilLine, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { BellRing, Images, Languages, LogOut, Moon, NotebookPen, PencilLine, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -90,7 +90,8 @@ export default function Me() {
 
       <Surface padded={false}>
         <ListRow icon={NotebookPen} title={t('notes.title')} subtitle={t('notes.subtitle')} onPress={() => router.push('/settings/notes')} />
-        <ListRow icon={Bell} title={t('reminders.title')} subtitle={t('reminders.subtitle')} onPress={() => router.push('/settings/reminders')} />
+        <ListRow icon={BellRing} title={t('notifications.title')} subtitle={t('notifications.subtitle')} onPress={() => router.push('/settings/notifications')} />
+        <ListRow icon={Images} title={t('reminders.title')} subtitle={t('reminders.subtitle')} onPress={() => router.push('/settings/reminders')} />
         <ListRow icon={ShieldCheck} title={t('settings.privacy')} subtitle={t('settings.privacySubtitle')} onPress={() => router.push('/settings/privacy')} />
         <ListRow icon={Languages} title={t('settings.language')} subtitle={LANGUAGES[(i18n.language as Lang) ?? 'en']?.name} onPress={() => setLangOpen(true)} />
       </Surface>

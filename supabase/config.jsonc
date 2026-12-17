@@ -449,6 +449,12 @@
     }
   },
 
+  // The notify function checks the caller's session itself (works with every
+  // kind of Supabase API key), so the gateway does not need to.
+  "functions": {
+    "notify": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": false,
     // Supported request policies: `oneshot`, `per_worker`.

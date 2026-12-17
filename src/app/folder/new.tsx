@@ -10,6 +10,7 @@ import { useSession } from '@/features/session/store';
 import { todayIn } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
+import { announce } from '@/features/notifications/push';
 
 export default function NewFolder() {
   const { t } = useTranslation();
@@ -44,6 +45,7 @@ export default function NewFolder() {
       return;
     }
     haptic('success');
+    if (!d.is_private) announce('place', data.id);
     void qc.invalidateQueries({ queryKey: keys.folders });
     router.replace(`/folder/${data.id}`);
   }
