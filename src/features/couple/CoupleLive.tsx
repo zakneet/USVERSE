@@ -7,6 +7,7 @@ import { dateKeys } from '@/features/datelab/api';
 import type { Like, PlannedDate } from '@/features/datelab/model';
 import { futureKeys } from '@/features/future/api';
 import type { FutureItem } from '@/features/future/model';
+import { commentKeys, type HouseComment } from '@/features/house/comments';
 import { storyKeys } from '@/features/story/api';
 import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
@@ -16,6 +17,7 @@ import { parallelKeys, type ParallelData } from '@/features/parallel/api';
 import type { Entry } from '@/features/parallel/model';
 import { useMemoryReminderScheduler } from '@/features/places/reminders';
 import { useSession } from '@/features/session/store';
+import { isolate } from '@/i18n/format';
 import { supabase } from '@/lib/supabase';
 import type { Couple, MemoryFolder, MemoryItem, Nudge, Profile, World } from '@/lib/types';
 import { DeliveryOverlay, useDeliveries } from './Delivery';
@@ -109,6 +111,11 @@ export function CoupleLive() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'future_steps', filter }, () => void qc.invalidateQueries({ queryKey: futureKeys.all }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trackers', filter }, () => void qc.invalidateQueries({ queryKey: storyKeys.trackers }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'house_comments', filter }, (p) => {
+        void qc.invalidateQueries({ queryKey: commentKeys.all });
+        const c = p.new as Partial<HouseComment>;
+        if (p.eventType === 'INSERT' && c.author_id && c.author_id !== me.id) toast({ title: t('house.comments.partnerAdded', { name: partnerName() }), body: isolate(c.body ?? ''), tone: 'love' });
+      })
       .subscribe();
 
     // Unseen nudges sent while the app was closed are delivered on open.

@@ -267,7 +267,8 @@
     "invalid_day": "Il n’est plus possible de répondre pour ce jour.",
     "invalid_dream": "Donne un nom au rêve (80 caractères au plus) et une année entre 2000 et 2200.",
     "invalid_plan": "Vérifie le projet : il lui faut un nom, et le budget doit être un montant positif.",
-    "invalid_counter": "Donne un nom au compteur (40 caractères au plus) et un émoji."
+    "invalid_counter": "Donne un nom au compteur (40 caractères au plus) et un émoji.",
+    "invalid_comment": "Un commentaire doit faire entre 1 et 1 000 caractères."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -1191,6 +1192,29 @@
       "office": "Bureau",
       "outdoor": "Extérieur",
       "plants": "Plantes"
+    },
+    "comments": {
+      "about": "À propos : {{what}}",
+      "commentHere": "Commenter ceci",
+      "countHere_one": "{{count}} commentaire ici",
+      "countHere_many": "{{count}} commentaires ici",
+      "countHere_other": "{{count}} commentaires ici",
+      "done": "Faits · {{count}}",
+      "emptyBody": "Sélectionne un élément du plan pour laisser une note dessus, ou écris à propos de toute la maison.",
+      "emptyDone": "Rien n’est encore marqué comme fait",
+      "emptyTitle": "Aucun commentaire en cours",
+      "gone": "Cet élément a été retiré du plan",
+      "label": "Ton commentaire",
+      "markDone": "Marquer comme fait",
+      "open": "En cours · {{count}}",
+      "openCount_one": "Commentaires, {{count}} en cours",
+      "openCount_many": "Commentaires, {{count}} en cours",
+      "openCount_other": "Commentaires, {{count}} en cours",
+      "partnerAdded": "{{name}} a laissé un commentaire sur votre maison de rêve",
+      "placeholder": "Laisse une note sur la maison…",
+      "reopen": "Rouvrir",
+      "send": "Envoyer le commentaire",
+      "title": "Commentaires"
     },
     "conflictBody": "La modification de votre partenaire est arrivée en premier : nous l’avons gardée et annulé la vôtre ({{what}}). Rien d’autre n’est perdu.",
     "conflictTitle": "Vous avez modifié la même chose",

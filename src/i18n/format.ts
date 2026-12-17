@@ -75,6 +75,11 @@ export function formatTime(date: Date, locale: string, timeZone?: string) {
   return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(date);
 }
 
+/** A moment as a short date and time, e.g. "Dec 17, 2:05 PM". */
+export function formatInstant(date: Date, locale: string, timeZone?: string) {
+  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone }).format(date);
+}
+
 export function formatNumber(n: number, locale: string, maxFraction = 1) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: maxFraction }).format(n);
 }

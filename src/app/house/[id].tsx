@@ -11,6 +11,7 @@ import {
   Eye,
   History,
   Layers,
+  MessageCircle,
   MousePointer2,
   Orbit,
   PenLine,
@@ -36,11 +37,13 @@ import { useTheme } from '@/design/theme';
 import { accents, elevation, radius, space } from '@/design/tokens';
 import { keys } from '@/features/couple/api';
 import { addLevelOps, deleteOps } from '@/features/house/editor/actions';
+import { useHouseComments } from '@/features/house/comments';
 import { useEditorController } from '@/features/house/editor/controller';
 import { usePresence } from '@/features/house/editor/presence';
 import { useEditor, type Tool } from '@/features/house/editor/store';
 import { ROOM_KINDS } from '@/features/house/editor/templates';
 import { CatalogSheet } from '@/features/house/editor/ui/CatalogSheet';
+import { CommentsSheet, commentTarget } from '@/features/house/editor/ui/CommentsSheet';
 import { ExportSheet } from '@/features/house/editor/ui/ExportSheet';
 import { DraftCard, helperFurnish, ProposalCard, useProposals } from '@/features/house/editor/ui/Helper';
 import { Inspector, LevelPanel } from '@/features/house/editor/ui/Inspector';
@@ -172,7 +175,9 @@ export default function HouseEditor() {
   }, [rig, info]);
 
   // Sheets & panels
-  const [sheet, setSheet] = useState<null | 'library' | 'view' | 'versions' | 'export' | 'addLevel' | 'more'>(null);
+  const [sheet, setSheet] = useState<null | 'library' | 'view' | 'versions' | 'export' | 'addLevel' | 'more' | 'comments'>(null);
+  const comments = useHouseComments(projectId);
+  const openComments = (comments.data ?? []).filter((c) => !c.resolved_at);
   const [rail, setRail] = useState<Rail>('select');
   const [panelOpen, setPanelOpen] = useState(false);
   const [draft, setDraft] = useState<{ title: string; ops: HouseOp[] } | null>(null);
@@ -371,7 +376,21 @@ export default function HouseEditor() {
           partnerName={partnerName}
           onFurnish={furnish}
         />
-      ) : (
+      ) : null}
+      {selected && commentTarget(house.doc, selected) ? (
+        <Button
+          label={(() => {
+            const n = openComments.filter((c) => c.entity_id === selected).length;
+            return n ? t('house.comments.countHere', { count: n }) : t('house.comments.commentHere');
+          })()}
+          icon={MessageCircle}
+          variant="soft"
+          size="sm"
+          onPress={() => setSheet('comments')}
+          testID="comment-here"
+        />
+      ) : null}
+      {selected ? null : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text variant="subhead" style={{ flex: 1 }}>
@@ -525,6 +544,30 @@ export default function HouseEditor() {
             ) : null}
           </Animated.View>
         ) : null}
+        <View>
+          <IconButton icon={MessageCircle} label={t('house.comments.openCount', { count: openComments.length })} tone="plain" onPress={() => setSheet('comments')} testID="comments" />
+          {openComments.length ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: 4,
+                end: 2,
+                minWidth: 18,
+                height: 18,
+                borderRadius: 9,
+                paddingHorizontal: 4,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: colors.love,
+              }}
+            >
+              <Text variant="caption" style={{ color: colors.textInverse, fontSize: 11, lineHeight: 14 }}>
+                {openComments.length > 99 ? '99+' : String(openComments.length)}
+              </Text>
+            </View>
+          ) : null}
+        </View>
         <IconButton icon={Undo2} label={t('house.undo')} tone="plain" disabled={!house.canUndo} onPress={() => void house.undo()} testID="undo" />
         <IconButton icon={Redo2} label={t('house.redo')} tone="plain" disabled={!house.canRedo} onPress={() => void house.redo()} testID="redo" />
         {compact ? null : viewToggle}
@@ -736,6 +779,19 @@ export default function HouseEditor() {
         canRender={ed.view === '3d'}
         units={units}
         area={area}
+      />
+      <CommentsSheet
+        open={sheet === 'comments'}
+        onClose={() => setSheet(null)}
+        projectId={projectId}
+        doc={house.doc}
+        comments={comments.data ?? []}
+        loading={comments.isPending}
+        selection={selected}
+        onJump={(entity, level) => {
+          if (level && level !== levelId) ed.setLevel(level);
+          useEditor.getState().select(entity);
+        }}
       />
       <Sheet open={sheet === 'more'} onClose={() => setSheet(null)} title={t('house.more')}>
         <ListRow icon={SlidersHorizontal} title={t('house.view.title')} onPress={() => setSheet('view')} />

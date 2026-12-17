@@ -264,7 +264,8 @@
     "invalid_day": "This day can no longer be answered.",
     "invalid_dream": "Give the dream a name (up to 80 characters) and a year between 2000 and 2200.",
     "invalid_plan": "Check the plan: it needs a name, and the budget must be a positive amount.",
-    "invalid_counter": "Give the counter a name (up to 40 characters) and an emoji."
+    "invalid_counter": "Give the counter a name (up to 40 characters) and an emoji.",
+    "invalid_comment": "Comments need 1 to 1,000 characters."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -1179,6 +1180,27 @@
       "office": "Office",
       "outdoor": "Outdoor",
       "plants": "Plants"
+    },
+    "comments": {
+      "about": "About: {{what}}",
+      "commentHere": "Comment on this",
+      "countHere_one": "{{count}} comment here",
+      "countHere_other": "{{count}} comments here",
+      "done": "Done · {{count}}",
+      "emptyBody": "Select anything in the plan to leave a note about it, or write about the whole house.",
+      "emptyDone": "Nothing marked done yet",
+      "emptyTitle": "No open comments",
+      "gone": "This part was removed from the plan",
+      "label": "Your comment",
+      "markDone": "Mark as done",
+      "open": "Open · {{count}}",
+      "openCount_one": "Comments, {{count}} open",
+      "openCount_other": "Comments, {{count}} open",
+      "partnerAdded": "{{name}} left a comment on your dream house",
+      "placeholder": "Leave a note about the house…",
+      "reopen": "Reopen",
+      "send": "Send comment",
+      "title": "Comments"
     },
     "conflictBody": "Your partner’s change arrived first, so we kept it and undid yours ({{what}}). Nothing else was lost.",
     "conflictTitle": "You both changed the same thing",

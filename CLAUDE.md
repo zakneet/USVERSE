@@ -97,7 +97,7 @@ Done and tested:
   - Building parts: walls, levels, openings, roofs, stairs, pools.
   - Views: 2D and 3D, and a walkthrough.
   - Furnishing: furniture, materials and lighting.
-  - Collaboration: live sync, undo/redo, versions, helper proposals.
+  - Collaboration: live sync, undo/redo, versions, helper proposals, comments (pinned to any part of the plan; either partner marks one done, only the author deletes).
   - Exports.
 - **15 games:** code, database, strings in three languages, unit and integration tests. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
@@ -109,9 +109,7 @@ Done and tested:
 - **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
 
 Next, in this order:
-1. **Push notifications and Dream House comments:**
-   - Push notifications use expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
-   - Dream House comments need a UI. The `house_comments` table already exists.
+1. **Push notifications** with expo-notifications. The `push_tokens` table already exists. Include notification privacy options, such as hiding content on the lock screen (letters never put their text in a notification).
 2. **Remaining tests the owner asked for:** couples in different time zones, and right-to-left layout.
 
 Every new feature needs:
