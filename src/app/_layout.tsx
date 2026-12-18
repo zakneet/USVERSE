@@ -9,7 +9,7 @@ import { IBMPlexSansArabic_500Medium } from '@expo-google-fonts/ibm-plex-sans-ar
 import { IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic/700Bold';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -75,6 +75,12 @@ function Root() {
     // Each device tidies up its own uploads that lost their memory row.
     if (linked && userId) void purgeMyOrphanedMedia().catch(() => undefined);
   }, [linked, userId]);
+  const top = useSegments()[0] as string | undefined;
+  const onboarding = status === 'needsProfile' || status === 'needsPair';
+  useEffect(() => {
+    // Opening the app mid-onboarding starts on the home route, which the guards hide: send them to their step.
+    if (onboarding && top !== '(onboarding)' && top !== 'settings') router.replace('/(onboarding)');
+  }, [onboarding, top]);
   if (status === 'booting') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
