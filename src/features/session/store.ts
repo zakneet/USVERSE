@@ -84,7 +84,9 @@ export const useSession = create<SessionState>((set, get) => ({
       const typed = profile as Profile;
       set({ profile: typed, couple, partner, world, error: null, status: !typed.onboarded ? 'needsProfile' : couple ? 'ready' : 'needsPair' });
     } catch (err) {
-      set({ status: 'error', error: err instanceof Error ? err.message : String(err) });
+      // Supabase errors are plain objects: show their message and code rather than "[object Object]".
+      const e = err as { message?: string; code?: string };
+      set({ status: 'error', error: e?.message ? (e.code ? `${e.message} (${e.code})` : e.message) : String(err) });
     }
   },
 
