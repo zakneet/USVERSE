@@ -97,7 +97,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Presence and live previews go over broadcast.
   - Also has versions, plus helper proposals that need the partner's approval.
 
-## Where things stand (17 December 2026)
+## Where things stand (18 December 2026)
 
 Done and tested:
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners.
@@ -117,11 +117,12 @@ Done and tested:
 - **Our Story (`src/features/story`, route `story`):** a timeline of everything shared (events, places, letters, capsules, Parallel Days, dates lived, dreams, houses, games per local day), 19 milestones without streaks (`story.m.<id>`, checked by `locales.test.ts`), and shared counters (`trackers`: films, sushi… with +/−, never below 0).
 - **Push notifications:** Web Push for the installed web app and Expo push for native builds, sent by the `notify` Edge Function. Settings per device and per category, previews off by default, a test button. Tested end to end against a stand-in push service; a real browser subscription could not be tried in the cloud session (its network blocks Google's push registration host).
 - **Settings:** profile, private notes, notifications, privacy (export, delete, unpair) and reminders.
-- **Deployment workflow:** ready, waiting for the owner's Supabase project and GitHub secrets (see Deployment).
+- **Deployment:** live since 18 December 2026 at `https://zakneet.github.io/USVERSE/`, on the hosted Supabase project `oweahcexjkjinjpsdjju` (ref in `supabase/project-ref`). The workflow pins Supabase CLI 3.6.0: `db push` needs `--remote`, hosted changes need `--yes`.
 - **Time zones and right-to-left:** `tests/integration/time-zones.test.ts` (phone and server agree on today in ±45-minute and ±14-hour zones; a couple 25 hours apart shares 23 hours of each Parallel Day; capsules open at 9:00 in the writer's zone) and `tests/e2e/rtl.mjs` (Arabic layout in the browser).
 
 Next:
-1. **Go live:** the owner creates the Supabase project and adds the GitHub secrets (see Deployment). Both partners then use the web app: Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
+1. **First use on real phones:** Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). Close sign-ups once both partners have an account. A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
+2. **Dream House realism (owner's request, 18 December):** make the 3D house look like a real modern villa (wood, marble, stone, glass railings, double-height rooms, pool, garden, warm lighting), with furniture and a pet modelled in Blender and exported as glTF.
 
 Every new feature needs:
 - a migration with RLS and RPCs;
