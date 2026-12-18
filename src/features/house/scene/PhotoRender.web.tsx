@@ -1,11 +1,29 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { BufferGeometry, Mesh, ShaderChunk, type Material, type WebGLRenderer, type Matrix4, type Object3D, type Scene, type Texture, type WebGLCubeRenderTarget } from 'three';
+import {
+  BufferGeometry,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  LinearFilter,
+  Mesh,
+  RGBAFormat,
+  ShaderChunk,
+  Vector2,
+  type Material,
+  type WebGLRenderer,
+  type Matrix4,
+  type Object3D,
+  type Scene,
+  type Texture,
+  type WebGLCubeRenderTarget,
+} from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { DenoiseMaterial, WebGLPathTracer } from 'three-gpu-pathtracer';
 import type { LightingPreset } from '../model/types';
+import { despeckle, grain, meter } from './develop';
 import { LIGHTING } from './lighting';
-import { PHOTO_SAMPLES, PHOTO_SECONDS, usePhoto } from './photo';
+import { PHOTO_PIXELS, PHOTO_SAMPLES, PHOTO_SECONDS, usePhoto } from './photo';
 import { skyCube } from './sky';
 
 // three r187 dropped this chunk. The path tracer's cube-to-panorama step still
@@ -73,6 +91,9 @@ export function PhotoRender({ preset }: { preset: LightingPreset }) {
       tracer.tiles.set(3, 3);
       // Surface textures are painted at 256 px; packing them larger only costs memory.
       tracer.textureSize.set(256, 256);
+      // Trace at most PHOTO_PIXELS: on a phone's dense screen that buys several times more samples per pixel.
+      const screen = gl.getDrawingBufferSize(new Vector2());
+      tracer.renderScale = Math.min(1, Math.sqrt(PHOTO_PIXELS / (screen.x * screen.y)));
       tracer.setScene(scene, camera);
 
       restore = () => {
@@ -156,22 +177,23 @@ function develop(gl: WebGLRenderer, tracer: WebGLPathTracer): string {
   const { width, height } = target;
   const px = new Float32Array(width * height * 4);
   gl.readRenderTargetPixels(target, 0, 0, width, height, px);
-  let sum = 0;
-  let n = 0;
-  for (let y = 0; y < height; y += 4)
-    for (let x = 0; x < width; x += 4) {
-      const i = (y * width + x) * 4;
-      sum += Math.log(1e-4 + 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]);
-      n++;
-    }
-  const average = Math.exp(sum / Math.max(1, n));
+  const average = meter(px, width, height);
   const base = gl.toneMappingExposure;
   const exposure = Math.min(base * 2.4, Math.max(base * 0.85, KEY / average));
-  // Fewer samples leave more grain: filter wider. The edge threshold follows the scene's brightness.
+  // Fewer samples leave more grain: speckles go first, then an edge-aware filter set from the grain left.
   const samples = tracer.samples;
+  despeckle(px, width, height, samples >= 64, average);
+  const noise = grain(px, width, height);
   const sigma = samples < 48 ? 5 : samples < 128 ? 3.5 : 2.5;
-  const threshold = Math.min(0.05, Math.max(0.006, average * 0.12));
-  const quad = new FullScreenQuad(new DenoiseMaterial({ map: target.texture, sigma, kSigma: 1, threshold }));
+  // After the median the grain left is blotchy rather than per pixel, so neighbours understate it.
+  const threshold = Math.max(0.02 * average, noise * (samples < 64 ? 2.5 : 1));
+  // Half floats can be filtered everywhere, so a photo traced below screen resolution scales up smoothly.
+  const half = new Uint16Array(px.length);
+  for (let i = 0; i < px.length; i++) half[i] = DataUtils.toHalfFloat(px[i]);
+  const image = new DataTexture(half, width, height, RGBAFormat, HalfFloatType);
+  image.minFilter = image.magFilter = LinearFilter;
+  image.needsUpdate = true;
+  const quad = new FullScreenQuad(new DenoiseMaterial({ map: image, sigma, kSigma: 1, threshold }));
   try {
     gl.toneMappingExposure = exposure;
     gl.setRenderTarget(null);
@@ -181,6 +203,7 @@ function develop(gl: WebGLRenderer, tracer: WebGLPathTracer): string {
     gl.toneMappingExposure = base;
     quad.dispose();
     (quad.material as DenoiseMaterial).dispose();
+    image.dispose();
   }
 }
 

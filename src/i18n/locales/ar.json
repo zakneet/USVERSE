@@ -1571,6 +1571,7 @@
       "metal-black": "معدن أسود",
       "microcement": "ميكروسمنت",
       "nose-pink": "أنف وردي",
+      "oak-fluted": "بلوط مضلّع",
       "oak-herringbone": "بلوط متعرّج",
       "oak-light": "بلوط فاتح",
       "oak-natural": "بلوط طبيعي",
@@ -1592,6 +1593,7 @@
       "plastic-white": "بلاستيك أبيض",
       "pool-tile": "فسيفساء المسبح",
       "porcelain-grey": "بورسلين رمادي",
+      "render-white": "لياسة بيضاء",
       "roof-green": "سقف أخضر",
       "roof-metal": "سقف معدني",
       "roof-slate": "ألواح أردواز",
@@ -1603,6 +1605,8 @@
       "slate": "أردواز",
       "soil": "تربة",
       "steel-brushed": "فولاذ مصقول",
+      "stone-stacked": "حجر مرصوص",
+      "stone-stacked-grey": "حجر مرصوص رمادي",
       "subway-white": "بلاط مترو أبيض",
       "teak": "ساج",
       "terracotta-pot": "فخار",
@@ -1617,6 +1621,7 @@
       "wallpaper-damask": "ورق جدران دمشقي",
       "wallpaper-stripes": "ورق جدران مخطّط",
       "walnut": "جوز",
+      "walnut-fluted": "جوز مضلّع",
       "walnut-herringbone": "جوز متعرّج",
       "water": "ماء",
       "wood-black": "خشب أسود",
@@ -1780,6 +1785,7 @@
       "wood": "الخشب"
     },
     "stair": {
+      "floating": "درج معلّق",
       "l-shape": "درج على شكل L",
       "spiral": "درج حلزوني",
       "straight": "درج مستقيم"

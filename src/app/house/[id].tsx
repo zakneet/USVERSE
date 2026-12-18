@@ -66,7 +66,7 @@ import { supabase } from '@/lib/supabase';
 
 const OPENING_KINDS: OpeningKind[] = ['door', 'double-door', 'sliding-door', 'french-door', 'arch', 'window', 'full-window', 'bay-window'];
 const AREA_KINDS: AreaKind[] = ['terrace', 'pool', 'deck', 'lawn', 'path', 'driveway', 'garden-bed', 'balcony'];
-const STAIR_KINDS: StairKind[] = ['straight', 'l-shape', 'spiral'];
+const STAIR_KINDS: StairKind[] = ['straight', 'floating', 'l-shape', 'spiral'];
 const CAMERAS: { mode: CameraMode; icon: LucideIcon }[] = [
   { mode: 'orbit', icon: Orbit },
   { mode: 'top', icon: ScanEye },

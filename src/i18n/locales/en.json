@@ -1499,6 +1499,7 @@
       "metal-black": "Black metal",
       "microcement": "Microcement",
       "nose-pink": "Pink nose",
+      "oak-fluted": "Fluted oak",
       "oak-herringbone": "Oak herringbone",
       "oak-light": "Light oak",
       "oak-natural": "Natural oak",
@@ -1520,6 +1521,7 @@
       "plastic-white": "White plastic",
       "pool-tile": "Pool mosaic",
       "porcelain-grey": "Grey porcelain",
+      "render-white": "White render",
       "roof-green": "Green roof",
       "roof-metal": "Standing-seam metal",
       "roof-slate": "Slate tiles",
@@ -1531,6 +1533,8 @@
       "slate": "Slate",
       "soil": "Soil",
       "steel-brushed": "Brushed steel",
+      "stone-stacked": "Stacked stone",
+      "stone-stacked-grey": "Grey stacked stone",
       "subway-white": "White metro tiles",
       "teak": "Teak",
       "terracotta-pot": "Terracotta",
@@ -1545,6 +1549,7 @@
       "wallpaper-damask": "Damask wallpaper",
       "wallpaper-stripes": "Striped wallpaper",
       "walnut": "Walnut",
+      "walnut-fluted": "Fluted walnut",
       "walnut-herringbone": "Walnut herringbone",
       "water": "Water",
       "wood-black": "Black wood",
@@ -1704,6 +1709,7 @@
       "wood": "Wood"
     },
     "stair": {
+      "floating": "Floating stairs",
       "l-shape": "L-shaped stairs",
       "spiral": "Spiral stairs",
       "straight": "Straight stairs"

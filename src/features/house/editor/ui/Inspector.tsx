@@ -18,7 +18,7 @@ import { MaterialStrip } from './MaterialStrip';
 
 const OPENING_KINDS: OpeningKind[] = ['door', 'double-door', 'sliding-door', 'french-door', 'arch', 'window', 'full-window', 'bay-window'];
 const ROOF_KINDS: RoofKind[] = ['gable', 'hip', 'shed', 'flat'];
-const STAIR_KINDS: StairKind[] = ['straight', 'l-shape', 'spiral'];
+const STAIR_KINDS: StairKind[] = ['straight', 'floating', 'l-shape', 'spiral'];
 const FABRIC_SLOTS = new Set(['fabric', 'seat', 'bedding', 'throw', 'pillow', 'cushion', 'headboard', 'shade', 'mattress']);
 
 const r2 = (v: number) => Math.round(v * 100) / 100;

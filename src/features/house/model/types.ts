@@ -106,7 +106,7 @@ export type Area = {
   depth?: number | null;
 };
 
-export type StairKind = 'straight' | 'l-shape' | 'spiral';
+export type StairKind = 'straight' | 'floating' | 'l-shape' | 'spiral';
 
 export type Stair = {
   type: 'stair';

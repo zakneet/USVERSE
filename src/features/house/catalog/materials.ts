@@ -34,7 +34,9 @@ export type Pattern =
   | 'water'
   | 'rooftiles'
   | 'seam'
-  | 'slate';
+  | 'slate'
+  | 'ledgestone'
+  | 'fluted';
 
 export type MaterialGroup = 'wood' | 'stone' | 'concrete' | 'ceramic' | 'metal' | 'glass' | 'fabric' | 'leather' | 'paint' | 'wallpaper' | 'brick' | 'outdoor' | 'roof' | 'other';
 
@@ -76,6 +78,8 @@ export const MATERIALS: MaterialDef[] = [
   m('oak-light', 'wood', '#DDBF98', 'planks', 1.6, 0.6, ['floor', 'furniture', 'frame'], { alt: '#C7A57B' }),
   m('oak-herringbone', 'wood', '#C8A074', 'herringbone', 1.2, 0.5, ['floor'], { alt: '#A97F55' }),
   m('walnut', 'wood', '#6E4A33', 'planks', 1.6, 0.45, ['floor', 'furniture', 'frame', 'counter'], { alt: '#563725', coat: 0.2 }),
+  m('oak-fluted', 'wood', '#C49A6C', 'fluted', 0.6, 0.55, ['wall', 'furniture'], { alt: '#9C7449' }),
+  m('walnut-fluted', 'wood', '#6E4A33', 'fluted', 0.6, 0.5, ['wall', 'furniture'], { alt: '#4A2F1F' }),
   m('walnut-herringbone', 'wood', '#73503A', 'herringbone', 1.2, 0.45, ['floor'], { alt: '#553726' }),
   m('ash-white', 'wood', '#EADBC6', 'grain', 1.2, 0.6, ['furniture', 'floor', 'frame'], { alt: '#D9C5A8' }),
   m('teak', 'wood', '#A8703F', 'grain', 1.2, 0.5, ['furniture', 'outdoor', 'frame'], { alt: '#8A5730' }),
@@ -92,6 +96,8 @@ export const MATERIALS: MaterialDef[] = [
   m('travertine', 'stone', '#E4D3B9', 'stone', 1.2, 0.65, ['floor', 'wall', 'outdoor'], { alt: '#CDB794' }),
   m('limestone', 'stone', '#E7DFD0', 'stone', 1.2, 0.7, ['floor', 'wall', 'outdoor'], { alt: '#D3C9B5' }),
   m('slate', 'stone', '#4C5157', 'slate', 1.0, 0.75, ['floor', 'wall', 'outdoor', 'roof'], { alt: '#3A3E43' }),
+  m('stone-stacked', 'stone', '#DCCFBA', 'ledgestone', 1.2, 0.85, ['wall', 'outdoor'], { alt: '#A6967E' }),
+  m('stone-stacked-grey', 'stone', '#9C9993', 'ledgestone', 1.2, 0.85, ['wall', 'outdoor'], { alt: '#5D5A55' }),
   m('terrazzo', 'stone', '#EEE7DE', 'terrazzo', 0.8, 0.3, ['floor', 'counter', 'furniture'], { alt: '#C98C7A', coat: 0.3 }),
   // concrete
   m('concrete-polished', 'concrete', '#B9B6B1', 'concrete', 2.0, 0.35, ['floor', 'wall', 'counter'], { alt: '#A39F99', coat: 0.3 }),
@@ -161,6 +167,7 @@ export const MATERIALS: MaterialDef[] = [
   m('lacquer-sage', 'paint', '#9DB3A2', 'plain', 1, 0.3, ['furniture'], { coat: 0.8 }),
   m('lacquer-navy', 'paint', '#2D3B55', 'plain', 1, 0.3, ['furniture'], { coat: 0.8 }),
   m('plaster', 'paint', '#EDE7DE', 'concrete', 2.5, 0.95, ['wall']),
+  m('render-white', 'paint', '#F5F3EF', 'concrete', 3, 0.92, ['wall', 'outdoor'], { alt: '#E4DFD6' }),
   // wallpaper
   m('wallpaper-stripes', 'wallpaper', '#F3E6DE', 'stripes', 0.5, 0.9, ['wall'], { alt: '#E3C3BA' }),
   m('wallpaper-damask', 'wallpaper', '#E9E1EF', 'damask', 0.6, 0.9, ['wall'], { alt: '#C7B5D6' }),

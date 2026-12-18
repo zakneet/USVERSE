@@ -285,6 +285,41 @@ def blob(name, slot, elements, resolution):
     return smooth(bake(ob), 80)
 
 
+def drape(name, slot, width, top, drop, depth, thick=0.02, r=0.05, flare=0.02, folds=0.0, seed=1):
+    """A sheet laid over a block and hanging down both sides (duvets, throws); folds ripple the hanging edges."""
+    rnd = random.Random(seed)
+    hw = width / 2
+    sec = []
+    for k in range(7):
+        t = k / 6
+        sec.append((-hw - flare * (1 - t), top - drop + (drop - r) * t, 1 - t))
+    for k in range(1, 7):
+        a = math.pi - k / 6 * math.pi / 2
+        sec.append((-hw + r + r * math.cos(a), top - r + r * math.sin(a), 0.0))
+    half = max(2, int((hw - r) / 0.035))
+    for k in range(1, half + 1):
+        sec.append((-hw + r + (hw - r) * k / half, top, 0.0))
+    # Mirror the left half (which ends on the centre line) to the right.
+    sec += [(-x, z, f) for x, z, f in reversed(sec) if x < -1e-9]
+    ny = max(6, int(depth / 0.05))
+    phase = [rnd.uniform(0, math.tau) for _ in range(4)]
+    verts, faces = [], []
+    for j in range(ny + 1):
+        y = -depth / 2 + depth * j / ny
+        for x, z, f in sec:
+            ripple = folds * f * (math.sin(y * 31 + phase[0]) + 0.6 * math.sin(y * 57 + phase[1]))
+            swell = folds * 0.4 * (1 - f) * math.sin(y * 9 + phase[2]) * math.sin(x * 7 + phase[3])
+            verts.append(Vector((x + math.copysign(ripple, x), y, z + swell)))
+    m = len(sec)
+    for j in range(ny):
+        for i in range(m - 1):
+            a = j * m + i
+            faces.append((a, a + 1, a + m + 1, a + m))
+    ob = mesh_object(name, slot, verts, faces)
+    modify(ob, 'SOLIDIFY', thickness=thick, offset=0.0)
+    return smooth(bake(ob), 60)
+
+
 def join(name, obs):
     """Merges objects (keeping their materials) into one object."""
     bpy.ops.object.select_all(action='DESELECT')
@@ -372,6 +407,160 @@ def lamp_arc():
     place(bulb, (0.8, 0, 1.64))
     obs.append(bulb)
     export('lamp-arc', obs)
+
+
+def bend(ob, angle, centre):
+    """Curves a part around a vertical axis through centre; a negative angle brings its ends forward."""
+    pivot = link(bpy.data.objects.new('pivot', None))
+    pivot.location = centre
+    modify(ob, 'SIMPLE_DEFORM', deform_method='BEND', deform_axis='Z', angle=math.radians(angle), origin=pivot)
+    ob = bake(ob)
+    bpy.data.objects.remove(pivot)
+    return ob
+
+
+def bed():
+    W, D, H = 1.6, 2.1, 1.05
+    B = W - 0.08
+    obs = [
+        soft_box('plinth', 'frame', (B - 0.3, D - 0.5, 0.1), (0, -0.05, 0.05), radius=0.01, level=0),
+        soft_box('base', 'frame', (B, D - 0.1, 0.2), (0, -0.05, 0.2), radius=0.02, level=1),
+        soft_box('mattress', 'mattress', (B - 0.06, D - 0.22, 0.22), (0, -0.08, 0.41), radius=0.06, level=2, puff=0.05),
+    ]
+    duvet = drape('duvet', 'bedding', B - 0.02, 0.545, 0.27, D - 0.66, thick=0.035, r=0.07, flare=0.025, folds=0.012, seed=3)
+    place(duvet, (0, -0.08 - 0.22, 0))
+    obs.append(duvet)
+    obs.append(soft_box('turn', 'bedding', (B + 0.0, 0.26, 0.06), (0, 0.38, 0.56), radius=0.028, level=2, puff=0.25))
+    # Channel-tufted headboard on a wooden back.
+    n = 7
+    cw = (B + 0.04) / n
+    for i in range(n):
+        x = -(B + 0.04) / 2 + cw * (i + 0.5)
+        obs.append(soft_box(f'channel{i}', 'headboard', (cw - 0.008, 0.11, H - 0.13), (x, D / 2 - 0.08, 0.13 + (H - 0.13) / 2), radius=0.05, level=2, puff=0.12, puff_axis=1))
+    obs.append(soft_box('back', 'frame', (B + 0.08, 0.04, H - 0.1), (0, D / 2 - 0.02, 0.1 + (H - 0.1) / 2), radius=0.012, level=1))
+    for sx in (-1, 1):
+        x = sx * B / 4
+        obs.append(soft_box(f'euro{sx}', 'pillow', (B / 2 - 0.08, 0.15, 0.5), (x, D / 2 - 0.24, 0.76), (math.radians(-14), 0, 0), radius=0.07, level=2, puff=0.3, puff_axis=1))
+        obs.append(soft_box(f'pillow{sx}', 'pillow', (B / 2 - 0.14, 0.4, 0.14), (x, D / 2 - 0.5, 0.63), (math.radians(24), 0, sx * math.radians(-4)), radius=0.06, level=2, puff=0.35))
+    obs.append(soft_box('cushion', 'throw', (0.42, 0.13, 0.3), (0, D / 2 - 0.66, 0.69), (math.radians(-18), 0, 0), radius=0.05, level=2, puff=0.4, puff_axis=1))
+    throw = drape('throw', 'throw', B + 0.04, 0.6, 0.21, 0.46, thick=0.016, r=0.05, flare=0.02, folds=0.01, seed=7)
+    place(throw, (0, -D / 2 + 0.36, 0))
+    obs.append(throw)
+    # Drapes are already light; decimating a thin sheet lets its two sides cross.
+    export('bed', [decimate(o, 0.35) if len(o.data.polygons) > 500 and o.name not in ('duvet', 'throw') else o for o in obs])
+
+
+def dining_chair():
+    obs = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            obs.append(sweep(f'leg{sx}{sy}', 'frame', [Vector((sx * 0.2, sy * 0.21, 0)), Vector((sx * 0.18, sy * 0.18, 0.43))], [0.013, 0.019], seg=12))
+    obs.append(soft_box('apron', 'frame', (0.42, 0.42, 0.05), (0, 0, 0.42), radius=0.012, level=1))
+    obs.append(soft_box('seat', 'seat', (0.46, 0.46, 0.075), (0, -0.01, 0.48), radius=0.03, level=2, puff=0.12))
+    for s in (-1, 1):
+        obs.append(sweep(f'post{s}', 'frame', [Vector((s * 0.16, 0.19, 0.44)), Vector((s * 0.16, 0.215, 0.6))], [0.012, 0.012], seg=10))
+    back = soft_box('back', 'seat', (0.46, 0.06, 0.3), (0, 0.22, 0.68), (math.radians(-10), 0, 0), radius=0.028, level=2, cuts=(8, 0, 0), puff=0.1, puff_axis=1)
+    back = bend(back, -70, (0, 0.22, 0))
+    ends = [v.co.y for v in back.data.vertices if abs(v.co.x) > 0.18]
+    assert min(ends) < 0.2, 'the back must curve around the sitter'
+    obs.append(back)
+    export('dining-chair', obs)
+
+
+def bar_stool():
+    seat = lathe('seat', 'seat', [(0.0, 0.0), (0.15, 0.0), (0.182, 0.01), (0.197, 0.034), (0.195, 0.058), (0.178, 0.074), (0.11, 0.085), (0.0, 0.088)], 48)
+    place(seat, (0, 0, 0.665))
+    plate = lathe('plate', 'frame', [(0.0, 0.0), (0.12, 0.0), (0.125, 0.006), (0.12, 0.012), (0.0, 0.012)], 32)
+    place(plate, (0, 0, 0.653))
+    obs = [seat, plate]
+    lo, hi, z_ring = 0.255, 0.11, 0.25
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        d = Vector((math.cos(a), math.sin(a), 0))
+        obs.append(sweep(f'leg{k}', 'frame', [d * lo, d * hi + Vector((0, 0, 0.655))], [0.0095, 0.0095], seg=10))
+    r_ring = lo + (hi - lo) * z_ring / 0.655
+    pts = [(r_ring * math.cos(t * math.tau / 24), r_ring * math.sin(t * math.tau / 24), z_ring) for t in range(24)]
+    obs.append(curve_tube('ring', 'frame', pts, 0.008, res=2, closed=True))
+    export('bar-stool', obs)
+
+
+def sun_lounger():
+    L, W = 1.95, 0.7
+    a = math.radians(42)
+    hinge = Vector((0, 0.28, 0.34))
+    up = Vector((0, math.cos(a), math.sin(a)))
+    obs = []
+    for s in (-1, 1):
+        obs.append(soft_box(f'rail{s}', 'frame', (0.05, L, 0.08), (s * (W / 2 - 0.025), 0, 0.29), radius=0.008, level=1))
+        for y in (-L / 2 + 0.06, L / 2 - 0.06):
+            obs.append(soft_box(f'leg{s}{y:.1f}', 'frame', (0.05, 0.06, 0.26), (s * (W / 2 - 0.025), y, 0.13), radius=0.006, level=1))
+    obs.append(soft_box('cross', 'frame', (W - 0.05, 0.05, 0.05), (0, -L / 2 + 0.06, 0.2), radius=0.006, level=1))
+    y = -L / 2 + 0.08
+    while y < hinge.y - 0.04:
+        obs.append(soft_box(f'slat{y:.2f}', 'frame', (W - 0.1, 0.07, 0.018), (0, y, 0.33), radius=0.005, level=0))
+        y += 0.095
+    for k in range(7):
+        c = hinge + up * (0.05 + k * 0.095)
+        obs.append(soft_box(f'bslat{k}', 'frame', (W - 0.1, 0.07, 0.018), tuple(c), (a, 0, 0), radius=0.005, level=0))
+    for s in (-1, 1):
+        top = hinge + up * 0.66
+        obs.append(soft_box(f'brail{s}', 'frame', (0.04, 0.68, 0.05), tuple(hinge + up * 0.33 + Vector((s * (W / 2 - 0.07), 0, -0.03))), (a, 0, 0), radius=0.006, level=1))
+        obs.append(sweep(f'prop{s}', 'frame', [Vector((s * (W / 2 - 0.07), hinge.y + 0.36, 0.32)), Vector((s * (W / 2 - 0.07), top.y - 0.1, top.z - 0.12))], [0.012, 0.012], seg=8))
+    flat = hinge.y + L / 2 - 0.08
+    obs.append(soft_box('cushion', 'cushion', (W - 0.08, flat, 0.07), (0, -L / 2 + 0.06 + flat / 2, 0.375), radius=0.03, level=2, cuts=(0, 6, 0), puff=0.15))
+    obs.append(soft_box('bcushion', 'cushion', (W - 0.08, 0.66, 0.07), tuple(hinge + up * 0.36 + Vector((0, -0.03, 0.04))), (a, 0, 0), radius=0.03, level=2, puff=0.15))
+    head = curve_tube('roll', 'cushion', [(-(W - 0.16) / 2, 0, 0), (0, 0, 0.004), ((W - 0.16) / 2, 0, 0)], 0.065, res=4)
+    place(head, tuple(hinge + up * 0.52 + Vector((0, -0.08, 0.1))))
+    obs.append(head)
+    export('sun-lounger', [decimate(o, 0.4) if len(o.data.polygons) > 400 else o for o in obs])
+
+
+def outdoor_sofa():
+    W, D = 2.0, 0.85
+    obs = []
+    # Teak frame: slatted arms and back on square posts, cushions on a slatted deck.
+    for s in (-1, 1):
+        x = s * (W / 2 - 0.035)
+        for y in (-D / 2 + 0.035, D / 2 - 0.035):
+            obs.append(soft_box(f'post{s}{y:.2f}', 'legs', (0.07, 0.07, 0.6), (x, y, 0.3), radius=0.008, level=1))
+        for k in range(4):
+            obs.append(soft_box(f'arm{s}{k}', 'legs', (0.045, D - 0.12, 0.06), (x, 0, 0.24 + k * 0.1), radius=0.006, level=0))
+    for k in range(5):
+        obs.append(soft_box(f'back{k}', 'legs', (W - 0.14, 0.045, 0.06), (0, D / 2 - 0.035, 0.24 + k * 0.095), radius=0.006, level=0))
+    obs.append(soft_box('apron', 'legs', (W - 0.14, 0.05, 0.09), (0, -D / 2 + 0.035, 0.17), radius=0.008, level=1))
+    obs.append(soft_box('deck', 'legs', (W - 0.14, D - 0.12, 0.03), (0, 0, 0.2), radius=0.004, level=0))
+    inner = W - 0.16
+    for i in range(2):
+        x = (i - 0.5) * inner / 2
+        obs.append(soft_box(f'seat{i}', 'fabric', (inner / 2 - 0.012, D - 0.2, 0.15), (x, -0.06, 0.29), radius=0.05, level=2, puff=0.12))
+        obs.append(soft_box(f'cushion{i}', 'fabric', (inner / 2 - 0.012, 0.17, 0.42), (x, D / 2 - 0.15, 0.55), (math.radians(-12), 0, 0), radius=0.06, level=2, puff=0.15, puff_axis=1))
+    export('outdoor-sofa', [decimate(o, 0.4) if len(o.data.polygons) > 500 else o for o in obs])
+
+
+def parasol():
+    R, H = 1.3, 2.5
+    obs = [soft_box('base', 'base', (0.5, 0.5, 0.08), (0, 0, 0.04), radius=0.012, level=1)]
+    obs.append(sweep('pole', 'pole', [Vector((0, 0, 0.08)), Vector((0, 0, H - 0.02))], [0.025, 0.025], seg=14))
+    # Canopy: a shallow cone whose fabric sags between eight ribs, with a short valance.
+    profile = [(0.0, H), (0.15, H - 0.06), (0.6, H - 0.22), (1.0, H - 0.36), (R, H - 0.46), (R + 0.005, H - 0.56)]
+    canopy = lathe('canopy', 'canopy', profile, 64)
+    for v in canopy.data.vertices:
+        r = math.hypot(v.co.x, v.co.y)
+        a = math.atan2(v.co.y, v.co.x)
+        v.co.z -= 0.06 * math.sin(4 * a) ** 2 * min(1.0, r / R)
+    modify(canopy, 'SOLIDIFY', thickness=0.006, offset=-1.0)
+    canopy = smooth(bake(canopy), 50)
+    obs.append(canopy)
+    for k in range(8):
+        a = k * math.pi / 4
+        d = Vector((math.cos(a), math.sin(a), 0))
+        pts = [d * rr + Vector((0, 0, z - 0.012)) for rr, z in profile[1:5]]
+        obs.append(curve_tube(f'rib{k}', 'pole', [tuple(p) for p in pts], 0.008, res=1, poly=True))
+        obs.append(sweep(f'strut{k}', 'pole', [Vector((0, 0, H - 0.75)), d * 0.62 + Vector((0, 0, H - 0.25))], [0.007, 0.007], seg=6, caps=False))
+    finial = lathe('finial', 'pole', [(0.0, 0.0), (0.035, 0.0), (0.03, 0.04), (0.0, 0.08)], 16)
+    place(finial, (0, 0, H - 0.01))
+    obs.append(finial)
+    export('parasol', obs)
 
 
 # ───────────────────────────────── plants
@@ -629,6 +818,12 @@ MODELS = {
     'sofa-curved': sofa_curved,
     'lounge-chair': lounge_chair,
     'lamp-arc': lamp_arc,
+    'bed': bed,
+    'dining-chair': dining_chair,
+    'bar-stool': bar_stool,
+    'sun-lounger': sun_lounger,
+    'outdoor-sofa': outdoor_sofa,
+    'parasol': parasol,
     'palm': palm,
     'monstera': monstera,
     'pet-cat': cat,

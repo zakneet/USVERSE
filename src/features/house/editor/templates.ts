@@ -183,7 +183,7 @@ function cottage(b: DocBuilder, L: string, n: TemplateNames) {
 }
 
 function villa(b: DocBuilder, L: string, n: TemplateNames) {
-  const ext: Finish = { mat: 'limestone' };
+  const ext: Finish = { mat: 'stone-stacked' };
   b.walls(
     L,
     [
@@ -234,7 +234,7 @@ function villa(b: DocBuilder, L: string, n: TemplateNames) {
   b.room(L, [2, -2.25], 'office', n.rooms.office, 'oak-herringbone');
   b.room(L, [5.5, -2.25], 'bathroom', n.rooms.bathroom, 'marble-carrara');
   b.room(L, [5.5, 2.25], 'bedroom', n.rooms.bedroom, 'oak-light');
-  b.apply(stairOps(L, 'straight', [2.9, 2.3]));
+  b.apply(stairOps(L, 'floating', [2.9, 2.3]));
   // upper floor
   const u = addLevelOps(deriveLevels(b.doc), n.upper, false);
   b.apply(u.ops);
@@ -248,7 +248,7 @@ function villa(b: DocBuilder, L: string, n: TemplateNames) {
     ],
     true,
     0.3,
-    { mat: 'paint-warm-white' },
+    { mat: 'render-white' },
     PAINT,
   );
   const up = (pts: Vec2[], left: Finish = PAINT, right: Finish = PAINT) => b.walls(u.id, pts, false, 0.12, left, right);

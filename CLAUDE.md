@@ -101,8 +101,8 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
     - Catalog items opt in with `model`, `margin`, `pet` and `lightAt`. Their parts still draw the 2D plan and thumbnails, and show until the model loads.
     - `metro.config.js` adds `glb` to the asset extensions: restart Metro after changing it.
     - Pets (`scene/Pet.tsx`): the objects `body`, `head` and `tail` keep their joint as origin. The head follows the camera when it is near; a tap makes the pet wag and float hearts. Frames are only requested while it moves, and reduced motion is respected.
-  - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`), ambient occlusion on the web at high quality (`Effects.web.tsx`).
-  - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds, picks an exposure from the image and denoises it. The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
+  - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`, including stacked stone and fluted wood), ambient occlusion on the web at high quality (`Effects.web.tsx`). Stairs come straight, floating (thick treads, no risers, glass side), L-shaped or spiral.
+  - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds (at most `PHOTO_PIXELS`, so dense phone screens get more samples per pixel), picks an exposure from the image, removes speckles with a 3 × 3 median and smooths the grain it measures (`develop.ts`). The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
 
 ## Where things stand (18 December 2026)
 
@@ -116,7 +116,7 @@ Done and tested:
   - Furnishing: furniture, materials and lighting.
   - Collaboration: live sync, undo/redo, versions, helper proposals, comments (pinned to any part of the plan; either partner marks one done, only the author deletes).
   - Exports, and a path-traced "Realistic photo" on the web.
-  - Realism (18 December): physical sky, relief textures, ambient occlusion. Blender models: modular and curved sofas, a leather lounge chair, an arc lamp, palm, monstera, and a cat and a dog. The villa template uses them.
+  - Realism (18 December): physical sky, relief textures, ambient occlusion. Blender models: modular and curved sofas, a leather lounge chair, an arc lamp, a bed (double and king), a dining chair, a bar stool, a sun lounger, palm, monstera, and a cat and a dog. Finishes: stacked stone, fluted oak and walnut, white render. Floating stairs. The villa template uses them.
 - **15 games:** code, database, strings in three languages, unit and integration tests. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
 - **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
@@ -130,7 +130,7 @@ Done and tested:
 
 Next:
 1. **First use on real phones:** Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). Close sign-ups once both partners have an account. A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
-2. **More Dream House realism (owner's request, 18 December):** more Blender models (beds, dining chairs, stools, sun loungers, kitchen pieces), new finishes from the reference photos (stacked stone, fluted wood, white render), glass railings, double-height rooms, pergola. Try the photo render and the pets on a real phone.
+2. **More Dream House realism (owner's request, 18 December):** more Blender models (kitchen pieces, dining table, outdoor sofa, parasol), double-height rooms, wood ceiling beams, pergola. Try the photo render and the pets on a real phone.
 
 Every new feature needs:
 - a migration with RLS and RPCs;

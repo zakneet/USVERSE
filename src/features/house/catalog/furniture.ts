@@ -354,25 +354,27 @@ export const CATALOG: CatalogItem[] = [
   // dining
   { id: 'dining-table', cat: 'dining', size: [1.8, 0.75, 0.9], slots: { top: 'oak-natural', base: 'oak-natural' }, build: (w, h, d) => table(w, h, d), keywords: ['table'] },
   { id: 'dining-table-round', cat: 'dining', size: [1.2, 0.75, 1.2], slots: { top: 'marble-carrara', base: 'metal-black' }, build: (w, h, d) => table(w, h, d, true) },
-  { id: 'dining-chair', cat: 'dining', size: [0.46, 0.82, 0.5], slots: { seat: 'linen-oat', frame: 'oak-natural' }, build: (w, h, d) => chair(w, h, d) },
+  { id: 'dining-chair', cat: 'dining', size: [0.46, 0.83, 0.51], slots: { seat: 'linen-oat', frame: 'oak-natural' }, build: (w, h, d) => chair(w, h, d), model: 'dining-chair' },
   { id: 'bench', cat: 'dining', size: [1.4, 0.45, 0.38], slots: { top: 'oak-natural', base: 'oak-natural' }, build: (w, h, d) => table(w, h, d) },
-  { id: 'bar-stool', cat: 'dining', size: [0.4, 0.75, 0.4], slots: { seat: 'leather-cognac', frame: 'brass' }, build: (w, h) => stool(w, h) },
+  { id: 'bar-stool', cat: 'dining', size: [0.42, 0.76, 0.42], slots: { seat: 'leather-cognac', frame: 'brass' }, build: (w, h) => stool(w, h), model: 'bar-stool' },
   { id: 'sideboard', cat: 'dining', size: [1.6, 0.8, 0.45], slots: { body: 'lacquer-sage', legs: 'brass', gap: 'wood-black', handle: 'brass' }, build: (w, h, d) => cabinet(w, h, d, 4, 0, 0.14) },
   // bedroom
   {
     id: 'bed-double',
     cat: 'bedroom',
-    size: [1.6, 1.05, 2.1],
+    size: [1.65, 1.05, 2.1],
     slots: { frame: 'oak-natural', mattress: 'mattress', headboard: 'linen-oat', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'velvet-blush' },
     build: bed,
+    model: 'bed',
     keywords: ['bed', 'lit', 'سرير'],
   },
   {
     id: 'bed-king',
     cat: 'bedroom',
-    size: [1.9, 1.15, 2.15],
+    size: [1.95, 1.15, 2.15],
     slots: { frame: 'walnut', mattress: 'mattress', headboard: 'velvet-lavender', bedding: 'cotton-white', pillow: 'cotton-white', throw: 'linen-sage' },
     build: bed,
+    model: 'bed',
   },
   {
     id: 'bed-single',
@@ -957,15 +959,17 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'outdoor-sofa',
     cat: 'outdoor',
-    size: [2.0, 0.75, 0.85],
+    size: [2.0, 0.76, 0.85],
     slots: { fabric: 'cotton-white', legs: 'teak' },
+    model: 'outdoor-sofa',
     build: (w, h, d) => [...sofa(w, h, d).map((p) => (p.slot === 'fabric' && p.p[1] < 0.25 ? { ...p, slot: 'legs' } : p))],
   },
   {
     id: 'sun-lounger',
     cat: 'outdoor',
-    size: [0.7, 0.8, 1.95],
+    size: [0.7, 0.86, 1.95],
     slots: { frame: 'teak', cushion: 'cotton-white' },
+    model: 'sun-lounger',
     build: (w, h, d) => [
       ...legs('frame', w, d, 0.28, 0.06, 0.05),
       box('frame', 0, 0.28, 0.25, w, 0.05, d - 0.5),
@@ -976,8 +980,9 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'parasol',
     cat: 'outdoor',
-    size: [2.6, 2.5, 2.6],
+    size: [2.61, 2.57, 2.61],
     slots: { canopy: 'cotton-white', pole: 'teak', base: 'concrete-raw' },
+    model: 'parasol',
     build: (w, h) => [cyl('base', 0, 0, 0, 0.5, 0.08, 1), cyl('pole', 0, 0.08, 0, 0.05, h - 0.08, 1), cyl('canopy', 0, h - 0.5, 0, w, 0.45, 0.04)],
   },
   { id: 'outdoor-dining', cat: 'outdoor', size: [1.8, 0.75, 0.95], slots: { top: 'teak', base: 'teak' }, build: (w, h, d) => table(w, h, d) },

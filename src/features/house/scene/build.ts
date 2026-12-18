@@ -736,6 +736,9 @@ export function stairParts(st: Stair, rise: number): Part[] {
     const going = L / n;
     flights.push({ x0: 0, z0: L / 2 - going / 2, dirX: 0, dirZ: -going, steps: n, y0: 0, width: w });
   }
+  // Floating stairs: thick treads with nothing under them, as if they came out of the wall.
+  const floating = st.kind === 'floating';
+  const tread = floating ? 0.08 : 0.045;
   for (const f of flights) {
     const going = Math.hypot(f.dirX, f.dirZ);
     for (let i = 0; i < f.steps; i++) {
@@ -744,8 +747,8 @@ export function stairParts(st: Stair, rise: number): Part[] {
       const y = f.y0 + sh * (i + 1);
       const sw = f.dirX ? going + 0.02 : f.width;
       const sd = f.dirX ? f.width : going + 0.02;
-      parts.push(bx('tread', x, y - 0.045, z, sw, 0.045, sd));
-      parts.push(bx('riser', x - (f.dirX ? going / 2 : 0) * Math.sign(f.dirX || 1), y - sh, z + (f.dirZ ? going / 2 : 0), f.dirX ? 0.02 : f.width, sh - 0.045, f.dirX ? f.width : 0.02));
+      parts.push(bx('tread', x, y - tread, z, sw, tread, sd));
+      if (!floating) parts.push(bx('riser', x - (f.dirX ? going / 2 : 0) * Math.sign(f.dirX || 1), y - sh, z + (f.dirZ ? going / 2 : 0), f.dirX ? 0.02 : f.width, sh - 0.045, f.dirX ? f.width : 0.02));
     }
     // handrail along the outer side
     const len3 = going * f.steps;

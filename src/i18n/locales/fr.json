@@ -1517,6 +1517,7 @@
       "metal-black": "Métal noir",
       "microcement": "Microciment",
       "nose-pink": "Truffe rose",
+      "oak-fluted": "Chêne cannelé",
       "oak-herringbone": "Chêne point de Hongrie",
       "oak-light": "Chêne clair",
       "oak-natural": "Chêne naturel",
@@ -1538,6 +1539,7 @@
       "plastic-white": "Plastique blanc",
       "pool-tile": "Mosaïque de piscine",
       "porcelain-grey": "Grès cérame gris",
+      "render-white": "Enduit blanc",
       "roof-green": "Toiture végétale",
       "roof-metal": "Zinc à joints debout",
       "roof-slate": "Ardoises",
@@ -1549,6 +1551,8 @@
       "slate": "Ardoise",
       "soil": "Terre",
       "steel-brushed": "Acier brossé",
+      "stone-stacked": "Pierre empilée",
+      "stone-stacked-grey": "Pierre empilée grise",
       "subway-white": "Carreaux métro blancs",
       "teak": "Teck",
       "terracotta-pot": "Terre cuite",
@@ -1563,6 +1567,7 @@
       "wallpaper-damask": "Papier peint damassé",
       "wallpaper-stripes": "Papier peint rayé",
       "walnut": "Noyer",
+      "walnut-fluted": "Noyer cannelé",
       "walnut-herringbone": "Noyer point de Hongrie",
       "water": "Eau",
       "wood-black": "Bois noir",
@@ -1723,6 +1728,7 @@
       "wood": "Bois"
     },
     "stair": {
+      "floating": "Escalier suspendu",
       "l-shape": "Escalier en L",
       "spiral": "Escalier hélicoïdal",
       "straight": "Escalier droit"

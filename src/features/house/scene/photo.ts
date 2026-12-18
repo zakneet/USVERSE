@@ -29,3 +29,5 @@ export const usePhoto = create<PhotoState>((set) => ({
 /** Samples per pixel to aim for, and the most time to spend (phones stop earlier with fewer samples). */
 export const PHOTO_SAMPLES = 256;
 export const PHOTO_SECONDS = 50;
+/** Most pixels traced; a denser screen gets a slightly softer photo with less grain. */
+export const PHOTO_PIXELS = 1_200_000;

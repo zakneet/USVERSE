@@ -137,6 +137,43 @@ function painter(def: MaterialDef, base: RGB, alt: RGB): Painter {
         return mix(c, shade(alt, 0.65), joint * 0.9);
       };
     }
+    case 'ledgestone': {
+      // Stacked stone: thin rows of different heights, stones of different lengths, deep joints.
+      const rows = [0];
+      for (let i = 0; i < 12; i++) rows.push(rows[i] + 0.55 + hash(i, 1, 51) * 0.9);
+      const edges = rows.map((r) => r / rows[rows.length - 1]);
+      const cuts = edges.slice(1).map((_, i) => {
+        const at = [0];
+        while (at[at.length - 1] < 1) at.push(at[at.length - 1] + 0.14 + hash(i, at.length, 53) * 0.32);
+        const end = at[at.length - 1];
+        return at.map((x) => x / end);
+      });
+      return (u, v) => {
+        let row = 0;
+        while (row < cuts.length - 1 && v >= edges[row + 1]) row++;
+        const cut = cuts[row];
+        const uu = frac(u + hash(row, 2, 57));
+        let k = 0;
+        while (k < cut.length - 2 && uu >= cut[k + 1]) k++;
+        const tone = hash(row, k, 59);
+        const n = fbm(u, v, 16, 4, row * 5 + k);
+        const c = shade(mix(base, alt, tone * 0.6), 0.86 + n * 0.26 - (tone > 0.88 ? 0.1 : 0));
+        const joint = Math.max(line(Math.min(v - edges[row], edges[row + 1] - v), 0.006), line(Math.min(uu - cut[k], cut[k + 1] - uu), 0.005));
+        return mix(c, shade(alt, 0.42), joint * 0.9);
+      };
+    }
+    case 'fluted': {
+      // Reeded panels: rounded vertical flutes with the wood grain running along them.
+      const flutes = 12;
+      return (u, v) => {
+        const x = frac(u * flutes) * 2 - 1;
+        const round = Math.sqrt(Math.max(0, 1 - x * x));
+        const g = fbm(u * 3, v * 0.5, 8, 3, 2);
+        const ring = 0.5 + 0.5 * Math.sin((u * 40 + g * 6) * Math.PI);
+        const c = shade(mix(base, alt, ring * 0.35), 0.66 + round * 0.38);
+        return mix(c, shade(alt, 0.45), line(edge(u * flutes), 0.08));
+      };
+    }
     case 'concrete':
       return (u, v) => {
         const n = fbm(u, v, 4, 5, 21);
@@ -367,6 +404,8 @@ const RELIEF: Partial<Record<MaterialDef['pattern'], number>> = {
   water: 1.5,
   rooftiles: 3.5,
   seam: 2,
+  ledgestone: 4.5,
+  fluted: 3,
 };
 
 export function hasRelief(def: MaterialDef) {
