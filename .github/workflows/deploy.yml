@@ -54,8 +54,8 @@ jobs:
         with: { version: 3.6.0 } # pinned: "latest" needs a GitHub API lookup that can hit rate limits
       - name: Apply migrations
         run: |
-          supabase link --project-ref "${{ steps.ref.outputs.ref }}" --password "$SUPABASE_DB_PASSWORD"
-          supabase db push --password "$SUPABASE_DB_PASSWORD"
+          supabase link --project-ref "${{ steps.ref.outputs.ref }}"
+          supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Auth settings
         run: |
           SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
@@ -73,16 +73,16 @@ jobs:
           SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
           # The Web Push keys are made once and kept as Supabase secrets: new keys
           # would silently cut off every phone that already turned notifications on.
-          SECRETS=$(supabase secrets list --project-ref "$REF")
+          SECRETS=$(supabase secrets list --remote="$REF")
           if ! grep -q VAPID_PRIVATE_KEY <<< "$SECRETS"; then
             node scripts/vapid-keys.mjs > "$RUNNER_TEMP/vapid.env"
-            supabase secrets set --project-ref "$REF" --env-file "$RUNNER_TEMP/vapid.env" > /dev/null
+            supabase secrets set --remote="$REF" --yes --env-file "$RUNNER_TEMP/vapid.env" > /dev/null
             rm "$RUNNER_TEMP/vapid.env"
             echo "Created the Web Push keys"
           fi
-          supabase secrets set --project-ref "$REF" "VAPID_SUBJECT=$SITE" > /dev/null
+          supabase secrets set --remote="$REF" --yes "VAPID_SUBJECT=$SITE" > /dev/null
           # The function checks the caller's session itself.
-          supabase functions deploy notify --project-ref "$REF" --no-verify-jwt
+          supabase functions deploy notify --remote="$REF" --yes --no-verify-jwt --use-api
 
   web:
     needs: database
