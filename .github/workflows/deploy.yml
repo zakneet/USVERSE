@@ -51,7 +51,7 @@ jobs:
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: "latest" needs a GitHub API lookup that can hit rate limits
       - name: Apply migrations
         run: |
           supabase link --project-ref "${{ steps.ref.outputs.ref }}" --password "$SUPABASE_DB_PASSWORD"
