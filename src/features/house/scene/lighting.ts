@@ -19,6 +19,8 @@ export type LightingSpec = {
   /** Interior warm fill (point lights at lamps). */
   lamps: number;
   exposure: number;
+  /** Physically based sky and its reflections; null keeps the gradient dome (dusk and night). */
+  atmosphere: { turbidity: number; rayleigh: number; mie: number; mieG: number; clouds: number; brightness: number } | null;
 };
 
 export const LIGHTING: Record<LightingPreset, LightingSpec> = {
@@ -37,6 +39,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 0.15,
     lamps: 0,
     exposure: 1.0,
+    atmosphere: { turbidity: 3.5, rayleigh: 1.4, mie: 0.005, mieG: 0.8, clouds: 0.32, brightness: 0.9 },
   },
   afternoon: {
     sunElevation: 55,
@@ -53,6 +56,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 0.1,
     lamps: 0,
     exposure: 1.0,
+    atmosphere: { turbidity: 2.6, rayleigh: 1, mie: 0.004, mieG: 0.8, clouds: 0.38, brightness: 0.85 },
   },
   golden: {
     sunElevation: 12,
@@ -69,6 +73,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 0.35,
     lamps: 0.3,
     exposure: 1.05,
+    atmosphere: { turbidity: 5, rayleigh: 2, mie: 0.006, mieG: 0.86, clouds: 0.28, brightness: 0.95 },
   },
   sunset: {
     sunElevation: 4,
@@ -85,6 +90,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 0.7,
     lamps: 0.6,
     exposure: 1.1,
+    atmosphere: { turbidity: 7, rayleigh: 3, mie: 0.008, mieG: 0.9, clouds: 0.34, brightness: 1.1 },
   },
   evening: {
     sunElevation: -4,
@@ -101,6 +107,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 1.3,
     lamps: 1.0,
     exposure: 1.15,
+    atmosphere: null,
   },
   night: {
     sunElevation: 35,
@@ -117,6 +124,7 @@ export const LIGHTING: Record<LightingPreset, LightingSpec> = {
     glow: 1.8,
     lamps: 1.4,
     exposure: 1.2,
+    atmosphere: null,
   },
 };
 

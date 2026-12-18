@@ -335,3 +335,84 @@ export function paintPattern(def: MaterialDef, size: number, tint?: string | nul
   }
   return data;
 }
+
+/**
+ * How much each pattern's light and dark areas read as relief: joints, grain
+ * and weave are darker than the surface around them, so they become grooves.
+ * Negative values raise the darker areas instead (zellige grout is lighter
+ * than its glazed tiles). Patterns left out stay flat.
+ */
+const RELIEF: Partial<Record<MaterialDef['pattern'], number>> = {
+  planks: 2.2,
+  herringbone: 2.2,
+  grain: 0.6,
+  terrazzo: 0.3,
+  stone: 3,
+  slate: 3,
+  concrete: 0.8,
+  tiles: 2,
+  subway: 2,
+  zellige: -1.6,
+  brick: 3.5,
+  hex: 1.2,
+  weave: 2.5,
+  boucle: 4,
+  velvet: 0.4,
+  leather: 1.6,
+  damask: 0.3,
+  brushed: 0.5,
+  grass: 2.5,
+  gravel: 4,
+  paving: 3,
+  water: 1.5,
+  rooftiles: 3.5,
+  seam: 2,
+};
+
+export function hasRelief(def: MaterialDef) {
+  return (RELIEF[def.pattern] ?? 0) !== 0;
+}
+
+/**
+ * Tangent-space normal map and roughness map (green channel) for a painted
+ * tile, derived from its brightness. Wraps at the edges, so it tiles like the
+ * colour map. Grooves are a little rougher than the surface around them.
+ */
+export function reliefMaps(def: MaterialDef, color: Uint8Array, size: number): { normal: Uint8Array; rough: Uint8Array } {
+  const strength = (RELIEF[def.pattern] ?? 0) * (size / 256);
+  const n = size * size;
+  const lum = new Float32Array(n);
+  let mean = 0;
+  for (let i = 0; i < n; i++) {
+    lum[i] = (color[i * 4] * 0.2126 + color[i * 4 + 1] * 0.7152 + color[i * 4 + 2] * 0.0722) / 255;
+    mean += lum[i];
+  }
+  mean /= n;
+  const at = (x: number, y: number) => lum[(((y + size) % size) * size + ((x + size) % size)) | 0];
+  const normal = new Uint8Array(n * 4);
+  const rough = new Uint8Array(n * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Sobel gradient of the height field (brightness × strength).
+      const gx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1);
+      const gy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1);
+      let nx = -gx * strength;
+      let ny = -gy * strength;
+      let nz = 1;
+      const len = Math.hypot(nx, ny, nz);
+      nx /= len;
+      ny /= len;
+      nz /= len;
+      const i = (y * size + x) * 4;
+      normal[i] = (nx * 0.5 + 0.5) * 255;
+      normal[i + 1] = (ny * 0.5 + 0.5) * 255;
+      normal[i + 2] = (nz * 0.5 + 0.5) * 255;
+      normal[i + 3] = 255;
+      const groove = Math.max(0, mean - lum[y * size + x]) * Math.sign(strength);
+      const r = clamp01(def.rough + groove * 0.6);
+      rough[i] = rough[i + 1] = rough[i + 2] = r * 255;
+      rough[i + 3] = 255;
+    }
+  }
+  return { normal, rough };
+}

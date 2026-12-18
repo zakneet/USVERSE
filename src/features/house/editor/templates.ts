@@ -63,9 +63,9 @@ class DocBuilder {
     const res = itemOps(this.level(level), cat, at, rot);
     if (res) this.apply(res.ops);
   }
-  furnish(level: string) {
+  furnish(level: string, skip: string[] = []) {
     const info = this.level(level);
-    for (const r of info.rooms) if (r.tag) this.apply(furnishRoomOps(this.doc, this.level(level), r));
+    for (const r of info.rooms) if (r.tag && !skip.includes(r.tag.kind ?? '')) this.apply(furnishRoomOps(this.doc, this.level(level), r));
   }
 }
 
@@ -288,8 +288,18 @@ function villa(b: DocBuilder, L: string, n: TemplateNames) {
   b.area(L, 'deck', [-9.5, 9.5], [-6.8, 13], 'deck-wood');
   b.area(L, 'driveway', [8, -3], [11.5, 14]);
   b.area(L, 'path', [1.4, 4.7], [2.6, 14]);
-  b.furnish(L);
+  b.furnish(L, ['living']);
   b.furnish(u.id);
+  // Living room arranged by hand: a curved sofa facing the glass wall and the pool.
+  b.item(L, 'sofa-curved', [-3.5, 1.3], 0);
+  b.item(L, 'rug-round', [-3.5, 2.7], 0);
+  b.item(L, 'coffee-table-round', [-3.5, 2.6], 0);
+  b.item(L, 'lounge-chair', [-5.5, 2.9], Math.PI / 2 - 0.4);
+  b.item(L, 'lounge-chair', [-1.5, 2.9], -Math.PI / 2 + 0.4);
+  b.item(L, 'lamp-arc', [-4.4, 0.5], 0);
+  b.item(L, 'monstera', [-6.3, 0.6], 0);
+  b.item(L, 'monstera', [-0.7, 4.0], 1);
+  b.item(L, 'pet-cat', [-2.6, 3.4], -0.5);
   b.item(L, 'outdoor-sofa', [-4.5, 6], 0);
   b.item(L, 'outdoor-dining', [-1, 6.3], 0);
   b.item(L, 'bbq', [0.4, 7.4], Math.PI);
@@ -302,4 +312,5 @@ function villa(b: DocBuilder, L: string, n: TemplateNames) {
   b.item(L, 'car', [9.75, 6]);
   b.item(L, 'lamp-post', [3, 13.5]);
   b.item(L, 'fairy-lights', [-1.5, 4.8], 0);
+  b.item(L, 'pet-dog', [-2.7, 5.3], 0.5);
 }

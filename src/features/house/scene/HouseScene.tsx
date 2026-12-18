@@ -26,6 +26,9 @@ import {
 import type { CameraRig } from './CameraRig';
 import { LIGHTING, sunDirection } from './lighting';
 import { materialFor, setGlow, type MaterialVariant } from './materials3d';
+import { fitModel, useModel } from './models';
+import { Pet } from './Pet';
+import { makeSky, skyEnvironment } from './sky';
 
 import { PHASE_FURNISHED } from './phases';
 
@@ -151,11 +154,22 @@ function Layer({ explode, offset, base = 0, children }: { explode: Explode; offs
   );
 }
 
-// ───────────────────────────────── atmosphere: sky dome, fog, sun, sky light
+// ───────────────────────────────── atmosphere: sky, fog, sun, sky light
 function Atmosphere({ preset, quality }: { preset: LightingPreset; quality: Quality }) {
   const spec = LIGHTING[preset];
   const { scene, gl, invalidate } = useThree();
-  const sky = useMemo(() => {
+  // A physically based sky by day (above low quality); a soft gradient dome at dusk and night.
+  const atm = quality === 'low' ? null : spec.atmosphere;
+  const sky = useMemo(() => (atm ? makeSky(spec, atm, 450) : null), [spec, atm]);
+  useEffect(
+    () => () => {
+      sky?.geometry.dispose();
+      (sky?.material as { dispose?: () => void } | undefined)?.dispose?.();
+    },
+    [sky],
+  );
+  const dome = useMemo(() => {
+    if (atm) return null;
     const g = new SphereGeometry(420, 24, 16);
     const top = new Color(spec.bgTop);
     const hor = new Color(spec.bgHorizon);
@@ -168,24 +182,30 @@ function Atmosphere({ preset, quality }: { preset: LightingPreset; quality: Qual
     }
     g.setAttribute('color', new Float32BufferAttribute(colors, 3));
     return g;
-  }, [spec.bgTop, spec.bgHorizon]);
-  useEffect(() => () => sky.dispose(), [sky]);
+  }, [atm, spec.bgTop, spec.bgHorizon]);
+  useEffect(() => () => dome?.dispose(), [dome]);
 
   useEffect(() => {
-    scene.fog = new Fog(spec.fog, 90, 380);
+    scene.fog = new Fog(spec.fog, atm ? 140 : 90, atm ? 520 : 380);
     gl.toneMappingExposure = spec.exposure;
     setGlow(spec.glow);
     invalidate();
-  }, [scene, gl, spec, invalidate]);
+  }, [scene, gl, spec, atm, invalidate]);
 
-  // Image-based light makes metals and glazes read as real materials.
+  // Image-based light: by day the sky itself, so glass, water and polished
+  // stone reflect what is around them; at dusk a soft studio room.
   useEffect(() => {
     if (quality === 'low') return;
     try {
-      const pmrem = new PMREMGenerator(gl);
-      const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      let env;
+      if (atm) env = skyEnvironment(gl, spec, atm);
+      else {
+        const pmrem = new PMREMGenerator(gl);
+        env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
+      }
       scene.environment = env;
-      pmrem.dispose();
+      invalidate();
       return () => {
         scene.environment = null;
         env.dispose();
@@ -193,21 +213,26 @@ function Atmosphere({ preset, quality }: { preset: LightingPreset; quality: Qual
     } catch {
       return undefined;
     }
-  }, [gl, scene, quality]);
+  }, [gl, scene, quality, spec, atm, invalidate]);
   useEffect(() => {
-    (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.25 + spec.hemiIntensity * 0.35;
+    (scene as unknown as { environmentIntensity: number }).environmentIntensity = atm ? 0.75 : 0.25 + spec.hemiIntensity * 0.35;
     invalidate();
-  }, [scene, spec, invalidate]);
+  }, [scene, spec, atm, invalidate]);
 
   const dir = sunDirection(spec);
   const shadows = shadowsOn(quality);
+  // The sky light already fills shadows by day; the flat fills stay low so contrast survives.
+  const fill = atm ? 0.45 : 1;
   return (
     <>
-      <mesh geometry={sky} renderOrder={-1}>
-        <meshBasicMaterial vertexColors side={BackSide} fog={false} depthWrite={false} />
-      </mesh>
-      <hemisphereLight args={[spec.sky, spec.ground, spec.hemiIntensity]} />
-      <ambientLight intensity={spec.ambient} />
+      {sky ? <primitive object={sky} renderOrder={-1} /> : null}
+      {dome ? (
+        <mesh geometry={dome} renderOrder={-1}>
+          <meshBasicMaterial vertexColors side={BackSide} fog={false} depthWrite={false} />
+        </mesh>
+      ) : null}
+      <hemisphereLight args={[spec.sky, spec.ground, spec.hemiIntensity * fill]} />
+      <ambientLight intensity={spec.ambient * fill} />
       <directionalLight
         position={[dir[0] * 60, dir[1] * 60, dir[2] * 60]}
         color={spec.sunColor}
@@ -223,6 +248,7 @@ function Atmosphere({ preset, quality }: { preset: LightingPreset; quality: Qual
         shadow-camera-far={160}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
+        shadow-radius={quality === 'high' ? 4 : 2}
       />
     </>
   );
@@ -300,7 +326,9 @@ function LevelGroup({ info, levels, opts, isTop, explode, order }: { info: Level
         {phase >= 5 ? <Floors info={info} q={q} shadows={shadows} /> : null}
         {phase >= 5 && !opts.cutaway ? <Ceilings info={info} q={q} /> : null}
         {phase >= 5 ? info.areas.map(([id, a]) => <AreaMesh key={id} id={id} area={a} q={q} levelId={info.id} />) : null}
-        {phase >= PHASE_FURNISHED && opts.showFurniture ? info.items.map(([id, it]) => <ItemMesh key={id} id={id} item={it} q={q} levelId={info.id} shadows={shadows} />) : null}
+        {phase >= PHASE_FURNISHED && opts.showFurniture
+          ? info.items.map(([id, it]) => <ItemMesh key={id} id={id} item={it} q={q} levelId={info.id} shadows={shadows} selected={opts.selection === id && !!catalogItem(it.cat)?.pet} />)
+          : null}
       </Layer>
       <Layer explode={explode} offset={1.3}>
         {phase >= 2
@@ -496,14 +524,35 @@ const OpeningMesh = memo(function OpeningMesh({ id, wall, opening, q, cut, level
 });
 
 // ───────────────────────────────── items
-const ItemMesh = memo(function ItemMesh({ id, item, q, levelId, shadows }: { id: string; item: Item; q: Quality; levelId: string; shadows: boolean }) {
+const ItemMesh = memo(function ItemMesh({ id, item, q, levelId, shadows, selected }: { id: string; item: Item; q: Quality; levelId: string; shadows: boolean; selected: boolean }) {
   const c = catalogItem(item.cat);
   const size = itemSize(item);
+  // Sculpted models replace the built-in shape once they have loaded.
+  const model = useModel(c?.model);
+  const matOf = (slot: string) => materialFor(item.mats?.[slot] ?? { mat: c?.slots[slot] ?? 'paint-warm-white' }, q);
+  if (model && c) {
+    const parts = fitModel(model, size, c.margin);
+    return (
+      <group position={item.pos} rotation={[0, item.rot, 0]} userData={{ pick: 'item', id, level: levelId }}>
+        {c.pet ? (
+          <Pet parts={parts} size={size} matOf={matOf} shadows={shadows} selected={selected} />
+        ) : (
+          parts.map((part) => (
+            <group key={part.name} position={part.pivot}>
+              {[...part.slots.entries()].map(([slot, g]) => (
+                <mesh key={slot} geometry={g} material={matOf(slot)} castShadow={shadows} receiveShadow={shadows} />
+              ))}
+            </group>
+          ))
+        )}
+      </group>
+    );
+  }
   const geos = itemGeometry(item.cat, size, q);
   return (
     <group position={item.pos} rotation={[0, item.rot, 0]} userData={{ pick: 'item', id, level: levelId }}>
       {[...geos.entries()].map(([slot, g]) => (
-        <mesh key={slot} geometry={g} material={materialFor(item.mats?.[slot] ?? { mat: c?.slots[slot] ?? 'paint-warm-white' }, q)} castShadow={shadows && !c?.flat} receiveShadow={shadows} />
+        <mesh key={slot} geometry={g} material={matOf(slot)} castShadow={shadows && !c?.flat} receiveShadow={shadows} />
       ))}
     </group>
   );
@@ -600,8 +649,14 @@ function LampLights({ levels, preset, quality, phase }: { levels: LevelInfo[]; p
       for (const [id, it] of info.items) {
         const c = catalogItem(it.cat);
         if (!c?.light) continue;
-        const [, h] = itemSize(it);
-        out.push({ key: id, pos: [it.pos[0], info.level.elevation + it.pos[1] + h * 0.8, it.pos[2]] });
+        const [w, h, d] = itemSize(it);
+        // The bulb, turned with the piece (an arc lamp shines away from its base).
+        const [fx, fy, fz] = c.lightAt ?? [0, 0.8, 0];
+        const cos = Math.cos(it.rot);
+        const sin = Math.sin(it.rot);
+        const lx = fx * w;
+        const lz = fz * d;
+        out.push({ key: id, pos: [it.pos[0] + lx * cos + lz * sin, info.level.elevation + it.pos[1] + h * fy, it.pos[2] - lx * sin + lz * cos] });
       }
     return out.slice(0, quality === 'high' ? 6 : 3);
   }, [levels, quality]);

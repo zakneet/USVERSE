@@ -139,7 +139,23 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
-export function ListRow({ icon: Icon, title, subtitle, onPress, right, danger }: { icon?: LucideIcon; title: string; subtitle?: string; onPress?: () => void; right?: ReactNode; danger?: boolean }) {
+export function ListRow({
+  icon: Icon,
+  title,
+  subtitle,
+  onPress,
+  right,
+  danger,
+  testID,
+}: {
+  icon?: LucideIcon;
+  title: string;
+  subtitle?: string;
+  onPress?: () => void;
+  right?: ReactNode;
+  danger?: boolean;
+  testID?: string;
+}) {
   const { colors } = useTheme();
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 52, paddingVertical: space[2] }}>
@@ -162,7 +178,7 @@ export function ListRow({ icon: Icon, title, subtitle, onPress, right, danger }:
     </View>
   );
   return onPress ? (
-    <Tap onPress={onPress} pressScale={0.98} accessibilityLabel={title}>
+    <Tap onPress={onPress} pressScale={0.98} accessibilityLabel={title} testID={testID}>
       {body}
     </Tap>
   ) : (

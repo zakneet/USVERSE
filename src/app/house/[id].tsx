@@ -44,7 +44,8 @@ import { useEditor, type Tool } from '@/features/house/editor/store';
 import { ROOM_KINDS } from '@/features/house/editor/templates';
 import { CatalogSheet } from '@/features/house/editor/ui/CatalogSheet';
 import { CommentsSheet, commentTarget } from '@/features/house/editor/ui/CommentsSheet';
-import { ExportSheet } from '@/features/house/editor/ui/ExportSheet';
+import { ExportSheet, fileSlug } from '@/features/house/editor/ui/ExportSheet';
+import { PhotoOverlay } from '@/features/house/editor/ui/PhotoOverlay';
 import { DraftCard, helperFurnish, ProposalCard, useProposals } from '@/features/house/editor/ui/Helper';
 import { Inspector, LevelPanel } from '@/features/house/editor/ui/Inspector';
 import { VersionsSheet } from '@/features/house/editor/ui/VersionsSheet';
@@ -56,6 +57,7 @@ import { applyOps } from '@/features/house/model/ops';
 import type { AreaKind, HouseOp, OpeningKind, StairKind, Vec2 } from '@/features/house/model/types';
 import { PlanView } from '@/features/house/plan/PlanView';
 import { CameraRig, type CameraMode } from '@/features/house/scene/CameraRig';
+import { usePhoto } from '@/features/house/scene/photo';
 import { Viewport3D, WalkPad } from '@/features/house/scene/Viewport3D';
 import { useSession } from '@/features/session/store';
 import { formatArea, formatLength } from '@/i18n/format';
@@ -175,6 +177,7 @@ export default function HouseEditor() {
   }, [rig, info]);
 
   // Sheets & panels
+  const photoBusy = usePhoto((p) => p.status === 'rendering');
   const [sheet, setSheet] = useState<null | 'library' | 'view' | 'versions' | 'export' | 'addLevel' | 'more' | 'comments'>(null);
   const comments = useHouseComments(projectId);
   const openComments = (comments.data ?? []).filter((c) => !c.resolved_at);
@@ -353,8 +356,8 @@ export default function HouseEditor() {
     showRoof: ed.options.showRoof,
     showFurniture: ed.options.showFurniture,
     lighting: ed.options.lighting,
-    selection: ed.selection,
-    partnerSelection: partner && partner.level === levelId ? partner.selection : null,
+    selection: photoBusy ? null : ed.selection,
+    partnerSelection: !photoBusy && partner && partner.level === levelId ? partner.selection : null,
     accent: accent.base,
     partnerAccent: partnerColor,
   };
@@ -735,6 +738,7 @@ export default function HouseEditor() {
               {panel}
             </Animated.View>
           ) : null}
+          <PhotoOverlay active={ed.view === '3d'} fileName={fileSlug(project.data?.name)} />
         </View>
         {wide ? <View style={{ width: 340, backgroundColor: colors.studioPanel, borderStartWidth: 1, borderColor: colors.studioLine }}>{panel}</View> : null}
       </View>
@@ -777,6 +781,10 @@ export default function HouseEditor() {
         levelId={levelId}
         rig={rig}
         canRender={ed.view === '3d'}
+        onPhoto={() => {
+          setSheet(null);
+          usePhoto.getState().start();
+        }}
         units={units}
         area={area}
       />

@@ -4,10 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace } from 'three';
+import { metaOf } from '../model/derive';
 import type { HouseDoc, Vec2 } from '../model/types';
 import type { Quality } from './build';
 import type { CameraRig, PickHit } from './CameraRig';
+import { Effects } from './Effects';
 import { HouseScene, type SceneOptions } from './HouseScene';
+import { usePhoto } from './photo';
+import { PhotoRender } from './PhotoRender';
 
 const DPR: Record<Quality, number> = { low: 1, medium: 1.5, high: 2 };
 
@@ -45,6 +49,7 @@ export type ViewportHandlers = {
 
 export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: SceneOptions; rig: CameraRig; handlers: ViewportHandlers }) {
   const { t } = useTranslation();
+  const photo = usePhoto((s) => s.status);
   const h = useRef(handlers);
   h.current = handlers;
   const dragging = useRef(false);
@@ -79,6 +84,12 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
   const pan = usePanGesture({ runOnJS: true, minPointers: 2, onUpdate: (e) => rig.panBy(e.changeX, e.changeY) });
   const pinch = usePinchGesture({ runOnJS: true, onUpdate: (e) => rig.zoomBy(e.scaleChange) });
   const gesture = useSimultaneousGestures(pan, pinch, useExclusiveGestures(orbit, tap));
+
+  // Development only: lets browser scripts aim the camera for visual checks.
+  useEffect(() => {
+    if (!__DEV__ || Platform.OS !== 'web') return;
+    (window as unknown as { __houseRig?: CameraRig }).__houseRig = rig;
+  }, [rig]);
 
   // Desktop: wheel zooms, shift + drag pans.
   const overlay = useRef<ComponentRef<typeof View>>(null);
@@ -119,6 +130,8 @@ export function Viewport3D({ doc, opts, rig, handlers }: { doc: HouseDoc; opts: 
       >
         <RigDriver rig={rig} />
         <HouseScene doc={doc} opts={opts} rig={rig} />
+        {opts.quality === 'high' && Platform.OS === 'web' ? <Effects /> : null}
+        {photo === 'rendering' ? <PhotoRender preset={opts.lighting ?? metaOf(doc)[1].lighting} /> : null}
       </Canvas>
       <GestureDetector gesture={gesture}>
         <View ref={overlay} style={StyleSheet.absoluteFill} collapsable={false} accessibilityLabel={t('house.view3d')} />

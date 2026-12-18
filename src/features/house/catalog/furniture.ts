@@ -27,9 +27,9 @@ export type Part = {
   top?: number;
 };
 
-export type Category = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'bathroom' | 'office' | 'kids' | 'decor' | 'lighting' | 'plants' | 'outdoor';
+export type Category = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'bathroom' | 'office' | 'kids' | 'decor' | 'lighting' | 'plants' | 'outdoor' | 'pets';
 
-export const CATEGORIES: Category[] = ['living', 'dining', 'bedroom', 'kitchen', 'bathroom', 'office', 'kids', 'decor', 'lighting', 'plants', 'outdoor'];
+export const CATEGORIES: Category[] = ['living', 'dining', 'bedroom', 'kitchen', 'bathroom', 'office', 'kids', 'decor', 'lighting', 'plants', 'outdoor', 'pets'];
 
 export type CatalogItem = {
   id: string;
@@ -49,6 +49,14 @@ export type CatalogItem = {
   /** Can be walked through in first-person mode. */
   walkable?: boolean;
   keywords?: string[];
+  /** A model sculpted in Blender (scene/models.ts), shown in 3D once loaded. The parts still draw the plan and the thumbnail. */
+  model?: string;
+  /** Metres at each end (width, depth) of the model that keep their shape when the piece is resized. */
+  margin?: [number, number];
+  /** A pet: looks at you when you come close and wags when tapped. */
+  pet?: boolean;
+  /** Where the bulb is: x and z as fractions of the size from the centre, y from the floor. */
+  lightAt?: Vec3;
 };
 
 // ───────────────────────────────── part helpers (y = bottom of the part)
@@ -110,6 +118,26 @@ function sectional(w: number, h: number, d: number): Part[] {
 
 function armchair(w: number, h: number, d: number): Part[] {
   return sofa(w, h, d, 0.16);
+}
+
+/** Plan and thumbnail of the curved sofa: segments along an arc that opens to the front. */
+function curvedSofa(w: number, h: number, d: number): Part[] {
+  const depth = Math.min(0.9, d * 0.72);
+  const sag = Math.max(0.05, d - depth);
+  const R = (w * w) / 8 / sag + sag / 2;
+  const half = Math.asin(Math.min(1, w / 2 / R));
+  const n = 9;
+  const parts: Part[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = -half + ((i + 0.5) * 2 * half) / n;
+    const at = (r: number): [number, number] => [r * Math.sin(a), -d / 2 + R - r * Math.cos(a)];
+    const seg = (r: number) => 2 * r * Math.sin(half / n) * 1.04;
+    const [sx, sz] = at(R - depth * 0.55);
+    const [bx, bz] = at(R - 0.13);
+    parts.push(rbox('fabric', sx, 0.06, sz, seg(R - depth * 0.55), 0.38, depth * 0.8, 0.06, [0, -a, 0]));
+    parts.push(rbox('fabric', bx, 0.06, bz, seg(R - 0.13), h - 0.06, 0.26, 0.08, [0, -a, 0]));
+  }
+  return parts;
 }
 
 function lounge(w: number, h: number, d: number): Part[] {
@@ -249,7 +277,18 @@ export const CATALOG: CatalogItem[] = [
   { id: 'sofa-2', cat: 'living', size: [1.6, 0.82, 0.92], slots: { fabric: 'velvet-blush', legs: 'brass' }, build: (w, h, d) => sofa(w, h, d) },
   { id: 'sectional', cat: 'living', size: [2.8, 0.82, 1.7], slots: { fabric: 'linen-oat', legs: 'walnut' }, build: sectional },
   { id: 'armchair', cat: 'living', size: [0.85, 0.85, 0.85], slots: { fabric: 'velvet-emerald', legs: 'walnut' }, build: armchair },
-  { id: 'lounge-chair', cat: 'living', size: [0.75, 0.8, 0.85], slots: { fabric: 'leather-cognac', legs: 'walnut' }, build: lounge },
+  { id: 'lounge-chair', cat: 'living', size: [0.73, 0.88, 0.87], slots: { fabric: 'leather-cognac', legs: 'walnut' }, build: lounge, model: 'lounge-chair' },
+  {
+    id: 'sofa-modular',
+    cat: 'living',
+    size: [2.92, 0.9, 1.05],
+    slots: { fabric: 'boucle-grey', pillow: 'velvet-blush', legs: 'wood-black' },
+    build: (w, h, d) => sofa(w, h, d, 0.26),
+    model: 'sofa-modular',
+    margin: [0.32, 0],
+    keywords: ['couch', 'canapé', 'أريكة'],
+  },
+  { id: 'sofa-curved', cat: 'living', size: [2.97, 0.85, 1.24], slots: { fabric: 'boucle-cream', legs: 'walnut' }, build: curvedSofa, model: 'sofa-curved', keywords: ['couch', 'canapé', 'أريكة'] },
   {
     id: 'bean-bag',
     cat: 'living',
@@ -774,6 +813,23 @@ export const CATALOG: CatalogItem[] = [
     build: (w, h) => [cyl('base', 0, 0, 0, w * 0.65, 0.03, 1), cyl('base', 0, 0.03, 0, 0.025, h - 0.3, 1), ...lampShade('shade', 0, h - 0.32, 0, w, 0.32)],
   },
   {
+    id: 'lamp-arc',
+    cat: 'lighting',
+    size: [1.88, 2.15, 0.42],
+    slots: { base: 'marble-carrara', arm: 'brass', shade: 'brass', bulb: 'lamp-glow' },
+    light: true,
+    lightAt: [0.39, 0.74, 0],
+    model: 'lamp-arc',
+    build: (w, h, d) => [
+      box('base', -w / 2 + 0.15, 0, 0, 0.3, 0.34, Math.min(0.3, d)),
+      cyl('arm', -w / 2 + 0.15, 0.34, 0, 0.026, h - 0.4, 1),
+      box('arm', -0.05, h - 0.07, 0, w - 0.45, 0.026, 0.026),
+      cyl('shade', w / 2 - 0.21, h * 0.72, 0, 0.42, 0.2, 0.3),
+      ball('bulb', w / 2 - 0.21, h * 0.74, 0, 0.1),
+    ],
+    keywords: ['floor lamp', 'lampadaire', 'مصباح'],
+  },
+  {
     id: 'table-lamp',
     cat: 'lighting',
     size: [0.3, 0.48, 0.3],
@@ -826,7 +882,14 @@ export const CATALOG: CatalogItem[] = [
       }),
   },
   // plants
-  { id: 'monstera', cat: 'plants', size: [0.8, 1.1, 0.8], slots: { pot: 'terracotta-pot', soil: 'soil', leaves: 'leaf', leaves2: 'leaf-light' }, build: (w, h) => plant(w, h, 11) },
+  {
+    id: 'monstera',
+    cat: 'plants',
+    size: [1.05, 1.2, 1.05],
+    slots: { pot: 'terracotta-pot', soil: 'soil', leaves: 'leaf', leaves2: 'leaf-light' },
+    build: (w, h) => plant(w, h, 11),
+    model: 'monstera',
+  },
   {
     id: 'fiddle-leaf',
     cat: 'plants',
@@ -879,7 +942,8 @@ export const CATALOG: CatalogItem[] = [
   {
     id: 'palm',
     cat: 'outdoor',
-    size: [3.0, 4.5, 3.0],
+    size: [3.6, 5.0, 3.8],
+    model: 'palm',
     slots: { trunk: 'teak', leaves: 'leaf-light' },
     build: (w, h) => [
       cyl('trunk', 0, 0, 0, 0.3, h * 0.9, 0.6),
@@ -996,6 +1060,37 @@ export const CATALOG: CatalogItem[] = [
       rbox('seat', 0, h * 0.9, -0.2, 0.12, 0.05, 0.24, 0.02),
       box('frame', 0, h - 0.05, d / 2 - 0.32, w * 0.9, 0.03, 0.03),
     ],
+  },
+  // pets
+  {
+    id: 'pet-cat',
+    cat: 'pets',
+    size: [0.26, 0.34, 0.47],
+    slots: { coat: 'fur-ginger', coat2: 'fur-cream', eye: 'pet-eye', nose: 'nose-pink' },
+    model: 'pet-cat',
+    pet: true,
+    walkable: true,
+    build: (w, h, d) => [
+      ball('coat', 0, h * 0.32, -d * 0.08, w, h * 0.62, d * 0.62),
+      ball('coat', 0, h * 0.84, d * 0.2, w * 0.62, h * 0.32, w * 0.6),
+      cyl('coat', w * 0.35, 0, -d * 0.1, 0.05, 0.04, 1, undefined, d * 0.5),
+    ],
+    keywords: ['cat', 'chat', 'قطة', 'kitten', 'chaton'],
+  },
+  {
+    id: 'pet-dog',
+    cat: 'pets',
+    size: [0.45, 0.6, 0.58],
+    slots: { coat: 'fur-golden', coat2: 'fur-cream', eye: 'pet-eye', nose: 'leather-black' },
+    model: 'pet-dog',
+    pet: true,
+    walkable: true,
+    build: (w, h, d) => [
+      ball('coat', 0, h * 0.3, -d * 0.1, w, h * 0.58, d * 0.7),
+      ball('coat', 0, h * 0.86, d * 0.14, w * 0.5, h * 0.28, w * 0.56),
+      ball('coat2', 0, h * 0.82, d * 0.38, w * 0.22, h * 0.14, d * 0.25),
+    ],
+    keywords: ['dog', 'chien', 'كلب', 'puppy', 'chiot'],
   },
 ];
 

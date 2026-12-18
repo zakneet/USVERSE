@@ -399,7 +399,7 @@ export function furnishRoomOps(doc: HouseDoc, info: LevelInfo, room: RoomInfo, k
   const taken: { x0: number; x1: number; z0: number; z1: number }[] = [];
   const level = info.level;
 
-  const put = (cat: string, x: number, z: number, rot: number, size?: Vec3, y?: number) => {
+  const put = (cat: string, x: number, z: number, rot: number, size?: Vec3, y?: number, over = false) => {
     const c: CatalogItem | undefined = catalogItem(cat);
     if (!c) return;
     const s = size ?? c.size;
@@ -409,9 +409,9 @@ export function furnishRoomOps(doc: HouseDoc, info: LevelInfo, room: RoomInfo, k
     const box = { x0: x - hw, x1: x + hw, z0: z - hd, z1: z + hd };
     if (!c.flat && c.mount !== 'ceiling' && c.mount !== 'wall') {
       if (box.x0 < f.minX - 0.02 || box.x1 > f.maxX + 0.02 || box.z0 < f.minZ - 0.02 || box.z1 > f.maxZ + 0.02) return;
-      if (taken.some((t) => box.x0 < t.x1 - 0.01 && box.x1 > t.x0 + 0.01 && box.z0 < t.z1 - 0.01 && box.z1 > t.z0 + 0.01)) return;
+      if (!over && taken.some((t) => box.x0 < t.x1 - 0.01 && box.x1 > t.x0 + 0.01 && box.z0 < t.z1 - 0.01 && box.z1 > t.z0 + 0.01)) return;
       if (!pointInPolygon([x, z], room.poly)) return;
-      taken.push(box);
+      if (!over) taken.push(box);
     }
     const item: Item = { type: 'item', level: info.id, cat, pos: [r3(x), r3(y ?? defaultElevation(c, level.height)), r3(z)], rot: r3(rot), size: size ?? null };
     ops.push(create(newId(), item));
@@ -482,7 +482,9 @@ export function furnishRoomOps(doc: HouseDoc, info: LevelInfo, room: RoomInfo, k
       const m = mid(s, false);
       const ns = s === 'n' || s === 's';
       const long = ns ? W : D;
-      const sofa = long > 4.2 && (ns ? D : W) > 3.6 ? 'sectional' : long > 3 ? 'sofa-3' : 'sofa-2';
+      // The biggest sofa that fits the longest free stretch of wall.
+      const free = spanLen(s, false);
+      const sofa = free > 3.1 && long > 4.2 && (ns ? D : W) > 5 ? 'sectional' : free > 3.1 ? 'sofa-modular' : free > 2.3 ? 'sofa-3' : 'sofa-2';
       against(sofa, s, m);
       const depth = catalogItem(sofa)!.size[2];
       const t = inward(s, m, depth + 0.75);
@@ -494,14 +496,24 @@ export function furnishRoomOps(doc: HouseDoc, info: LevelInfo, room: RoomInfo, k
         against('tv', o, mid(o, false), undefined, 1.05);
       }
       const sw = catalogItem(sofa)!.size[0];
-      against('floor-lamp', s, m + sw / 2 + 0.3);
-      against('side-table', s, m - sw / 2 - 0.3);
+      // Which way the pieces' own x axis runs along this wall.
+      const dir = s === 'n' || s === 'e' ? 1 : -1;
+      if (sofa === 'sofa-modular') {
+        // An arc lamp stands past one end and leans its shade over the sofa.
+        const lamp = catalogItem('lamp-arc')!.size;
+        const at = inward(s, m - dir * (sw / 2 + 0.3 - lamp[0] / 2 + 0.15), lamp[2] / 2 + 0.05);
+        put('lamp-arc', at[0], at[1], SIDE_ROT[s], undefined, undefined, true);
+        against('side-table', s, m + dir * (sw / 2 + 0.3));
+      } else {
+        against('floor-lamp', s, m + sw / 2 + 0.3);
+        against('side-table', s, m - sw / 2 - 0.3);
+      }
       const side2 = ns ? (spanLen('w', false) > spanLen('e', false) ? 'w' : 'e') : spanLen('n', false) > spanLen('s', false) ? 'n' : 's';
       const ap = inward(side2 as Side, ns ? (f.minZ + f.maxZ) / 2 : (f.minX + f.maxX) / 2, 0.7);
-      put('armchair', ap[0], ap[1], SIDE_ROT[side2 as Side]);
+      put(sofa === 'sofa-modular' ? 'lounge-chair' : 'armchair', ap[0], ap[1], SIDE_ROT[side2 as Side]);
       if (spanLen(side2 as Side, true) > 2.6) against('bookshelf', side2 as Side, mid(side2 as Side, true) + 0.9);
       const corner = inward(o, sideStart(f, o) + 0.45, 0.45);
-      put('fiddle-leaf', corner[0], corner[1], 0);
+      put(sofa === 'sofa-modular' ? 'monstera' : 'fiddle-leaf', corner[0], corner[1], 0);
       put('pendant', cx, cz, 0);
       break;
     }

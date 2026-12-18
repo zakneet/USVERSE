@@ -1,4 +1,4 @@
-import { Armchair, Camera, FileJson, Layers, PencilRuler } from 'lucide-react-native';
+import { Aperture, Armchair, Camera, FileJson, Layers, PencilRuler } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
@@ -10,7 +10,8 @@ import type { CameraRig } from '../../scene/CameraRig';
 import { takeSnapshot } from '../../scene/snapshot';
 import { backupJson, furnitureCsv, materialsCsv, planSvg } from '../exports';
 
-const slug = (s: string) =>
+/** A file name made from the project's name. */
+export const fileSlug = (s = '') =>
   s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -26,6 +27,7 @@ export function ExportSheet({
   levelId,
   rig,
   canRender,
+  onPhoto,
   units,
   area,
 }: {
@@ -36,12 +38,14 @@ export function ExportSheet({
   levelId: string | null;
   rig: CameraRig;
   canRender: boolean;
+  /** Starts a path-traced photo of the 3D view (web only). */
+  onPhoto: () => void;
   units: (m: number) => string;
   area: (m2: number) => string;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
-  const base = slug(name);
+  const base = fileSlug(name);
   const run = (id: string, fn: () => Promise<void>) => async () => {
     setBusy(id);
     try {
@@ -75,6 +79,7 @@ export function ExportSheet({
           })}
         />
       ) : null}
+      {canRender && Platform.OS === 'web' ? <ListRow icon={Aperture} title={t('house.photo.title')} subtitle={t('house.photo.hint')} onPress={onPhoto} testID="photo-start" /> : null}
       <ListRow
         icon={PencilRuler}
         title={t('house.export.plan')}

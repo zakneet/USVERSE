@@ -8,39 +8,55 @@ import {
   type Material,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  NoColorSpace,
   RepeatWrapping,
   RGBAFormat,
   SRGBColorSpace,
+  Vector2,
 } from 'three';
 import { materialOf, type MaterialDef } from '../catalog/materials';
 import type { Finish } from '../model/types';
 import type { Quality } from './build';
-import { needsTexture, paintPattern } from './patterns';
+import { hasRelief, needsTexture, paintPattern, reliefMaps } from './patterns';
 
 const TEX_SIZE: Record<Quality, number> = { low: 64, medium: 128, high: 256 };
 
-const textures = new Map<string, DataTexture>();
+type TextureSet = { map: DataTexture; normalMap: DataTexture | null; roughnessMap: DataTexture | null };
+
+const textures = new Map<string, TextureSet>();
 const materials = new Map<string, MeshStandardMaterial>();
 const glowing = new Set<MeshStandardMaterial>();
 
-function texture(def: MaterialDef, tint: string | null | undefined, q: Quality) {
-  const key = `${def.id}|${tint ?? ''}|${q}`;
-  let tex = textures.get(key);
-  if (!tex) {
-    const size = TEX_SIZE[q];
-    tex = new DataTexture(paintPattern(def, size, tint), size, size, RGBAFormat);
-    tex.wrapS = RepeatWrapping;
-    tex.wrapT = RepeatWrapping;
-    tex.repeat.set(1 / def.scale, 1 / def.scale);
-    tex.colorSpace = SRGBColorSpace;
-    tex.magFilter = LinearFilter;
-    tex.minFilter = LinearMipmapLinearFilter;
-    tex.generateMipmaps = true;
-    tex.anisotropy = q === 'high' ? 8 : 2;
-    tex.needsUpdate = true;
-    textures.set(key, tex);
-  }
+function dataTexture(data: Uint8Array, size: number, def: MaterialDef, q: Quality, color: boolean) {
+  const tex = new DataTexture(data, size, size, RGBAFormat);
+  tex.wrapS = RepeatWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.repeat.set(1 / def.scale, 1 / def.scale);
+  tex.colorSpace = color ? SRGBColorSpace : NoColorSpace;
+  tex.magFilter = LinearFilter;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = q === 'high' ? 8 : 2;
+  tex.needsUpdate = true;
   return tex;
+}
+
+/** Colour, plus relief (normal and roughness) maps above low quality. */
+function textureSet(def: MaterialDef, tint: string | null | undefined, q: Quality): TextureSet {
+  const key = `${def.id}|${tint ?? ''}|${q}`;
+  let set = textures.get(key);
+  if (!set) {
+    const size = TEX_SIZE[q];
+    const color = paintPattern(def, size, tint);
+    const relief = q !== 'low' && hasRelief(def) ? reliefMaps(def, color, size) : null;
+    set = {
+      map: dataTexture(color, size, def, q, true),
+      normalMap: relief ? dataTexture(relief.normal, size, def, q, false) : null,
+      roughnessMap: relief ? dataTexture(relief.rough, size, def, q, false) : null,
+    };
+    textures.set(key, set);
+  }
+  return set;
 }
 
 export type MaterialVariant = 'default' | 'double' | 'structure' | 'ghost';
@@ -61,8 +77,15 @@ export function materialFor(finish: Finish | string | null | undefined, q: Quali
   mat.roughness = def.rough;
   mat.metalness = def.metal;
   if (needsTexture(def)) {
-    mat.map = texture(def, tint, q);
+    const set = textureSet(def, tint, q);
+    mat.map = set.map;
     mat.color = new Color('#ffffff');
+    if (set.normalMap && set.roughnessMap) {
+      mat.normalMap = set.normalMap;
+      mat.normalScale = new Vector2(1, 1);
+      mat.roughnessMap = set.roughnessMap;
+      mat.roughness = 1;
+    }
   } else {
     mat.color = new Color(tint || def.base);
   }
@@ -105,7 +128,11 @@ export function setGlow(intensity: number) {
 
 export function disposeMaterialCache() {
   for (const m of materials.values()) m.dispose();
-  for (const t of textures.values()) t.dispose();
+  for (const t of textures.values()) {
+    t.map.dispose();
+    t.normalMap?.dispose();
+    t.roughnessMap?.dispose();
+  }
   materials.clear();
   textures.clear();
   glowing.clear();
