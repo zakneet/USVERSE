@@ -44,14 +44,16 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 3. Copy `.env.example` to `.env`. Fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from `npx supabase status`. `.env` is git-ignored: never commit it.
 4. `npx expo start --web`, or `npx expo start` for phones (Expo Go or a development build).
 5. Optional, for push notifications: `npm run functions` serves the Edge Functions (`supabase/functions`) with throwaway Web Push keys in the git-ignored `supabase/functions/.env`. The push integration tests skip themselves when it is not running.
-6. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
+6. Local sign-ups need the code from the confirmation email: open Mailpit at http://127.0.0.1:54324.
+7. `node tests/e2e/seed.mjs` creates two paired accounts and prints their emails and passwords. Sign in as one in a normal window and as the other in a private window to test games and live sync.
 
 ## Deployment
 
 `.github/workflows/deploy.yml` runs on every push to `claude/usverse-main`. It checks the app, applies the migrations to the hosted Supabase project, deploys the `notify` Edge Function (creating the Web Push keys once, as Supabase secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: never replace them, or every subscribed phone goes silent), then publishes the web app on GitHub Pages at `https://zakneet.github.io/USVERSE/`. Phones install it with "Add to Home Screen".
 
 - The workflow needs two repository secrets, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, and the project ref in the `SUPABASE_PROJECT_REF` variable or in `supabase/project-ref`. Pages must be set to deploy from GitHub Actions.
-- Supabase's built-in mailer only reaches the project's team, so the workflow confirms accounts at sign-up. Once both partners have an account, close sign-ups: set `USVERSE_SIGNUPS=closed` or commit `supabase/signups-closed`.
+- Email codes: with the repository secrets `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (optional `SMTP_PORT`, default 465, and `SMTP_FROM`), the workflow turns on email confirmation and password reset. Both send a 6-digit code typed in the app, never a link, because an iPhone opens links in Safari, outside the installed app. Without the secrets, accounts are confirmed at sign-up and "Forgot password?" is hidden: the app reads `mailer_autoconfirm` from `/auth/v1/settings`. The emails are built from `email.*` in the locale files by `node scripts/email-templates.mjs` (`supabase/templates`, checked by `npm test`) and use the account's `locale` metadata, which the app keeps in step with the profile.
+- Sign-ups stay open (owner's choice). To stop them: set `USVERSE_SIGNUPS=closed` or commit `supabase/signups-closed`.
 - Notifications on phones: on iPhone and iPad, web push only works after "Add to Home Screen" (iOS 16.4 or later). Then Me → Notifications → Turn on, and "Send me a test".
 - `scripts/web-postbuild.mjs` adds the install manifest and icons, and the `404.html` fallback that GitHub Pages needs.
 - To check a production build locally: `EXPO_BASE_URL=/USVERSE npx expo export --platform web`, then serve `dist` under `/USVERSE`.
@@ -111,7 +113,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 ## Where things stand (18 December 2026)
 
 Done and tested:
-- **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners.
+- **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
 - **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, Coming up, Our Story card, recent places, letters card, plan-together tiles, game shortcuts.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
@@ -133,7 +135,7 @@ Done and tested:
 - **Time zones and right-to-left:** `tests/integration/time-zones.test.ts` (phone and server agree on today in ±45-minute and ±14-hour zones; a couple 25 hours apart shares 23 hours of each Parallel Day; capsules open at 9:00 in the writer's zone) and `tests/e2e/rtl.mjs` (Arabic layout in the browser).
 
 Next:
-1. **First use on real phones:** Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). Close sign-ups once both partners have an account. A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
+1. **First use on real phones:** Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). Email codes need the owner to add the SMTP secrets. A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
 2. **More Dream House realism (owner's request, 18 December):** more Blender models (kitchen pieces, dining table, outdoor sofa, parasol), double-height rooms, wood ceiling beams, pergola. Try the photo render and the pets on a real phone.
 
 Every new feature needs:

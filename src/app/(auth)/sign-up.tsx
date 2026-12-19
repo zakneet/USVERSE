@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, Field, Screen, Surface, Text } from '@/design/components';
+import { ConfirmEmail } from '@/features/session/EmailCode';
 import { space } from '@/design/tokens';
 import { deviceTimeZone } from '@/i18n';
 import { errorKey } from '@/lib/errors';
@@ -12,7 +12,6 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function SignUp() {
   const { t, i18n } = useTranslation();
-  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,25 +25,17 @@ export default function SignUp() {
     if (!valid) return;
     setBusy(true);
     setError(null);
-    const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim() } } });
+    // Language and time zone travel with the sign-up, so the profile starts right even before the email is confirmed.
+    const { data, error: err } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim(), locale: i18n.language, timezone: deviceTimeZone() } } });
     setBusy(false);
-    if (err) {
-      setError(t(errorKey(err)));
-      return;
-    }
-    if (data.session) {
-      // Locale and time zone are personal settings, captured once at sign-up.
-      await supabase.from('profiles').update({ locale: i18n.language, timezone: deviceTimeZone() }).eq('id', data.session.user.id);
-    } else {
-      setCheckEmail(true);
-    }
+    if (err) setError(t(errorKey(err)));
+    else if (!data.session) setCheckEmail(true);
   }
 
   if (checkEmail) {
     return (
-      <Screen back title={t('auth.checkEmailTitle')}>
-        <Text tone="muted">{t('auth.checkEmailBody', { email: email.trim() })}</Text>
-        <Button label={t('auth.signIn')} onPress={() => router.replace('/(auth)/sign-in')} />
+      <Screen back eyebrow={t('brand.name')} title={t('auth.checkEmailTitle')} sticker="✉️">
+        <ConfirmEmail email={email.trim()} onBack={() => setCheckEmail(false)} />
       </Screen>
     );
   }

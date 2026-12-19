@@ -9,12 +9,11 @@
     "sky": "Ciel"
   },
   "auth": {
-    "checkEmailBody": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le sur cet appareil pour continuer.",
-    "checkEmailTitle": "Vérifiez votre boîte mail",
+    "checkEmailBody": "Nous avons envoyé un code à {{email}}. Tape-le ici pour confirmer ton adresse.",
+    "checkEmailTitle": "Regarde tes e-mails",
     "confirmPassword": "Confirmer le mot de passe",
     "createAccount": "Créer le compte",
     "email": "E-mail",
-    "enterEmailFirst": "Saisissez d’abord votre e-mail, puis touchez « Mot de passe oublié ? ».",
     "forgot": "Mot de passe oublié ?",
     "name": "Votre prénom",
     "newPassword": "Nouveau mot de passe",
@@ -22,11 +21,26 @@
     "passwordHint": "Au moins 8 caractères.",
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
     "privacyPromise": "Les données de votre relation restent entre vous deux. Nous ne les vendons jamais et ne les utilisons jamais pour entraîner des IA.",
-    "resetSent": "Nous vous avons envoyé un lien pour réinitialiser votre mot de passe.",
     "signIn": "Se connecter",
     "signInTitle": "Bon retour",
     "signUpBody": "Chacun a son propre compte. Vous les relierez dans un instant.",
-    "signUpTitle": "Créer votre compte"
+    "signUpTitle": "Créer votre compte",
+    "code": "Code reçu par e-mail",
+    "confirmEmail": "Confirmer mon adresse",
+    "resend": "Envoyer un nouveau code",
+    "resendIn": "Nouveau code dans {{seconds}} s",
+    "codeSent": "Un nouveau code est en route.",
+    "otherEmail": "Utiliser une autre adresse",
+    "spamHint": "Toujours rien ? Regarde dans les spams ou les promotions.",
+    "notConfirmed": "Ton adresse e-mail n’est pas encore confirmée.",
+    "sendCode": "M’envoyer un code",
+    "forgotTitle": "Nouveau mot de passe",
+    "forgotBody": "Tape l’adresse de ton compte. Nous t’enverrons un code pour choisir un nouveau mot de passe.",
+    "sendResetCode": "Envoyer le code",
+    "resetCodeBody": "Si un compte utilise {{email}}, un code est en route. Il reste valable une heure.",
+    "savePassword": "Enregistrer mon nouveau mot de passe",
+    "passwordSaved": "Ton nouveau mot de passe est enregistré. Bon retour !",
+    "passwordNotSaved": "Tu es connecté·e, mais le nouveau mot de passe n’a pas été enregistré. Change-le dans Moi → Confidentialité."
   },
   "avatar": {
     "accessory": {
@@ -273,7 +287,10 @@
     "invalid_card": "Remplis chaque ligne de la carte (questions jusqu’à 200 caractères, choix jusqu’à 80).",
     "too_many_cards": "Votre paquet est plein : retirez une carte pour en ajouter une.",
     "spicy_off": "Les cartes épicées demandent d’abord un oui de vous deux.",
-    "not_yours": "Seule la personne qui l’a écrite peut la modifier."
+    "not_yours": "Seule la personne qui l’a écrite peut la modifier.",
+    "invalid_code": "Ce code est faux ou a expiré. Demandes-en un nouveau.",
+    "same_password": "Choisis un mot de passe que tu n’as pas encore utilisé pour ce compte.",
+    "email_unavailable": "Cette appli ne peut pas encore envoyer d’e-mails."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -4310,5 +4327,19 @@
     "subtitle": "Un petit univers privé pour vous deux — jeux, souvenirs, lieux et la maison dont vous rêvez ensemble.",
     "title": "Votre monde. Votre personne. Votre histoire.",
     "universeLabel": "Une île flottante qui grandit au fil de vos moments partagés"
+  },
+  "email": {
+    "confirm": {
+      "subject": "{{code}} est ton code USVERSE",
+      "title": "Bienvenue dans USVERSE",
+      "body": "Tape ce code dans l’appli pour confirmer ton adresse :"
+    },
+    "recovery": {
+      "subject": "{{code}} : ton code pour un nouveau mot de passe USVERSE",
+      "title": "Un nouveau mot de passe",
+      "body": "Tape ce code dans l’appli pour choisir un nouveau mot de passe :"
+    },
+    "expires": "Le code reste valable une heure.",
+    "ignore": "Tu n’as rien demandé ? Ignore cet e-mail : rien ne change."
   }
 }

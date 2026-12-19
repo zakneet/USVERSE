@@ -9,12 +9,11 @@
     "sky": "Sky"
   },
   "auth": {
-    "checkEmailBody": "We sent a confirmation link to {{email}}. Open it on this device to continue.",
+    "checkEmailBody": "We sent a code to {{email}}. Type it here to confirm your email.",
     "checkEmailTitle": "Check your inbox",
     "confirmPassword": "Confirm password",
     "createAccount": "Create account",
     "email": "Email",
-    "enterEmailFirst": "Type your email first, then tap “Forgot password?”.",
     "forgot": "Forgot password?",
     "name": "Your name",
     "newPassword": "New password",
@@ -22,11 +21,26 @@
     "passwordHint": "At least 8 characters.",
     "passwordMismatch": "The passwords don’t match.",
     "privacyPromise": "Your relationship data stays private between the two of you. We never sell it and never use it to train AI models.",
-    "resetSent": "We sent you a link to reset your password.",
     "signIn": "Sign in",
     "signInTitle": "Welcome back",
     "signUpBody": "Each of you has your own account. You’ll connect them together in a moment.",
-    "signUpTitle": "Create your account"
+    "signUpTitle": "Create your account",
+    "code": "Code from the email",
+    "confirmEmail": "Confirm my email",
+    "resend": "Send a new code",
+    "resendIn": "New code in {{seconds}} s",
+    "codeSent": "A new code is on its way.",
+    "otherEmail": "Use another email",
+    "spamHint": "Nothing yet? Look in your spam or promotions folder.",
+    "notConfirmed": "Your email isn’t confirmed yet.",
+    "sendCode": "Send me a code",
+    "forgotTitle": "New password",
+    "forgotBody": "Type the email of your account. We’ll send you a code to choose a new password.",
+    "sendResetCode": "Send the code",
+    "resetCodeBody": "If an account uses {{email}}, a code is on its way. It works for one hour.",
+    "savePassword": "Save my new password",
+    "passwordSaved": "Your new password is saved. Welcome back!",
+    "passwordNotSaved": "You’re signed in, but the new password wasn’t saved. Change it in Me → Privacy."
   },
   "avatar": {
     "accessory": {
@@ -270,7 +284,10 @@
     "invalid_card": "Fill in every line of the card (questions up to 200 characters, choices up to 80).",
     "too_many_cards": "Your deck is full: remove a card to add a new one.",
     "spicy_off": "Spicy cards need a yes from both of you first.",
-    "not_yours": "Only the person who wrote it can change it."
+    "not_yours": "Only the person who wrote it can change it.",
+    "invalid_code": "This code is wrong or has expired. Ask for a new one.",
+    "same_password": "Choose a password you haven’t used for this account.",
+    "email_unavailable": "Emails can’t be sent from this app yet."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -4276,5 +4293,19 @@
     "subtitle": "A private little universe for the two of you — games, memories, places and the home you dream of together.",
     "title": "Your world. Your person. Your story.",
     "universeLabel": "A floating island that grows as you share moments"
+  },
+  "email": {
+    "confirm": {
+      "subject": "{{code}} is your USVERSE code",
+      "title": "Welcome to USVERSE",
+      "body": "Type this code in the app to confirm your email:"
+    },
+    "recovery": {
+      "subject": "{{code}}: your code for a new USVERSE password",
+      "title": "A new password",
+      "body": "Type this code in the app to choose a new password:"
+    },
+    "expires": "The code works for one hour.",
+    "ignore": "Didn’t ask for this? You can ignore this email: nothing changes."
   }
 }

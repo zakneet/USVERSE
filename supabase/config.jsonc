@@ -228,7 +228,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 30,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -257,8 +257,9 @@
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
-      // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // If enabled, users need to confirm their email address before signing in. Emails land in Mailpit
+      // (http://127.0.0.1:54324). The app sends a code to type, see scripts/email-templates.mjs.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,13 +283,11 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Built by `node scripts/email-templates.mjs` from the app's locale files.
+      "template": {
+        "confirmation": { "subject": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"fr\" }}{{ .Token }} est ton code USVERSE{{ else if eq $l \"ar\" }}{{ .Token }} هو رمزك في USVERSE{{ else }}{{ .Token }} is your USVERSE code{{ end }}", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"fr\" }}{{ .Token }} : ton code pour un nouveau mot de passe USVERSE{{ else if eq $l \"ar\" }}{{ .Token }}: رمزك لكلمة مرور جديدة في USVERSE{{ else }}{{ .Token }}: your code for a new USVERSE password{{ end }}", "content_path": "./supabase/templates/recovery.html" }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

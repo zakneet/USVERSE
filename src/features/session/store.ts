@@ -25,6 +25,12 @@ type SessionState = {
 
 let initialized = false;
 
+/** The account's emails (codes to confirm or reset) are written in the language the person uses in the app. */
+function syncEmailLanguage(session: Session, locale: string) {
+  if (session.user.user_metadata?.locale === locale) return;
+  void supabase.auth.updateUser({ data: { locale } }).catch(() => undefined);
+}
+
 export const useSession = create<SessionState>((set, get) => ({
   status: 'booting',
   session: null,
@@ -82,6 +88,7 @@ export const useSession = create<SessionState>((set, get) => ({
         world = (w.data as World) ?? null;
       }
       const typed = profile as Profile;
+      syncEmailLanguage(session, typed.locale);
       set({ profile: typed, couple, partner, world, error: null, status: !typed.onboarded ? 'needsProfile' : couple ? 'ready' : 'needsPair' });
     } catch (err) {
       // Supabase errors are plain objects: show their message and code rather than "[object Object]".
@@ -96,6 +103,8 @@ export const useSession = create<SessionState>((set, get) => ({
     const { data, error } = await supabase.from('profiles').update(patch).eq('id', profile.id).select().single();
     if (error) throw error;
     set({ profile: data as Profile });
+    const session = get().session;
+    if (patch.locale && session) syncEmailLanguage(session, patch.locale);
   },
 
   setWorld: (world) => set({ world }),

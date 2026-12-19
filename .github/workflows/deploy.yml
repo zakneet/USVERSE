@@ -3,7 +3,10 @@
 #   Secrets and variables > Actions > Secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD
 #   Secrets and variables > Actions > Variables: SUPABASE_PROJECT_REF (or commit it in supabase/project-ref)
 #   Pages > Build and deployment > Source: GitHub Actions
-# Set the variable USVERSE_SIGNUPS to "closed" (or commit supabase/signups-closed) once both partners have an account.
+# Set the variable USVERSE_SIGNUPS to "closed" (or commit supabase/signups-closed) to stop new sign-ups.
+# Email codes (confirm a new account, reset a forgotten password) need a mail service, as secrets:
+#   SMTP_HOST, SMTP_USER, SMTP_PASS, and optionally SMTP_PORT (465 by default) and SMTP_FROM (SMTP_USER by default).
+#   With Gmail: smtp.gmail.com, your Gmail address, and an app password (Google Account > Security > App passwords).
 name: Deploy
 
 on:
@@ -57,15 +60,35 @@ jobs:
           supabase link --project-ref "${{ steps.ref.outputs.ref }}"
           supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"
       - name: Auth settings
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
           SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
           CLOSED=false
           if [ "${{ vars.USVERSE_SIGNUPS }}" = "closed" ] || [ -f supabase/signups-closed ]; then CLOSED=true; fi
-          # Supabase's built-in mailer only delivers to the project's team, so accounts are confirmed
-          # at sign-up; close sign-ups once both partners have an account.
+          BODY=$(jq -n --arg site "$SITE/" --argjson closed "$CLOSED" '{site_url: $site, uri_allow_list: ($site + "**"), disable_signup: $closed, password_min_length: 8}')
+          if [ -n "$SMTP_HOST" ] && [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ]; then
+            # Emails go through your own mail service: new accounts confirm their address and
+            # forgotten passwords are reset, both with a code typed in the app.
+            BODY=$(jq --rawfile confirm supabase/templates/confirmation.html --rawfile recovery supabase/templates/recovery.html \
+              --rawfile confirmSubject supabase/templates/confirmation.subject --rawfile recoverySubject supabase/templates/recovery.subject \
+              '. + {mailer_autoconfirm: false, smtp_host: $ENV.SMTP_HOST, smtp_port: ($ENV.SMTP_PORT | if . == "" then "465" else . end),
+                smtp_user: $ENV.SMTP_USER, smtp_pass: $ENV.SMTP_PASS, smtp_admin_email: ($ENV.SMTP_FROM | if . == "" then $ENV.SMTP_USER else . end),
+                smtp_sender_name: "USVERSE", mailer_otp_length: 6, mailer_otp_exp: 3600,
+                mailer_subjects_confirmation: ($confirmSubject | rtrimstr("\n")), mailer_templates_confirmation_content: $confirm,
+                mailer_subjects_recovery: ($recoverySubject | rtrimstr("\n")), mailer_templates_recovery_content: $recovery}' <<< "$BODY")
+            echo "Email codes: on"
+          else
+            # Supabase's built-in mailer only delivers to the project's team, so accounts are confirmed at sign-up.
+            BODY=$(jq '. + {mailer_autoconfirm: true}' <<< "$BODY")
+            echo "Email codes: off. Add the SMTP_HOST, SMTP_USER and SMTP_PASS secrets to turn them on."
+          fi
           curl -sSf -X PATCH "https://api.supabase.com/v1/projects/${{ steps.ref.outputs.ref }}/config/auth" \
-            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
-            -d "{\"site_url\":\"$SITE/\",\"uri_allow_list\":\"$SITE/**\",\"mailer_autoconfirm\":true,\"disable_signup\":$CLOSED,\"password_min_length\":8}" > /dev/null
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data-binary @- <<< "$BODY" > /dev/null
           echo "Sign-ups closed: $CLOSED"
       - name: Push notifications
         run: |

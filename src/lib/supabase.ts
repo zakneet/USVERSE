@@ -13,6 +13,19 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 export const supabaseConfigured = Boolean(url && anonKey);
 
 /**
+ * Whether the server sends sign-up and password codes by email. It does once an
+ * email service is set up (see the deploy workflow); until then accounts are
+ * confirmed at sign-up and the app offers no email step.
+ */
+export async function emailCodesOn(): Promise<boolean> {
+  if (!url || !anonKey) return false;
+  const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } });
+  if (!res.ok) return false;
+  const settings = (await res.json()) as { mailer_autoconfirm?: boolean };
+  return settings.mailer_autoconfirm === false;
+}
+
+/**
  * Session storage for native: the session JSON is AES-256-CTR encrypted in
  * AsyncStorage and the key lives in the OS keychain / keystore (SecureStore
  * has a 2 KB value limit, sessions are larger).

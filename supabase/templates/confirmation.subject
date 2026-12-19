@@ -1,0 +1,1 @@
+{{ $l := printf "%v" .Data.locale }}{{ if eq $l "fr" }}{{ .Token }} est ton code USVERSE{{ else if eq $l "ar" }}{{ .Token }} هو رمزك في USVERSE{{ else }}{{ .Token }} is your USVERSE code{{ end }}

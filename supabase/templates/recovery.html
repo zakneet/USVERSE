@@ -1,0 +1,76 @@
+{{ $l := printf "%v" .Data.locale }}{{ if eq $l "fr" }}<!doctype html>
+<html lang="fr" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Un nouveau mot de passe</title></head>
+<body style="margin:0;padding:0;background:#FFF4EC;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4EC;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="ltr" style="max-width:460px;background:#FFFFFF;border-radius:28px;overflow:hidden;font-family:'DM Sans',Helvetica,Arial,sans-serif;color:#2B1B33;text-align:left;">
+<tr><td style="height:8px;background:#7B61D9;background-image:linear-gradient(90deg,#7B61D9,#C2416F);font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:32px 32px 8px;">
+<div style="font-size:13px;letter-spacing:3px;font-weight:700;color:#C2416F;">USVERSE</div>
+<h1 style="margin:12px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:600;color:#2B1B33;">Un nouveau mot de passe</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#5C4A66;">Tape ce code dans l’appli pour choisir un nouveau mot de passe :</p>
+</td></tr>
+<tr><td align="center" style="padding:0 32px;">
+<div dir="ltr" style="display:inline-block;padding:16px 24px;border-radius:20px;background:#F3EEFF;border:1px solid #E2D8FF;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:34px;line-height:40px;letter-spacing:10px;font-weight:700;color:#4B2F8F;">{{ .Token }}</div>
+</td></tr>
+<tr><td style="padding:20px 32px 32px;">
+<p style="margin:0 0 8px;font-size:14px;line-height:21px;color:#5C4A66;">Le code reste valable une heure.</p>
+<p style="margin:0;font-size:14px;line-height:21px;color:#8A7A92;">Tu n’as rien demandé ? Ignore cet e-mail : rien ne change.</p>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:#8A7A92;">Votre monde. Votre personne. Votre histoire.</p>
+</td></tr>
+</table>
+</body>
+</html>{{ else if eq $l "ar" }}<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>كلمة مرور جديدة</title></head>
+<body style="margin:0;padding:0;background:#FFF4EC;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4EC;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="rtl" style="max-width:460px;background:#FFFFFF;border-radius:28px;overflow:hidden;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:#2B1B33;text-align:right;">
+<tr><td style="height:8px;background:#7B61D9;background-image:linear-gradient(90deg,#7B61D9,#C2416F);font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:32px 32px 8px;">
+<div style="font-size:13px;letter-spacing:3px;font-weight:700;color:#C2416F;">USVERSE</div>
+<h1 style="margin:12px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:600;color:#2B1B33;">كلمة مرور جديدة</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#5C4A66;">اكتب هذا الرمز في التطبيق لاختيار كلمة مرور جديدة:</p>
+</td></tr>
+<tr><td align="center" style="padding:0 32px;">
+<div dir="ltr" style="display:inline-block;padding:16px 24px;border-radius:20px;background:#F3EEFF;border:1px solid #E2D8FF;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:34px;line-height:40px;letter-spacing:10px;font-weight:700;color:#4B2F8F;">{{ .Token }}</div>
+</td></tr>
+<tr><td style="padding:20px 32px 32px;">
+<p style="margin:0 0 8px;font-size:14px;line-height:21px;color:#5C4A66;">يبقى الرمز صالحًا ساعة واحدة.</p>
+<p style="margin:0;font-size:14px;line-height:21px;color:#8A7A92;">لم تطلب هذا؟ يمكنك تجاهل هذه الرسالة: لن يتغيّر شيء.</p>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:#8A7A92;">عالمك. شخصك. قصتك.</p>
+</td></tr>
+</table>
+</body>
+</html>{{ else }}<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>A new password</title></head>
+<body style="margin:0;padding:0;background:#FFF4EC;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF4EC;padding:32px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="ltr" style="max-width:460px;background:#FFFFFF;border-radius:28px;overflow:hidden;font-family:'DM Sans',Helvetica,Arial,sans-serif;color:#2B1B33;text-align:left;">
+<tr><td style="height:8px;background:#7B61D9;background-image:linear-gradient(90deg,#7B61D9,#C2416F);font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:32px 32px 8px;">
+<div style="font-size:13px;letter-spacing:3px;font-weight:700;color:#C2416F;">USVERSE</div>
+<h1 style="margin:12px 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:600;color:#2B1B33;">A new password</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#5C4A66;">Type this code in the app to choose a new password:</p>
+</td></tr>
+<tr><td align="center" style="padding:0 32px;">
+<div dir="ltr" style="display:inline-block;padding:16px 24px;border-radius:20px;background:#F3EEFF;border:1px solid #E2D8FF;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:34px;line-height:40px;letter-spacing:10px;font-weight:700;color:#4B2F8F;">{{ .Token }}</div>
+</td></tr>
+<tr><td style="padding:20px 32px 32px;">
+<p style="margin:0 0 8px;font-size:14px;line-height:21px;color:#5C4A66;">The code works for one hour.</p>
+<p style="margin:0;font-size:14px;line-height:21px;color:#8A7A92;">Didn’t ask for this? You can ignore this email: nothing changes.</p>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:#8A7A92;">Your world. Your person. Your story.</p>
+</td></tr>
+</table>
+</body>
+</html>{{ end }}
