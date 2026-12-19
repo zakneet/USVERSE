@@ -10,6 +10,7 @@ import { Avatar, IconButton, OrbitLoader, Text, Sticker } from '@/design/compone
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import type { Profile } from '@/lib/types';
+import { StoredVoice } from '@/features/voice/ui';
 import { useMediaUri } from './media';
 import type { Tile } from './MemoryTile';
 
@@ -110,6 +111,13 @@ export function MemoryViewer({
             ) : (
               <VideoPlayer uri={tile.item.uri} />
             )
+          ) : tile.source === 'shared' && tile.item.kind === 'audio' && tile.item.storage_path ? (
+            <View style={{ width: Math.min(width - 48, 420), padding: space[6], gap: space[4], borderRadius: 24, backgroundColor: colors.memoryPaper, alignItems: 'center' }}>
+              <Sticker emoji="🎙️" size={72} />
+              <View style={{ alignSelf: 'stretch' }}>
+                <StoredVoice path={tile.item.storage_path} ms={tile.item.duration_ms ?? 0} />
+              </View>
+            </View>
           ) : tile.source === 'shared' && tile.item.kind === 'sticker' ? (
             <Sticker emoji={tile.item.sticker} size={200} />
           ) : tile.source === 'shared' ? (

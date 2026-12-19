@@ -12,8 +12,7 @@ const config: ExpoConfig = {
     bundleIdentifier: process.env.IOS_BUNDLE_ID ?? 'app.usverse',
     supportsTablet: true,
     infoPlist: {
-      NSLocationWhenInUseUsageDescription:
-        'USVERSE uses your location only when you choose to pin a memory folder to the place you are visiting.',
+      NSLocationWhenInUseUsageDescription: 'USVERSE uses your location only when you choose to pin a memory folder to the place you are visiting.',
       NSPhotoLibraryUsageDescription: 'Choose photos and videos to keep in your shared memory folders.',
       NSCameraUsageDescription: 'Capture photos and videos for your memory folders.',
       NSMicrophoneUsageDescription: 'Record voice notes and video sound for your memories.',
@@ -41,7 +40,7 @@ const config: ExpoConfig = {
     ['expo-location', { locationWhenInUsePermission: 'USVERSE uses your location only when you pin a memory to a place.' }],
     ['expo-image-picker', { photosPermission: 'Choose photos and videos for your memory folders.', cameraPermission: 'Capture photos and videos for your memories.' }],
     ['expo-notifications', { color: '#B4386A' }],
-    'expo-audio',
+    ['expo-audio', { microphonePermission: 'Record voice notes for your letters and memory folders, only when you tap the microphone.', enableBackgroundPlayback: false }],
     'expo-video',
     'expo-sharing',
   ],

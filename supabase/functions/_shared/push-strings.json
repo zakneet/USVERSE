@@ -15,7 +15,10 @@
       "revealed": "Your Parallel Day answers are revealed 🌗",
       "testBody": "This is how USVERSE will reach you.",
       "testTitle": "Notifications are on ✨",
-      "turn": "{{name}} played: it’s your turn 🎲"
+      "turn": "{{name}} played: it’s your turn 🎲",
+      "surprise": "{{name}} prepared a surprise for you 🎁",
+      "song": "{{name}} added a song for the two of you 🎶",
+      "lovecheck": "Your love check-ins are swapped 💞"
     },
     "nudge": {
       "received": "{{name}} sent you {{what}}",
@@ -46,7 +49,10 @@
       "revealed": "Vos réponses de la Journée parallèle sont révélées 🌗",
       "testBody": "C’est ainsi qu’USVERSE te préviendra.",
       "testTitle": "Les notifications sont activées ✨",
-      "turn": "{{name}} a joué : à toi de jouer 🎲"
+      "turn": "{{name}} a joué : à toi de jouer 🎲",
+      "surprise": "{{name}} t’a préparé une surprise 🎁",
+      "song": "{{name}} a ajouté une chanson pour vous deux 🎶",
+      "lovecheck": "Vos check-ins d’amour sont échangés 💞"
     },
     "nudge": {
       "received": "{{name}} vous envoie {{what}}",
@@ -77,7 +83,10 @@
       "revealed": "انكشفت إجاباتكما في اليوم الموازي 🌗",
       "testBody": "هكذا سيصلك USVERSE.",
       "testTitle": "الإشعارات مفعّلة ✨",
-      "turn": "لعب {{name}}: حان دورك 🎲"
+      "turn": "لعب {{name}}: حان دورك 🎲",
+      "surprise": "{{name}} حضّر لك مفاجأة 🎁",
+      "song": "{{name}} أضاف أغنية لكما 🎶",
+      "lovecheck": "تبادلتما تسجيلات الحب 💞"
     },
     "nudge": {
       "received": "أرسل لك {{name}} {{what}}",

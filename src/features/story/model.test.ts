@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { byMonth, milestones, timeline, type StorySource } from './model';
+import { byMonth, milestones, ourNumbers, timeline, type StorySource } from './model';
 
-const empty: StorySource = { startedOn: null, pairedAt: '2026-01-10T09:00:00Z', events: [], folders: [], letters: [], parallel: [], dates: [], likes: [], dreams: [], games: [], houses: [] };
+const empty: StorySource = {
+  startedOn: null,
+  pairedAt: '2026-01-10T09:00:00Z',
+  events: [],
+  folders: [],
+  letters: [],
+  parallel: [],
+  dates: [],
+  likes: [],
+  dreams: [],
+  games: [],
+  houses: [],
+  songs: [],
+};
 const NOW = new Date('2026-12-17T12:00:00Z');
 
 describe('our story timeline', () => {
@@ -80,5 +93,42 @@ describe('milestones', () => {
   it('has no "together" milestones without a start date', () => {
     const ms = milestones(empty, 'UTC', 15, NOW);
     expect(ms.find((m) => m.id === 'days100')).toMatchObject({ reached: null, n: 0 });
+  });
+});
+
+describe('surprises in the story', () => {
+  it('adds a surprise on the day it opens, never before', () => {
+    const src: StorySource = {
+      ...empty,
+      letters: [
+        { id: 's1', sender_id: 'a', kind: 'surprise', title: 'Two years', opens_at: '2026-12-10T08:00:00Z', created_at: '2026-11-01T10:00:00Z' },
+        { id: 's2', sender_id: 'b', kind: 'surprise', title: 'Later', opens_at: '2027-01-10T08:00:00Z', created_at: '2026-12-01T10:00:00Z' },
+      ],
+      songs: [{ id: 'm1', title: 'La Vie en rose', artist: 'Édith Piaf', created_at: '2026-12-12T20:00:00Z' }],
+    };
+    const kinds = timeline(src, 'UTC', NOW).map((m) => `${m.kind}:${m.id}`);
+    expect(kinds).toContain('surpriseOpened:s1');
+    expect(kinds).toContain('song:m1');
+    expect(kinds.some((k) => k.endsWith(':s2'))).toBe(false);
+  });
+
+  it('counts our numbers and leaves out the zeros', () => {
+    const src: StorySource = {
+      ...empty,
+      startedOn: '2024-12-17',
+      folders: [{ id: 'f', title: 'Tunis', place_name: null, visited_on: '2025-01-01', emoji: null }],
+      parallel: [
+        { day: '2026-12-01', user_id: 'a' },
+        { day: '2026-12-01', user_id: 'b' },
+        { day: '2026-12-02', user_id: 'a' },
+      ],
+      games: [{ id: 'g', game: 'mind-reader', status: 'finished', finished_at: '2026-12-01T10:00:00Z' }],
+    };
+    expect(ourNumbers(src, '2026-12-17')).toEqual([
+      { key: 'days', value: 730 },
+      { key: 'places', value: 1 },
+      { key: 'parallel', value: 1 },
+      { key: 'games', value: 1 },
+    ]);
   });
 });

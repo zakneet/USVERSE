@@ -287,7 +287,11 @@
     "not_yours": "Only the person who wrote it can change it.",
     "invalid_code": "This code is wrong or has expired. Ask for a new one.",
     "same_password": "Choose a password you haven’t used for this account.",
-    "email_unavailable": "Emails can’t be sent from this app yet."
+    "email_unavailable": "Emails can’t be sent from this app yet.",
+    "invalid_checkin": "Pick one or two ways you feel loved.",
+    "invalid_song": "Give the song a title, and use a link from a music app.",
+    "invalid_voice": "This voice note couldn’t be attached. Record it again.",
+    "invalid_photos": "Some photos can’t go in this surprise. Choose them again."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -3139,7 +3143,8 @@
       "spark": "Today’s little spark",
       "onThisDay_one": "On this day, a year ago",
       "onThisDay_other": "On this day, {{count}} years ago"
-    }
+    },
+    "closeToHeart": "Close to the heart"
   },
   "house": {
     "addLevel": "Add a floor",
@@ -3787,7 +3792,6 @@
     "bodyLabel": "Your letter",
     "bodyPlaceholder": "Dear {{name}},",
     "capsuleHint": "{{name}} will see that a capsule is waiting, but not what’s inside.",
-    "capsuleIntro": "Write to {{name}} in the future. The capsule stays locked until the day you choose — nobody can open it early.",
     "capsuleOpened": "Written {{date}}",
     "capsuleTitlePlaceholder": "Open me when…",
     "capsuleWaiting": "A capsule from {{name}} opens {{when}}",
@@ -3806,9 +3810,9 @@
     "kind": {
       "capsule": "Time capsule",
       "letter": "Letter",
-      "note": "Note"
+      "note": "Note",
+      "surprise": "Surprise"
     },
-    "letterIntro": "Take your time. {{name}} gets it in an envelope.",
     "noteLabel": "Note to {{name}}",
     "notePlaceholder": "A little note for {{name}}…",
     "opensLabel": "Opens on",
@@ -3838,10 +3842,197 @@
       "anniversary": "Our anniversary",
       "month": "In a month",
       "pick": "Pick a date",
+      "today": "Today",
       "week": "In a week",
       "year": "In a year"
     },
-    "write": "Write a letter"
+    "write": "Write a letter",
+    "intro": {
+      "letter": "Take your time. {{name}} gets it in an envelope.",
+      "capsule": "Write to {{name}} in the future. The capsule stays locked until the day you choose — nobody can open it early.",
+      "surprise": "Wrap a gift for {{name}}: a letter, a voice note, your favourite photos and the numbers of your story. It opens on the day you choose."
+    },
+    "surpriseTitlePlaceholder": "Happy anniversary, my love",
+    "photosLabel": "Photos for the collage",
+    "photosPicked_one": "{{count}} photo chosen · up to {{max}}",
+    "photosPicked_other": "{{count}} photos chosen · up to {{max}}",
+    "photoOf": "A photo from {{place}}",
+    "noPhotos": "Add photos to a shared place first, then you can put them in a surprise.",
+    "opensNow": "It opens as soon as you send it.",
+    "surpriseHint": "{{name}} will see that a surprise is waiting, but not what’s inside, until the day.",
+    "wrapSurprise": "Wrap the surprise",
+    "surpriseReady": "Wrapped! {{name}} can open it on {{date}}.",
+    "surpriseSealedNote": "It stays wrapped until {{date}}, {{time}}. Nobody can peek.",
+    "surpriseBy": "Wrapped by {{name}} on {{date}}",
+    "surpriseFrom": "A surprise from {{name}}",
+    "unwrap": "Unwrap",
+    "surpriseForThem": "Wrapped. {{name}} can open it on {{date}}.",
+    "surpriseForYou": "A surprise for you",
+    "tapToUnwrap": "Tap to unwrap",
+    "surpriseWaiting": "A surprise from {{name}} opens {{when}}",
+    "home": {
+      "surprise": "A letter, photos and your numbers, for {{name}}"
+    },
+    "collage_one": "Collage of {{count}} photo",
+    "collage_other": "Collage of {{count}} photos",
+    "numbersTitle": "Our numbers",
+    "numbers": {
+      "days_one": "day together",
+      "days_other": "days together",
+      "places_one": "place we kept",
+      "places_other": "places we kept",
+      "letters_one": "message shared",
+      "letters_other": "messages shared",
+      "parallel_one": "Parallel Day",
+      "parallel_other": "Parallel Days",
+      "dates_one": "date we lived",
+      "dates_other": "dates we lived",
+      "games_one": "game played",
+      "games_other": "games played",
+      "dreams_one": "dream come true",
+      "dreams_other": "dreams come true",
+      "songs_one": "song of ours",
+      "songs_other": "songs of ours"
+    }
+  },
+  "voice": {
+    "add": "Add a voice note",
+    "again": "Record again",
+    "failed": "The recording didn’t start. Try again.",
+    "hint": "Say it with your voice: up to 3 minutes. The microphone is only used while you record.",
+    "micDenied": "USVERSE can’t use the microphone. Allow it in your browser or phone settings, then try again.",
+    "pause": "Pause",
+    "play": "Play voice note, {{length}}",
+    "record": "Start recording",
+    "remove": "Remove the voice note",
+    "stop": "Stop recording",
+    "tapToRecord": "Tap to record",
+    "tapToStop": "Tap again to stop.",
+    "title": "Voice note",
+    "unavailable": "This voice note isn’t available.",
+    "use": "Use this one"
+  },
+  "songs": {
+    "add": "Add a song",
+    "added": "Added for you and {{name}}",
+    "artistLabel": "Artist (optional)",
+    "chooseOurs": "Tap the heart on a song to make it “our song”.",
+    "delete": "Delete song",
+    "deleteBody": "{{title}} will be removed for you and {{name}}.",
+    "deleteTitle": "Delete this song?",
+    "edit": "Edit song",
+    "emptyBody": "Add the first song that makes you think of {{name}}.",
+    "emptyTitle": "No songs yet",
+    "eyebrow": "The soundtrack of us",
+    "find": "Find it",
+    "findBody": "Look up {{title}} in your music app:",
+    "findTitle": "Find it",
+    "home": {
+      "count_one": "{{count}} song of ours",
+      "count_other": "{{count}} songs of ours",
+      "empty": "Add the song that sounds like us"
+    },
+    "intro": "The songs that sound like you and {{name}}: the first dance, the road trip, the one from that night.",
+    "linkHint": "Spotify, Apple Music, YouTube, Deezer, SoundCloud, Tidal, Amazon Music or Anghami.",
+    "linkInvalid": "Paste a link from one of these music apps.",
+    "linkLabel": "Link (optional)",
+    "listen": "Listen",
+    "listenOn": "Listen on {{service}}",
+    "makeOurs": "Make it our song",
+    "noPlace": "No place",
+    "noteLabel": "Why it’s ours (optional)",
+    "notePlaceholder": "Our first dance in the kitchen…",
+    "ours": "Our song",
+    "placeLabel": "Where it belongs (optional)",
+    "saved": "Song saved",
+    "title": "Our songs",
+    "titleLabel": "Song",
+    "unchoose": "Clear “our song”"
+  },
+  "love": {
+    "almost": "Opening…",
+    "edit": "Edit my check-in",
+    "eyebrow": "Week of {{date}}",
+    "feelsLoved": "{{name}} feels loved through",
+    "giveQ": "And I’d love to give {{name}}…",
+    "home": {
+      "idle": "What makes you feel loved this week?",
+      "kept": "Saved, just for you",
+      "waiting": "Waiting for {{name}} to swap",
+      "partnerReady": "{{name}} is ready to swap",
+      "swapped": "See what makes {{name}} feel loved"
+    },
+    "idea": {
+      "words": {
+        "0": "Send a voice note about one thing you admire in them.",
+        "1": "Leave a little note where it will be found.",
+        "2": "Say what you loved about today.",
+        "3": "Write a time capsule for a day that feels big."
+      },
+      "time": {
+        "0": "Plan a phone-free hour together.",
+        "1": "Pick a date in the Date Lab and give it a day.",
+        "2": "Take a walk with no destination.",
+        "3": "Play a game here tonight, just the two of you."
+      },
+      "gifts": {
+        "0": "Bring home their favourite snack.",
+        "1": "Add a song that reminds you of them.",
+        "2": "Wrap a photo surprise for a day that matters.",
+        "3": "Pick a flower on your way back."
+      },
+      "service": {
+        "0": "Take care of a chore they dread.",
+        "1": "Make a coffee or tea, just how they like it.",
+        "2": "Handle a booking or an errand for them.",
+        "3": "Ask: “What could I take off your plate this week?”"
+      },
+      "touch": {
+        "0": "Hug for twenty seconds, longer than usual.",
+        "1": "Hold hands on your next walk.",
+        "2": "Offer a shoulder or back massage.",
+        "3": "Apart today? Send a hug from home and call before sleep."
+      }
+    },
+    "ideasTitle": "Little ideas for {{name}}",
+    "intro": "What makes you feel loved this week? Answer for yourself. Nothing is shown to the other unless you both choose to swap.",
+    "keptPrivate": "Kept just for you. Turn on “Swap” any time to share it.",
+    "lang": {
+      "words": "Kind words",
+      "time": "Time together",
+      "gifts": "Little gifts",
+      "service": "Helping hands",
+      "touch": "Hugs & touch"
+    },
+    "langHint": {
+      "words": "Compliments, messages, “I’m proud of you”",
+      "time": "Full attention, plans, walks",
+      "gifts": "Small surprises that say “I thought of you”",
+      "service": "Taking something off my plate",
+      "touch": "Cuddles, holding hands, a long hug"
+    },
+    "noteLabel": "A word (optional)",
+    "notePlaceholder": "A long walk on Sunday would be perfect.",
+    "optional": "Optional.",
+    "partnerReady": "{{name}} has checked in and would like to swap. Your turn, whenever you feel like it.",
+    "partnerReadyShare": "{{name}} is ready to swap. Edit yours and turn on “Swap” to see each other’s answers.",
+    "pastTitle": "Earlier weeks",
+    "pickUpTo": "Pick one or two.",
+    "privateNote": "Only you can see this.",
+    "receiveQ": "This week, I feel most loved through…",
+    "save": "Save my check-in",
+    "savedPrivate": "Saved, just for you.",
+    "savedShared": "Saved. It opens when {{name}} swaps too.",
+    "shareBody": "You see each other’s answers only when {{name}} chooses to swap too.",
+    "shareTitle": "Swap with {{name}}",
+    "sharedNote": "Ready to swap.",
+    "swapped": "Swapped! See what makes {{name}} feel loved.",
+    "title": "Love check-in",
+    "waitingShare": "Waiting for {{name}} to swap. Nothing is shown until you both do.",
+    "wantsToGive": "Would love to give: {{list}}",
+    "weekOf": "Week of {{date}}",
+    "you": "You",
+    "youFeel": "You feel loved through"
   },
   "parallel": {
     "answerLabel": "Your answer",
@@ -4013,6 +4204,7 @@
     "addMedia": "Photos & videos",
     "addNote": "Note",
     "addSticker": "Sticker",
+    "addVoice": "Voice note",
     "camera": "Camera",
     "count_one": "{{count}} memory",
     "count_other": "{{count}} memories",
@@ -4059,6 +4251,8 @@
     "saveToFolder": "Save to folder",
     "setCover": "Set as cover",
     "shareWith": "Share with {{name}}",
+    "songsEmpty": "Add the song that was playing here.",
+    "songsTitle": "Songs of this place",
     "subtitle": "A folder for every place you’ve been together.",
     "tint": "Folder colour",
     "title": "Places & memories",
@@ -4104,7 +4298,10 @@
     "revealed": "Your Parallel Day answers are revealed 🌗",
     "testBody": "This is how USVERSE will reach you.",
     "testTitle": "Notifications are on ✨",
-    "turn": "{{name}} played: it’s your turn 🎲"
+    "turn": "{{name}} played: it’s your turn 🎲",
+    "surprise": "{{name}} prepared a surprise for you 🎁",
+    "song": "{{name}} added a song for the two of you 🎶",
+    "lovecheck": "Your love check-ins are swapped 💞"
   },
   "reminders": {
     "allow": "Allow notifications",
@@ -4243,7 +4440,10 @@
       "joined": "We joined USVERSE together",
       "letter": "{{name}} wrote you a letter",
       "letterMine": "You wrote a letter",
-      "parallel": "A Parallel Day, revealed together"
+      "parallel": "A Parallel Day, revealed together",
+      "song": "A song became ours",
+      "surprise": "A surprise from {{name}}",
+      "surpriseMine": "Your surprise was unwrapped"
     },
     "noStreaks": "Milestones only add up. Nothing is ever lost for a quiet day.",
     "progress": "{{n}} of {{of}}",

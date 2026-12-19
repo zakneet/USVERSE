@@ -126,7 +126,7 @@ describe('translations', () => {
   it('names every milestone', () => {
     const known = base(L.en.keys());
     const ids = milestones(
-      { startedOn: null, pairedAt: '2026-01-01T00:00:00Z', events: [], folders: [], letters: [], parallel: [], dates: [], likes: [], dreams: [], games: [], houses: [] },
+      { startedOn: null, pairedAt: '2026-01-01T00:00:00Z', events: [], folders: [], letters: [], parallel: [], dates: [], likes: [], dreams: [], games: [], houses: [], songs: [] },
       'UTC',
       15,
     ).map((m) => `story.m.${m.id}`);

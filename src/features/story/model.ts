@@ -1,4 +1,4 @@
-import { todayIn, type CalendarDate } from '@/i18n/format';
+import { daysBetween, todayIn, type CalendarDate } from '@/i18n/format';
 
 /**
  * Our Story: the couple's timeline and milestones, derived from what they
@@ -9,19 +9,20 @@ export type StorySource = {
   pairedAt: string;
   events: { id: string; title: string; starts_on: string }[];
   folders: { id: string; title: string; place_name: string | null; visited_on: string; emoji: string | null }[];
-  letters: { id: string; sender_id: string; kind: 'note' | 'letter' | 'capsule'; title: string | null; opens_at: string; created_at: string }[];
+  letters: { id: string; sender_id: string; kind: 'note' | 'letter' | 'capsule' | 'surprise'; title: string | null; opens_at: string; created_at: string }[];
   parallel: { day: string; user_id: string }[];
   dates: { id: string; title: string; status: string; done_at: string | null }[];
   likes: { idea: number; user_id: string; created_at: string }[];
   dreams: { id: string; title: string; status: string; done_at: string | null; created_at: string }[];
   games: { id: string; game: string; status: string; finished_at: string | null }[];
   houses: { id: string; name: string; created_at: string }[];
+  songs: { id: string; title: string; artist: string | null; created_at: string }[];
 };
 
 export type Moment =
   | { kind: 'began' | 'joined'; day: CalendarDate; at: string; id: string }
-  | { kind: 'event' | 'place' | 'date' | 'dream' | 'house'; day: CalendarDate; at: string; id: string; title: string; detail?: string | null; emoji?: string | null }
-  | { kind: 'letter' | 'capsuleSealed' | 'capsuleOpened'; day: CalendarDate; at: string; id: string; title: string | null; from: string }
+  | { kind: 'event' | 'place' | 'date' | 'dream' | 'house' | 'song'; day: CalendarDate; at: string; id: string; title: string; detail?: string | null; emoji?: string | null }
+  | { kind: 'letter' | 'capsuleSealed' | 'capsuleOpened' | 'surpriseOpened'; day: CalendarDate; at: string; id: string; title: string | null; from: string }
   | { kind: 'parallel'; day: CalendarDate; at: string; id: string }
   | { kind: 'games'; day: CalendarDate; at: string; id: string; games: string[] };
 
@@ -56,7 +57,10 @@ export function timeline(src: StorySource, tz: string, now = new Date()): Moment
       out.push({ kind: 'capsuleSealed', day: dayIn(l.created_at, tz), at: l.created_at, id: `${l.id}-sealed`, title: null, from: l.sender_id });
       if (l.opens_at <= nowIso) out.push({ kind: 'capsuleOpened', day: dayIn(l.opens_at, tz), at: l.opens_at, id: l.id, title: l.title, from: l.sender_id });
     }
+    // A surprise joins the story on the day it opens, never before.
+    if (l.kind === 'surprise' && l.opens_at <= nowIso) out.push({ kind: 'surpriseOpened', day: dayIn(l.opens_at, tz), at: l.opens_at, id: l.id, title: l.title, from: l.sender_id });
   }
+  for (const s of src.songs) out.push({ kind: 'song', day: dayIn(s.created_at, tz), at: s.created_at, id: s.id, title: s.title, detail: s.artist });
   for (const d of revealedDays(src.parallel)) out.push({ kind: 'parallel', day: d, at: d, id: `parallel-${d}` });
   for (const d of src.dates) if (d.status === 'done' && d.done_at) out.push({ kind: 'date', day: dayIn(d.done_at, tz), at: d.done_at, id: d.id, title: d.title });
   for (const d of src.dreams) if (d.status === 'done' && d.done_at) out.push({ kind: 'dream', day: dayIn(d.done_at, tz), at: d.done_at, id: d.id, title: d.title });
@@ -188,4 +192,20 @@ export function milestones(src: StorySource, tz: string, totalGames: number, now
       1,
     ),
   ];
+}
+
+/** The numbers a surprise shows when it opens. Zero counts are left out, except the days together. */
+export function ourNumbers(src: StorySource, today: CalendarDate) {
+  const since = src.startedOn ?? dayIn(src.pairedAt, 'UTC');
+  const all: { key: 'days' | 'places' | 'letters' | 'parallel' | 'dates' | 'games' | 'dreams' | 'songs'; value: number }[] = [
+    { key: 'days', value: Math.max(0, daysBetween(since, today)) },
+    { key: 'places', value: src.folders.length },
+    { key: 'letters', value: src.letters.filter((l) => l.opens_at <= `${today}T23:59:59Z`).length },
+    { key: 'parallel', value: revealedDays(src.parallel).length },
+    { key: 'dates', value: src.dates.filter((d) => d.status === 'done').length },
+    { key: 'games', value: src.games.filter((g) => g.status === 'finished').length },
+    { key: 'dreams', value: src.dreams.filter((d) => d.status === 'done').length },
+    { key: 'songs', value: src.songs.length },
+  ];
+  return all.filter((n) => n.key === 'days' || n.value > 0);
 }

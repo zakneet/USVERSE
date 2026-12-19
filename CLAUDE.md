@@ -110,7 +110,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`, including stacked stone and fluted wood), ambient occlusion on the web at high quality (`Effects.web.tsx`). Stairs come straight, floating (thick treads, no risers, glass side), L-shaped or spiral.
   - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds (at most `PHOTO_PIXELS`, so dense phone screens get more samples per pixel), picks an exposure from the image, removes speckles with a 3 × 3 median and smooths the grain it measures (`develop.ts`). The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
 
-## Where things stand (18 December 2026)
+## Where things stand (19 December 2026)
 
 Done and tested:
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
@@ -125,6 +125,12 @@ Done and tested:
   - Realism (18 December): physical sky, relief textures, ambient occlusion. Blender models: modular and curved sofas, a leather lounge chair, an arc lamp, a bed (double and king), a dining chair, a bar stool, a sun lounger, palm, monstera, and a cat and a dog. Finishes: stacked stone, fluted oak and walnut, white render. Floating stairs. The villa template uses them.
 - **15 games:** code, database, strings in three languages, unit and integration tests. Since 19 December: 1,270 cards, mood picker with consent-based spicy cards, "Our cards", history with a Doodle gallery, "your turn" push, sounds and hearts. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
+- **Romance (19 December):**
+  - Love check-in (`src/features/love`, route `love`): each week, one or two ways I feel loved and what I'd like to give. Kept private unless both choose to swap (RLS through `love_week_swapped`).
+  - Our songs (`src/features/songs`, route `songs`): links only from known music apps (`song_link_ok`, same list as `model.ts`), one "our song", songs attached to a place.
+  - Surprises: letters of kind `surprise` that open on a chosen day onto a collage of shared photos (never private folders) and "our numbers" (`ourNumbers` in `story/model.ts`).
+  - Voice notes (`src/features/voice`, up to 3 minutes) in notes, letters and memory folders. A letter's voice file follows the letter's seal (`letter_voice_open` in the storage policy).
+  - Tests: `tests/integration/romance.test.ts`.
 - **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
 - **Date Lab (`src/features/datelab`, routes `dates/*`):** 36 date ideas (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
 - **Our Future (`src/features/future`, routes `future/*`):** shared board of dreams (Dreaming, Planning, Lived it) with category, target year and a checklist of steps.

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useId, useMemo } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -62,22 +62,23 @@ export const Universe = memo(function Universe({
   const iy = height * 0.3;
   const stars = useMemo(() => Array.from({ length: night ? 26 : 10 }, (_, i) => ({ x: ((i * 97) % 100) / 100, y: ((i * 61) % 55) / 100, r: i % 3 === 0 ? 1.8 : 1.1 })), [night]);
   const avatarSize = Math.round(iw * 0.16);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   return (
     <View accessible={!!label} accessibilityLabel={label} style={{ width, height, borderRadius: rounded, overflow: 'hidden' }}>
       <Svg width={width} height={height} style={{ position: 'absolute' }}>
         <Defs>
-          <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={`sky${uid}`} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={sky.sky[0]} />
             <Stop offset="1" stopColor={sky.sky[1]} />
           </LinearGradient>
-          <RadialGradient id="glow" cx="0.5" cy="0.55" r="0.5">
+          <RadialGradient id={`glow${uid}`} cx="0.5" cy="0.55" r="0.5">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity={night ? 0.18 : 0.45} />
             <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Rect width={width} height={height} fill="url(#sky)" />
-        <Circle cx={width * 0.5} cy={height * 0.55} r={height * 0.55} fill="url(#glow)" />
+        <Rect width={width} height={height} fill={`url(#sky${uid})`} />
+        <Circle cx={width * 0.5} cy={height * 0.55} r={height * 0.55} fill={`url(#glow${uid})`} />
         {night ? (
           <G>
             <Circle cx={width * 0.84} cy={height * 0.18} r={height * 0.075} fill="#FFF4D6" />

@@ -22,11 +22,14 @@ import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_STICKER } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
 import { useLetters } from '@/features/letters/api';
+import { useLoveWeek } from '@/features/love/api';
+import { splitWeeks } from '@/features/love/model';
+import { useSongs } from '@/features/songs/api';
 import { daysUntil, nextCapsule, unread } from '@/features/letters/model';
 import { useParallelDays } from '@/features/parallel/api';
 import { missionFor, stateOf } from '@/features/parallel/model';
 import { useSession } from '@/features/session/store';
-import { daysBetween, formatCalendarDate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
+import { daysBetween, formatCalendarDate, isolate, nextAnniversary, relativeDays, todayIn } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type { EventKind, Mood, MoodCheckin, NudgeKind } from '@/lib/types';
@@ -364,6 +367,83 @@ export function PlanTogether() {
   );
 }
 
+// ───────────────────────────────── close to the heart: love check-in, our songs, a surprise
+export function CloseToHeart() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors, dark, rtl } = useTheme();
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
+  const name = partner?.nickname || partner?.display_name || '';
+  const love = useLoveWeek();
+  const songs = useSongs();
+  const week = love.data && me ? splitWeeks(love.data.rows, me.id, love.data.week) : null;
+  const loveLine = !week
+    ? t('love.home.idle')
+    : week.theirs && week.mine?.shared
+      ? t('love.home.swapped', { name })
+      : week.mine
+        ? week.mine.shared
+          ? t('love.home.waiting', { name })
+          : t('love.home.kept')
+        : love.data?.partnerReady
+          ? t('love.home.partnerReady', { name })
+          : t('love.home.idle');
+  const ours = songs.data?.find((s) => s.is_ours);
+  const songLine = ours ? isolate(ours.title) : songs.data?.length ? t('songs.home.count', { count: songs.data.length }) : t('songs.home.empty');
+  const fresh = !!love.data?.partnerReady && !week?.mine;
+
+  const tile = (title: string, line: string, emoji: string, tint: (typeof accents)[keyof typeof accents], onPress: () => void, testID: string, glow?: boolean) => (
+    <Tap onPress={onPress} pressScale={0.97} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} style={{ flex: 1 }} testID={testID}>
+      <View style={{ flex: 1, minHeight: 140, padding: space[4], gap: space[2], borderRadius: radius.xl, backgroundColor: tint.soft, borderWidth: 2, borderColor: glow ? colors.love : 'transparent' }}>
+        <Sticker emoji={emoji} size={40} />
+        <Text variant="bodyStrong" color={tint.ink}>
+          {title}
+        </Text>
+        <Text variant="caption" color={tint.ink} numberOfLines={3} style={{ opacity: 0.85 }}>
+          {line}
+        </Text>
+      </View>
+    </Tap>
+  );
+  return (
+    <View>
+      <SectionTitle title={t('home.closeToHeart')} />
+      <View style={{ gap: space[3] }}>
+        <View style={{ flexDirection: 'row', gap: space[3] }}>
+          {tile(t('love.title'), loveLine, '🤗', accents.rose, () => router.push('/love'), 'home-love', fresh)}
+          {tile(t('songs.title'), songLine, '🎶', accents.sky, () => router.push('/songs'), 'home-songs')}
+        </View>
+        <Tap
+          onPress={() => router.push({ pathname: '/letters/write', params: { kind: 'surprise' } })}
+          pressScale={0.98}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('letters.kind.surprise')}. ${t('letters.home.surprise', { name })}`}
+          testID="home-surprise"
+        >
+          <LinearGradient
+            colors={dark ? ['#5B3A52', '#7A3A5C'] : ['#FFE3D3', '#FAD3E1']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: radius.xl, padding: space[4], flexDirection: 'row', alignItems: 'center', gap: space[3], overflow: 'hidden' }}
+          >
+            <FloatingSticker emoji="🎁" size={64} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="subhead" color={dark ? '#FFFFFF' : accents.peach.ink}>
+                {t('letters.kind.surprise')}
+              </Text>
+              <Text variant="caption" color={dark ? '#F6E6EE' : accents.peach.ink} style={{ opacity: 0.9 }}>
+                {t('letters.home.surprise', { name })}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={dark ? '#FFFFFF' : accents.peach.ink} style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
+          </LinearGradient>
+        </Tap>
+      </View>
+    </View>
+  );
+}
+
 // ───────────────────────────────── our story
 const PAPER_INK = '#3B2A22';
 export function StoryCard() {
@@ -651,11 +731,10 @@ export function LettersCard() {
   const fresh = me && data ? unread(data, me.id) : [];
   const capsule = me && data ? nextCapsule(data, me.id) : null;
   const days = capsule ? daysUntil(capsule.opens_at) : 0;
-  const line = fresh.length
-    ? t('letters.unreadCount', { count: fresh.length, name })
-    : capsule
-      ? t('letters.capsuleWaiting', { name, when: days > 0 ? t('letters.inDays', { count: days }) : t('letters.today') })
-      : t('letters.homeEmpty', { name });
+  const waiting = capsule
+    ? t(capsule.kind === 'surprise' ? 'letters.surpriseWaiting' : 'letters.capsuleWaiting', { name, when: days > 0 ? t('letters.inDays', { count: days }) : t('letters.today') })
+    : '';
+  const line = fresh.length ? t('letters.unreadCount', { count: fresh.length, name }) : capsule ? waiting : t('letters.homeEmpty', { name });
   return (
     <Tap onPress={() => router.push('/letters')} pressScale={0.98} accessibilityLabel={`${t('letters.title')}. ${line}`} testID="home-letters">
       <View
@@ -682,7 +761,7 @@ export function LettersCard() {
           </Text>
           {capsule && fresh.length ? (
             <Text variant="caption" tone="muted">
-              {t('letters.capsuleWaiting', { name, when: days > 0 ? t('letters.inDays', { count: days }) : t('letters.today') })}
+              {waiting}
             </Text>
           ) : null}
         </View>

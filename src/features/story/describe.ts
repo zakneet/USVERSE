@@ -29,6 +29,13 @@ export function describe(m: Moment, c: { t: TFunction; name: string; mine: boole
         pathname: '/letters/[id]',
         params: { id: m.id.replace(/-sealed$/, '') },
       });
+    case 'surpriseOpened':
+      return d('🎁', mine ? t('story.moment.surpriseMine') : t('story.moment.surprise', { name }), accents.peach, m.title ? isolate(m.title) : null, {
+        pathname: '/letters/[id]',
+        params: { id: m.id },
+      });
+    case 'song':
+      return d('🎶', t('story.moment.song'), accents.sky, m.detail ? `${isolate(m.title)} · ${isolate(m.detail)}` : isolate(m.title), { pathname: '/songs' });
     case 'capsuleOpened':
       return d('🎁', t('story.moment.capsuleOpened'), accents.lavender, m.title ? isolate(m.title) : null, { pathname: '/letters/[id]', params: { id: m.id } });
     case 'parallel':

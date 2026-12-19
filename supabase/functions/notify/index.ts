@@ -94,7 +94,19 @@ async function resolve(me: string, kind: string, id: string): Promise<Event | nu
     case 'letter': {
       const r = await one('letters', 'kind, created_at', { id, couple_id: couple, sender_id: me });
       if (!r || !recent(r.created_at)) return null;
-      return { ...base, kind: r.kind === 'capsule' ? 'capsule' : r.kind === 'letter' ? 'letter' : 'note' };
+      return { ...base, kind: r.kind === 'surprise' ? 'surprise' : r.kind === 'capsule' ? 'capsule' : r.kind === 'letter' ? 'letter' : 'note' };
+    }
+    case 'song': {
+      const r = await one('songs', 'created_at', { id, couple_id: couple, added_by: me });
+      return r && recent(r.created_at) ? { ...base, kind: 'song' } : null;
+    }
+    case 'love': {
+      // Sent by the partner whose share completed the swap: both check-ins of that week are shared.
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) return null;
+      const week = await rows('love_checkins', 'user_id, shared, updated_at', { couple_id: couple, week: id });
+      const mine = week.find((c) => c.user_id === me);
+      const ok = mine && mine.shared === true && recent(mine.updated_at) && week.some((c) => c.user_id === partner && c.shared === true);
+      return ok ? { ...base, kind: 'lovecheck', ref: `${couple}:${id}` } : null;
     }
     case 'game': {
       const r = await one('game_sessions', 'created_at', { id, couple_id: couple, created_by: me });

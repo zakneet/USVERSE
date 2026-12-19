@@ -7,6 +7,7 @@ import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { deviceTimeZone } from '@/i18n';
 import { formatCalendarDate, formatTime, isolate, todayIn } from '@/i18n/format';
+import { StoredVoice } from '@/features/voice/ui';
 import { daysUntil, isSealed, type Letter } from './model';
 
 /** Calendar day of an instant, in this device's time zone. */
@@ -20,7 +21,7 @@ export function useLetterDates() {
 /** One entry of the conversation: a note bubble, or an envelope for letters and capsules. */
 export function LetterBubble({ letter, mine, onOpen, onLongPress }: { letter: Letter; mine: boolean; onOpen: () => void; onLongPress?: () => void }) {
   const { t } = useTranslation();
-  const { colors, accent } = useTheme();
+  const { colors, accent, dark } = useTheme();
   const dates = useLetterDates();
   const sealed = isSealed(letter);
   const isNew = !mine && !letter.read_at && !sealed;
@@ -31,7 +32,8 @@ export function LetterBubble({ letter, mine, onOpen, onLongPress }: { letter: Le
       <Tap onLongPress={onLongPress} haptic="none" pressScale={0.98} accessibilityRole="text" style={{ alignSelf: align, maxWidth: '82%', gap: 2 }}>
         <View
           style={{
-            backgroundColor: mine ? accent.soft : colors.surface,
+            // My bubbles: soft accent by day, deep accent with white text at night.
+            backgroundColor: mine ? (dark ? accent.ink : accent.soft) : colors.surface,
             borderRadius: radius.lg,
             borderEndEndRadius: mine ? 6 : radius.lg,
             borderEndStartRadius: mine ? radius.lg : 6,
@@ -39,9 +41,11 @@ export function LetterBubble({ letter, mine, onOpen, onLongPress }: { letter: Le
             paddingVertical: space[3],
             borderWidth: mine ? 0 : 1,
             borderColor: colors.border,
+            gap: space[2],
           }}
         >
-          <Text>{isolate(letter.body ?? '')}</Text>
+          {letter.voice_path && letter.voice_ms ? <StoredVoice path={letter.voice_path} ms={letter.voice_ms} compact onColor={mine && dark} /> : null}
+          {letter.body ? <Text color={mine && dark ? '#FFFFFF' : undefined}>{isolate(letter.body)}</Text> : null}
         </View>
         <Text variant="caption" tone="subtle" align={mine ? 'end' : 'start'}>
           {dates.time(letter.created_at)}
@@ -51,21 +55,23 @@ export function LetterBubble({ letter, mine, onOpen, onLongPress }: { letter: Le
   }
 
   const capsule = letter.kind === 'capsule';
-  const Icon = capsule ? (sealed ? Hourglass : Gift) : Mail;
-  const tint = capsule ? accents.lavender : accents.rose;
+  const surprise = letter.kind === 'surprise';
+  const Icon = surprise ? Gift : capsule ? (sealed ? Hourglass : Gift) : Mail;
+  const tint = surprise ? accents.peach : capsule ? accents.lavender : accents.rose;
   const days = daysUntil(letter.opens_at);
+  const fallbackTitle = surprise ? (mine ? 'letters.kind.surprise' : 'letters.surpriseForYou') : capsule ? 'letters.kind.capsule' : 'letters.aLetter';
   const subtitle = sealed
     ? `${t('letters.opensOn', { date: dates.day(letter.opens_at, 'medium') })} · ${days > 0 ? t('letters.inDays', { count: days }) : t('letters.today')}`
-    : capsule
-      ? t('letters.capsuleOpened', { date: dates.day(letter.created_at, 'medium') })
-      : isNew
-        ? t('letters.tapToRead')
+    : isNew
+      ? t(surprise ? 'letters.tapToUnwrap' : 'letters.tapToRead')
+      : capsule || surprise
+        ? t('letters.capsuleOpened', { date: dates.day(letter.opens_at, 'medium') })
         : dates.time(letter.created_at);
   return (
     <Tap
       onPress={onOpen}
       onLongPress={onLongPress}
-      accessibilityLabel={`${letter.title ?? t(capsule ? 'letters.kind.capsule' : 'letters.aLetter')}. ${subtitle}`}
+      accessibilityLabel={`${letter.title ?? t(fallbackTitle)}. ${subtitle}`}
       style={{
         alignSelf: align,
         width: '82%',
@@ -85,7 +91,7 @@ export function LetterBubble({ letter, mine, onOpen, onLongPress }: { letter: Le
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong" color={colors.memoryInk} numberOfLines={2}>
-          {letter.title ? isolate(letter.title) : t(capsule ? 'letters.kind.capsule' : 'letters.aLetter')}
+          {letter.title ? isolate(letter.title) : t(fallbackTitle)}
         </Text>
         <Text variant="caption" tone={isNew ? 'love' : 'muted'}>
           {subtitle}

@@ -13,6 +13,7 @@ export const keys = {
   projects: ['projects'] as const,
   reminders: ['reminders'] as const,
   itemCounts: ['itemCounts'] as const,
+  sharedPhotos: ['sharedPhotos'] as const,
 };
 
 async function unwrap<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
@@ -30,6 +31,26 @@ export function useFolders() {
 
 export function useFolder(id: string) {
   return useQuery({ queryKey: keys.folder(id), queryFn: () => unwrap<MemoryFolder>(supabase.from('memory_folders').select('*').eq('id', id).single()) });
+}
+
+export type SharedPhoto = { id: string; storage_path: string; folder_id: string; created_at: string; folder: { title: string } };
+
+/** Photos both partners can see (never from a private folder), newest first. */
+export function useSharedPhotos() {
+  return useQuery({
+    queryKey: keys.sharedPhotos,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('memory_items')
+        .select('id, storage_path, folder_id, created_at, folder:memory_folders!memory_items_folder_id_fkey!inner(title)')
+        .eq('kind', 'photo')
+        .eq('folder.is_private', false)
+        .order('created_at', { ascending: false })
+        .limit(400);
+      if (error) throw error;
+      return data as unknown as SharedPhoto[];
+    },
+  });
 }
 
 export function useItems(folderId: string) {

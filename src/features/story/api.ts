@@ -18,7 +18,7 @@ export function useStorySource() {
     queryKey: storyKeys.source,
     enabled: !!couple,
     queryFn: async (): Promise<StorySource> => {
-      const [events, folders, letters, parallel, dates, likes, dreams, games, houses] = await Promise.all([
+      const [events, folders, letters, parallel, dates, likes, dreams, games, houses, songs] = await Promise.all([
         rows<StorySource['events'][number]>(supabase.from('couple_events').select('id, title, starts_on').limit(1000)),
         rows<StorySource['folders'][number]>(supabase.from('memory_folders').select('id, title, place_name, visited_on, emoji').limit(2000)),
         rows<StorySource['letters'][number]>(supabase.from('letters').select('id, sender_id, kind, title, opens_at, created_at').limit(5000)),
@@ -28,8 +28,9 @@ export function useStorySource() {
         rows<StorySource['dreams'][number]>(supabase.from('future_items').select('id, title, status, done_at, created_at').limit(1000)),
         rows<StorySource['games'][number]>(supabase.from('game_sessions').select('id, game, status, finished_at').eq('status', 'finished').limit(5000)),
         rows<StorySource['houses'][number]>(supabase.from('house_projects').select('id, name, created_at').limit(200)),
+        rows<StorySource['songs'][number]>(supabase.from('songs').select('id, title, artist, created_at').limit(1000)),
       ]);
-      return { startedOn: couple!.started_on, pairedAt: couple!.created_at, events, folders, letters, parallel, dates, likes, dreams, games, houses };
+      return { startedOn: couple!.started_on, pairedAt: couple!.created_at, events, folders, letters, parallel, dates, likes, dreams, games, houses, songs };
     },
   });
 }

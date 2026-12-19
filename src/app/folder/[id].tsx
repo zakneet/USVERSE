@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bell, Camera, Images, Lock, MapPin, NotebookPen, Pencil, Play, Smile, Trash2, Users } from 'lucide-react-native';
+import { Bell, Camera, ChevronRight, Images, Lock, MapPin, Mic, Music2, NotebookPen, Pencil, Play, Plus, Smile, Trash2, Users } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, useWindowDimensions, View } from 'react-native';
@@ -17,6 +17,10 @@ import { addDeviceItem, deleteMedia, extFor, listDeviceItems, removeDeviceFolder
 import { MemoryTile, tileId, type Tile } from '@/features/places/MemoryTile';
 import { MemoryViewer } from '@/features/places/MemoryViewer';
 import { useSession } from '@/features/session/store';
+import { useSongs } from '@/features/songs/api';
+import { sortSongs } from '@/features/songs/model';
+import { uploadVoice, removeVoice, type Recording } from '@/features/voice/upload';
+import { VoiceRecorder } from '@/features/voice/ui';
 import { formatCalendarDate } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
@@ -54,6 +58,9 @@ export default function FolderScreen() {
   const [editOpen, setEditOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [stickerOpen, setStickerOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const songs = useSongs();
+  const placeSongs = useMemo(() => sortSongs((songs.data ?? []).filter((s) => s.folder_id === id)), [songs.data, id]);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const cols = width > 900 ? 5 : width > 600 ? 4 : 3;
@@ -152,6 +159,27 @@ export default function FolderScreen() {
       setNote('');
       setNoteOpen(false);
       setStickerOpen(false);
+    }
+  }
+
+  async function addVoice(rec: Recording) {
+    if (!f) return;
+    setBusy(true);
+    try {
+      // Same place as photos: the folder's own path, or my private path in a private folder.
+      const { path, mime } = await uploadVoice(f.is_private ? `${couple.id}/private/${me.id}` : `${couple.id}/${id}`, rec);
+      const { error } = await supabase.from('memory_items').insert({ couple_id: couple.id, folder_id: id, kind: 'audio', storage_path: path, mime, duration_ms: Math.round(rec.ms) });
+      if (error) {
+        await removeVoice(path);
+        throw error;
+      }
+      haptic('success');
+      setVoiceOpen(false);
+    } catch (e) {
+      toast({ title: t('places.uploadFailed'), body: t(errorKey(e)), tone: 'danger' });
+    } finally {
+      setBusy(false);
+      invalidate();
     }
   }
 
@@ -285,6 +313,7 @@ export default function FolderScreen() {
           <AddButton icon={Images} label={t('places.addMedia')} onPress={() => pick(false)} testID="add-media" />
           {isNative ? <AddButton icon={Camera} label={t('places.camera')} onPress={() => pick(true)} /> : null}
           <AddButton icon={NotebookPen} label={t('places.addNote')} onPress={() => setNoteOpen(true)} disabled={destination === 'device'} testID="add-note" />
+          <AddButton icon={Mic} label={t('places.addVoice')} onPress={() => setVoiceOpen(true)} disabled={destination === 'device'} testID="add-voice" />
           <AddButton icon={Smile} label={t('places.addSticker')} onPress={() => setStickerOpen(true)} disabled={destination === 'device'} />
         </View>
         {destination === 'device' ? (
@@ -315,6 +344,47 @@ export default function FolderScreen() {
         </View>
       )}
 
+      {!f.is_private ? (
+        <Surface style={{ gap: space[2] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+            <Sticker emoji="🎶" size={30} />
+            <Text variant="subhead" style={{ flex: 1 }}>
+              {t('places.songsTitle')}
+            </Text>
+            <IconButton icon={Plus} label={t('songs.add')} size={36} onPress={() => router.push({ pathname: '/songs', params: { folder: id, add: '1' } })} testID="folder-add-song" />
+          </View>
+          {placeSongs.length ? (
+            placeSongs.map((song) => (
+              <Tap
+                key={song.id}
+                onPress={() => router.push('/songs')}
+                accessibilityLabel={[song.title, song.artist].filter(Boolean).join(', ')}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2] }}
+              >
+                <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: accent.soft }}>
+                  <Music2 size={18} color={accent.ink} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {song.title}
+                  </Text>
+                  {song.artist ? (
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {song.artist}
+                    </Text>
+                  ) : null}
+                </View>
+                <ChevronRight size={18} color={colors.textSubtle} style={i18n.dir() === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined} />
+              </Tap>
+            ))
+          ) : (
+            <Text variant="caption" tone="subtle">
+              {t('places.songsEmpty')}
+            </Text>
+          )}
+        </Surface>
+      ) : null}
+
       <MemoryViewer
         tiles={viewable}
         index={viewer}
@@ -338,6 +408,11 @@ export default function FolderScreen() {
       <Sheet open={noteOpen} onClose={() => setNoteOpen(false)} title={t('places.addNote')}>
         <Field label={t('places.noteLabel')} value={note} onChangeText={setNote} multiline maxLength={4000} placeholder={t('places.notePlaceholder')} testID="note-body" />
         <Button label={t('common.save')} onPress={() => addText('note', note.trim())} loading={busy} disabled={!note.trim()} testID="note-save" />
+      </Sheet>
+
+      <Sheet open={voiceOpen} onClose={() => !busy && setVoiceOpen(false)} title={t('places.addVoice')}>
+        <VoiceRecorder onDone={addVoice} doneLabel={t('common.save')} />
+        {busy ? <OrbitLoader size={28} /> : null}
       </Sheet>
 
       <Sheet open={stickerOpen} onClose={() => setStickerOpen(false)} title={t('places.addSticker')}>

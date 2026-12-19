@@ -8,6 +8,8 @@ import type { Like, PlannedDate } from '@/features/datelab/model';
 import { futureKeys } from '@/features/future/api';
 import type { FutureItem } from '@/features/future/model';
 import { commentKeys, type HouseComment } from '@/features/house/comments';
+import { loveKeys } from '@/features/love/api';
+import { songKeys } from '@/features/songs/api';
 import { storyKeys } from '@/features/story/api';
 import type { GameSession } from '@/features/games/model';
 import { gameKeys } from '@/features/games/useGame';
@@ -65,6 +67,7 @@ export function CoupleLive() {
         const it = (p.new && 'folder_id' in p.new ? p.new : p.old) as Partial<MemoryItem>;
         if (it.folder_id) void qc.invalidateQueries({ queryKey: keys.items(it.folder_id) });
         void qc.invalidateQueries({ queryKey: keys.itemCounts });
+        void qc.invalidateQueries({ queryKey: keys.sharedPhotos });
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mood_checkins', filter }, () => void qc.invalidateQueries({ queryKey: keys.checkins }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_events', filter }, () => void qc.invalidateQueries({ queryKey: keys.events }))
@@ -111,6 +114,12 @@ export function CoupleLive() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'future_steps', filter }, () => void qc.invalidateQueries({ queryKey: futureKeys.all }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'trackers', filter }, () => void qc.invalidateQueries({ queryKey: storyKeys.trackers }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'songs', filter }, () => {
+        void qc.invalidateQueries({ queryKey: songKeys.all });
+        void qc.invalidateQueries({ queryKey: storyKeys.source });
+      })
+      // Only rows I may see arrive (RLS): my own, and my partner's once we both shared.
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'love_checkins', filter }, () => void qc.invalidateQueries({ queryKey: loveKeys.all }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'house_comments', filter }, (p) => {
         void qc.invalidateQueries({ queryKey: commentKeys.all });
         const c = p.new as Partial<HouseComment>;

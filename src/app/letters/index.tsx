@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router';
-import { Hourglass, Lock, PenLine, Send } from 'lucide-react-native';
+import { Gift, Hourglass, Lock, type LucideIcon, Mic, PenLine, Send } from 'lucide-react-native';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, EmptyState, ErrorState, IconButton, OrbitLoader, Screen, Sheet, Text, toast } from '@/design/components';
+import { Button, EmptyState, ErrorState, IconButton, OrbitLoader, Screen, Sheet, Tap, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { accents, radius, space } from '@/design/tokens';
 import { useDeleteLetter, useLetters, useMarkRead, useSendLetter } from '@/features/letters/api';
 import { unread } from '@/features/letters/model';
 import { dayOf, LetterBubble, useLetterDates } from '@/features/letters/ui';
 import { useSession } from '@/features/session/store';
+import { VoiceRecorder } from '@/features/voice/ui';
 import { errorKey } from '@/lib/errors';
 
 /** Notes, love letters and time capsules between the two partners. */
@@ -30,6 +31,7 @@ export default function Letters() {
   const scroll = useRef<ScrollViewInstance>(null);
   const [text, setText] = useState('');
   const [takeBack, setTakeBack] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
   const list = useMemo(() => letters.data ?? [], [letters.data]);
 
   // Notes are read as soon as they are on screen; letters and capsules when opened.
@@ -48,21 +50,20 @@ export default function Letters() {
   return (
     <Screen back sticker="💌" title={t('letters.title')} eyebrow={t('letters.eyebrow')} scroll={false} contentStyle={{ paddingBottom: insets.bottom + space[3], gap: space[3] }}>
       <View style={{ flexDirection: 'row', gap: space[2] }}>
-        <Button
-          label={t('letters.write')}
-          icon={PenLine}
-          variant="secondary"
-          style={{ flex: 1 }}
-          onPress={() => router.push({ pathname: '/letters/write', params: { kind: 'letter' } })}
-          testID="write-letter"
-        />
-        <Button
+        <ComposeTile label={t('letters.write')} icon={PenLine} tint={accents.rose} onPress={() => router.push({ pathname: '/letters/write', params: { kind: 'letter' } })} testID="write-letter" />
+        <ComposeTile
           label={t('letters.kind.capsule')}
           icon={Hourglass}
-          variant="secondary"
-          style={{ flex: 1 }}
+          tint={accents.lavender}
           onPress={() => router.push({ pathname: '/letters/write', params: { kind: 'capsule' } })}
           testID="write-capsule"
+        />
+        <ComposeTile
+          label={t('letters.kind.surprise')}
+          icon={Gift}
+          tint={accents.peach}
+          onPress={() => router.push({ pathname: '/letters/write', params: { kind: 'surprise' } })}
+          testID="write-surprise"
         />
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, gap: space[3] }} keyboardVerticalOffset={insets.top + 60}>
@@ -125,9 +126,17 @@ export default function Letters() {
               textAlign: 'auto',
             }}
           />
+          {text.trim() ? null : <IconButton icon={Mic} label={t('voice.add')} onPress={() => setRecording(true)} testID="note-voice" />}
           <IconButton icon={Send} label={t('letters.send')} tone="primary" mirror={i18n.dir() === 'rtl'} disabled={!text.trim() || send.isPending} onPress={sendNote} testID="note-send" />
         </View>
       </KeyboardAvoidingView>
+
+      <Sheet open={recording} onClose={() => !send.isPending && setRecording(false)} title={t('voice.title')}>
+        <VoiceRecorder
+          doneLabel={t('letters.send')}
+          onDone={(voice) => send.mutate({ kind: 'note', body: '', voice }, { onSuccess: () => setRecording(false), onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }) })}
+        />
+      </Sheet>
 
       <Sheet open={takeBack !== null} onClose={() => setTakeBack(null)} title={t('letters.takeBackTitle')}>
         <Text tone="muted">{t('letters.takeBackBody', { name })}</Text>
@@ -136,10 +145,31 @@ export default function Letters() {
           variant="danger"
           full
           loading={remove.isPending}
-          onPress={() => takeBack && remove.mutate(takeBack, { onSuccess: () => setTakeBack(null), onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }) })}
+          onPress={() =>
+            takeBack &&
+            remove.mutate(
+              { id: takeBack, voice_path: list.find((l) => l.id === takeBack)?.voice_path ?? null },
+              { onSuccess: () => setTakeBack(null), onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }) },
+            )
+          }
           testID="confirm-take-back"
         />
       </Sheet>
     </Screen>
+  );
+}
+
+/** One of the three ways to write: a small tile with its own colour, so all three fit on a phone in every language. */
+function ComposeTile({ label, icon: Icon, tint, onPress, testID }: { label: string; icon: LucideIcon; tint: (typeof accents)[keyof typeof accents]; onPress: () => void; testID: string }) {
+  const { dark } = useTheme();
+  return (
+    <Tap onPress={onPress} pressScale={0.96} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1 }} testID={testID}>
+      <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: space[3], paddingHorizontal: space[2], borderRadius: radius.lg, backgroundColor: dark ? tint.ink : tint.soft }}>
+        <Icon size={20} color={dark ? '#FFFFFF' : tint.ink} />
+        <Text variant="label" align="center" color={dark ? '#FFFFFF' : tint.ink} numberOfLines={2}>
+          {label}
+        </Text>
+      </View>
+    </Tap>
   );
 }

@@ -12,6 +12,9 @@ const L = (p: Partial<Letter>): Letter => ({
   read_at: null,
   created_at: '2026-01-01T00:00:00Z',
   body: 'hi',
+  voice_path: null,
+  voice_ms: null,
+  photos: [],
   ...p,
 });
 const now = Date.parse('2026-06-01T12:00:00Z');

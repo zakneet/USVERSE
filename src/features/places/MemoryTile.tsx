@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { Play, Smartphone } from 'lucide-react-native';
+import { Mic, Play, Smartphone } from 'lucide-react-native';
 import { View } from 'react-native';
 import { Avatar, OrbitLoader, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { accents, radius, space } from '@/design/tokens';
+import { formatDuration, waveBars } from '@/features/voice/model';
 import type { MemoryItem, Profile } from '@/lib/types';
 import { useMediaUri, type DeviceItem } from './media';
 
@@ -30,6 +31,25 @@ function SharedVisual({ item }: { item: MemoryItem }) {
         {item.duration_ms ? (
           <Text variant="caption" color="#FFF" style={{ position: 'absolute', bottom: 8, end: 10 }}>
             {Math.round(item.duration_ms / 1000)}s
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+  if (item.kind === 'audio') {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2], backgroundColor: accents.peach.soft }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: accents.peach.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <Mic size={20} color="#FFF" />
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', height: 18, gap: 2, width: '64%' }}>
+          {waveBars(item.id, 12).map((h, i) => (
+            <View key={i} style={{ flex: 1, height: `${h * 100}%`, borderRadius: 2, backgroundColor: accents.peach.ink, opacity: 0.55 }} />
+          ))}
+        </View>
+        {item.duration_ms ? (
+          <Text variant="caption" color={accents.peach.ink}>
+            {formatDuration(item.duration_ms)}
           </Text>
         ) : null}
       </View>

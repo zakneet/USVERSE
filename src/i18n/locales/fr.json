@@ -290,7 +290,11 @@
     "not_yours": "Seule la personne qui l’a écrite peut la modifier.",
     "invalid_code": "Ce code est faux ou a expiré. Demandes-en un nouveau.",
     "same_password": "Choisis un mot de passe que tu n’as pas encore utilisé pour ce compte.",
-    "email_unavailable": "Cette appli ne peut pas encore envoyer d’e-mails."
+    "email_unavailable": "Cette appli ne peut pas encore envoyer d’e-mails.",
+    "invalid_checkin": "Choisis une ou deux façons de te sentir aimé·e.",
+    "invalid_song": "Donne un titre à la chanson et utilise un lien d’une appli de musique.",
+    "invalid_voice": "Ce message vocal n’a pas pu être joint. Enregistre-le à nouveau.",
+    "invalid_photos": "Certaines photos ne peuvent pas aller dans cette surprise. Choisis-les à nouveau."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -3154,7 +3158,8 @@
       "onThisDay_one": "Ce jour-là, il y a un an",
       "onThisDay_many": "Ce jour-là, il y a {{count}} ans",
       "onThisDay_other": "Ce jour-là, il y a {{count}} ans"
-    }
+    },
+    "closeToHeart": "Au plus près du cœur"
   },
   "house": {
     "addLevel": "Ajouter un étage",
@@ -3809,7 +3814,6 @@
     "bodyLabel": "Ta lettre",
     "bodyPlaceholder": "Cher·e {{name}},",
     "capsuleHint": "{{name}} verra qu’une capsule l’attend, mais pas ce qu’elle contient.",
-    "capsuleIntro": "Écris à {{name}} dans le futur. La capsule reste fermée jusqu’au jour choisi : personne ne peut l’ouvrir avant.",
     "capsuleOpened": "Écrite le {{date}}",
     "capsuleTitlePlaceholder": "Ouvre-moi quand…",
     "capsuleWaiting": "Une capsule de {{name}} s’ouvre {{when}}",
@@ -3830,9 +3834,9 @@
     "kind": {
       "capsule": "Capsule temporelle",
       "letter": "Lettre",
-      "note": "Mot"
+      "note": "Mot",
+      "surprise": "Surprise"
     },
-    "letterIntro": "Prends ton temps. {{name}} la recevra dans une enveloppe.",
     "noteLabel": "Mot pour {{name}}",
     "notePlaceholder": "Un petit mot pour {{name}}…",
     "opensLabel": "S’ouvre le",
@@ -3863,10 +3867,208 @@
       "anniversary": "Notre anniversaire",
       "month": "Dans un mois",
       "pick": "Choisir une date",
+      "today": "Aujourd’hui",
       "week": "Dans une semaine",
       "year": "Dans un an"
     },
-    "write": "Écrire une lettre"
+    "write": "Écrire une lettre",
+    "intro": {
+      "letter": "Prends ton temps. {{name}} la recevra dans une enveloppe.",
+      "capsule": "Écris à {{name}} dans le futur. La capsule reste fermée jusqu’au jour choisi : personne ne peut l’ouvrir avant.",
+      "surprise": "Emballe un cadeau pour {{name}} : une lettre, un message vocal, vos plus belles photos et les chiffres de votre histoire. Il s’ouvre le jour choisi."
+    },
+    "surpriseTitlePlaceholder": "Joyeux anniversaire, mon amour",
+    "photosLabel": "Photos pour le collage",
+    "photosPicked_one": "{{count}} photo choisie · jusqu’à {{max}}",
+    "photosPicked_many": "{{count}} photos choisies · jusqu’à {{max}}",
+    "photosPicked_other": "{{count}} photos choisies · jusqu’à {{max}}",
+    "photoOf": "Une photo de {{place}}",
+    "noPhotos": "Ajoute d’abord des photos dans un lieu partagé, puis tu pourras les mettre dans une surprise.",
+    "opensNow": "Elle s’ouvre dès que tu l’envoies.",
+    "surpriseHint": "{{name}} verra qu’une surprise l’attend, mais pas ce qu’elle contient, jusqu’au jour J.",
+    "wrapSurprise": "Emballer la surprise",
+    "surpriseReady": "Emballée ! {{name}} pourra l’ouvrir le {{date}}.",
+    "surpriseSealedNote": "Elle reste emballée jusqu’au {{date}}, {{time}}. Personne ne peut tricher.",
+    "surpriseBy": "Emballée par {{name}} le {{date}}",
+    "surpriseFrom": "Une surprise de {{name}}",
+    "unwrap": "Ouvrir",
+    "surpriseForThem": "Emballée. {{name}} pourra l’ouvrir le {{date}}.",
+    "surpriseForYou": "Une surprise pour toi",
+    "tapToUnwrap": "Touche pour ouvrir",
+    "surpriseWaiting": "Une surprise de {{name}} s’ouvre {{when}}",
+    "home": {
+      "surprise": "Une lettre, des photos et vos chiffres, pour {{name}}"
+    },
+    "collage_one": "Collage de {{count}} photo",
+    "collage_many": "Collage de {{count}} photos",
+    "collage_other": "Collage de {{count}} photos",
+    "numbersTitle": "Nos chiffres",
+    "numbers": {
+      "days_one": "jour ensemble",
+      "days_many": "jours ensemble",
+      "days_other": "jours ensemble",
+      "places_one": "lieu gardé",
+      "places_many": "lieux gardés",
+      "places_other": "lieux gardés",
+      "letters_one": "message partagé",
+      "letters_many": "messages partagés",
+      "letters_other": "messages partagés",
+      "parallel_one": "Jour parallèle",
+      "parallel_many": "Jours parallèles",
+      "parallel_other": "Jours parallèles",
+      "dates_one": "rendez-vous vécu",
+      "dates_many": "rendez-vous vécus",
+      "dates_other": "rendez-vous vécus",
+      "games_one": "partie jouée",
+      "games_many": "parties jouées",
+      "games_other": "parties jouées",
+      "dreams_one": "rêve réalisé",
+      "dreams_many": "rêves réalisés",
+      "dreams_other": "rêves réalisés",
+      "songs_one": "chanson à nous",
+      "songs_many": "chansons à nous",
+      "songs_other": "chansons à nous"
+    }
+  },
+  "voice": {
+    "add": "Ajouter un message vocal",
+    "again": "Recommencer",
+    "failed": "L’enregistrement n’a pas démarré. Réessaie.",
+    "hint": "Dis-le avec ta voix : jusqu’à 3 minutes. Le micro n’est utilisé que pendant l’enregistrement.",
+    "micDenied": "USVERSE ne peut pas utiliser le micro. Autorise-le dans les réglages du navigateur ou du téléphone, puis réessaie.",
+    "pause": "Pause",
+    "play": "Écouter le message vocal, {{length}}",
+    "record": "Commencer l’enregistrement",
+    "remove": "Retirer le message vocal",
+    "stop": "Arrêter l’enregistrement",
+    "tapToRecord": "Touche pour enregistrer",
+    "tapToStop": "Touche à nouveau pour arrêter.",
+    "title": "Message vocal",
+    "unavailable": "Ce message vocal n’est pas disponible.",
+    "use": "Garder celui-ci"
+  },
+  "songs": {
+    "add": "Ajouter une chanson",
+    "added": "Ajoutée pour toi et {{name}}",
+    "artistLabel": "Artiste (facultatif)",
+    "chooseOurs": "Touche le cœur d’une chanson pour en faire « notre chanson ».",
+    "delete": "Supprimer la chanson",
+    "deleteBody": "{{title}} sera retirée pour toi et {{name}}.",
+    "deleteTitle": "Supprimer cette chanson ?",
+    "edit": "Modifier la chanson",
+    "emptyBody": "Ajoute la première chanson qui te fait penser à {{name}}.",
+    "emptyTitle": "Pas encore de chanson",
+    "eyebrow": "La bande-son de nous deux",
+    "find": "La trouver",
+    "findBody": "Cherche {{title}} dans ton appli de musique :",
+    "findTitle": "La trouver",
+    "home": {
+      "count_one": "{{count}} chanson à nous",
+      "count_many": "{{count}} chansons à nous",
+      "count_other": "{{count}} chansons à nous",
+      "empty": "Ajoute la chanson qui nous ressemble"
+    },
+    "intro": "Les chansons qui vous ressemblent, toi et {{name}} : la première danse, le road trip, celle de ce soir-là.",
+    "linkHint": "Spotify, Apple Music, YouTube, Deezer, SoundCloud, Tidal, Amazon Music ou Anghami.",
+    "linkInvalid": "Colle un lien de l’une de ces applis de musique.",
+    "linkLabel": "Lien (facultatif)",
+    "listen": "Écouter",
+    "listenOn": "Écouter sur {{service}}",
+    "makeOurs": "En faire notre chanson",
+    "noPlace": "Aucun lieu",
+    "noteLabel": "Pourquoi c’est la nôtre (facultatif)",
+    "notePlaceholder": "Notre première danse dans la cuisine…",
+    "ours": "Notre chanson",
+    "placeLabel": "Où elle a sa place (facultatif)",
+    "saved": "Chanson enregistrée",
+    "title": "Nos chansons",
+    "titleLabel": "Chanson",
+    "unchoose": "Retirer « notre chanson »"
+  },
+  "love": {
+    "almost": "Ouverture…",
+    "edit": "Modifier mon check-in",
+    "eyebrow": "Semaine du {{date}}",
+    "feelsLoved": "{{name}} se sent aimé·e grâce à",
+    "giveQ": "Et j’aimerais offrir à {{name}}…",
+    "home": {
+      "idle": "Qu’est-ce qui te fait te sentir aimé·e cette semaine ?",
+      "kept": "Enregistré, rien que pour toi",
+      "waiting": "En attente de {{name}}",
+      "partnerReady": "{{name}} est prêt·e à échanger",
+      "swapped": "Découvre ce qui fait que {{name}} se sent aimé·e"
+    },
+    "idea": {
+      "words": {
+        "0": "Envoie un message vocal sur une chose que tu admires chez l’autre.",
+        "1": "Laisse un petit mot là où il sera trouvé.",
+        "2": "Dis ce que tu as aimé aujourd’hui.",
+        "3": "Écris une capsule temporelle pour un jour important."
+      },
+      "time": {
+        "0": "Prévoyez une heure ensemble sans téléphone.",
+        "1": "Choisissez un rendez-vous dans le Date Lab et donnez-lui une date.",
+        "2": "Faites une balade sans destination.",
+        "3": "Jouez à un jeu ici ce soir, rien que vous deux."
+      },
+      "gifts": {
+        "0": "Rapporte son en-cas préféré.",
+        "1": "Ajoute une chanson qui te fait penser à l’autre.",
+        "2": "Emballe une surprise en photos pour un jour qui compte.",
+        "3": "Cueille une fleur sur le chemin du retour."
+      },
+      "service": {
+        "0": "Occupe-toi d’une corvée que l’autre redoute.",
+        "1": "Prépare un café ou un thé, exactement comme l’autre l’aime.",
+        "2": "Gère une réservation ou une course à sa place.",
+        "3": "Demande : « Qu’est-ce que je pourrais faire pour toi cette semaine ? »"
+      },
+      "touch": {
+        "0": "Un câlin de vingt secondes, plus long que d’habitude.",
+        "1": "Main dans la main lors de votre prochaine balade.",
+        "2": "Propose un massage des épaules ou du dos.",
+        "3": "Loin aujourd’hui ? Envoie un câlin depuis l’accueil et appelle avant de dormir."
+      }
+    },
+    "ideasTitle": "Petites idées pour {{name}}",
+    "intro": "Qu’est-ce qui te fait te sentir aimé·e cette semaine ? Réponds pour toi. Rien n’est montré à l’autre sauf si vous choisissez tous les deux d’échanger.",
+    "keptPrivate": "Gardé rien que pour toi. Active « Échanger » quand tu veux pour le partager.",
+    "lang": {
+      "words": "Mots doux",
+      "time": "Du temps ensemble",
+      "gifts": "Petits cadeaux",
+      "service": "Coups de main",
+      "touch": "Câlins et tendresse"
+    },
+    "langHint": {
+      "words": "Compliments, messages, « je suis fier·e de toi »",
+      "time": "Toute l’attention, des projets, des balades",
+      "gifts": "Petites surprises qui disent « j’ai pensé à toi »",
+      "service": "M’enlever quelque chose de la liste",
+      "touch": "Câlins, main dans la main, une longue étreinte"
+    },
+    "noteLabel": "Un mot (facultatif)",
+    "notePlaceholder": "Une longue balade dimanche, ce serait parfait.",
+    "optional": "Facultatif.",
+    "partnerReady": "{{name}} a fait son check-in et aimerait échanger. À toi, quand tu en as envie.",
+    "partnerReadyShare": "{{name}} est prêt·e à échanger. Modifie le tien et active « Échanger » pour voir vos réponses.",
+    "pastTitle": "Semaines précédentes",
+    "pickUpTo": "Choisis-en une ou deux.",
+    "privateNote": "Toi seul·e peux voir ceci.",
+    "receiveQ": "Cette semaine, je me sens le plus aimé·e grâce à…",
+    "save": "Enregistrer mon check-in",
+    "savedPrivate": "Enregistré, rien que pour toi.",
+    "savedShared": "Enregistré. Ça s’ouvrira quand {{name}} échangera aussi.",
+    "shareBody": "Vous ne voyez vos réponses que lorsque {{name}} choisit d’échanger aussi.",
+    "shareTitle": "Échanger avec {{name}}",
+    "sharedNote": "Prêt à échanger.",
+    "swapped": "Échangé ! Découvre ce qui fait que {{name}} se sent aimé·e.",
+    "title": "Check-in amoureux",
+    "waitingShare": "En attente de l’échange de {{name}}. Rien n’est montré tant que vous ne l’avez pas fait tous les deux.",
+    "wantsToGive": "Aimerait offrir : {{list}}",
+    "weekOf": "Semaine du {{date}}",
+    "you": "Toi",
+    "youFeel": "Tu te sens aimé·e grâce à"
   },
   "parallel": {
     "answerLabel": "Ta réponse",
@@ -4039,6 +4241,7 @@
     "addMedia": "Photos & vidéos",
     "addNote": "Note",
     "addSticker": "Sticker",
+    "addVoice": "Message vocal",
     "camera": "Appareil photo",
     "count_many": "{{count}} souvenirs",
     "count_one": "{{count}} souvenir",
@@ -4087,6 +4290,8 @@
     "saveToFolder": "Enregistrer dans le dossier",
     "setCover": "Définir comme couverture",
     "shareWith": "Partager avec {{name}}",
+    "songsEmpty": "Ajoutez la chanson qui passait ici.",
+    "songsTitle": "Les chansons de ce lieu",
     "subtitle": "Un dossier pour chaque lieu visité ensemble.",
     "tint": "Couleur du dossier",
     "title": "Lieux & souvenirs",
@@ -4132,7 +4337,10 @@
     "revealed": "Vos réponses de la Journée parallèle sont révélées 🌗",
     "testBody": "C’est ainsi qu’USVERSE te préviendra.",
     "testTitle": "Les notifications sont activées ✨",
-    "turn": "{{name}} a joué : à toi de jouer 🎲"
+    "turn": "{{name}} a joué : à toi de jouer 🎲",
+    "surprise": "{{name}} t’a préparé une surprise 🎁",
+    "song": "{{name}} a ajouté une chanson pour vous deux 🎶",
+    "lovecheck": "Vos check-ins d’amour sont échangés 💞"
   },
   "reminders": {
     "allow": "Autoriser les notifications",
@@ -4275,7 +4483,10 @@
       "joined": "Nous avons rejoint USVERSE ensemble",
       "letter": "{{name}} t’a écrit une lettre",
       "letterMine": "Tu as écrit une lettre",
-      "parallel": "Une journée parallèle, révélée ensemble"
+      "parallel": "Une journée parallèle, révélée ensemble",
+      "surprise": "Une surprise de {{name}}",
+      "surpriseMine": "Ta surprise a été ouverte",
+      "song": "Une chanson est devenue la nôtre"
     },
     "noStreaks": "Les étapes ne font que s’additionner. Rien ne se perd pendant un jour calme.",
     "progress": "{{n}} sur {{of}}",

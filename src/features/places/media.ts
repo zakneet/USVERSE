@@ -77,7 +77,11 @@ export function storagePathFor(coupleId: string, folderId: string, isPrivate: bo
 export async function uploadMedia(path: string, uri: string, mime: string) {
   let body: ArrayBuffer | Blob;
   if (isNative) body = await new File(uri).arrayBuffer();
-  else body = await (await fetch(uri)).blob();
+  else {
+    // A browser recorder reports e.g. "audio/webm;codecs=opus": send the plain type the bucket accepts.
+    const blob = await (await fetch(uri)).blob();
+    body = blob.type === mime ? blob : new Blob([blob], { type: mime });
+  }
   const { error } = await supabase.storage.from(BUCKET).upload(path, body, { contentType: mime, upsert: false });
   if (error) throw error;
   // Keep a local copy so the uploader's own memories work offline immediately.

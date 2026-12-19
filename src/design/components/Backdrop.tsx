@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../theme';
@@ -9,6 +10,9 @@ import { useTheme } from '../theme';
 export function Backdrop({ tint }: { tint?: string }) {
   const { dark, accent } = useTheme();
   const { width, height } = useWindowDimensions();
+  // Each backdrop needs its own gradient ids: on the web a pushed screen would otherwise
+  // point at the copy inside the hidden screen below it and draw nothing.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const blobs = dark
     ? [
         { c: '#5B3FA8', o: 0.38, x: 0.05, y: 0.02, r: 0.85 },
@@ -25,7 +29,7 @@ export function Backdrop({ tint }: { tint?: string }) {
       <Svg width={width} height={height}>
         <Defs>
           {blobs.map((b, i) => (
-            <RadialGradient key={i} id={`bd${i}`} cx="50%" cy="50%" r="50%">
+            <RadialGradient key={i} id={`bd${uid}${i}`} cx="50%" cy="50%" r="50%">
               <Stop offset="0" stopColor={b.c} stopOpacity={b.o} />
               <Stop offset="0.55" stopColor={b.c} stopOpacity={b.o * 0.45} />
               <Stop offset="1" stopColor={b.c} stopOpacity={0} />
@@ -33,7 +37,7 @@ export function Backdrop({ tint }: { tint?: string }) {
           ))}
         </Defs>
         {blobs.map((b, i) => (
-          <Ellipse key={i} cx={b.x * width} cy={b.y * height} rx={b.r * Math.max(width, 420)} ry={b.r * Math.max(width, 420) * 0.85} fill={`url(#bd${i})`} />
+          <Ellipse key={i} cx={b.x * width} cy={b.y * height} rx={b.r * Math.max(width, 420)} ry={b.r * Math.max(width, 420) * 0.85} fill={`url(#bd${uid}${i})`} />
         ))}
       </Svg>
     </View>
