@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Button, EmptyState, ErrorState, Field, haptic, IconButton, ListRow, OrbitLoader, Screen, Segmented, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { Button, EmptyState, ErrorState, Field, haptic, IconButton, ListRow, OrbitLoader, Screen, Segmented, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { keys, useFolder, useItems } from '@/features/couple/api';
@@ -237,7 +237,7 @@ export default function FolderScreen() {
       background={<View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 280, backgroundColor: f.tint ?? accent.soft, opacity: 0.8 }} />}
     >
       <Animated.View entering={FadeInDown.duration(450)} style={{ gap: space[2] }}>
-        <Text style={{ fontSize: 52, lineHeight: 60 }}>{f.emoji ?? '📍'}</Text>
+        <Sticker emoji={f.emoji ?? '📍'} size={70} />
         <Text variant="title" color="#2B1A22" accessibilityRole="header">
           {f.title}
         </Text>
@@ -350,7 +350,7 @@ export default function FolderScreen() {
               accessibilityLabel={s}
               style={{ width: 64, height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt }}
             >
-              <Text style={{ fontSize: 34, lineHeight: 40 }}>{s}</Text>
+              <Sticker emoji={s} size={46} />
             </Tap>
           ))}
         </View>

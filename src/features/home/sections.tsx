@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
-import { Avatar, Button, Chip, Field, SectionTitle, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { Avatar, Button, Chip, Field, SectionTitle, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
 import { DateInput } from '@/design/components/DateInput';
 import { accentOf, useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
@@ -98,9 +98,11 @@ export function DaysTogether() {
 // ───────────────────────────────── one-tap love
 const NUDGES: NudgeKind[] = ['hug', 'kiss', 'thinking', 'miss', 'flower', 'laugh', 'proud'];
 
+const NUDGE_TINT: Record<NudgeKind, keyof typeof accents> = { hug: 'honey', kiss: 'rose', thinking: 'lavender', proud: 'peach', miss: 'sky', flower: 'mint', laugh: 'honey' };
+
 function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind) => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { dark } = useTheme();
   const s = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   return (
@@ -115,9 +117,9 @@ function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind)
       testID={`nudge-${kind}`}
     >
       <Animated.View
-        style={[{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, style]}
+        style={[{ width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? accents[NUDGE_TINT[kind]].ink : accents[NUDGE_TINT[kind]].soft }, style]}
       >
-        <Text style={{ fontSize: 26, lineHeight: 32 }}>{NUDGE_EMOJI[kind]}</Text>
+        <Sticker emoji={NUDGE_EMOJI[kind]} size={46} />
       </Animated.View>
       <Text variant="caption" tone="muted" numberOfLines={1}>
         {t(`nudges.kind.${kind}`)}
@@ -179,7 +181,7 @@ export function WeatherPair() {
         </View>
         {c ? (
           <>
-            <Text style={{ fontSize: 28, lineHeight: 34 }}>{MOOD_GLYPH[c.mood]}</Text>
+            <Sticker emoji={MOOD_GLYPH[c.mood]} size={38} />
             <Text variant="caption" tone="muted">
               {t(`checkin.mood.${c.mood}`)}
               {c.need ? ` · ${t(`checkin.need.${c.need}`)}` : ''}
@@ -273,9 +275,7 @@ export function PlanTogether() {
   const tile = (title: string, line: string, emoji: string, tint: (typeof accents)[keyof typeof accents], onPress: () => void, testID: string) => (
     <Tap onPress={onPress} pressScale={0.97} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} style={{ flex: 1 }} testID={testID}>
       <View style={{ flex: 1, minHeight: 132, padding: space[4], gap: space[2], borderRadius: radius.xl, backgroundColor: tint.soft }}>
-        <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-          {emoji}
-        </Text>
+        <Sticker emoji={emoji} size={40} />
         <Text variant="bodyStrong" color={tint.ink}>
           {title}
         </Text>
@@ -370,7 +370,7 @@ export function RecentPlaces() {
                   transform: [{ rotate: `${idx % 2 ? 1.5 : -1.5}deg` }],
                 }}
               >
-                <Text style={{ fontSize: 30, lineHeight: 36 }}>{f.emoji ?? '📍'}</Text>
+                <Sticker emoji={f.emoji ?? '📍'} size={40} />
                 <View>
                   <Text variant="bodyStrong" color="#2B1A22" numberOfLines={2}>
                     {f.title}

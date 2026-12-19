@@ -3,7 +3,7 @@ import { Check, PenLine, Plus, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
-import { Avatar, Button, haptic, IconButton, OrbitLoader, Screen, SectionTitle, Segmented, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { Avatar, Button, haptic, IconButton, OrbitLoader, Screen, SectionTitle, Segmented, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { fonts, radius, space } from '@/design/tokens';
 import { formatNumber, isolate } from '@/i18n/format';
@@ -81,9 +81,7 @@ export default function FutureDetail() {
       <Surface tone="paper" style={{ gap: space[3] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
           <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: tint.soft }}>
-            <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-              {CATEGORY_EMOJI[item.category]}
-            </Text>
+            <Sticker emoji={CATEGORY_EMOJI[item.category]} size={38} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
             <Text variant="bodyStrong" color={colors.memoryInk}>

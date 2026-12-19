@@ -67,6 +67,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 
 ## Conventions
 
+- **Stickers:** emoji in the interface are shown as cute 3D stickers rendered in Blender (`<Sticker emoji="…" />` in `src/design/components`, falling back to the emoji when none exists). To add or change one: edit `tools/blender/stickers.py` (a function plus its emoji in `STICKERS`), run `blender -b --factory-startup -P tools/blender/stickers.py -- <dir> [name …]`, then `python3 tools/stickers_post.py <dir>` (white border, writes `assets/stickers`), and regenerate `src/design/stickers.ts` from `<dir>/manifest.json`. Card texts and Emoji Detective clues stay real emoji.
 - **Code layout:** routes live in `src/app`. Tabs are in `(app)`; full screens include `game/[id]`, `house/[id]` and `folder/[id]`. Feature code goes in `src/features/<feature>`, shared UI in `src/design/components`.
 - **Database:**
   - Each feature has its own migration in `supabase/migrations`.

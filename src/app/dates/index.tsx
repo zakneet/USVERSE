@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import { Button, Chip, ErrorState, haptic, IconButton, OrbitLoader, Pill, Screen, SectionTitle, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { Button, Chip, ErrorState, haptic, IconButton, OrbitLoader, Pill, Screen, SectionTitle, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { formatCalendarDate, formatCurrency, isolate, todayIn } from '@/i18n/format';
@@ -98,9 +98,7 @@ export default function DateLab() {
             </>
           ) : (
             <Animated.View key={draws} entering={reduced ? FadeIn : FadeInDown.springify().damping(14)} style={{ alignItems: 'center', gap: space[3], width: '100%' }}>
-              <Text style={{ fontSize: 44 }} accessibilityElementsHidden importantForAccessibility="no">
-                {VIBE_EMOJI[IDEAS[shown].vibe]}
-              </Text>
+              <Sticker emoji={VIBE_EMOJI[IDEAS[shown].vibe]} size={59} />
               <Text variant="headline" align="center" color={colors.memoryInk} testID="dates-drawn">
                 {t(`dates.idea.${shown}`)}
               </Text>
@@ -211,9 +209,7 @@ function IdeaRow({ idea, liked, match, onHeart, onPlan }: { idea: number; liked:
       }}
       testID={`idea-${idea}`}
     >
-      <Text style={{ fontSize: 26 }} accessibilityElementsHidden importantForAccessibility="no">
-        {VIBE_EMOJI[it.vibe]}
-      </Text>
+      <Sticker emoji={VIBE_EMOJI[it.vibe]} size={35} />
       <Tap onPress={onPlan} style={{ flex: 1, gap: 2 }} accessibilityRole="button" accessibilityLabel={`${t(`dates.idea.${idea}`)}. ${t('dates.planThis')}`}>
         <Text>{t(`dates.idea.${idea}`)}</Text>
         <Text variant="caption" tone="muted">

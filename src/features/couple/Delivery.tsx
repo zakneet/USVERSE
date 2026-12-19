@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { create } from 'zustand';
-import { Avatar, haptic, Text } from '@/design/components';
+import { Avatar, haptic, Sticker, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { elevation, radius, space } from '@/design/tokens';
 import { usePartner } from '@/features/session/store';
@@ -100,7 +100,9 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
             ]}
           >
             <Avatar spec={partner?.avatar} accent={partner?.accent} size={56} seed={3} />
-            <Animated.Text style={[{ fontSize: 34 }, emojiStyle]}>{delivery.kind === 'letter' ? '💌' : NUDGE_EMOJI[delivery.kind]}</Animated.Text>
+            <Animated.View style={emojiStyle}>
+              <Sticker emoji={delivery.kind === 'letter' ? '💌' : NUDGE_EMOJI[delivery.kind]} size={64} />
+            </Animated.View>
             <Text variant="bodyStrong" align="center" color={colors.memoryInk}>
               {label}
             </Text>

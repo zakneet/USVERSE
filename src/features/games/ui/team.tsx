@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { Button, haptic, Surface, Tap, Text } from '@/design/components';
+import { Button, haptic, Surface, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
@@ -83,9 +83,9 @@ export function MemoryMatchGame({ api }: { api: GameApi }) {
               }}
             >
               {up ? (
-                <Animated.Text entering={ZoomIn.springify().damping(14)} style={{ fontSize: tile * 0.45 }}>
-                  {MEMORY_FACES[f]}
-                </Animated.Text>
+                <Animated.View entering={ZoomIn.springify().damping(14)}>
+                  <Sticker emoji={MEMORY_FACES[f]} size={tile * 0.62} />
+                </Animated.View>
               ) : (
                 <Heart size={tile * 0.3} color="#fff" fill="rgba(255,255,255,0.35)" />
               )}

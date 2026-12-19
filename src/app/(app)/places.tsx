@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Button, EmptyState, ErrorState, OrbitLoader, Screen, Segmented, Surface, Tap, Text } from '@/design/components';
+import { Button, EmptyState, ErrorState, OrbitLoader, Screen, Segmented, Surface, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { useFolders, useItemCounts } from '@/features/couple/api';
@@ -63,7 +63,7 @@ export default function Places() {
           {sel ? (
             <Tap onPress={() => router.push(`/folder/${sel.id}`)} pressScale={0.98}>
               <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-                <Text style={{ fontSize: 30, lineHeight: 36 }}>{sel.emoji ?? '📍'}</Text>
+                <Sticker emoji={sel.emoji ?? '📍'} size={40} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong">{sel.title}</Text>
                   <Text variant="caption" tone="muted">

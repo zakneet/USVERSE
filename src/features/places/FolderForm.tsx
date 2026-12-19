@@ -3,7 +3,7 @@ import { LocateFixed, Lock, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, View } from 'react-native';
-import { Button, Chip, Field, IconButton, Surface, SwitchRow, Tap, Text } from '@/design/components';
+import { Button, Chip, Field, IconButton, Surface, SwitchRow, Tap, Text, Sticker } from '@/design/components';
 import { DateInput } from '@/design/components/DateInput';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
@@ -75,7 +75,7 @@ export function FolderForm({
       <Surface style={{ gap: space[4] }}>
         <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
           <View style={{ width: 64, height: 64, borderRadius: radius.lg, backgroundColor: d.tint, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 32, lineHeight: 40 }}>{d.emoji}</Text>
+            <Sticker emoji={d.emoji} size={43} />
           </View>
           <View style={{ flex: 1 }}>
             <Field label={t('places.folderTitle')} value={d.title} onChangeText={(v) => set('title', v)} maxLength={80} placeholder={t('places.folderTitlePlaceholder')} testID="folder-title" />
@@ -91,7 +91,7 @@ export function FolderForm({
               accessibilityState={{ selected: d.emoji === e }}
               style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: d.emoji === e ? colors.surfaceSunken : 'transparent' }}
             >
-              <Text style={{ fontSize: 22, lineHeight: 28 }}>{e}</Text>
+              <Sticker emoji={e} size={30} />
             </Tap>
           ))}
         </ScrollView>

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Lock, MapPin } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Tap, Text } from '@/design/components';
+import { Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { elevation, radius, space } from '@/design/tokens';
 import { formatCalendarDate } from '@/i18n/format';
@@ -22,10 +22,10 @@ export function FolderCard({ folder, count, cover, onPress, index = 0 }: { folde
       <View style={[{ borderRadius: radius.lg, backgroundColor: colors.memoryPaper, padding: space[2], shadowColor: colors.shadow }, elevation.soft]}>
         <View style={{ aspectRatio: 1, borderRadius: radius.md, backgroundColor: tint, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
           {uri ? <Image source={{ uri }} style={{ position: 'absolute', inset: 0 }} contentFit="cover" transition={250} /> : null}
-          {!uri ? <Text style={{ fontSize: 44, lineHeight: 52 }}>{folder.emoji ?? '📍'}</Text> : null}
+          {!uri ? <Sticker emoji={folder.emoji ?? '📍'} size={59} /> : null}
           {uri ? (
             <View style={{ position: 'absolute', top: 8, start: 8, width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFFEE', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 18, lineHeight: 22 }}>{folder.emoji ?? '📍'}</Text>
+              <Sticker emoji={folder.emoji ?? '📍'} size={24} />
             </View>
           ) : null}
           {folder.is_private ? (

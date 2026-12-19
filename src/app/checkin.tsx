@@ -4,7 +4,7 @@ import { Lock, Users } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, Chip, haptic, Screen, Surface, SwitchRow, Tap, Text, toast } from '@/design/components';
+import { Button, Chip, haptic, Screen, Surface, SwitchRow, Tap, Text, toast, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { keys } from '@/features/couple/api';
@@ -67,7 +67,7 @@ export default function CheckIn() {
               borderColor: mood === m ? accent.base : colors.border,
             }}
           >
-            <Text style={{ fontSize: 34, lineHeight: 40 }}>{MOOD_GLYPH[m]}</Text>
+            <Sticker emoji={MOOD_GLYPH[m]} size={46} />
             <Text variant="label">{t(`checkin.mood.${m}`)}</Text>
           </Tap>
         ))}

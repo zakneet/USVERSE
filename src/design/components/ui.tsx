@@ -4,6 +4,7 @@ import { StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-
 import { useTheme } from '../theme';
 import { elevation, radius, space } from '../tokens';
 import { Tap } from './Pressable';
+import { Sticker } from './Sticker';
 import { Text } from './Text';
 
 export function Surface({
@@ -63,7 +64,7 @@ export function Chip({ label, selected, onPress, icon: Icon, emoji, tint }: { la
         borderColor: selected ? active : colors.border,
       }}
     >
-      {emoji ? <Text variant="label">{emoji}</Text> : null}
+      {emoji ? <Sticker emoji={emoji} size={22} /> : null}
       {Icon ? <Icon size={16} color={selected ? '#FFFFFF' : colors.textMuted} /> : null}
       <Text variant="label" color={selected ? '#FFFFFF' : colors.text}>
         {label}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import MapView, { Marker, Polyline, type Region } from 'react-native-maps';
-import { Text } from '@/design/components';
+import { Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import type { MemoryFolder } from '@/lib/types';
 
@@ -47,7 +47,7 @@ export function LoveMap({ folders, selectedId, onSelect, height }: LoveMapProps)
                 borderColor: selectedId === f.id ? colors.love : accent.base,
               }}
             >
-              <Text style={{ fontSize: selectedId === f.id ? 24 : 20 }}>{f.emoji ?? '📍'}</Text>
+              <Sticker emoji={f.emoji ?? '📍'} size={selectedId === f.id ? 34 : 28} />
             </View>
           </Marker>
         ))}

@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from 'react-leaflet';
 import { View } from 'react-native';
+import { stickerFor } from '@/design/components/Sticker';
 import { useTheme } from '@/design/theme';
 import type { MemoryFolder } from '@/lib/types';
 
@@ -17,13 +18,22 @@ function FitBounds({ points }: { points: [number, number][] }) {
   return null;
 }
 
-const pin = (emoji: string, color: string, selected: boolean) =>
-  L.divIcon({
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const stickerUri = (emoji: string) => {
+  const src = stickerFor(emoji) as unknown;
+  return typeof src === 'string' ? src : ((src as { uri?: string } | undefined)?.uri ?? null);
+};
+
+const pin = (emoji: string, color: string, selected: boolean) => {
+  const uri = stickerUri(emoji);
+  const inner = uri ? `<img src="${esc(uri)}" alt="" style="width:86%;height:86%;object-fit:contain"/>` : esc(emoji);
+  return L.divIcon({
     className: '',
     iconSize: [selected ? 52 : 42, selected ? 52 : 42],
     iconAnchor: [selected ? 26 : 21, selected ? 26 : 21],
-    html: `<div style="width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid ${color};display:flex;align-items:center;justify-content:center;font-size:${selected ? 24 : 20}px;box-shadow:0 8px 18px rgba(90,45,74,.25)">${emoji}</div>`,
+    html: `<div style="width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid ${color};display:flex;align-items:center;justify-content:center;font-size:${selected ? 24 : 20}px;box-shadow:0 8px 18px rgba(90,45,74,.25)">${inner}</div>`,
   });
+};
 
 /** Web Love Map (Leaflet + CARTO basemap). */
 export function LoveMap({ folders, selectedId, onSelect, height }: LoveMapProps) {

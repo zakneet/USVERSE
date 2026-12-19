@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { Button, Chip, Field, Surface, Tap, Text } from '@/design/components';
+import { Button, Chip, Field, Surface, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
@@ -187,16 +187,16 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
               <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[2] }}>
                 {REACTIONS.map((e) => (
                   <Tap key={e} onPress={() => api.play('react', { emoji: e })} accessibilityLabel={e} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text variant="subhead">{e}</Text>
+                    <Sticker emoji={e} size={34} />
                   </Tap>
                 ))}
               </View>
               {reactions.length ? (
                 <Animated.View entering={FadeIn} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
                   {reactions.slice(-12).map((r) => (
-                    <Animated.Text key={r.id} entering={ZoomIn.springify()} style={{ fontSize: 22 }}>
-                      {r.payload.emoji}
-                    </Animated.Text>
+                    <Animated.View key={r.id} entering={ZoomIn.springify()}>
+                      <Sticker emoji={r.payload.emoji} size={30} />
+                    </Animated.View>
                   ))}
                 </Animated.View>
               ) : null}

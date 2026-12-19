@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import { Avatar, Button, EmptyState, ErrorState, OrbitLoader, Pill, Screen, Segmented, Tap, Text } from '@/design/components';
+import { Avatar, Button, EmptyState, ErrorState, OrbitLoader, Pill, Screen, Segmented, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { formatNumber, isolate } from '@/i18n/format';
@@ -70,9 +70,7 @@ function FutureCard({ item, steps, index, onPress }: { item: FutureItem; steps: 
         <View style={{ padding: space[4], gap: space[3], borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
             <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: tint.soft }}>
-              <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
-                {CATEGORY_EMOJI[item.category]}
-              </Text>
+              <Sticker emoji={CATEGORY_EMOJI[item.category]} size={30} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyStrong" numberOfLines={2}>

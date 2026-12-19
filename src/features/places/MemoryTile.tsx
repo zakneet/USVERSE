@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Play, Smartphone } from 'lucide-react-native';
 import { View } from 'react-native';
-import { Avatar, OrbitLoader, Tap, Text } from '@/design/components';
+import { Avatar, OrbitLoader, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import type { MemoryItem, Profile } from '@/lib/types';
@@ -38,7 +38,7 @@ function SharedVisual({ item }: { item: MemoryItem }) {
   if (item.kind === 'sticker') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 56, lineHeight: 64 }}>{item.sticker}</Text>
+        <Sticker emoji={item.sticker} size={84} />
       </View>
     );
   }

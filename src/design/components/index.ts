@@ -7,3 +7,4 @@ export { Screen, ScreenHeader } from './Screen';
 export { Sheet } from './Sheet';
 export { Text } from './Text';
 export { Chip, Divider, ListRow, Pill, SectionTitle, Segmented, Surface, SwitchRow } from './ui';
+export { Sticker, stickerFor } from './Sticker';

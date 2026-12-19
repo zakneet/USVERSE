@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, useReducedMotion, useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, IconButton, OrbitLoader, Text } from '@/design/components';
+import { Avatar, IconButton, OrbitLoader, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import type { Profile } from '@/lib/types';
@@ -111,7 +111,7 @@ export function MemoryViewer({
               <VideoPlayer uri={tile.item.uri} />
             )
           ) : tile.source === 'shared' && tile.item.kind === 'sticker' ? (
-            <Text style={{ fontSize: 140, lineHeight: 160 }}>{tile.item.sticker}</Text>
+            <Sticker emoji={tile.item.sticker} size={200} />
           ) : tile.source === 'shared' ? (
             <View style={{ maxWidth: Math.min(width - 48, 520), padding: space[6], borderRadius: 24, backgroundColor: colors.memoryPaper }}>
               <Text variant="quote" color={colors.memoryInk}>

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import { Button, Chip, EmptyState, ErrorState, Field, haptic, IconButton, OrbitLoader, Screen, Segmented, Sheet, Tap, Text, toast } from '@/design/components';
+import { Button, Chip, EmptyState, ErrorState, Field, haptic, IconButton, OrbitLoader, Screen, Segmented, Sheet, Tap, Text, toast, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { formatCalendarDate, formatNumber, isolate, todayIn } from '@/i18n/format';
@@ -131,9 +131,7 @@ function MomentRow({ moment: m, last }: { moment: Moment; last: boolean }) {
     >
       <View style={{ alignItems: 'center', width: 40 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: tint.soft }}>
-          <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
-            {emoji}
-          </Text>
+          <Sticker emoji={emoji} size={27} />
         </View>
         {!last ? <View style={{ width: 2, flex: 1, minHeight: 12, backgroundColor: colors.border, marginVertical: 2 }} /> : null}
       </View>
@@ -179,7 +177,7 @@ function Milestones({ list }: { list: ReturnType<typeof milestones> }) {
               }}
               testID={`milestone-${m.id}`}
             >
-              <Text style={{ fontSize: 30, opacity: m.reached ? 1 : 0.35 }}>{m.emoji}</Text>
+              <Sticker emoji={m.emoji} size={40} style={{ opacity: m.reached ? 1 : 0.35 }} />
               <Text variant="bodyStrong" color={m.reached ? colors.memoryInk : colors.textMuted}>
                 {t(`story.m.${m.id}`)}
               </Text>
@@ -243,9 +241,7 @@ function Counters() {
             accessibilityHint={t('story.counters.longPress')}
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space[3] }}
           >
-            <Text style={{ fontSize: 30 }} accessibilityElementsHidden importantForAccessibility="no">
-              {c.emoji}
-            </Text>
+            <Sticker emoji={c.emoji} size={40} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyStrong">{isolate(c.title)}</Text>
               <Text variant="caption" tone="muted">
