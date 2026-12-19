@@ -8,7 +8,7 @@ import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
 import { BINGO_SIZE, bingoCells, bingoLines, bingoMarks, MEMORY_FACES, memoryState, phaseOf, puzzleBoard, PUZZLE_SIZE, revealed } from '../logic';
-import { BANKS, type GameMove } from '../model';
+import { bankSize, cardText, pool, type GameMove, type GameSession } from '../model';
 import type { GameApi } from '../useGame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, TurnBanner, WaitingCard } from './kit';
 
@@ -147,7 +147,7 @@ export function BingoGame({ api }: { api: GameApi }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const s = api.session!;
-  const cells = bingoCells(s.seed, BANKS.bingo);
+  const cells = bingoCells(s.seed, bankSize(s, 'bingo'));
   const marks = (api.moves as GameMove<{ cell: number }>[]).filter((m) => m.slot === 'mark');
   const marked = bingoMarks(marks);
   const lines = bingoLines(marked);
@@ -185,7 +185,7 @@ export function BingoGame({ api }: { api: GameApi }) {
             }}
           >
             <Text variant="caption" align="center" color={inLine.has(i) ? '#fff' : undefined} numberOfLines={5}>
-              {t(`games.c.bingo.${c}`)}
+              {cardText(t, s, 'bingo', c)}
             </Text>
           </Tap>
         ))}
@@ -231,7 +231,7 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
   const theyDrew = api.answeredBy(`mission:${partnerId}`, partnerId, 0);
   const iDid = api.answeredBy('done', me, 0);
   const theyDid = api.answeredBy('done', partnerId, 0);
-  const [offer, setOffer] = useState(() => drawThree());
+  const [offer, setOffer] = useState(() => drawThree(s));
   const [busy, setBusy] = useState(false);
 
   if (s.status !== 'active') {
@@ -240,8 +240,8 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
       <View style={{ gap: space[4] }}>
         <RevealPair
           api={api}
-          mine={<Answer>{myMission ? t(`games.c.mission.${myMission.payload.card}`) : '—'}</Answer>}
-          theirs={<Answer>{theirMission ? t(`games.c.mission.${theirMission.payload.card}`) : '—'}</Answer>}
+          mine={<Answer>{myMission ? cardText(t, s, 'mission', myMission.payload.card) : '—'}</Answer>}
+          theirs={<Answer>{theirMission ? cardText(t, s, 'mission', theirMission.payload.card) : '—'}</Answer>}
         />
         {guesses ? (
           <Surface tone="alt" lift="flat" style={{ gap: space[2] }}>
@@ -277,17 +277,17 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
               style={{ padding: space[4], borderRadius: radius.lg, backgroundColor: accents.sky.soft, borderWidth: 1, borderColor: accents.sky.mid }}
             >
               <Text variant="bodyStrong" color={accents.sky.ink}>
-                {t(`games.c.mission.${c}`)}
+                {cardText(t, s, 'mission', c)}
               </Text>
             </Tap>
           ))}
-          <Button label={t('games.mission.others')} icon={Shuffle} variant="ghost" onPress={() => setOffer(drawThree())} />
+          <Button label={t('games.mission.others')} icon={Shuffle} variant="ghost" onPress={() => setOffer(drawThree(s))} />
         </View>
       );
     }
     return (
       <View style={{ gap: space[4] }}>
-        <PromptCard game={s.game} eyebrow={t('games.mission.yours')} text={myMission ? t(`games.c.mission.${myMission.payload.card}`) : ''} />
+        <PromptCard game={s.game} eyebrow={t('games.mission.yours')} text={myMission ? cardText(t, s, 'mission', myMission.payload.card) : ''} />
         <Text variant="caption" tone="muted" align="center">
           {t('games.mission.secretNote', { name })}
         </Text>
@@ -331,8 +331,8 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
 }
 
 /** Missions are drawn on the phone itself (not from the shared seed) so the partner cannot work them out. */
-function drawThree(): number[] {
-  const all = Array.from({ length: BANKS.mission }, (_, i) => i);
+function drawThree(s: GameSession): number[] {
+  const all = pool(s, 'mission');
   for (let i = all.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [all[i], all[j]] = [all[j], all[i]];

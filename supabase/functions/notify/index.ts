@@ -100,6 +100,14 @@ async function resolve(me: string, kind: string, id: string): Promise<Event | nu
       const r = await one('game_sessions', 'created_at', { id, couple_id: couple, created_by: me });
       return r && recent(r.created_at) ? { ...base, kind: 'game', link: id } : null;
     }
+    case 'turn': {
+      // A move in a game the two of them are playing: the partner hears once per round.
+      const g = await one('game_sessions', 'status', { id, couple_id: couple });
+      if (!g || g.status !== 'active') return null;
+      const moves = await rows('game_moves', 'round, created_at', { session_id: id, player: me });
+      const last = moves.filter((m) => recent(m.created_at)).sort((a, b) => Number(b.round) - Number(a.round))[0];
+      return last ? { ...base, kind: 'turn', ref: `${id}:${Number(last.round)}`, link: id } : null;
+    }
     case 'parallel': {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) return null;
       const mine = await one('parallel_entries', 'updated_at', { couple_id: couple, day: id, user_id: me });

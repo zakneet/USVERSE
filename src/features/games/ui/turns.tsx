@@ -8,7 +8,7 @@ import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
 import { judgedPoints, latest, phaseOf, revealed, sameAnswer, storyTurn, twoTruthsPoints } from '../logic';
-import { card, turnOf, type GameMove } from '../model';
+import { card, cardText, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, TurnBanner, WaitingCard } from './kit';
 
@@ -58,7 +58,7 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
   const pts = judgedPoints(api.moves as never, order, s.round + 1, (r) => turnOf(order, r + 1));
   return (
     <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={t(`games.c.who.${c}`)} />
+      <PromptCard game={s.game} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={cardText(t, s, 'who', c)} />
       {phase === 'answer' ? (
         <AnswerBox
           label={iAmSubject ? t('games.who.yourTruth') : t('games.who.yourGuess', { name })}
@@ -151,7 +151,7 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
         )
       ) : (
         <>
-          <PromptCard game={s.game} eyebrow={t(`games.tod.${kind}`)} text={t(`games.c.${kind}.${card(s, kind)}`)} />
+          <PromptCard game={s.game} eyebrow={t(`games.tod.${kind}`)} text={cardText(t, s, kind, card(s, kind))} />
           {!done ? (
             mine ? (
               <View style={{ gap: space[3] }}>
@@ -379,7 +379,7 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
   const iGive = giver === api.me.id;
   const name = nameOf(api.partner);
   const c = card(s, 'emoji');
-  const secret = t(`games.c.emoji.${c}`);
+  const secret = cardText(t, s, 'emoji', c);
   const clue = latest<{ emojis: string }>(api.moves as never, s.round, 'clue', giver);
   const guess = latest<{ text: string }>(api.moves as never, s.round, 'guess');
   const judge = latest<{ ok: boolean }>(api.moves as never, s.round, 'judge');
@@ -491,7 +491,7 @@ export function StoryGame({ api }: { api: GameApi }) {
   const turn = storyTurn(lines, order);
   const mine = turn === api.me.id;
   const done = lines.length >= s.rounds || s.status !== 'active';
-  const starter = t(`games.c.story.${card(s, 'story', 0)}`);
+  const starter = cardText(t, s, 'story', card(s, 'story', 0));
   const [busy, setBusy] = useState(false);
   const color = (player: string) => accents[(player === api.me.id ? api.me.accent : api.partner?.accent) ?? 'lavender'].ink;
   return (

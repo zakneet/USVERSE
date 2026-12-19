@@ -6,7 +6,7 @@ import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
 import { choiceScores, judgedPoints, latest, revealed, sameAnswer, syncCount, triviaScores, twoTruthsPoints, type ChoiceAnswer, type Doodle } from '../logic';
-import { card, turnOf, type GameMove } from '../model';
+import { card, cardText, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
 import { DoodleView } from './doodle';
 import { nameOf, Scores } from './kit';
@@ -61,7 +61,7 @@ export function Summary({ api }: { api: GameApi }) {
             const p = revealed<ChoiceAnswer>(moves as GameMove<ChoiceAnswer>[], r, 'answer', me);
             if (!p) return null;
             const c = card(s, bank, r);
-            const o = [t(`games.c.${bank}.${c}.a`), t(`games.c.${bank}.${c}.b`)];
+            const o = [cardText(t, s, bank, c, 'a'), cardText(t, s, bank, c, 'b')];
             return row(r, `${o[0]} · ${o[1]}`, o[p.mine.mine], o[p.theirs.mine], p.mine.mine === p.theirs.mine);
           })}
         </View>
@@ -75,7 +75,7 @@ export function Summary({ api }: { api: GameApi }) {
           {s.game === 'mind-reader' ? <Scores api={api} mine={syncCount(moves as GameMove<{ text: string }>[], s.rounds, me)} label={t('games.words.syncLabel')} /> : null}
           {played.map((r) => {
             const p = revealed<{ text: string }>(moves as GameMove<{ text: string }>[], r, 'answer', me);
-            return p ? row(r, t(`games.c.${bank}.${card(s, bank, r)}`), p.mine.text, p.theirs.text, s.game === 'mind-reader' ? sameAnswer(p.mine.text, p.theirs.text) : undefined) : null;
+            return p ? row(r, cardText(t, s, bank, card(s, bank, r)), p.mine.text, p.theirs.text, s.game === 'mind-reader' ? sameAnswer(p.mine.text, p.theirs.text) : undefined) : null;
           })}
         </View>
       );
@@ -89,7 +89,7 @@ export function Summary({ api }: { api: GameApi }) {
             const p = revealed<{ choice: number }>(moves as GameMove<{ choice: number }>[], r, 'answer', me);
             if (!p) return null;
             const q = card(s, 'trivia', r);
-            return row(r, t(`games.c.trivia.${q}.q`), t(`games.c.trivia.${q}.a${p.mine.choice}`), t(`games.c.trivia.${q}.a${p.theirs.choice}`));
+            return row(r, cardText(t, s, 'trivia', q, 'q'), cardText(t, s, 'trivia', q, `a${p.mine.choice}`), cardText(t, s, 'trivia', q, `a${p.theirs.choice}`));
           })}
         </View>
       );
@@ -102,7 +102,7 @@ export function Summary({ api }: { api: GameApi }) {
           {played.map((r) => {
             const p = revealed<{ text: string }>(moves as GameMove<{ text: string }>[], r, 'answer', me);
             const j = latest<{ ok: boolean }>(moves as GameMove<{ ok: boolean }>[], r, 'judge');
-            return p ? row(r, t(`games.c.who.${card(s, 'who', r)}`), p.mine.text, p.theirs.text, j?.payload.ok) : null;
+            return p ? row(r, cardText(t, s, 'who', card(s, 'who', r)), p.mine.text, p.theirs.text, j?.payload.ok) : null;
           })}
         </View>
       );
@@ -124,7 +124,7 @@ export function Summary({ api }: { api: GameApi }) {
             return (
               <Surface key={r} lift="flat" tone="alt" style={{ gap: 4 }}>
                 <Text variant="caption" tone="muted">
-                  {t(`games.c.emoji.${card(s, 'emoji', r)}`)}
+                  {cardText(t, s, 'emoji', card(s, 'emoji', r))}
                 </Text>
                 <Text variant="subhead">{clue.payload.emojis}</Text>
                 {guess ? <Text tone={j?.payload.ok ? 'love' : 'muted'}>“{isolate(guess.payload.text)}”</Text> : null}
@@ -144,7 +144,7 @@ export function Summary({ api }: { api: GameApi }) {
             return (
               <Surface key={r} lift="flat" tone="alt" style={{ gap: space[2] }}>
                 <Text variant="caption" tone="muted">
-                  {t(`games.c.doodle.${card(s, 'doodle', r)}`)}
+                  {cardText(t, s, 'doodle', card(s, 'doodle', r))}
                 </Text>
                 <View style={{ flexDirection: 'row', gap: space[3], justifyContent: 'center' }}>
                   <DoodleView doodle={p.mine} size={size} />
@@ -170,7 +170,7 @@ export function Summary({ api }: { api: GameApi }) {
                 <Text variant="caption" tone="muted">
                   {(who === me ? t('games.you') : name) + ' · ' + t(`games.tod.${k}`)}
                 </Text>
-                <Text variant="bodyStrong">{t(`games.c.${k}.${card(s, k, r)}`)}</Text>
+                <Text variant="bodyStrong">{cardText(t, s, k, card(s, k, r))}</Text>
                 {done?.payload.passed ? (
                   <Text variant="caption" tone="subtle">
                     {t('games.tod.passedShort')}

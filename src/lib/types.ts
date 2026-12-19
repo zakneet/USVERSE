@@ -14,6 +14,8 @@ export type Profile = {
   locale: string;
   timezone: string;
   notification_previews: boolean;
+  /** Spicy game cards: drawn only when both partners say yes. */
+  games_spicy: boolean;
   push_love: boolean;
   push_play: boolean;
   push_plans: boolean;

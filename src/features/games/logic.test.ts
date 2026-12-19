@@ -17,18 +17,50 @@ import {
   triviaScores,
   twoTruthsPoints,
 } from './logic';
-import { BANKS, card, deck, players, type GameMove } from './model';
+import { BANKS, card, cardText, deck, LEGACY_BANKS, players, pool, TAGS, type GameMove, type GameSession } from './model';
 
 let seq = 0;
 const mv = <P>(player: string, round: number, slot: string, payload: P): GameMove<P> => ({ id: `m${++seq}`, seq, session_id: 's', round, slot, player, sealed: true, payload, created_at: '' });
 
 describe('decks', () => {
+  const base = { seed: 42, round: 0, couple_id: 'c1', mood: 'mix', spicy: false, deck_start: 0, extra: [], deck_v: 2 } satisfies Partial<GameSession>;
   it('draws the same prompts on both phones and never repeats inside a bank', () => {
-    const s = { seed: 42, round: 0 };
     expect(deck(42, 20, 'mind')).toEqual(deck(42, 20, 'mind'));
     expect(deck(42, 20, 'mind')).not.toEqual(deck(43, 20, 'mind'));
-    const seen = Array.from({ length: BANKS.mind }, (_, r) => card(s, 'mind', r));
+    const seen = Array.from({ length: BANKS.mind }, (_, r) => card(base, 'mind', r));
     expect(new Set(seen).size).toBe(BANKS.mind);
+  });
+  it('keeps games started before the decks grew on their old cards', () => {
+    const old = { ...base, deck_v: 1 };
+    const seen = Array.from({ length: LEGACY_BANKS.truth }, (_, r) => card(old, 'truth', r));
+    expect(seen.every((c) => c < LEGACY_BANKS.truth)).toBe(true);
+    expect(seen).toEqual(Array.from({ length: LEGACY_BANKS.truth }, (_, r) => deck(42, LEGACY_BANKS.truth, 'truth')[r]));
+  });
+  it('continues the couple’s deck from one game to the next', () => {
+    const first = Array.from({ length: 10 }, (_, r) => card({ ...base, deck_start: 0 }, 'truth', r));
+    const second = Array.from({ length: 10 }, (_, r) => card({ ...base, seed: 7, deck_start: 10 }, 'truth', r));
+    expect(new Set([...first, ...second]).size).toBe(20);
+    // A whole pass through the mood's pool shows every card once.
+    const n = pool(base, 'truth').length;
+    expect(new Set(Array.from({ length: n }, (_, r) => card(base, 'truth', r))).size).toBe(n);
+  });
+  it('draws only the chosen mood, and spicy cards only when both said yes', () => {
+    const tags = TAGS.truth!;
+    const romantic = pool({ ...base, mood: 'romantic' }, 'truth');
+    expect(romantic.length).toBeGreaterThan(20);
+    expect(romantic.every((i) => tags[i] === 'r')).toBe(true);
+    expect(pool(base, 'truth').some((i) => tags[i] === 's')).toBe(false);
+    expect(pool({ ...base, spicy: true }, 'truth').some((i) => tags[i] === 's')).toBe(true);
+    expect(pool({ ...base, mood: 'spicy' }, 'truth')).toEqual([]);
+  });
+  it('mixes in the couple’s own cards and shows their words', () => {
+    const s = { ...base, extra: [{ id: 'x', bank: 'truth' as const, body: { text: 'Our own question?' } }] };
+    const p = pool(s, 'truth');
+    expect(p).toContain(BANKS.truth);
+    const t = (k: string) => `key:${k}`;
+    expect(cardText(t, s, 'truth', BANKS.truth)).toBe('Our own question?');
+    expect(cardText(t, s, 'truth', 3)).toBe('key:games.c.truth.3');
+    expect(cardText(t, s, 'tot', 2, 'a')).toBe('key:games.c.tot.2.a');
   });
   it('lets whoever started play first', () => {
     expect(players({ created_by: 'b' }, 'a', 'b')).toEqual(['b', 'a']);

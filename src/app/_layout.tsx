@@ -125,6 +125,8 @@ function Root() {
           <Stack.Screen name="future/[id]" />
           <Stack.Screen name="future/edit" options={{ presentation: 'modal' }} />
           <Stack.Screen name="story" />
+          <Stack.Screen name="games/cards" />
+          <Stack.Screen name="games/history" />
           <Stack.Screen name="checkin" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings/reminders" />
           <Stack.Screen name="settings/notifications" />

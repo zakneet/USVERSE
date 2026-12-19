@@ -5,8 +5,10 @@ import { useSession } from '@/features/session/store';
 import i18n from '@/i18n';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import { players, type Answered, type GameId, type GameMove, type GameSession } from './model';
+import { players, type Answered, type GameId, type GameMove, type GameSession, type Mood } from './model';
 import { announce } from '@/features/notifications/push';
+
+const LIST_COLUMNS = 'id, couple_id, game, created_by, seed, rounds, round, status, rev, created_at, updated_at, finished_at, mood, spicy, deck_start, deck_v';
 
 export const gameKeys = { list: ['games'] as const, one: (id: string) => ['game', id] as const };
 
@@ -28,9 +30,10 @@ export function useGameList() {
   return useQuery({
     queryKey: gameKeys.list,
     queryFn: async () => {
-      const { data, error } = await supabase.from('game_sessions').select('*').order('updated_at', { ascending: false }).limit(60);
+      // The list leaves out each session's copy of the couple's own cards: only an open game needs them.
+      const { data, error } = await supabase.from('game_sessions').select(LIST_COLUMNS).order('updated_at', { ascending: false }).limit(60);
       if (error) throw error;
-      return (data ?? []) as GameSession[];
+      return (data ?? []).map((r) => ({ ...(r as object), extra: [] }) as unknown as GameSession);
     },
   });
 }
@@ -38,8 +41,8 @@ export function useGameList() {
 export function useStartGame() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ game, rounds }: { game: GameId; rounds: number }) => {
-      const { data, error } = await supabase.rpc('start_game', { p_game: game, p_rounds: rounds });
+    mutationFn: async ({ game, rounds, mood = 'mix' }: { game: GameId; rounds: number; mood?: Mood }) => {
+      const { data, error } = await supabase.rpc('start_game', { p_game: game, p_rounds: rounds, p_mood: mood });
       if (error) throw error;
       announce('game', data as string);
       return data as string;
@@ -118,11 +121,20 @@ export function useGame(id: string) {
     return !error;
   };
 
+  // When the partner isn't on the game screen, a move lets their phone know it's their turn (at most once per round).
+  const partnerAway = !(partnerSeen > 0 && now - partnerSeen < HERE_MS);
+  const tellAway = (ok: boolean) => {
+    if (ok && partnerAway) announce('turn', id);
+    return ok;
+  };
+
   const actions = {
     /** A public move (a story line, a card flip, a bingo mark). */
-    play: (slot: string, payload: Record<string, unknown>) => run(() => supabase.rpc('game_move', { p_session: id, p_round: session?.round ?? 0, p_slot: slot, p_payload: payload, p_sealed: false })),
+    play: (slot: string, payload: Record<string, unknown>) =>
+      run(() => supabase.rpc('game_move', { p_session: id, p_round: session?.round ?? 0, p_slot: slot, p_payload: payload, p_sealed: false })).then(tellAway),
     /** A sealed answer: hidden from the partner until both have answered this slot. */
-    seal: (slot: string, payload: Record<string, unknown>) => run(() => supabase.rpc('game_move', { p_session: id, p_round: session?.round ?? 0, p_slot: slot, p_payload: payload, p_sealed: true })),
+    seal: (slot: string, payload: Record<string, unknown>) =>
+      run(() => supabase.rpc('game_move', { p_session: id, p_round: session?.round ?? 0, p_slot: slot, p_payload: payload, p_sealed: true })).then(tellAway),
     next: () => run(() => supabase.rpc('game_advance', { p_session: id, p_from: session?.round ?? 0 })),
     end: (finished: boolean) => run(() => supabase.rpc('game_end', { p_session: id, p_finished: finished })),
   };

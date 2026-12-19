@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Play as PlayIcon } from 'lucide-react-native';
+import { History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, useWindowDimensions, View } from 'react-native';
@@ -7,7 +7,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, SectionTitle, Sheet, Surface, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
-import { GAME_IDS, GAMES, type GameId, type GameSession } from '@/features/games/model';
+import { GAME_IDS, GAMES, MOOD_GAMES, MOODS, type GameId, type GameSession, type Mood } from '@/features/games/model';
+import { useGameCards } from '@/features/games/cards';
 import { GAME_ICONS } from '@/features/games/ui/icons';
 import { nameOf } from '@/features/games/ui/kit';
 import { useGameList, useStartGame } from '@/features/games/useGame';
@@ -22,6 +23,19 @@ const ROUND_CHOICES: Partial<Record<GameId, number[]>> = {
   'emoji-detective': [4, 6, 10],
   'doodle-duel': [1, 3, 5],
   'truth-or-dare': [6, 10, 16],
+};
+/** Banks of the couple's own cards that each game draws from (as in the server's game_banks). */
+const OWN_BANKS_OF: Partial<Record<GameId, string[]>> = {
+  'mind-reader': ['mind'],
+  'who-knows': ['who'],
+  'this-or-that': ['tot'],
+  'would-you-rather': ['wyr'],
+  'truth-or-dare': ['truth', 'dare'],
+  'doodle-duel': ['doodle'],
+  'emoji-detective': ['emoji'],
+  'couple-trivia': ['trivia'],
+  'future-predictions': ['future'],
+  'secret-mission': ['mission'],
 };
 const roundChoices = (g: GameId) => {
   const def = GAMES[g];
@@ -38,6 +52,10 @@ export default function PlayScreen() {
   const start = useStartGame();
   const [pick, setPick] = useState<GameId | null>(null);
   const [rounds, setRounds] = useState(0);
+  const [mood, setMood] = useState<Mood>('mix');
+  const me = useSession((s) => s.profile);
+  const cards = useGameCards();
+  const spicyOk = !!me?.games_spicy && !!partner?.games_spicy;
   // Home shortcuts open a game's start sheet directly.
   const { game: asked } = useLocalSearchParams<{ game?: string }>();
   useEffect(() => {
@@ -58,10 +76,12 @@ export default function PlayScreen() {
   const open = (g: GameId) => {
     setPick(g);
     setRounds(GAMES[g].rounds);
+    setMood('mix');
   };
+  const ownCount = (g: GameId) => (cards.data ?? []).filter((c) => (OWN_BANKS_OF[g] ?? []).includes(c.bank)).length;
   const begin = async () => {
     if (!pick) return;
-    const id = await start.mutateAsync({ game: pick, rounds: roundChoices(pick) ? rounds : GAMES[pick].rounds });
+    const id = await start.mutateAsync({ game: pick, rounds: roundChoices(pick) ? rounds : GAMES[pick].rounds, mood: MOOD_GAMES.includes(pick) ? mood : 'mix' });
     setPick(null);
     router.push(`/game/${id}`);
   };
@@ -103,6 +123,10 @@ export default function PlayScreen() {
       <Text variant="quote" tone="muted">
         {t('games.subtitle')}
       </Text>
+      <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
+        <Button label={t('games.ourCards')} icon={SquarePen} variant="soft" size="sm" onPress={() => router.push('/games/cards')} testID="open-our-cards" />
+        <Button label={t('games.history')} icon={History} variant="soft" size="sm" onPress={() => router.push('/games/history')} testID="open-history" />
+      </View>
 
       {list.isLoading ? (
         <OrbitLoader />
@@ -171,6 +195,34 @@ export default function PlayScreen() {
                   ))}
                 </View>
               </View>
+            ) : null}
+            {MOOD_GAMES.includes(pick) ? (
+              <View style={{ gap: space[2] }}>
+                <Text variant="label" tone="muted">
+                  {t('games.mood.label')}
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+                  {MOODS.filter((m) => m !== 'spicy' || spicyOk).map((m) => (
+                    <Chip key={m} label={t(`games.mood.${m}`)} selected={mood === m} onPress={() => setMood(m)} />
+                  ))}
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+                  {spicyOk ? <Sparkles size={14} color={colors.textMuted} /> : <Lock size={14} color={colors.textMuted} />}
+                  <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+                    {spicyOk ? t('games.mood.spicyOn') : t('games.mood.spicyLocked')}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+            {ownCount(pick) ? (
+              <Text variant="caption" tone="muted">
+                {t('games.own.inDeck', { count: ownCount(pick) })}
+              </Text>
+            ) : null}
+            {OWN_BANKS_OF[pick] ? (
+              <Text variant="caption" tone="subtle">
+                {t('games.fresh')}
+              </Text>
             ) : null}
             <Surface tone="sunken" lift="flat">
               <Text variant="caption" tone="muted">

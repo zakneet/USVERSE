@@ -20,6 +20,10 @@ const KNOWN = [
   'invalid_counter',
   'invalid_comment',
   'invalid_device',
+  'invalid_card',
+  'too_many_cards',
+  'spicy_off',
+  'not_yours',
 ] as const;
 
 export function errorKey(err: unknown): string {

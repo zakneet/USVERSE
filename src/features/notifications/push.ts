@@ -10,7 +10,7 @@ import { supabase } from '@/lib/supabase';
  * what supabase/functions/_shared/push-messages.ts allows.
  */
 
-export type PushEvent = 'nudge' | 'letter' | 'game' | 'parallel' | 'match' | 'date' | 'dream' | 'comment' | 'place';
+export type PushEvent = 'nudge' | 'letter' | 'game' | 'turn' | 'parallel' | 'match' | 'date' | 'dream' | 'comment' | 'place';
 export type DeviceState = 'on' | 'off' | 'blocked' | 'unsupported' | 'install-first' | 'native-unavailable';
 
 const web = Platform.OS === 'web';

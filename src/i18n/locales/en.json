@@ -266,7 +266,11 @@
     "invalid_plan": "Check the plan: it needs a name, and the budget must be a positive amount.",
     "invalid_counter": "Give the counter a name (up to 40 characters) and an emoji.",
     "invalid_comment": "Comments need 1 to 1,000 characters.",
-    "invalid_device": "This device couldn’t be registered for notifications."
+    "invalid_device": "This device couldn’t be registered for notifications.",
+    "invalid_card": "Fill in every line of the card (questions up to 200 characters, choices up to 80).",
+    "too_many_cards": "Your deck is full: remove a card to add a new one.",
+    "spicy_off": "Spicy cards need a yes from both of you first.",
+    "not_yours": "Only the person who wrote it can change it."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -382,7 +386,43 @@
         "6": "Watched a sunset",
         "7": "Cooked together",
         "8": "Sent a love note",
-        "9": "Held hands on a walk"
+        "9": "Held hands on a walk",
+        "24": "Said good morning first",
+        "25": "Shared a dessert",
+        "26": "Sent a song to each other",
+        "27": "Played a USVERSE game",
+        "28": "Wrote a letter",
+        "29": "Went for a walk together",
+        "30": "Tried a new recipe",
+        "31": "Had a video call",
+        "32": "Said “I love you”",
+        "33": "Gave a long hug",
+        "34": "Planned a trip",
+        "35": "Laughed at an old photo",
+        "36": "Watched the stars",
+        "37": "Did a chore together",
+        "38": "Shared a secret",
+        "39": "Had a lazy morning",
+        "40": "Added a dream to Our Future",
+        "41": "Sent a voice note",
+        "42": "Read together",
+        "43": "Gave a surprise gift",
+        "44": "Visited a new café",
+        "45": "Made a wish together",
+        "46": "Had a pillow fight",
+        "47": "Cooked a favourite meal",
+        "48": "Shared a sunrise or sunset",
+        "49": "Answered a Parallel Day mission",
+        "50": "Made a playlist together",
+        "51": "Took a silly photo",
+        "52": "Stayed up talking late",
+        "53": "Danced to our song",
+        "54": "Saved a new place",
+        "55": "Said sorry and hugged it out",
+        "56": "Wore matching colours",
+        "57": "Wrote a time capsule",
+        "58": "Watched a romantic film",
+        "59": "Gave a sweet nickname"
       },
       "dare": {
         "0": "Send a voice note singing one line of your favourite song.",
@@ -400,7 +440,111 @@
         "6": "Dance for fifteen seconds to the last song you played.",
         "7": "Tell me a joke. A terrible one counts.",
         "8": "Draw my portrait in under a minute and show me.",
-        "9": "Tell me something you love about me in three different ways."
+        "9": "Tell me something you love about me in three different ways.",
+        "16": "Look into my eyes for thirty seconds without laughing.",
+        "17": "Tell me three things you would miss if I were away for a month.",
+        "18": "Describe our perfect date in five words.",
+        "19": "Write my name in the most beautiful handwriting you can and show me.",
+        "20": "Hum the song that reminds you most of us.",
+        "21": "Give me a compliment you have never given me before.",
+        "22": "Send me a photo from your camera roll that makes you think of us.",
+        "23": "Tell me the exact moment you fell for me, like a storyteller.",
+        "24": "Make up a tiny love poem that rhymes with my name.",
+        "25": "Say “I love you” in as many languages as you can.",
+        "26": "Tell me one thing you want us to do before the year ends.",
+        "27": "Draw a heart on your hand and show me.",
+        "28": "Describe my laugh to someone who has never heard it.",
+        "29": "Plan a surprise for me and give me only one clue.",
+        "30": "Tell me what you would write on a postcard to me from anywhere.",
+        "31": "Choose a star tonight and name it after us.",
+        "32": "Give me a slow-motion air kiss.",
+        "33": "Tell me the three best things about this week with me.",
+        "34": "Write me a love note on paper and show it to me.",
+        "35": "Tell me where you see us on our tenth anniversary.",
+        "36": "Pick a song for us to listen to together right now.",
+        "37": "Tell me what my hand feels like in yours.",
+        "38": "Recreate the face you made when you first saw me.",
+        "39": "Name five things that are better because I am in your life.",
+        "40": "Promise me something small and keep it this week.",
+        "41": "Tell me the cutest thing I do when I am sleepy.",
+        "42": "Hold your hand up to the screen or to mine for ten seconds.",
+        "43": "Tell me a memory of us using only the senses: sounds, smells, colours.",
+        "44": "Make a toast to us with whatever you are drinking.",
+        "45": "Tell me the first thing you would cook for me in our dream home.",
+        "46": "Choose a date idea from Date Lab and plan it right now.",
+        "47": "Say my name the way you say it when you miss me.",
+        "48": "Tell me what you would put in a time capsule about us.",
+        "49": "Give me a hug that lasts twenty seconds, or describe one if we are apart.",
+        "50": "Tell me the nicest thing someone has said about us.",
+        "51": "Talk like a pirate until your next turn.",
+        "52": "Do your best runway walk across the room.",
+        "53": "Sing the alphabet as if it were an opera.",
+        "54": "Explain how to make toast as a very serious chef.",
+        "55": "Show me your best robot dance for ten seconds.",
+        "56": "Do a weather forecast about our week.",
+        "57": "Say a tongue twister three times fast.",
+        "58": "Make the sound of your favourite animal.",
+        "59": "Speak in rhymes until your next turn.",
+        "60": "Act out your morning routine without words.",
+        "61": "Balance something on your head for ten seconds.",
+        "62": "Pretend to be a news reporter announcing our love story.",
+        "63": "Do your most dramatic movie death.",
+        "64": "Make up a jingle for our couple.",
+        "65": "Try to lick your elbow, with commitment.",
+        "66": "Describe your day as if it were an action film trailer.",
+        "67": "Do ten star jumps while saying my name.",
+        "68": "Show me the funniest face you can make.",
+        "69": "Invent a secret handshake for us and teach it to me.",
+        "70": "Pretend you are a cat for thirty seconds.",
+        "71": "Review the last meal you ate like a food critic.",
+        "72": "Say something nice about me in a cartoon voice.",
+        "73": "Show me your best yoga pose and hold it.",
+        "74": "Make a paper airplane and name it after me.",
+        "75": "Narrate what I am doing like a sports commentator.",
+        "76": "Try to make me laugh in under twenty seconds.",
+        "77": "Sing a line of a song, replacing every word with “love”.",
+        "78": "Show me the oldest photo on your phone.",
+        "79": "Speak in slow motion for your next sentence.",
+        "80": "Give a tour of the room like a museum guide.",
+        "81": "Do an impression of a famous person until I guess who.",
+        "82": "Write a haiku about breakfast and read it aloud.",
+        "83": "Wear something on your head until the end of the game.",
+        "84": "Draw us as stick figures doing our favourite thing.",
+        "85": "Describe me using only food words.",
+        "86": "Pretend to propose to a household object.",
+        "87": "Make up a superhero name for me and explain my power.",
+        "88": "Do your best slow-motion run across the room.",
+        "89": "Tell a story about your day using only emojis read aloud.",
+        "90": "Say the alphabet backwards as fast as you can.",
+        "91": "Tell me one thing you appreciate about yourself today.",
+        "92": "Share a song that helped you through a hard time.",
+        "93": "Tell me one thing you are looking forward to, and why.",
+        "94": "Describe the person you were five years ago in three words.",
+        "95": "Share one goal and one tiny first step for it.",
+        "96": "Tell me something that made you proud of me lately.",
+        "97": "Name a person who shaped who you are and tell me how.",
+        "98": "Tell me one way I can support you better this month.",
+        "99": "Share a childhood memory that still makes you smile.",
+        "100": "Tell me a fear you have overcome.",
+        "101": "Thank me for something specific from this month.",
+        "102": "Tell me what you would say to your younger self.",
+        "103": "Share one thing you want to learn and why it matters to you.",
+        "104": "Tell me what our relationship has taught you.",
+        "105": "Name three things you are grateful for right now.",
+        "106": "Kiss the back of my hand, or blow a kiss to the screen if we are apart.",
+        "107": "Whisper something sweet in my ear, or into the microphone.",
+        "108": "Tell me what you would do on a rainy afternoon alone with me.",
+        "109": "Describe the outfit you would love to see me in tonight.",
+        "110": "Give me your most charming wink.",
+        "111": "Tell me where you would kiss me first if I were next to you.",
+        "112": "Send me a flirty voice note of ten seconds.",
+        "113": "Describe our next kiss in slow motion.",
+        "114": "Play with my hair, or tell me how you would.",
+        "115": "Tell me the most attractive thing I did this week.",
+        "116": "Dance slowly with me for one song, or alone on camera.",
+        "117": "Give me a massage for one minute, or describe one in detail.",
+        "118": "Tell me your favourite thing about kissing me.",
+        "119": "Look at me like you did on our first date for ten seconds."
       },
       "doodle": {
         "0": "A cat in love",
@@ -422,7 +566,87 @@
         "6": "The perfect sandwich",
         "7": "A snail on holiday",
         "8": "Us, very old and very happy",
-        "9": "A rainy day"
+        "9": "A rainy day",
+        "20": "Two hearts holding hands",
+        "21": "A love letter with wings",
+        "22": "Us as two penguins",
+        "23": "A bunny giving a rose",
+        "24": "Our perfect breakfast",
+        "25": "A teapot in love with a cup",
+        "26": "A moon hugging a star",
+        "27": "Your favourite thing about me",
+        "28": "A bear with a box of chocolates",
+        "29": "A picnic on a cloud",
+        "30": "Two snails sharing a leaf",
+        "31": "A sunset on the beach",
+        "32": "A cupcake with a face",
+        "33": "Our future pet",
+        "34": "A frog prince",
+        "35": "A rainbow umbrella",
+        "36": "A lighthouse at night",
+        "37": "Two birds on a wire",
+        "38": "A castle made of cake",
+        "39": "A sleepy fox",
+        "40": "A bicycle built for two",
+        "41": "A heart-shaped pizza",
+        "42": "The best day we had",
+        "43": "A whale blowing bubbles",
+        "44": "A garden of tulips",
+        "45": "Two mugs of hot chocolate",
+        "46": "A shooting star",
+        "47": "A koala hugging a tree",
+        "48": "A sailboat on the sea",
+        "49": "Our dream kitchen",
+        "50": "A dog in sunglasses",
+        "51": "A balloon shaped like a heart",
+        "52": "A mountain cabin in the snow",
+        "53": "A sun wearing a hat",
+        "54": "A ring box",
+        "55": "A cat sleeping in a box",
+        "56": "A bouquet of daisies",
+        "57": "A strawberry with legs",
+        "58": "Two ducks in a pond",
+        "59": "Our favourite café",
+        "60": "A treasure map to my heart",
+        "61": "An octopus giving hugs",
+        "62": "A cosy reading nook",
+        "63": "A kite in the wind",
+        "64": "A panda eating cake",
+        "65": "A hammock between palm trees",
+        "66": "Your partner’s favourite food",
+        "67": "A ladybird on a flower",
+        "68": "A snowman in love",
+        "69": "A train going to the stars",
+        "70": "A turtle carrying a house",
+        "71": "Our wedding cake",
+        "72": "A bee making honey",
+        "73": "A firefly lantern",
+        "74": "A hedgehog with an apple",
+        "75": "The two of us dancing",
+        "76": "A star wearing a crown",
+        "77": "A giraffe in a scarf",
+        "78": "A tiny house in a bottle",
+        "79": "A dragon with flowers",
+        "80": "A sandcastle",
+        "81": "A rocket made of hearts",
+        "82": "A mermaid reading a book",
+        "83": "A sloth on a swing",
+        "84": "An owl with glasses",
+        "85": "A cherry blossom tree",
+        "86": "A kiss under the mistletoe",
+        "87": "A smiling cloud raining hearts",
+        "88": "A chef cat",
+        "89": "A garden swing for two",
+        "90": "A pair of matching socks",
+        "91": "A camper van on the road",
+        "92": "A heart-shaped island",
+        "93": "A cosy fireplace",
+        "94": "A penguin on skis",
+        "95": "A mushroom house",
+        "96": "A croissant with a smile",
+        "97": "A star map of our first night",
+        "98": "A message in a bottle",
+        "99": "A fluffy sheep"
       },
       "emoji": {
         "0": "A picnic in the rain",
@@ -444,7 +668,87 @@
         "6": "Getting lost on holiday",
         "7": "Baking a birthday cake",
         "8": "A snowball fight",
-        "9": "Learning to dance"
+        "9": "Learning to dance",
+        "20": "A kiss under the stars",
+        "21": "A wedding on the beach",
+        "22": "Breakfast in Paris",
+        "23": "Falling asleep during a film",
+        "24": "A long-distance phone call",
+        "25": "Our first kiss",
+        "26": "A rainy day under a blanket",
+        "27": "Getting a puppy for our birthday",
+        "28": "A candlelit dinner",
+        "29": "A trip to the mountains in winter",
+        "30": "Missing the last train home",
+        "31": "A surprise proposal",
+        "32": "Dancing in the kitchen",
+        "33": "Making pancakes on Sunday",
+        "34": "A picnic in a park",
+        "35": "Watching a horror film and screaming",
+        "36": "A hot-air balloon at sunrise",
+        "37": "Building a snowman together",
+        "38": "A late-night drive with music",
+        "39": "A honeymoon on an island",
+        "40": "Burning dinner and ordering pizza",
+        "41": "A cosy night by the fire",
+        "42": "Planting a tree together",
+        "43": "A beach holiday with ice cream",
+        "44": "A birthday surprise party",
+        "45": "A road trip with a flat tyre",
+        "46": "Moving into our first flat",
+        "47": "Getting caught in the rain",
+        "48": "Feeding ducks at the lake",
+        "49": "A cooking class in Italy",
+        "50": "A shooting star wish",
+        "51": "Going to a concert together",
+        "52": "A sleepy Monday morning",
+        "53": "Baking cookies at midnight",
+        "54": "Riding bikes by the sea",
+        "55": "A video call goodnight",
+        "56": "Visiting a castle",
+        "57": "A day at the zoo",
+        "58": "Our anniversary dinner",
+        "59": "A lazy day in pyjamas",
+        "60": "Getting lost in a big city",
+        "61": "Stargazing on a rooftop",
+        "62": "A cat stealing our dinner",
+        "63": "Skiing for the first time",
+        "64": "A love letter in the mail",
+        "65": "Coffee in bed on a Sunday",
+        "66": "Swimming with turtles",
+        "67": "A thunderstorm night",
+        "68": "Painting our new home",
+        "69": "A sunset boat ride",
+        "70": "Eating sushi for the first time",
+        "71": "A spa day together",
+        "72": "Hiking to a waterfall",
+        "73": "Learning to cook together",
+        "74": "A fireworks show",
+        "75": "Reading books side by side",
+        "76": "Writing a song for each other",
+        "77": "A Valentine’s Day breakfast",
+        "78": "Getting matching tattoos",
+        "79": "A night at the cinema",
+        "80": "A camping trip with marshmallows",
+        "81": "Waking up to snow",
+        "82": "Shopping for a new sofa",
+        "83": "A walk in autumn leaves",
+        "84": "A message that made us laugh",
+        "85": "Our dream home by the sea",
+        "86": "A flower market in spring",
+        "87": "Taking selfies everywhere",
+        "88": "A train journey through mountains",
+        "89": "Celebrating a new job",
+        "90": "A karaoke night",
+        "91": "A sunrise on the beach",
+        "92": "Cuddling a puppy",
+        "93": "Making a wish at a fountain",
+        "94": "A late breakfast in the garden",
+        "95": "Running to catch a plane",
+        "96": "Our first trip abroad",
+        "97": "A board game night with friends",
+        "98": "Sharing a milkshake",
+        "99": "Saying “I love you” at the airport"
       },
       "future": {
         "0": "Where will we spend our next holiday?",
@@ -460,7 +764,93 @@
         "6": "What new tradition will we start?",
         "7": "Which dish will become our signature recipe?",
         "8": "Where will we celebrate our next anniversary?",
-        "9": "What will we name our future pet?"
+        "9": "What will we name our future pet?",
+        "14": "Where will we watch our most beautiful sunset?",
+        "15": "What will our first dance song be?",
+        "16": "Which city will feel like our second home?",
+        "17": "What will we do on our twentieth anniversary?",
+        "18": "Who will say “I love you” more times this week?",
+        "19": "What will our favourite spot in our home be?",
+        "20": "Where will we have our most romantic dinner?",
+        "21": "What will be the next love letter about?",
+        "22": "Which of us will plan the next surprise date?",
+        "23": "What will we still do together when we are eighty?",
+        "24": "What will our wedding or big celebration look like?",
+        "25": "Where will we share our next first kiss of a new year?",
+        "26": "Which flower will we plant in our garden first?",
+        "27": "What will be written on the first photo on our wall?",
+        "28": "What will we promise each other next?",
+        "29": "Where will we go to see the stars?",
+        "30": "Which of us will cry first at our next big moment?",
+        "31": "What will be our signature date night?",
+        "32": "Where will we spend a whole week just the two of us?",
+        "33": "What will we name our home?",
+        "34": "What will our love story be called in ten years?",
+        "35": "Which song will we dance to in the kitchen next?",
+        "36": "What will be our most treasured gift to each other?",
+        "37": "Where will we renew our promises one day?",
+        "38": "What will our perfect lazy morning look like?",
+        "39": "Which memory from this year will we talk about forever?",
+        "40": "What will you surprise me with next?",
+        "41": "Where will we take our most beautiful photo together?",
+        "42": "What will our home smell like?",
+        "43": "What will we celebrate next together?",
+        "44": "Who will burn the toast first?",
+        "45": "Which of us will win our next board game?",
+        "46": "What silly thing will we argue about next?",
+        "47": "Who will fall asleep first during our next film?",
+        "48": "What weird food will we try together?",
+        "49": "Which of us will get lost first on our next trip?",
+        "50": "What will our karaoke duet be?",
+        "51": "Who will be the funnier grandparent one day?",
+        "52": "What will be our next inside joke?",
+        "53": "Which series will we binge next?",
+        "54": "Who will cook the better birthday cake?",
+        "55": "What will we dress up as for our next costume party?",
+        "56": "Which of us will learn to dance properly first?",
+        "57": "What will be the most ridiculous thing we buy this year?",
+        "58": "Who will win the next “who knows who” game?",
+        "59": "What hobby will we pick up together?",
+        "60": "Which of us will sing louder in the car?",
+        "61": "What will our pet’s funniest habit be?",
+        "62": "Who will be first to break a New Year’s resolution?",
+        "63": "What will be our go-to takeaway in five years?",
+        "64": "Which of us will take more photos on our next trip?",
+        "65": "What will we build or make with our own hands?",
+        "66": "Who will plan the next game night?",
+        "67": "What will we laugh about on our next long drive?",
+        "68": "Which of us will finally win at cooking the perfect rice?",
+        "69": "What will we be most grateful for a year from now?",
+        "70": "What challenge will make us stronger as a couple?",
+        "71": "What will we have learned about each other by next year?",
+        "72": "What will our home always have room for?",
+        "73": "What value will guide our big decisions?",
+        "74": "Which dream will we help each other reach first?",
+        "75": "How will we celebrate each other’s wins?",
+        "76": "What will our family traditions be?",
+        "77": "What will you be brave enough to try next year?",
+        "78": "Where will we feel most at peace together?",
+        "79": "What will we do to look after each other on hard days?",
+        "80": "Which habit will we build together this year?",
+        "81": "What will we want to teach the people we love?",
+        "82": "What will we give back to the world together?",
+        "83": "How will our love have changed in ten years?",
+        "84": "What will be the best decision we make together?",
+        "85": "Which fear will we leave behind?",
+        "86": "What will our ordinary weekday look like in five years?",
+        "87": "What will we be known for as a couple?",
+        "88": "What will we forgive each other for and laugh about later?",
+        "89": "Which new place will change how we see the world?",
+        "90": "What will we be proudest of as a team?",
+        "91": "What will you need more of from me next year?",
+        "92": "What will our home teach us?",
+        "93": "What will we still be curious about in each other?",
+        "94": "Where will our next unforgettable kiss happen?",
+        "95": "What will you wear on our next date to make me stare?",
+        "96": "Which of us will be the first to steal a kiss tomorrow?",
+        "97": "Where will our most romantic night away be?",
+        "98": "What will make you blush on our next evening alone?",
+        "99": "Which song will set the mood on our next slow evening?"
       },
       "mind": {
         "0": "A fruit",
@@ -482,7 +872,87 @@
         "6": "A perfect place for a kiss",
         "7": "A pizza topping",
         "8": "Something that smells good",
-        "9": "A word for a lazy Sunday"
+        "9": "A word for a lazy Sunday",
+        "20": "A romantic film",
+        "21": "Something you say when you wake up",
+        "22": "A gift for an anniversary",
+        "23": "A place for a first date",
+        "24": "A word that rhymes with love",
+        "25": "Something red",
+        "26": "A song everyone knows",
+        "27": "A country you would love to visit together",
+        "28": "Something you find in a garden",
+        "29": "A famous couple",
+        "30": "Something you do on a rainy day",
+        "31": "A sweet nickname",
+        "32": "Something cold",
+        "33": "An ice cream flavour",
+        "34": "Something you bring to the beach",
+        "35": "A musical instrument",
+        "36": "Something that sparkles",
+        "37": "A word for happiness",
+        "38": "A board game",
+        "39": "Something you find in a bakery",
+        "40": "A cosy drink",
+        "41": "A famous painting",
+        "42": "Something round",
+        "43": "A thing you say before sleeping",
+        "44": "A fairy-tale character",
+        "45": "Something with wings",
+        "46": "A spice",
+        "47": "Something you can’t live without",
+        "48": "A Sunday activity",
+        "49": "Something that makes noise",
+        "50": "A vegetable",
+        "51": "A movie snack",
+        "52": "Something in a love letter",
+        "53": "A wild animal",
+        "54": "A place you feel at home",
+        "55": "Something yellow",
+        "56": "A sport",
+        "57": "Something on a wedding cake",
+        "58": "A gemstone",
+        "59": "A kind of weather",
+        "60": "Something you find in a kitchen drawer",
+        "61": "A famous landmark",
+        "62": "Something sweet that isn’t dessert",
+        "63": "A cartoon animal",
+        "64": "A word for a hug",
+        "65": "Something that grows",
+        "66": "A breakfast drink",
+        "67": "A thing you take on holiday",
+        "68": "Something with stripes",
+        "69": "A type of tree",
+        "70": "A dance",
+        "71": "Something in the night sky",
+        "72": "A soup",
+        "73": "Something you find in a bedroom",
+        "74": "A superhero",
+        "75": "A thing that is soft and warm",
+        "76": "A cheese",
+        "77": "A place for a honeymoon",
+        "78": "Something blue",
+        "79": "A kind of shoe",
+        "80": "A bird",
+        "81": "Something you plant",
+        "82": "A word for beautiful",
+        "83": "Something that smells like home",
+        "84": "A famous duo",
+        "85": "A sea creature",
+        "86": "A thing you do together every week",
+        "87": "A holiday",
+        "88": "Something heart-shaped",
+        "89": "A colour of the sunset",
+        "90": "A kind of pasta",
+        "91": "Something that is always in your bag",
+        "92": "A type of flower bouquet",
+        "93": "Something you do on a picnic",
+        "94": "A fruit that is red",
+        "95": "A word for together",
+        "96": "Something you find at a fair",
+        "97": "A love song singer",
+        "98": "Something that comes in pairs",
+        "99": "A dream destination"
       },
       "mission": {
         "0": "Compliment their laugh without making it obvious.",
@@ -500,7 +970,91 @@
         "6": "Ask about something they love and really listen.",
         "7": "Slip an extra “thank you” into your day.",
         "8": "Get them to tell you their favourite moment of the week.",
-        "9": "Mention a place you would love to visit together."
+        "9": "Mention a place you would love to visit together.",
+        "16": "Send them a song that reminds you of them, with no explanation.",
+        "17": "Tell them one thing you admire about them today.",
+        "18": "Leave a tiny love note where they will find it tomorrow.",
+        "19": "Make them smile three times before the day ends.",
+        "20": "Get them to tell you about their favourite childhood toy.",
+        "21": "Use the word “marshmallow” in a sentence today.",
+        "22": "Hold their hand for a whole minute without saying why.",
+        "23": "Find out their favourite memory of this month.",
+        "24": "Send them a photo of something that made you think of them.",
+        "25": "Plan a tiny surprise and let them discover it.",
+        "26": "Compliment something they are wearing.",
+        "27": "Get them to hum a song without asking directly.",
+        "28": "Ask them what they dreamed about last night.",
+        "29": "Say “I’m lucky to have you” at a random moment.",
+        "30": "Make their favourite snack appear as if by magic.",
+        "31": "Get them to say the word “banana” without asking.",
+        "32": "Send them a voice note saying only good morning.",
+        "33": "Find out what they would love for their next birthday.",
+        "34": "Give them a compliment about their kindness.",
+        "35": "Write their name with a heart somewhere they will see it.",
+        "36": "Bring up your first date in conversation, casually.",
+        "37": "Get them to laugh at one of your jokes today.",
+        "38": "Sneak a kiss on their cheek, or a blown kiss on a call.",
+        "39": "Ask them to teach you something they are good at.",
+        "40": "Find out the last thing that made them proud.",
+        "41": "Tell them a fun fact about love.",
+        "42": "Get them to choose a film for your next night in.",
+        "43": "Use three different nicknames for them today.",
+        "44": "Do one of their chores without saying anything.",
+        "45": "Get them to describe their perfect day.",
+        "46": "Send them a heart emoji at an unexpected time.",
+        "47": "Mention a song you want to dance to together.",
+        "48": "Find out which place they would teleport to right now.",
+        "49": "Thank them for something they did weeks ago.",
+        "50": "Get them to say “I love you” first today.",
+        "51": "Wear something they gave you.",
+        "52": "Ask about their day and ask two follow-up questions.",
+        "53": "Hide a little drawing in their things.",
+        "54": "Get them to share a song they have on repeat.",
+        "55": "Tell them about a dream you have for both of you.",
+        "56": "Make them a cup of something warm.",
+        "57": "Use the word “sunshine” when talking to them.",
+        "58": "Get them to tell you a secret talent.",
+        "59": "Send them a photo of the sky with “thinking of you”.",
+        "60": "Find out their favourite smell.",
+        "61": "Give them the last bite of something tasty.",
+        "62": "Get them to plan your next date without them noticing.",
+        "63": "Tell them which of their photos is your favourite.",
+        "64": "Hum your song together without them noticing you started.",
+        "65": "Find out what they want to learn this year.",
+        "66": "Leave a sticky note with a compliment.",
+        "67": "Make them guess your favourite moment of the week.",
+        "68": "Get them to recommend you a book or film.",
+        "69": "Say “you look lovely today” with a straight face.",
+        "70": "Send them a meme that is just your sense of humour.",
+        "71": "Find out the name of their first pet or dream pet.",
+        "72": "Write a short poem and leave it for them.",
+        "73": "Get them to tell the story of a happy holiday.",
+        "74": "Clap or cheer for something small they did.",
+        "75": "Ask them which superpower they would choose.",
+        "76": "Make your phone background a photo of you both.",
+        "77": "Find out the best thing that happened to them today.",
+        "78": "Give them a hug from behind, or a virtual one.",
+        "79": "Bring them a flower, real or drawn.",
+        "80": "Get them to say your name three times today.",
+        "81": "Tell them one thing you would never change about them.",
+        "82": "Organise a tiny dance moment, even for five seconds.",
+        "83": "Find out what they are looking forward to this week.",
+        "84": "Send them a message with only three emojis about your day.",
+        "85": "Get them to talk about a place they want to visit with you.",
+        "86": "Offer to give them a shoulder rub.",
+        "87": "Mention something they said weeks ago that stayed with you.",
+        "88": "Get them to choose what you eat tonight.",
+        "89": "Say good night in a new language.",
+        "90": "Find out the song they would choose for a road trip.",
+        "91": "Draw a little heart on their hand or a note.",
+        "92": "Get them to look at the moon with you tonight.",
+        "93": "Remind them of a funny moment you shared.",
+        "94": "Make a playlist with three songs for them.",
+        "95": "Find out their favourite way to relax.",
+        "96": "Use the word “forever” in a sentence today.",
+        "97": "Get them to write you a message first.",
+        "98": "Tell them they make ordinary days special.",
+        "99": "Find out what they would cook for you on a special day."
       },
       "story": {
         "0": "The day our cat learned to talk, it had only one thing to say to us…",
@@ -512,7 +1066,47 @@
         "6": "Someone left a tiny dragon egg on our doorstep.",
         "7": "The new neighbours were very polite, but their garden moved at night.",
         "8": "We woke up to find every clock in the city stopped at 7:14.",
-        "9": "A postcard arrived forty years late, addressed to both of us."
+        "9": "A postcard arrived forty years late, addressed to both of us.",
+        "10": "The lighthouse keeper left us a letter and a key.",
+        "11": "Every night at 9:00, our neighbour’s window shows a new message just for us.",
+        "12": "We booked a quiet weekend in a cabin, but the cabin had other plans.",
+        "13": "The ice cream van played our song, and then it started to float.",
+        "14": "Our houseplant grew one centimetre for every compliment we gave each other.",
+        "15": "A tiny fox knocked on our door holding an umbrella.",
+        "16": "When we opened the old photo album, one picture had started to move.",
+        "17": "The café served a cake that let you hear the other person’s thoughts.",
+        "18": "We won a trip to a place called “The Island of Second Chances”.",
+        "19": "The snow fell upwards on the morning of our anniversary.",
+        "20": "Our GPS said “turn left for true love”, so we did.",
+        "21": "A bottle washed up on the beach with our names written inside.",
+        "22": "The old piano in the hallway only played when we held hands.",
+        "23": "We found a door in our wardrobe that was never there before.",
+        "24": "The moon sent us an invitation to tea.",
+        "25": "At the flea market, we bought a mirror that showed us ten years from now.",
+        "26": "Our cat came home wearing a tiny crown and a very serious face.",
+        "27": "The rain only fell on our street, and it smelled like strawberries.",
+        "28": "We were the only passengers on a train that had no driver.",
+        "29": "A stranger handed us a map and said, “You will need this on Tuesday.”",
+        "30": "The stars spelled out a question in the sky.",
+        "31": "Our new home came with a garden gnome who refused to stay still.",
+        "32": "We woke up and the whole city had turned into chocolate.",
+        "33": "A hot-air balloon landed in our garden with a note: “Climb in.”",
+        "34": "The library book we returned came back to us with a new last chapter.",
+        "35": "Every time we laughed, a new flower opened on the balcony.",
+        "36": "Our phones swapped bodies overnight.",
+        "37": "The wedding band at the party next door was made entirely of penguins.",
+        "38": "We found a recipe that promised “one bite and you will remember everything”.",
+        "39": "The fortune cookie said: “Look under the third stair.”",
+        "40": "A paper plane flew through the window with a drawing of our faces.",
+        "41": "We became the official keepers of the town’s last dragon.",
+        "42": "The clock in the kitchen started counting down to something.",
+        "43": "On our first holiday, our suitcase came back full of seashells and a letter.",
+        "44": "The ducks in the park started following us in a perfect line.",
+        "45": "We were invited to a ball where everyone wore masks of their favourite memory.",
+        "46": "Our favourite song started playing from inside the wall.",
+        "47": "A snow globe on the shelf showed tiny versions of us dancing.",
+        "48": "The bakery’s new bread made everyone tell the truth.",
+        "49": "We planted a seed and by morning it had grown into a staircase to the clouds."
       },
       "tot": {
         "0": {
@@ -610,6 +1204,390 @@
         "9": {
           "a": "Breakfast in bed",
           "b": "Picnic in the park"
+        },
+        "24": {
+          "a": "Chocolate",
+          "b": "Vanilla"
+        },
+        "25": {
+          "a": "Spring",
+          "b": "Autumn"
+        },
+        "26": {
+          "a": "Pasta",
+          "b": "Rice"
+        },
+        "27": {
+          "a": "Comedy",
+          "b": "Thriller"
+        },
+        "28": {
+          "a": "Hot chocolate",
+          "b": "Iced coffee"
+        },
+        "29": {
+          "a": "Bath",
+          "b": "Shower"
+        },
+        "30": {
+          "a": "Popcorn",
+          "b": "Crisps"
+        },
+        "31": {
+          "a": "Pyjamas all day",
+          "b": "Dressed up all day"
+        },
+        "32": {
+          "a": "Croissant",
+          "b": "Pain au chocolat"
+        },
+        "33": {
+          "a": "Window seat",
+          "b": "Aisle seat"
+        },
+        "34": {
+          "a": "Puzzles",
+          "b": "Card games"
+        },
+        "35": {
+          "a": "Strawberries",
+          "b": "Mango"
+        },
+        "36": {
+          "a": "Pizza night",
+          "b": "Taco night"
+        },
+        "37": {
+          "a": "Cartoons",
+          "b": "Documentaries"
+        },
+        "38": {
+          "a": "Snow",
+          "b": "Sand"
+        },
+        "39": {
+          "a": "Camping",
+          "b": "Hotel"
+        },
+        "40": {
+          "a": "Burger",
+          "b": "Salad"
+        },
+        "41": {
+          "a": "Funfair",
+          "b": "Aquarium"
+        },
+        "42": {
+          "a": "Podcast",
+          "b": "Music"
+        },
+        "43": {
+          "a": "Soft blanket",
+          "b": "Fluffy pillow"
+        },
+        "44": {
+          "a": "Candles",
+          "b": "Fairy lights"
+        },
+        "45": {
+          "a": "Sunglasses",
+          "b": "Hats"
+        },
+        "46": {
+          "a": "Ice cream",
+          "b": "Cake"
+        },
+        "47": {
+          "a": "Lake",
+          "b": "Ocean"
+        },
+        "48": {
+          "a": "Bike ride",
+          "b": "Long walk"
+        },
+        "49": {
+          "a": "Spicy",
+          "b": "Mild"
+        },
+        "50": {
+          "a": "Theatre",
+          "b": "Cinema"
+        },
+        "51": {
+          "a": "Pancake stack",
+          "b": "Fruit bowl"
+        },
+        "52": {
+          "a": "Owls",
+          "b": "Foxes"
+        },
+        "53": {
+          "a": "Tidy desk",
+          "b": "Creative mess"
+        },
+        "54": {
+          "a": "Lemonade",
+          "b": "Iced tea"
+        },
+        "55": {
+          "a": "Rollercoaster",
+          "b": "Ferris wheel"
+        },
+        "56": {
+          "a": "Morning walk",
+          "b": "Evening walk"
+        },
+        "57": {
+          "a": "Sneakers",
+          "b": "Boots"
+        },
+        "58": {
+          "a": "Cookies",
+          "b": "Brownies"
+        },
+        "59": {
+          "a": "Picnic",
+          "b": "Barbecue"
+        },
+        "60": {
+          "a": "Movie marathon",
+          "b": "Game marathon"
+        },
+        "61": {
+          "a": "Fireplace",
+          "b": "Balcony"
+        },
+        "62": {
+          "a": "Paint",
+          "b": "Draw"
+        },
+        "63": {
+          "a": "Sleep in",
+          "b": "Wake up early"
+        },
+        "64": {
+          "a": "Love letter",
+          "b": "Love song"
+        },
+        "65": {
+          "a": "Candlelit dinner",
+          "b": "Rooftop picnic"
+        },
+        "66": {
+          "a": "Forehead kiss",
+          "b": "Hand kiss"
+        },
+        "67": {
+          "a": "Slow dance",
+          "b": "Long hug"
+        },
+        "68": {
+          "a": "Surprise flowers",
+          "b": "Surprise breakfast"
+        },
+        "69": {
+          "a": "Walk on the beach",
+          "b": "Walk in the forest"
+        },
+        "70": {
+          "a": "Holding hands",
+          "b": "Arm in arm"
+        },
+        "71": {
+          "a": "Good-morning text",
+          "b": "Good-night call"
+        },
+        "72": {
+          "a": "Stargazing",
+          "b": "Watching the sunrise"
+        },
+        "73": {
+          "a": "Weekend in Paris",
+          "b": "Weekend in Venice"
+        },
+        "74": {
+          "a": "Matching rings",
+          "b": "Matching bracelets"
+        },
+        "75": {
+          "a": "Cuddle on the sofa",
+          "b": "Cuddle in a hammock"
+        },
+        "76": {
+          "a": "Handmade gift",
+          "b": "Experience gift"
+        },
+        "77": {
+          "a": "Love notes in a pocket",
+          "b": "Love notes on the mirror"
+        },
+        "78": {
+          "a": "Dance in the rain",
+          "b": "Dance in the kitchen"
+        },
+        "79": {
+          "a": "Sunset boat ride",
+          "b": "Hot-air balloon ride"
+        },
+        "80": {
+          "a": "Cook for each other",
+          "b": "Cook together"
+        },
+        "81": {
+          "a": "Our song on repeat",
+          "b": "A new song together"
+        },
+        "82": {
+          "a": "Photo booth",
+          "b": "Polaroid camera"
+        },
+        "83": {
+          "a": "Breakfast together",
+          "b": "Midnight snack together"
+        },
+        "84": {
+          "a": "Anniversary trip",
+          "b": "Anniversary party"
+        },
+        "85": {
+          "a": "Write our story",
+          "b": "Draw our story"
+        },
+        "86": {
+          "a": "Picnic under cherry blossoms",
+          "b": "Picnic under the stars"
+        },
+        "87": {
+          "a": "Love song in English",
+          "b": "Love song in French"
+        },
+        "88": {
+          "a": "Sweet nicknames",
+          "b": "Our real names"
+        },
+        "89": {
+          "a": "Romantic comedy",
+          "b": "Epic love story"
+        },
+        "90": {
+          "a": "Rose",
+          "b": "Peony"
+        },
+        "91": {
+          "a": "A garden for two",
+          "b": "A balcony for two"
+        },
+        "92": {
+          "a": "Deep talks",
+          "b": "Comfortable silence"
+        },
+        "93": {
+          "a": "Big wedding",
+          "b": "Small celebration"
+        },
+        "94": {
+          "a": "City life",
+          "b": "Countryside life"
+        },
+        "95": {
+          "a": "Save for a house",
+          "b": "Save for travels"
+        },
+        "96": {
+          "a": "Plan the future",
+          "b": "Live in the moment"
+        },
+        "97": {
+          "a": "Talk it out now",
+          "b": "Sleep on it"
+        },
+        "98": {
+          "a": "Old traditions",
+          "b": "New traditions"
+        },
+        "99": {
+          "a": "Big family gatherings",
+          "b": "Quiet time for two"
+        },
+        "100": {
+          "a": "One big trip a year",
+          "b": "Many small trips"
+        },
+        "101": {
+          "a": "Stay close to family",
+          "b": "Move somewhere new"
+        },
+        "102": {
+          "a": "Words of love",
+          "b": "Acts of love"
+        },
+        "103": {
+          "a": "Honest and direct",
+          "b": "Gentle and careful"
+        },
+        "104": {
+          "a": "Remember birthdays",
+          "b": "Remember little things"
+        },
+        "105": {
+          "a": "Shared hobbies",
+          "b": "Separate hobbies"
+        },
+        "106": {
+          "a": "Grow old by the sea",
+          "b": "Grow old in the city"
+        },
+        "107": {
+          "a": "Kiss on the neck",
+          "b": "Kiss on the lips"
+        },
+        "108": {
+          "a": "Candlelit bath",
+          "b": "Massage by the fire"
+        },
+        "109": {
+          "a": "Flirty texts",
+          "b": "Flirty looks"
+        },
+        "110": {
+          "a": "Silk",
+          "b": "Velvet"
+        },
+        "111": {
+          "a": "Slow kisses",
+          "b": "Surprise kisses"
+        },
+        "112": {
+          "a": "Perfume",
+          "b": "Natural scent"
+        },
+        "113": {
+          "a": "Dressed to impress",
+          "b": "Cosy and comfy"
+        },
+        "114": {
+          "a": "Whispers",
+          "b": "Love notes"
+        },
+        "115": {
+          "a": "Morning cuddles",
+          "b": "Late-night cuddles"
+        },
+        "116": {
+          "a": "Hotel weekend",
+          "b": "Cabin weekend"
+        },
+        "117": {
+          "a": "Lights dimmed",
+          "b": "Candles only"
+        },
+        "118": {
+          "a": "Hand on the knee",
+          "b": "Arm around the waist"
+        },
+        "119": {
+          "a": "Sunflowers",
+          "b": "Lavender"
         }
       },
       "trivia": {
@@ -724,6 +1702,314 @@
           "a2": "Pearl",
           "a3": "Paper",
           "q": "What is the traditional gift for a 25th wedding anniversary?"
+        },
+        "16": {
+          "a0": "14 February",
+          "a1": "1 January",
+          "a2": "25 December",
+          "a3": "1 May",
+          "q": "On which day is Valentine’s Day celebrated?"
+        },
+        "17": {
+          "a0": "Cupid",
+          "a1": "Mars",
+          "a2": "Neptune",
+          "a3": "Apollo",
+          "q": "Which Roman god shoots arrows that make people fall in love?"
+        },
+        "18": {
+          "a0": "Jane Austen",
+          "a1": "Charlotte Brontë",
+          "a2": "Virginia Woolf",
+          "a3": "Mary Shelley",
+          "q": "Who wrote “Pride and Prejudice”?"
+        },
+        "19": {
+          "a0": "The ring finger",
+          "a1": "The index finger",
+          "a2": "The thumb",
+          "a3": "The little finger",
+          "q": "On which finger is a wedding ring traditionally worn in many countries?"
+        },
+        "20": {
+          "a0": "Gold",
+          "a1": "Silver",
+          "a2": "Diamond",
+          "a3": "Ruby",
+          "q": "What is the traditional gift for a 50th wedding anniversary?"
+        },
+        "21": {
+          "a0": "Aphrodite",
+          "a1": "Athena",
+          "a2": "Hera",
+          "a3": "Artemis",
+          "q": "Which Greek goddess is the goddess of love?"
+        },
+        "22": {
+          "a0": "Paris",
+          "a1": "Rome",
+          "a2": "Vienna",
+          "a3": "Prague",
+          "q": "Which city is often called “the City of Love”?"
+        },
+        "23": {
+          "a0": "A rose",
+          "a1": "A tulip",
+          "a2": "A lily",
+          "a3": "A daisy",
+          "q": "In “Beauty and the Beast”, what flower is under the glass?"
+        },
+        "24": {
+          "a0": "William Shakespeare",
+          "a1": "Charles Dickens",
+          "a2": "Victor Hugo",
+          "a3": "Molière",
+          "q": "Who wrote “Romeo and Juliet”?"
+        },
+        "25": {
+          "a0": "Auguste Rodin",
+          "a1": "Michelangelo",
+          "a2": "Donatello",
+          "a3": "Antonio Canova",
+          "q": "Which sculptor made “The Kiss” in marble, now in a Paris museum?"
+        },
+        "26": {
+          "a0": "Tin",
+          "a1": "Wood",
+          "a2": "Crystal",
+          "a3": "Pearl",
+          "q": "What is the traditional gift for a 10th wedding anniversary?"
+        },
+        "27": {
+          "a0": "Jack and Rose",
+          "a1": "Romeo and Juliet",
+          "a2": "Noah and Allie",
+          "a3": "Danny and Sandy",
+          "q": "Which famous couple is the 1997 film “Titanic” about?"
+        },
+        "28": {
+          "a0": "The dove",
+          "a1": "The crow",
+          "a2": "The eagle",
+          "a3": "The parrot",
+          "q": "Which bird is a classic symbol of love and peace?"
+        },
+        "29": {
+          "a0": "Diamond",
+          "a1": "Gold",
+          "a2": "Platinum",
+          "a3": "Emerald",
+          "q": "What is the traditional gift for a 60th wedding anniversary?"
+        },
+        "30": {
+          "a0": "India",
+          "a1": "Nepal",
+          "a2": "Bangladesh",
+          "a3": "Sri Lanka",
+          "q": "In which country is the city of Agra, home of the Taj Mahal?"
+        },
+        "31": {
+          "a0": "I love you",
+          "a1": "Thank you",
+          "a2": "Good night",
+          "a3": "I miss you",
+          "q": "What does the French phrase “je t’aime” mean?"
+        },
+        "32": {
+          "a0": "13",
+          "a1": "12",
+          "a2": "4",
+          "a3": "26",
+          "q": "How many hearts are in a standard 52-card deck?"
+        },
+        "33": {
+          "a0": "A golden apple",
+          "a1": "A pomegranate",
+          "a2": "A fig",
+          "a3": "A grape",
+          "q": "Which fruit did Paris give to Aphrodite in Greek myth?"
+        },
+        "34": {
+          "a0": "The heart",
+          "a1": "The brain",
+          "a2": "The lungs",
+          "a3": "The liver",
+          "q": "Which organ is traditionally linked with love?"
+        },
+        "35": {
+          "a0": "Red",
+          "a1": "Yellow",
+          "a2": "White",
+          "a3": "Blue",
+          "q": "What colour are the roses most often given for love?"
+        },
+        "36": {
+          "a0": "Mercury",
+          "a1": "Venus",
+          "a2": "Earth",
+          "a3": "Mars",
+          "q": "Which planet is the closest to the Sun?"
+        },
+        "37": {
+          "a0": "Venus",
+          "a1": "Mars",
+          "a2": "Saturn",
+          "a3": "Neptune",
+          "q": "Which is the brightest planet in our night sky?"
+        },
+        "38": {
+          "a0": "About 8 minutes",
+          "a1": "About 8 seconds",
+          "a2": "About 8 hours",
+          "a3": "About 8 days",
+          "q": "How long does light from the Sun take to reach Earth, roughly?"
+        },
+        "39": {
+          "a0": "Apple",
+          "a1": "Pear",
+          "a2": "Peach",
+          "a3": "Cherry",
+          "q": "Which fruit is used in a classic tarte Tatin?"
+        },
+        "40": {
+          "a0": "Balloons",
+          "a1": "A rocket",
+          "a2": "A tornado",
+          "a3": "Birds",
+          "q": "In the film “Up”, what lifts Carl’s house into the sky?"
+        },
+        "41": {
+          "a0": "Venice",
+          "a1": "Naples",
+          "a2": "Turin",
+          "a3": "Bologna",
+          "q": "Which famous Italian city has canals instead of streets?"
+        },
+        "42": {
+          "a0": "Rice or petals",
+          "a1": "Coins",
+          "a2": "Sand",
+          "a3": "Leaves",
+          "q": "What do people traditionally throw at newlyweds in many cultures?"
+        },
+        "43": {
+          "a0": "The Pacific",
+          "a1": "The Atlantic",
+          "a2": "The Indian",
+          "a3": "The Arctic",
+          "q": "What is the largest ocean on Earth?"
+        },
+        "44": {
+          "a0": "Leonardo da Vinci",
+          "a1": "Raphael",
+          "a2": "Botticelli",
+          "a3": "Caravaggio",
+          "q": "Who painted the “Mona Lisa”?"
+        },
+        "45": {
+          "a0": "366",
+          "a1": "365",
+          "a2": "364",
+          "a3": "360",
+          "q": "How many days are there in a leap year?"
+        },
+        "46": {
+          "a0": "Italian",
+          "a1": "German",
+          "a2": "Dutch",
+          "a3": "Swedish",
+          "q": "Which language has the word “amore” for love?"
+        },
+        "47": {
+          "a0": "Lovers",
+          "a1": "Kings",
+          "a2": "Poets who were rivals",
+          "a3": "Sailors",
+          "q": "In the Arabic tradition, Qays and Layla are a famous pair of what?"
+        },
+        "48": {
+          "a0": "Ruby",
+          "a1": "Sapphire",
+          "a2": "Emerald",
+          "a3": "Opal",
+          "q": "What is the name of the gemstone traditionally linked to the 40th anniversary?"
+        },
+        "49": {
+          "a0": "Honey",
+          "a1": "Wax",
+          "a2": "Jam",
+          "a3": "Sugar",
+          "q": "What do bees make that people often call each other as a sweet nickname?"
+        },
+        "50": {
+          "a0": "Big Ben",
+          "a1": "The Eiffel Tower",
+          "a2": "The Leaning Tower",
+          "a3": "The Space Needle",
+          "q": "Which famous clock tower stands by the Houses of Parliament in London?"
+        },
+        "51": {
+          "a0": "Peacock",
+          "a1": "Penguin",
+          "a2": "Pigeon",
+          "a3": "Owl",
+          "q": "Which bird spreads its colourful tail to impress a partner?"
+        },
+        "52": {
+          "a0": "1,440",
+          "a1": "1,000",
+          "a2": "1,200",
+          "a3": "2,400",
+          "q": "How many minutes are there in a day?"
+        },
+        "53": {
+          "a0": "The Netherlands",
+          "a1": "Spain",
+          "a2": "Greece",
+          "a3": "Norway",
+          "q": "Which country is famous for its huge tulip fields?"
+        },
+        "54": {
+          "a0": "Juliet’s balcony",
+          "a1": "Cleopatra’s balcony",
+          "a2": "Rapunzel’s tower",
+          "a3": "Cinderella’s staircase",
+          "q": "Which famous lovers’ balcony can visitors see in Verona?"
+        },
+        "55": {
+          "a0": "Au",
+          "a1": "Ag",
+          "a2": "Go",
+          "a3": "Gd",
+          "q": "What is the chemical symbol for gold?"
+        },
+        "56": {
+          "a0": "February",
+          "a1": "April",
+          "a2": "June",
+          "a3": "November",
+          "q": "Which month has the fewest days?"
+        },
+        "57": {
+          "a0": "A glass slipper",
+          "a1": "A ring",
+          "a2": "A necklace",
+          "a3": "A glove",
+          "q": "In the story, what did Cinderella leave behind at the ball?"
+        },
+        "58": {
+          "a0": "France",
+          "a1": "Spain",
+          "a2": "Italy",
+          "a3": "The United Kingdom",
+          "q": "Which country gave the Statue of Liberty to the United States?"
+        },
+        "59": {
+          "a0": "Red",
+          "a1": "Black",
+          "a2": "Blue",
+          "a3": "Green",
+          "q": "What is the most common colour of the hearts on playing cards?"
         }
       },
       "truth": {
@@ -742,7 +2028,111 @@
         "6": "What would you love us to try together?",
         "7": "What is the funniest moment we have shared?",
         "8": "Which of my habits do you secretly find cute?",
-        "9": "What did you almost tell me but didn’t?"
+        "9": "What did you almost tell me but didn’t?",
+        "16": "What did you love about me before you even knew me well?",
+        "17": "When do you feel most loved by me?",
+        "18": "What is a moment with me you replay in your head?",
+        "19": "What did you think the first time we held hands?",
+        "20": "Which word would you use to describe how I make you feel?",
+        "21": "What is the most romantic thing I have ever done for you?",
+        "22": "What is something about my face you could look at for hours?",
+        "23": "When did you know you wanted a future with me?",
+        "24": "What is your favourite thing I say to you?",
+        "25": "Which of our dates would you frame and hang on the wall?",
+        "26": "What little detail about me did you notice that nobody else does?",
+        "27": "If you wrote me a love letter tonight, how would it begin?",
+        "28": "What is the sweetest message I have ever sent you?",
+        "29": "When do you miss me the most?",
+        "30": "What do you think about just before you fall asleep next to me?",
+        "31": "Which song would you choose for our first dance?",
+        "32": "What is your favourite memory of us that nobody else knows about?",
+        "33": "What is something I do that still gives you butterflies?",
+        "34": "Where in the world would you take me for one perfect day?",
+        "35": "What is the best hug I have ever given you?",
+        "36": "What would you whisper to me if nobody could ever hear it?",
+        "37": "Which of my smiles is your favourite?",
+        "38": "What would our love story be called if it were a film?",
+        "39": "What is something you want to tell me more often?",
+        "40": "What is the most beautiful place we have been together?",
+        "41": "What did you feel the first time you said “I love you” to me?",
+        "42": "Which of my habits would you miss the most if I lost it?",
+        "43": "What is your favourite way to spend a slow evening with me?",
+        "44": "What makes you proud to be with me?",
+        "45": "If you could freeze one second of us forever, which would it be?",
+        "46": "What do you love most about the way we fit together?",
+        "47": "What is a promise you would like to make me today?",
+        "48": "What did you think when you saw me after our longest time apart?",
+        "49": "Which compliment from me do you remember word for word?",
+        "50": "What is your secret nickname for me in your head?",
+        "51": "What is something you are still learning to forgive yourself for?",
+        "52": "What does feeling safe with someone mean to you?",
+        "53": "What is a fear you have about our future that we could talk about?",
+        "54": "Which moment in your life changed you the most?",
+        "55": "What is something you wish you had been told as a child?",
+        "56": "What do you need from me on your hardest days?",
+        "57": "What is a belief you held strongly that you have changed?",
+        "58": "When did you last feel truly proud of yourself?",
+        "59": "What is one thing you would like us to do better as a couple?",
+        "60": "What does a perfect ordinary day look like for you?",
+        "61": "What is a part of your past you would like me to understand?",
+        "62": "What do you think love asks of us?",
+        "63": "What is a dream you gave up on, and would you go back to it?",
+        "64": "How do you know when you need time alone?",
+        "65": "What tradition from your family would you like us to keep?",
+        "66": "What is the kindest thing a stranger has done for you?",
+        "67": "What do you find hardest to ask for?",
+        "68": "What would you do with your life if money did not matter?",
+        "69": "Which of your qualities do you hope I see clearly?",
+        "70": "What helps you calm down when you are upset?",
+        "71": "What is something you have never said out loud to anyone?",
+        "72": "What lesson did your first heartbreak teach you?",
+        "73": "What would you like people to say about you one day?",
+        "74": "What is something small that makes you feel respected?",
+        "75": "When have you felt closest to me?",
+        "76": "Which of your dreams would you like me to cheer on louder?",
+        "77": "What is a worry that has been on your mind this week?",
+        "78": "What does home mean to you?",
+        "79": "What are you most grateful for right now?",
+        "80": "What is a question you have always wanted me to ask you?",
+        "81": "What is the weirdest thing you have ever eaten?",
+        "82": "Which film character are you secretly most like?",
+        "83": "What is the silliest thing you have cried at?",
+        "84": "What song do you sing when nobody is listening?",
+        "85": "What is your most useless talent?",
+        "86": "What did you google most recently?",
+        "87": "Which of my outfits would you hide forever?",
+        "88": "What is the worst gift you have ever pretended to love?",
+        "89": "If you were a dessert, which one would you be?",
+        "90": "What is a food combination you love that others find strange?",
+        "91": "Which app do you open too often?",
+        "92": "What is the funniest thing you believed as a child?",
+        "93": "What would your entrance song be?",
+        "94": "What is the most chaotic thing in your bag right now?",
+        "95": "Which cartoon would you live in if you could?",
+        "96": "What is the longest you have gone without checking your phone?",
+        "97": "What would you name a boat if you had one?",
+        "98": "What is one of my sayings you have started using?",
+        "99": "What is your go-to dance move?",
+        "100": "What is the strangest dream you have had about me?",
+        "101": "What would you do with a whole day of being invisible?",
+        "102": "What is the most embarrassing song on your playlist?",
+        "103": "What animal do you think I would be?",
+        "104": "What is the most dramatic thing you have done for a snack?",
+        "105": "Which fictional couple do you think we are most like?",
+        "106": "What is the first thing you noticed about my body?",
+        "107": "Where is your favourite place to be kissed?",
+        "108": "What outfit of mine do you find hardest to resist?",
+        "109": "What was going through your mind during our first kiss?",
+        "110": "What is something I do that you find instantly attractive?",
+        "111": "When did you last think about me in a way that made you blush?",
+        "112": "What is your favourite way for me to wake you up?",
+        "113": "What is the most attractive thing about my voice?",
+        "114": "Which of our kisses do you remember best, and why?",
+        "115": "What is a romantic fantasy you have never told me?",
+        "116": "Where would you most like to be alone with me right now?",
+        "117": "What is the most flirty thing you have ever wanted to text me?",
+        "118": "Which part of a slow evening together do you look forward to most?",
+        "119": "What scent on me drives you a little wild?"
       },
       "who": {
         "0": "Favourite comfort food",
@@ -764,7 +2154,107 @@
         "6": "Most-used emoji",
         "7": "A food I can’t stand",
         "8": "Favourite season",
-        "9": "Hidden talent"
+        "9": "Hidden talent",
+        "20": "Favourite ice cream flavour",
+        "21": "The snack I would hide from everyone",
+        "22": "My guilty-pleasure TV show",
+        "23": "The first app I open in the morning",
+        "24": "My dream car",
+        "25": "The chore I hate the most",
+        "26": "My favourite pizza topping",
+        "27": "The country whose food I love most",
+        "28": "My favourite board game",
+        "29": "The animal I would love as a pet",
+        "30": "My usual bedtime",
+        "31": "My favourite colour to wear",
+        "32": "The song I always skip",
+        "33": "My favourite breakfast",
+        "34": "What I would do with a free afternoon",
+        "35": "My favourite drink on a cold day",
+        "36": "The celebrity I would love to have dinner with",
+        "37": "My favourite type of weather",
+        "38": "The game I would win at",
+        "39": "My comfort film when I am sad",
+        "40": "My most worn pair of shoes",
+        "41": "The fruit I eat most",
+        "42": "My go-to excuse to stay in",
+        "43": "The emoji I would be",
+        "44": "My favourite holiday of the year",
+        "45": "The thing I always forget",
+        "46": "My favourite way to spend a rainy day",
+        "47": "The sport I would try",
+        "48": "My favourite smell in the kitchen",
+        "49": "The decade I would love to visit",
+        "50": "My strangest habit",
+        "51": "The thing I would rescue first in a fire",
+        "52": "My favourite cartoon as a child",
+        "53": "The word I say too often",
+        "54": "My favourite flower",
+        "55": "What I order at a restaurant I don’t know",
+        "56": "My favourite sound",
+        "57": "The skill I wish I had",
+        "58": "My first phone",
+        "59": "The dessert I can’t resist",
+        "60": "What I love most about our home",
+        "61": "My favourite date we have had",
+        "62": "The moment I knew I liked you",
+        "63": "My favourite photo of us",
+        "64": "The song that is “ours” for me",
+        "65": "Where I would take you for a surprise trip",
+        "66": "The thing you do that makes me melt",
+        "67": "My favourite nickname you call me",
+        "68": "How I like to say “I love you”",
+        "69": "The gift from you I treasure most",
+        "70": "My ideal anniversary",
+        "71": "What I first noticed about you",
+        "72": "The place I would love to kiss you",
+        "73": "My favourite way to spend a Sunday with you",
+        "74": "The love song I would sing to you",
+        "75": "The city where I imagine our honeymoon",
+        "76": "What I would write in your birthday card",
+        "77": "My favourite thing about your voice",
+        "78": "The meal I would cook to impress you",
+        "79": "How I feel when I see your name on my phone",
+        "80": "Our best trip so far",
+        "81": "The romantic film I love most",
+        "82": "My favourite place to cuddle",
+        "83": "The date I would love to repeat",
+        "84": "What I miss most when we are apart",
+        "85": "The little gesture that means the most to me",
+        "86": "My dream wedding or celebration setting",
+        "87": "The colour I associate with you",
+        "88": "What I would say in a toast about us",
+        "89": "My favourite memory of our first month",
+        "90": "What I need when I am stressed",
+        "91": "The value I care about most",
+        "92": "What makes me feel appreciated",
+        "93": "My biggest dream for the next five years",
+        "94": "The person I admire most",
+        "95": "What I am most proud of",
+        "96": "My love language",
+        "97": "What recharges my energy",
+        "98": "A lesson I learned the hard way",
+        "99": "What I worry about at night",
+        "100": "The cause I care about most",
+        "101": "What I would change about the world",
+        "102": "My happiest childhood memory",
+        "103": "What success means to me",
+        "104": "How I like to make up after an argument",
+        "105": "What I find hardest to talk about",
+        "106": "The quality I love most in myself",
+        "107": "What I want our home to feel like",
+        "108": "The tradition I want to start together",
+        "109": "What I would do with one year off",
+        "110": "My favourite kind of kiss",
+        "111": "The outfit of yours I like most",
+        "112": "My ideal romantic evening in",
+        "113": "What I find most attractive about you",
+        "114": "My favourite place to be kissed",
+        "115": "The scent on you I love most",
+        "116": "My favourite time of day to be close",
+        "117": "The flirty message I would love to receive",
+        "118": "My idea of a perfect slow dance song",
+        "119": "What I would wear to make you blush"
       },
       "wyr": {
         "0": {
@@ -846,6 +2336,366 @@
         "9": {
           "a": "Get a surprise trip",
           "b": "Get a surprise party"
+        },
+        "20": {
+          "a": "Get a love letter every week",
+          "b": "Get a surprise date every month"
+        },
+        "21": {
+          "a": "Slow dance in an empty ballroom",
+          "b": "Kiss under fireworks"
+        },
+        "22": {
+          "a": "Relive our first kiss",
+          "b": "Relive our best trip"
+        },
+        "23": {
+          "a": "Have a song written about us",
+          "b": "Have a painting made of us"
+        },
+        "24": {
+          "a": "Spend a week in a cabin with no phones",
+          "b": "Spend a week on a sailing boat"
+        },
+        "25": {
+          "a": "Always know what I am feeling",
+          "b": "Always know what I am thinking"
+        },
+        "26": {
+          "a": "Wake up to breakfast in bed",
+          "b": "Fall asleep to a whispered story"
+        },
+        "27": {
+          "a": "Get married on a beach",
+          "b": "Get married in a garden"
+        },
+        "28": {
+          "a": "Have our own little café",
+          "b": "Have our own little bookshop"
+        },
+        "29": {
+          "a": "Read each other’s diaries from our teens",
+          "b": "Hear each other’s first crushes"
+        },
+        "30": {
+          "a": "Dance together at every wedding",
+          "b": "Sing together at every party"
+        },
+        "31": {
+          "a": "Share one big umbrella",
+          "b": "Get soaked in the rain together"
+        },
+        "32": {
+          "a": "Have a garden full of roses",
+          "b": "Have a terrace full of lanterns"
+        },
+        "33": {
+          "a": "Get a hug every time you are sad",
+          "b": "Get a kiss every time you are happy"
+        },
+        "34": {
+          "a": "See the northern lights together",
+          "b": "Swim with dolphins together"
+        },
+        "35": {
+          "a": "Have a love song as our ringtone",
+          "b": "Have our photo as every wallpaper"
+        },
+        "36": {
+          "a": "Renew our promises every year",
+          "b": "Write a new love letter every anniversary"
+        },
+        "37": {
+          "a": "Picnic in a field of lavender",
+          "b": "Dinner in a glass house in the snow"
+        },
+        "38": {
+          "a": "Hear “I love you” in a new way every day",
+          "b": "Get a tiny surprise every day"
+        },
+        "39": {
+          "a": "Grow old in a cottage",
+          "b": "Grow old in a city flat with a view"
+        },
+        "40": {
+          "a": "Have our story turned into a book",
+          "b": "Have it turned into a film"
+        },
+        "41": {
+          "a": "Take a road trip with no plan",
+          "b": "Take a train across a whole continent"
+        },
+        "42": {
+          "a": "Get flowers that never wilt",
+          "b": "Get a letter that arrives every year"
+        },
+        "43": {
+          "a": "Have a secret language just for us",
+          "b": "Have a secret place just for us"
+        },
+        "44": {
+          "a": "Watch every sunset together for a month",
+          "b": "Watch every sunrise together for a month"
+        },
+        "45": {
+          "a": "Be serenaded under your window",
+          "b": "Be swept into a dance in the street"
+        },
+        "46": {
+          "a": "Have a weekly date night forever",
+          "b": "Have a big trip every year forever"
+        },
+        "47": {
+          "a": "Get a playlist made just for you",
+          "b": "Get a poem written just for you"
+        },
+        "48": {
+          "a": "Kiss in Paris",
+          "b": "Kiss in Kyoto"
+        },
+        "49": {
+          "a": "Keep every message we ever sent",
+          "b": "Keep every photo we ever took"
+        },
+        "50": {
+          "a": "Have spaghetti for hair",
+          "b": "Have meatballs for eyes"
+        },
+        "51": {
+          "a": "Only be able to whisper",
+          "b": "Only be able to shout"
+        },
+        "52": {
+          "a": "Live in a giant teapot",
+          "b": "Live in a giant shoe"
+        },
+        "53": {
+          "a": "Have a pet penguin",
+          "b": "Have a pet sloth"
+        },
+        "54": {
+          "a": "Hiccup forever",
+          "b": "Always feel like sneezing"
+        },
+        "55": {
+          "a": "Be a famous chef",
+          "b": "Be a famous singer"
+        },
+        "56": {
+          "a": "Have a rewind button for life",
+          "b": "Have a pause button for life"
+        },
+        "57": {
+          "a": "Eat only sweet food",
+          "b": "Eat only salty food"
+        },
+        "58": {
+          "a": "Have fingers made of crayons",
+          "b": "Have toes made of chalk"
+        },
+        "59": {
+          "a": "Live in a world without music",
+          "b": "Live in a world without films"
+        },
+        "60": {
+          "a": "Be the funniest person in the room",
+          "b": "Be the smartest person in the room"
+        },
+        "61": {
+          "a": "Travel by giant bird",
+          "b": "Travel by giant turtle"
+        },
+        "62": {
+          "a": "Have a dinosaur as a neighbour",
+          "b": "Have a ghost as a roommate"
+        },
+        "63": {
+          "a": "Only wear pyjamas",
+          "b": "Only wear suits"
+        },
+        "64": {
+          "a": "Be able to breathe underwater",
+          "b": "Be able to see in the dark"
+        },
+        "65": {
+          "a": "Have a personal robot chef",
+          "b": "Have a personal robot cleaner"
+        },
+        "66": {
+          "a": "Always have cold hands",
+          "b": "Always have cold feet"
+        },
+        "67": {
+          "a": "Know every song lyric",
+          "b": "Know every film quote"
+        },
+        "68": {
+          "a": "Live on a cloud",
+          "b": "Live in a castle"
+        },
+        "69": {
+          "a": "Laugh like a goose",
+          "b": "Sneeze like a cat"
+        },
+        "70": {
+          "a": "Never have to sleep",
+          "b": "Never have to eat"
+        },
+        "71": {
+          "a": "Have a magic paintbrush",
+          "b": "Have a magic flute"
+        },
+        "72": {
+          "a": "Be tiny for a day",
+          "b": "Be a giant for a day"
+        },
+        "73": {
+          "a": "Speak to babies",
+          "b": "Speak to cats"
+        },
+        "74": {
+          "a": "Eat cereal with orange juice",
+          "b": "Eat pizza with chocolate"
+        },
+        "75": {
+          "a": "Have a moustache made of bubbles",
+          "b": "Have eyebrows made of glitter"
+        },
+        "76": {
+          "a": "Win a dance battle",
+          "b": "Win a cooking contest"
+        },
+        "77": {
+          "a": "Have unlimited books",
+          "b": "Have unlimited films"
+        },
+        "78": {
+          "a": "Be stuck in a lift with a clown",
+          "b": "Be stuck in a lift with a mime"
+        },
+        "79": {
+          "a": "Live where it is always summer",
+          "b": "Live where it is always snowing"
+        },
+        "80": {
+          "a": "Have a talking car",
+          "b": "Have a flying bike"
+        },
+        "81": {
+          "a": "Do karaoke in front of strangers",
+          "b": "Do stand-up comedy for friends"
+        },
+        "82": {
+          "a": "Eat the same meal every day",
+          "b": "Never eat the same meal twice"
+        },
+        "83": {
+          "a": "Have a pet that is always happy",
+          "b": "Have a pet that can talk"
+        },
+        "84": {
+          "a": "Live in a library",
+          "b": "Live in a bakery"
+        },
+        "85": {
+          "a": "Know the date of every big moment ahead",
+          "b": "Be surprised by all of them"
+        },
+        "86": {
+          "a": "Always tell the whole truth",
+          "b": "Always keep the peace"
+        },
+        "87": {
+          "a": "Be able to undo one argument",
+          "b": "Be able to relive one perfect day"
+        },
+        "88": {
+          "a": "Live close to family",
+          "b": "Live close to friends"
+        },
+        "89": {
+          "a": "Have more time together",
+          "b": "Have more adventures together"
+        },
+        "90": {
+          "a": "Have a quiet life full of love",
+          "b": "Have an exciting life full of surprises"
+        },
+        "91": {
+          "a": "Know what everyone thinks of you",
+          "b": "Never worry about it again"
+        },
+        "92": {
+          "a": "Change one thing in the past",
+          "b": "See one thing in the future"
+        },
+        "93": {
+          "a": "Be truly understood",
+          "b": "Be truly admired"
+        },
+        "94": {
+          "a": "Start a family tradition",
+          "b": "Keep one from childhood"
+        },
+        "95": {
+          "a": "Talk every problem through at once",
+          "b": "Take a walk and come back to it"
+        },
+        "96": {
+          "a": "Have a home full of people",
+          "b": "Have a home full of quiet"
+        },
+        "97": {
+          "a": "Give one perfect gift",
+          "b": "Receive one perfect gift"
+        },
+        "98": {
+          "a": "Be brave",
+          "b": "Be wise"
+        },
+        "99": {
+          "a": "Remember every happy moment",
+          "b": "Forget every sad one"
+        },
+        "100": {
+          "a": "Get a kiss on the neck",
+          "b": "Get a kiss on the forehead"
+        },
+        "101": {
+          "a": "Spend a night in a treehouse hotel",
+          "b": "Spend a night in an underwater hotel"
+        },
+        "102": {
+          "a": "Have a candlelit bath for two",
+          "b": "Have a picnic in bed for two"
+        },
+        "103": {
+          "a": "Receive a flirty text at work",
+          "b": "Receive a flirty note in your bag"
+        },
+        "104": {
+          "a": "Slow dance in the living room",
+          "b": "Steal kisses in the kitchen"
+        },
+        "105": {
+          "a": "Wake up to kisses",
+          "b": "Fall asleep to cuddles"
+        },
+        "106": {
+          "a": "See me in a suit or dress",
+          "b": "See me in your shirt"
+        },
+        "107": {
+          "a": "Have a weekend with no alarms",
+          "b": "Have a night with no phones"
+        },
+        "108": {
+          "a": "Get a massage",
+          "b": "Give a massage"
+        },
+        "109": {
+          "a": "Kiss in the rain",
+          "b": "Kiss in the snow"
         }
       }
     },
@@ -1109,7 +2959,84 @@
       "syncLabel": "Mind melds"
     },
     "you": "You",
-    "yourTurn": "Your turn"
+    "yourTurn": "Your turn",
+    "mood": {
+      "label": "Mood",
+      "mix": "A bit of everything",
+      "fun": "Fun",
+      "deep": "Deep",
+      "romantic": "Romantic",
+      "spicy": "Spicy",
+      "spicyLocked": "Spicy cards appear once you both say yes in Our cards.",
+      "spicyOn": "Spicy cards are on for both of you."
+    },
+    "own": {
+      "inDeck_one": "Your own card is in this deck too.",
+      "inDeck_other": "{{count}} of your own cards are in this deck too."
+    },
+    "fresh": "Cards don’t come back until you’ve played the whole deck.",
+    "ourCards": "Our cards",
+    "history": "History",
+    "cards": {
+      "eyebrow": "Make the games yours",
+      "title": "Our cards",
+      "subtitle": "Write your own questions, dares and dilemmas. They join the deck for both of you from your next game.",
+      "add": "Write a card",
+      "edit": "Edit card",
+      "forGame": "For which game?",
+      "save": "Save card",
+      "saved": "Added to your deck",
+      "delete": "Remove card",
+      "deleteTitle": "Remove this card?",
+      "deleteBody": "It leaves the deck for both of you. Games already started keep it.",
+      "deleteConfirm": "Yes, remove it",
+      "emptyTitle": "No cards of your own yet",
+      "emptyBody": "Inside jokes, questions only you two would ask, dares from your story: write the first one.",
+      "byYou": "Written by you",
+      "byPartner": "Written by {{name}}",
+      "count_one": "{{count}} card",
+      "count_other": "{{count}} cards",
+      "field": {
+        "text": "Your card",
+        "a": "First choice",
+        "b": "Second choice",
+        "q": "Question",
+        "a0": "The right answer",
+        "a1": "A wrong answer",
+        "a2": "Another wrong answer",
+        "a3": "One more wrong answer"
+      },
+      "bank": {
+        "truth": "Truth or Dare: a truth",
+        "dare": "Truth or Dare: a dare",
+        "who": "Who Knows Who",
+        "wyr": "Would You Rather",
+        "tot": "This or That",
+        "future": "Future Predictions",
+        "trivia": "Couple Trivia",
+        "mind": "Mind Reader",
+        "doodle": "Doodle Duel",
+        "emoji": "Emoji Detective",
+        "mission": "Secret Mission"
+      }
+    },
+    "spicy": {
+      "title": "Spicy cards",
+      "body": "Flirty, never explicit. They only show up when both of you say yes, and either of you can say no again at any time.",
+      "mine": "I’m in",
+      "partnerYes": "{{name}} said yes",
+      "partnerNo": "{{name}} hasn’t said yes"
+    },
+    "historyTitle": "Our game history",
+    "historyEyebrow": "Everything we played",
+    "tabGames": "Games",
+    "tabDoodles": "Doodles",
+    "historyEmpty": "Finished games gather here, with every answer you gave.",
+    "doodlesEmpty": "Your Doodle Duel drawings will hang here like a little gallery.",
+    "doodleBy": "{{who}} · {{prompt}}",
+    "sounds": "Game sounds",
+    "soundsOn": "Sounds on",
+    "soundsOff": "Sounds off"
   },
   "home": {
     "addEvent": "Add a date",
@@ -2111,7 +4038,8 @@
     "place": "{{name}} saved a new place 📍",
     "revealed": "Your Parallel Day answers are revealed 🌗",
     "testBody": "This is how USVERSE will reach you.",
-    "testTitle": "Notifications are on ✨"
+    "testTitle": "Notifications are on ✨",
+    "turn": "{{name}} played: it’s your turn 🎲"
   },
   "reminders": {
     "allow": "Allow notifications",

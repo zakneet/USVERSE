@@ -7,7 +7,7 @@ import { Avatar, Button, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { choiceScores, phaseOf, revealed, sameAnswer, syncCount, triviaOptions, triviaScores, type ChoiceAnswer } from '../logic';
-import { card, GAMES, type GameId } from '../model';
+import { card, cardText, GAMES, type GameId } from '../model';
 import type { GameApi } from '../useGame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, WaitingCard } from './kit';
 
@@ -52,7 +52,7 @@ export function ChoiceGame({ api }: { api: GameApi }) {
   const s = api.session!;
   const bank = s.game === 'this-or-that' ? 'tot' : 'wyr';
   const c = card(s, bank);
-  const opts = [t(`games.c.${bank}.${c}.a`), t(`games.c.${bank}.${c}.b`)];
+  const opts = [cardText(t, s, bank, c, 'a'), cardText(t, s, bank, c, 'b')];
   const phase = phaseOf(s, api.answered, api.me.id);
   const [mine, setMine] = useState<0 | 1 | null>(null);
   const [guess, setGuess] = useState<0 | 1 | null>(null);
@@ -154,7 +154,7 @@ export function WordsGame({ api }: { api: GameApi }) {
   const match = p ? sameAnswer(p.mine.text, p.theirs.text) : false;
   return (
     <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={t(`games.c.${bank}.${c}`)} />
+      <PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={cardText(t, s, bank, c)} />
       {phase === 'answer' ? (
         <AnswerBox
           label={mind ? t('games.words.label') : t('games.future.label')}
@@ -195,12 +195,12 @@ export function TriviaGame({ api }: { api: GameApi }) {
   };
   return (
     <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t('games.trivia.eyebrow')} text={t(`games.c.trivia.${q}.q`)} />
+      <PromptCard game={s.game} eyebrow={t('games.trivia.eyebrow')} text={cardText(t, s, 'trivia', q, 'q')} />
       {order.map((k) => (
         <Option
           key={k}
           game={s.game}
-          label={t(`games.c.trivia.${q}.a${k}`)}
+          label={cardText(t, s, 'trivia', q, `a${k}`)}
           testID={`option-${k}`}
           selected={phase === 'answer' ? pick === k : false}
           onPress={phase === 'answer' ? () => setPick(k) : undefined}

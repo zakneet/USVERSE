@@ -8,7 +8,7 @@ import { Button, IconButton, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { phaseOf, revealed, simplifyStroke, strokePath, type Doodle } from '../logic';
-import { card, type GameMove } from '../model';
+import { card, cardText, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
 import { NextButton, PromptCard, RevealPair, WaitingCard } from './kit';
 
@@ -82,7 +82,7 @@ export function DoodleGame({ api }: { api: GameApi }) {
   const half = (size - space[3]) / 2 - space[4] * 2;
   return (
     <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t('games.doodle.draw')} text={t(`games.c.doodle.${c}`)} />
+      <PromptCard game={s.game} eyebrow={t('games.doodle.draw')} text={cardText(t, s, 'doodle', c)} />
       {phase === 'answer' ? (
         <View style={{ gap: space[3], alignItems: 'center' }}>
           <DrawPad size={size} value={doodle} onChange={setDoodle} ink={ink} />

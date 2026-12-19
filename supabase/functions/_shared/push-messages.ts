@@ -3,7 +3,7 @@
 // previews off it does not even name them.
 import strings from './push-strings.json' with { type: 'json' };
 
-export type PushKind = 'nudge' | 'note' | 'letter' | 'capsule' | 'game' | 'answered' | 'revealed' | 'match' | 'date' | 'dream' | 'comment' | 'place' | 'test';
+export type PushKind = 'nudge' | 'note' | 'letter' | 'capsule' | 'game' | 'turn' | 'answered' | 'revealed' | 'match' | 'date' | 'dream' | 'comment' | 'place' | 'test';
 export type PushCategory = 'love' | 'play' | 'plans';
 export type PushLang = keyof typeof strings;
 
@@ -13,6 +13,7 @@ export const CATEGORY: Record<Exclude<PushKind, 'test'>, PushCategory> = {
   letter: 'love',
   capsule: 'love',
   game: 'play',
+  turn: 'play',
   answered: 'play',
   revealed: 'play',
   match: 'plans',
@@ -30,6 +31,7 @@ export function pushUrl(kind: PushKind, ref?: string | null): string {
     case 'capsule':
       return '/letters';
     case 'game':
+    case 'turn':
       return ref ? `/game/${ref}` : '/play';
     case 'answered':
     case 'revealed':

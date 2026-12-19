@@ -32,18 +32,52 @@ export type GameSession = {
   created_at: string;
   updated_at: string;
   finished_at: string | null;
+  mood: Mood;
+  /** Both partners allow spicy cards (decided by the server when the game starts). */
+  spicy: boolean;
+  /** Where this session starts in the couple's shuffled deck, so cards don't repeat across games. */
+  deck_start: number;
+  /** The couple's own cards for this game, copied when it started. */
+  extra: ExtraCard[];
+  /** 1: started before the decks grew, drawn the old way. */
+  deck_v: number;
 };
+
+export type ExtraCard = { id: string; bank: Bank; body: Record<string, string> };
 
 export type GameMove<P = Record<string, unknown>> = { id: string; seq: number; session_id: string; round: number; slot: string; player: string; sealed: boolean; payload: P; created_at: string };
 
 export type Answered = { round: number; slot: string; player: string };
 
+export type Bank = 'mind' | 'who' | 'tot' | 'wyr' | 'truth' | 'dare' | 'future' | 'doodle' | 'emoji' | 'story' | 'bingo' | 'mission' | 'trivia';
+
 /**
  * Prompt banks live in the locale files (games.c.<bank>.<n>…). Sizes are fixed
  * here so a deck can be drawn the same way on both phones from the session seed.
  */
-export const BANKS = { mind: 20, who: 20, tot: 24, wyr: 20, truth: 16, dare: 16, future: 14, doodle: 20, emoji: 20, story: 10, bingo: 24, mission: 16, trivia: 16 } as const;
-export type Bank = keyof typeof BANKS;
+export const BANKS = { mind: 100, who: 120, tot: 120, wyr: 110, truth: 120, dare: 120, future: 100, doodle: 100, emoji: 100, story: 50, bingo: 60, mission: 100, trivia: 60 } as const;
+/** Bank sizes before the decks grew: sessions started then (deck_v 1) keep drawing from these. */
+export const LEGACY_BANKS: Record<Bank, number> = { mind: 20, who: 20, tot: 24, wyr: 20, truth: 16, dare: 16, future: 14, doodle: 20, emoji: 20, story: 10, bingo: 24, mission: 16, trivia: 16 };
+export const bankSize = (s: Pick<GameSession, 'deck_v'>, bank: Bank) => (s.deck_v === 1 ? LEGACY_BANKS[bank] : BANKS[bank]);
+
+export const MOODS = ['mix', 'fun', 'deep', 'romantic', 'spicy'] as const;
+export type Mood = (typeof MOODS)[number];
+/** Games whose start sheet offers a mood. Every other game plays the whole deck. */
+export const MOOD_GAMES: readonly GameId[] = ['who-knows', 'this-or-that', 'would-you-rather', 'truth-or-dare', 'future-predictions'];
+/**
+ * One letter per card, in deck order: f fun · d deep · r romantic · s spicy.
+ * Spicy cards are only drawn in sessions where both partners switched them on.
+ * Append only, like the cards: a card keeps its index forever.
+ */
+export const TAGS: Partial<Record<Bank, string>> = {
+  who: 'ffffffffffffrddffffrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddssssssssss',
+  tot: 'frfffrffffrffdfrrfffrfrrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrdddddddddddddddssssssssssssf',
+  wyr: 'rrffffrfrfffffrfrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffffffffffffdddddddddddddddssssssssss',
+  truth: 'rrrdrrffrdrdrfdfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddddddddddddfffffffffffffffffffffffffssssssssssssss',
+  dare: 'ffrfffffffrrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrffffffffffffffffffffffffffffffffffffffffdddddddddddddddssssssssssssss',
+  future: 'rfrrrfrfrffrrdrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffdddddddddddddddddddddddddssssss',
+};
+const MOOD_LETTER: Record<Exclude<Mood, 'mix'>, string> = { fun: 'f', deep: 'd', romantic: 'r', spicy: 's' };
 
 export type GameDef = {
   id: GameId;
@@ -105,10 +139,55 @@ export function deck(seed: number, n: number, salt = ''): number[] {
   return out;
 }
 
-/** The prompt of a round: walks the deck, never repeating until the bank is used up. */
-export function card(session: Pick<GameSession, 'seed' | 'round'>, bank: Bank, round = session.round): number {
-  const d = deck(session.seed, BANKS[bank], bank);
-  return d[round % d.length];
+/** Cards a session can draw from one bank: built-in ones in its mood, then the couple's own (numbered after the built-in ones). */
+export function pool(s: Pick<GameSession, 'mood' | 'spicy' | 'extra' | 'deck_v'>, bank: Bank): number[] {
+  const n = bankSize(s, bank);
+  if (s.deck_v === 1) return Array.from({ length: n }, (_, i) => i);
+  const tags = TAGS[bank];
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const tag = tags?.[i] ?? 'f';
+    if (tag === 's' && !s.spicy) continue;
+    if (tags && s.mood !== 'mix' && tag !== MOOD_LETTER[s.mood]) continue;
+    out.push(i);
+  }
+  const own = s.extra.filter((c) => c.bank === bank).length;
+  for (let k = 0; k < own; k++) out.push(n + k);
+  return out;
+}
+
+/**
+ * The card of a round. New sessions walk one shuffled deck per couple, bank and mood,
+ * starting where the couple's previous games stopped: no card comes back before the
+ * whole deck has been played, and every new pass is shuffled again.
+ */
+export function card(session: Pick<GameSession, 'seed' | 'round' | 'couple_id' | 'mood' | 'spicy' | 'deck_start' | 'extra' | 'deck_v'>, bank: Bank, round = session.round): number {
+  if (session.deck_v === 1) {
+    const d = deck(session.seed, LEGACY_BANKS[bank], bank);
+    return d[round % d.length];
+  }
+  const p = pool(session, bank);
+  if (!p.length) return 0;
+  const pos = session.deck_start + round;
+  const pass = Math.floor(pos / p.length);
+  const d = deck((hashSalt(session.couple_id) + pass * 7919) >>> 0, p.length, `${bank}:${session.mood}`);
+  return p[d[pos % p.length]];
+}
+
+/** The couple's own card behind a drawn number, if it is one. */
+export function ownCard(s: Pick<GameSession, 'extra' | 'deck_v'>, bank: Bank, c: number): ExtraCard | null {
+  const n = bankSize(s, bank);
+  return c >= n ? (s.extra.filter((e) => e.bank === bank)[c - n] ?? null) : null;
+}
+
+/**
+ * Text of a drawn card: a built-in card's locale key, or the couple's own words.
+ * `field` picks a or b (pairs) or q, a0…a3 (trivia).
+ */
+export function cardText(t: (key: string) => string, s: Pick<GameSession, 'extra' | 'deck_v'>, bank: Bank, c: number, field?: string): string {
+  const own = ownCard(s, bank, c);
+  if (own) return own.body[field ?? 'text'] ?? '';
+  return t(`games.c.${bank}.${c}${field ? `.${field}` : ''}`);
 }
 
 /** Turn order: whoever started plays first. */
