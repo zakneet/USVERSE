@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Chip, CouplePortrait, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
+import { Chip, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { ComingUp, DaysTogether, DreamHouseCard, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, RecentPlaces, StoryCard, WeatherPair } from '@/features/home/sections';
@@ -58,8 +58,9 @@ export default function Home() {
             {t(`home.greeting.${part}`, { name: me.nickname || me.display_name })}
           </Text>
         </View>
-        <CouplePortrait me={me} partner={partner} size={48} />
       </Animated.View>
+
+      <DaysTogether />
 
       <Animated.View entering={FadeInDown.delay(80).duration(500)} style={{ gap: space[3] }}>
         <View>
@@ -83,7 +84,6 @@ export default function Home() {
         </View>
       </Animated.View>
 
-      <DaysTogether />
       <LoveRow />
       <LettersCard />
       <WeatherPair />

@@ -2,11 +2,14 @@ import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import type { ReactNode, Ref } from 'react';
 import { ScrollView, View, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme';
 import { space } from '../tokens';
+import { Backdrop } from './Backdrop';
 import { IconButton } from './Button';
+import { FloatingSticker } from './Sticker';
 import { Text } from './Text';
 
 /** Page scaffold: safe areas, max readable width, optional header. */
@@ -23,6 +26,8 @@ export function Screen({
   scrollRef,
   padded = true,
   overlay,
+  sticker,
+  plain,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -37,10 +42,14 @@ export function Screen({
   padded?: boolean;
   /** Drawn above the content and outside the scroll, e.g. a celebration. */
   overlay?: ReactNode;
+  /** A 3D sticker beside the title. */
+  sticker?: string;
+  /** No pastel backdrop (busy or full-bleed screens). */
+  plain?: boolean;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const header = title || back || right ? <ScreenHeader title={title} eyebrow={eyebrow} back={back} right={right} /> : null;
+  const header = title || back || right ? <ScreenHeader title={title} eyebrow={eyebrow} back={back} right={right} sticker={sticker} /> : null;
   const inner: StyleProp<ViewStyle> = [
     {
       paddingTop: insets.top + space[2],
@@ -55,8 +64,8 @@ export function Screen({
     contentStyle,
   ];
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {background}
+    <Animated.View entering={FadeIn.duration(260)} style={{ flex: 1, backgroundColor: colors.bg }}>
+      {background ?? (plain ? null : <Backdrop />)}
       {scroll ? (
         <ScrollView ref={scrollRef} contentContainerStyle={inner} keyboardShouldPersistTaps="handled" refreshControl={refreshControl} showsVerticalScrollIndicator={false}>
           {header}
@@ -69,20 +78,20 @@ export function Screen({
         </View>
       )}
       {overlay}
-    </View>
+    </Animated.View>
   );
 }
 
-export function ScreenHeader({ title, eyebrow, back, right }: { title?: string; eyebrow?: string; back?: boolean; right?: ReactNode }) {
+export function ScreenHeader({ title, eyebrow, back, right, sticker }: { title?: string; eyebrow?: string; back?: boolean; right?: ReactNode; sticker?: string }) {
   const router = useRouter();
-  const { rtl } = useTheme();
+  const { rtl, colors } = useTheme();
   const { t } = useTranslation();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 48 }}>
       {back ? <IconButton icon={rtl ? ArrowRight : ArrowLeft} label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
       <View style={{ flex: 1 }}>
         {eyebrow ? (
-          <Text variant="overline" tone="muted">
+          <Text variant="overline" color={colors.love}>
             {eyebrow}
           </Text>
         ) : null}
@@ -92,6 +101,7 @@ export function ScreenHeader({ title, eyebrow, back, right }: { title?: string; 
           </Text>
         ) : null}
       </View>
+      {sticker ? <FloatingSticker emoji={sticker} size={52} /> : null}
       {right}
     </View>
   );

@@ -46,7 +46,7 @@ export default function CheckIn() {
   }
 
   return (
-    <Screen back title={t('checkin.title')}>
+    <Screen back title={t('checkin.title')} sticker="☀️">
       <Text tone="muted">{t('checkin.body')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
         {MOODS.map((m) => (

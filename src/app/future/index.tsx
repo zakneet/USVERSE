@@ -25,7 +25,7 @@ export default function OurFuture() {
   const add = () => router.push('/future/edit');
 
   return (
-    <Screen back eyebrow={t('future.eyebrow')} title={t('future.title')}>
+    <Screen back eyebrow={t('future.eyebrow')} title={t('future.title')} sticker="🌠">
       <Button label={t('future.add')} icon={Plus} onPress={add} testID="future-add" />
       <Segmented value={status} onChange={setStatus} options={(['dream', 'planning', 'done'] as const).map((s) => ({ value: s, label: `${t(`future.status.${s}`)} · ${cols[s].length}` }))} />
       {q.isError ? <ErrorState message={t(errorKey(q.error))} retryLabel={t('common.retry')} onRetry={() => void q.refetch()} /> : null}
@@ -33,6 +33,7 @@ export default function OurFuture() {
         <OrbitLoader />
       ) : items.length === 0 ? (
         <EmptyState
+          sticker={status === 'dream' ? '🌠' : status === 'done' ? '🏆' : '🧭'}
           title={t(`future.empty.${status}.title`)}
           body={t(`future.empty.${status}.body`)}
           action={status === 'dream' ? t('future.add') : undefined}

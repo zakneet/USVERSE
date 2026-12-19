@@ -19,3 +19,22 @@ export const GAME_ICONS: Record<GameId, LucideIcon> = {
   'love-bingo': Sparkles,
   'secret-mission': Hand,
 };
+
+/** The 3D sticker each game wears on its card. */
+export const GAME_STICKER: Record<GameId, string> = {
+  'mind-reader': '💭',
+  'who-knows': '🧸',
+  'this-or-that': '🍒',
+  'would-you-rather': '🌈',
+  'truth-or-dare': '🔥',
+  'memory-match': '🍓',
+  'doodle-duel': '🦋',
+  'emoji-detective': '🧭',
+  'story-together': '✉️',
+  'two-truths': '🎭',
+  'couple-trivia': '🏆',
+  'puzzle-partners': '🔗',
+  'future-predictions': '🌠',
+  'love-bingo': '🎟️',
+  'secret-mission': '🎁',
+};

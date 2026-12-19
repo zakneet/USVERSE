@@ -33,7 +33,7 @@ export default function SignIn() {
   }
 
   return (
-    <Screen back eyebrow={t('brand.name')} title={t('auth.signInTitle')}>
+    <Screen back eyebrow={t('brand.name')} title={t('auth.signInTitle')} sticker="💞">
       <Surface style={{ gap: space[4] }}>
         <Field label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" testID="email" />
         <Field

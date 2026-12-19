@@ -55,7 +55,7 @@ export default function ParallelDay() {
   }
 
   return (
-    <Screen back eyebrow={t('parallel.eyebrow')} title={t('parallel.title')} scrollRef={scroll}>
+    <Screen back eyebrow={t('parallel.eyebrow')} title={t('parallel.title')} sticker="🌗" scrollRef={scroll}>
       {q.isError ? <ErrorState message={t(errorKey(q.error))} retryLabel={t('common.retry')} onRetry={() => void q.refetch()} /> : null}
 
       <Surface tone="paper" style={{ gap: space[3] }}>

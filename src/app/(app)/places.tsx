@@ -51,7 +51,7 @@ export default function Places() {
       ) : folders.error ? (
         <ErrorState message={t(errorKey(folders.error))} retryLabel={t('common.retry')} onRetry={() => folders.refetch()} />
       ) : !folders.data?.length ? (
-        <EmptyState art="map" title={t('places.emptyTitle')} body={t('places.emptyBody')} action={t('places.new')} onAction={() => router.push('/folder/new')} />
+        <EmptyState sticker="📍" title={t('places.emptyTitle')} body={t('places.emptyBody')} action={t('places.new')} onAction={() => router.push('/folder/new')} />
       ) : view === 'map' ? (
         <Animated.View entering={FadeIn} style={{ gap: space[3] }}>
           <LoveMap folders={folders.data} selectedId={selected} onSelect={setSelected} height={Math.min(height * 0.55, 520)} />

@@ -21,18 +21,11 @@ export function Surface({
   padded?: boolean;
 }) {
   const { colors, accent } = useTheme();
-  const bg = { surface: colors.surface, alt: colors.surfaceAlt, sunken: colors.surfaceSunken, paper: colors.memoryPaper, accent: accent.soft }[tone];
+  const bg = { surface: colors.glass, alt: colors.surfaceAlt, sunken: colors.surfaceSunken, paper: colors.memoryPaper, accent: accent.soft }[tone];
   return (
     <View
       style={[
-        {
-          backgroundColor: bg,
-          borderRadius: radius.lg,
-          padding: padded ? space[4] : 0,
-          shadowColor: colors.shadow,
-          borderWidth: tone === 'surface' ? StyleSheet.hairlineWidth : 0,
-          borderColor: colors.border,
-        },
+        { backgroundColor: bg, borderRadius: radius.lg, padding: padded ? space[4] : 0, shadowColor: colors.shadow, borderWidth: tone === 'surface' ? 1 : 0, borderColor: colors.glassBorder },
         elevation[lift],
         style,
       ]}
@@ -124,11 +117,15 @@ export function Segmented<T extends string>({
 }
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space[3] }}>
-      <Text variant="overline" tone="muted">
-        {title}
-      </Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space[3], gap: space[2] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], flex: 1 }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.love }} />
+        <Text variant="headline" accessibilityRole="header" style={{ fontSize: 21, lineHeight: 26, flex: 1 }} numberOfLines={2}>
+          {title}
+        </Text>
+      </View>
       {action ? (
         <Tap onPress={onAction} haptic="select" hitSlop={10}>
           <Text variant="label" tone="love">

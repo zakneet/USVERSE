@@ -48,7 +48,7 @@ export default function PrivateNotes() {
   });
 
   return (
-    <Screen back eyebrow={t('settings.title')} title={t('notes.title')}>
+    <Screen back eyebrow={t('settings.title')} title={t('notes.title')} sticker="🕯️">
       <Surface tone="alt" lift="flat" style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
         <Lock size={18} color={accent.ink} />
         <Text variant="caption" style={{ flex: 1 }}>
@@ -62,7 +62,7 @@ export default function PrivateNotes() {
       ) : notes.error ? (
         <ErrorState message={t(errorKey(notes.error))} retryLabel={t('common.retry')} onRetry={() => notes.refetch()} />
       ) : !notes.data?.length ? (
-        <EmptyState art="stars" title={t('notes.emptyTitle')} body={t('notes.emptyBody')} />
+        <EmptyState sticker="🕯️" title={t('notes.emptyTitle')} body={t('notes.emptyBody')} />
       ) : (
         notes.data.map((n) => (
           <Surface key={n.id} tone="paper" style={{ gap: space[2] }}>

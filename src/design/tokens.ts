@@ -108,6 +108,8 @@ export const lightColors = {
   studioInk: palette.stone900,
   studioLine: palette.stone300,
   gamePop: palette.mint300,
+  glass: 'rgba(255, 255, 255, 0.8)',
+  glassBorder: 'rgba(255, 255, 255, 0.95)',
 };
 
 export type ColorTokens = { [K in keyof typeof lightColors]: string };
@@ -143,7 +145,12 @@ export const darkColors: ColorTokens = {
   studioInk: '#F3EFEA',
   studioLine: '#3A353F',
   gamePop: palette.mint600,
+  glass: 'rgba(40, 25, 50, 0.72)',
+  glassBorder: 'rgba(255, 255, 255, 0.08)',
 };
+
+/** The signature gradient: lavender into berry, for the active tab and main buttons (white text on it). */
+export const gradients = { love: ['#7B61D9', '#C2416F'] as const, loveDark: ['#8B71E0', '#C2416F'] as const };
 
 // ───────────────────────────────── typography
 export const fonts = {
@@ -174,7 +181,7 @@ export type TypeVariant = keyof typeof type;
 
 // ───────────────────────────────── spacing, radii, elevation, motion
 export const space = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 } as const;
-export const radius = { xs: 8, sm: 12, md: 18, lg: 24, xl: 32, pill: 999 } as const;
+export const radius = { xs: 8, sm: 12, md: 18, lg: 26, xl: 34, pill: 999 } as const;
 
 export const elevation = {
   flat: { shadowOpacity: 0, elevation: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },

@@ -297,7 +297,7 @@ export default function FolderScreen() {
       {items.isLoading ? (
         <OrbitLoader />
       ) : tiles.length === 0 ? (
-        <EmptyState art="film" title={t('places.folderEmptyTitle')} body={t('places.folderEmptyBody')} />
+        <EmptyState sticker="🎀" title={t('places.folderEmptyTitle')} body={t('places.folderEmptyBody')} />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
           {tiles.map((tile) => (

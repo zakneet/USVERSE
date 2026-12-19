@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { CalendarHeart, ChevronRight, Hourglass, House, Lock, Mail, MapPin, PenLine, Plus, Sparkles, Wine } from 'lucide-react-native';
+import { CalendarHeart, ChevronRight, House, Lock, PenLine, Plus, Sparkles, Wine } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
-import { Avatar, Button, Chip, Field, SectionTitle, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
+import { Avatar, Button, Chip, CouplePortrait, Field, FloatingSticker, SectionTitle, Sheet, Surface, Tap, Text, toast, Sticker } from '@/design/components';
 import { DateInput } from '@/design/components/DateInput';
 import { accentOf, useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
@@ -14,9 +15,11 @@ import { useDateLikes, usePlannedDates, usePlanTitle } from '@/features/datelab/
 import { groupDates, matches } from '@/features/datelab/model';
 import { useFuture } from '@/features/future/api';
 import { useStorySource } from '@/features/story/api';
+import { describe } from '@/features/story/describe';
 import { milestones, timeline } from '@/features/story/model';
+import { onThisDay, sparkOfDay } from './moment';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
-import { GAME_ICONS } from '@/features/games/ui/icons';
+import { GAME_STICKER } from '@/features/games/ui/icons';
 import { useGameList } from '@/features/games/useGame';
 import { useLetters } from '@/features/letters/api';
 import { daysUntil, nextCapsule, unread } from '@/features/letters/model';
@@ -33,8 +36,13 @@ export const MOOD_GLYPH: Record<Mood, string> = { sunny: '☀️', calm: '🌤�
 // ───────────────────────────────── days together
 export function DaysTogether() {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
+  const router = useRouter();
   const couple = useSession((s) => s.couple)!;
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
+  const partnerName = partner?.nickname || partner?.display_name || '';
+  const src = useStorySource();
   const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
   const setCouple = useSession((s) => s.setCouple);
   const [open, setOpen] = useState(false);
@@ -56,36 +64,93 @@ export function DaysTogether() {
 
   const days = couple.started_on ? daysBetween(couple.started_on, today) : null;
   const anniversary = couple.started_on ? nextAnniversary(couple.started_on, today) : null;
+  const spark = sparkOfDay(couple.id, today);
+  const memory = src.data ? onThisDay(timeline(src.data, tz), today) : null;
+  const told = memory ? describe(memory.moment, { t, name: partnerName, mine: 'from' in memory.moment && memory.moment.from === me?.id, coupleId: couple.id, listFormat: (l) => l.join(', ') }) : null;
 
   return (
     <>
-      <Tap onPress={() => setOpen(true)} pressScale={0.98} accessibilityLabel={t('home.daysEdit')}>
-        {days !== null && days >= 0 ? (
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space[3] }}>
-            <Text variant="hero" style={{ fontSize: 56, lineHeight: 60 }} color={colors.love}>
-              {new Intl.NumberFormat(i18n.language).format(days)}
-            </Text>
-            <View style={{ flex: 1, paddingBottom: 8 }}>
-              <Text variant="bodyStrong">{t('home.daysOfUs', { count: days })}</Text>
-              {anniversary ? (
-                <Text variant="caption" tone="muted">
-                  {anniversary.inDays === 0
-                    ? t('home.anniversaryToday', { years: anniversary.years })
-                    : t('home.anniversaryIn', { years: anniversary.years, when: relativeDays(anniversary.inDays, i18n.language) })}
-                </Text>
-              ) : null}
+      <Animated.View entering={FadeInDown.delay(60).duration(500)}>
+        <LinearGradient
+          colors={dark ? ['#3B2A66', '#5A2E48', '#3A2230'] : ['#ECE4FF', '#FDE3EC', '#FFE6D8']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ borderRadius: radius.xl, padding: space[5], gap: space[4], overflow: 'hidden', borderWidth: 1, borderColor: colors.glassBorder }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Tap onPress={() => setOpen(true)} pressScale={0.98} accessibilityLabel={t('home.daysEdit')} style={{ flex: 1 }}>
+              <Text variant="overline" color={colors.love}>
+                {t('home.us.eyebrow')}
+              </Text>
+              {days !== null && days >= 0 ? (
+                <>
+                  <Text variant="hero" style={{ fontSize: 54, lineHeight: 60 }} color={colors.love}>
+                    {new Intl.NumberFormat(i18n.language).format(days)}
+                  </Text>
+                  <Text variant="bodyStrong">{t('home.daysOfUs', { count: days })}</Text>
+                  {anniversary ? (
+                    <Text variant="caption" tone="muted">
+                      {anniversary.inDays === 0
+                        ? t('home.anniversaryToday', { years: anniversary.years })
+                        : t('home.anniversaryIn', { years: anniversary.years, when: relativeDays(anniversary.inDays, i18n.language) })}
+                    </Text>
+                  ) : null}
+                </>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] }}>
+                  <CalendarHeart size={20} color={colors.love} />
+                  <Text variant="bodyStrong" style={{ flex: 1 }}>
+                    {t('home.setStart')}
+                  </Text>
+                  <ChevronRight size={18} color={colors.textMuted} />
+                </View>
+              )}
+            </Tap>
+            <View style={{ alignItems: 'center' }}>
+              <CouplePortrait me={me ?? {}} partner={partner} size={60} />
+              <View style={{ marginTop: -14 }}>
+                <FloatingSticker emoji="💞" size={38} />
+              </View>
             </View>
           </View>
-        ) : (
-          <Surface tone="accent" lift="flat" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-            <CalendarHeart size={22} color={colors.love} />
-            <Text variant="bodyStrong" style={{ flex: 1 }}>
-              {t('home.setStart')}
+
+          <View style={{ height: 1, backgroundColor: dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)' }} />
+
+          <View style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Sparkles size={14} color={colors.love} />
+              <Text variant="overline" color={colors.love}>
+                {t('home.us.spark')}
+              </Text>
+            </View>
+            <Text variant="quote" testID="home-spark">
+              {t(`home.spark.${spark}`, { name: partnerName })}
             </Text>
-            <ChevronRight size={18} color={colors.textMuted} />
-          </Surface>
-        )}
-      </Tap>
+          </View>
+
+          {memory && told ? (
+            <Tap
+              onPress={() => (told.href ? router.push(told.href) : undefined)}
+              disabled={!told.href}
+              dimWhenDisabled={false}
+              accessibilityLabel={`${t('home.us.onThisDay', { count: memory.years })}: ${told.title}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radius.lg, backgroundColor: dark ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.7)' }}
+              testID="home-on-this-day"
+            >
+              <Sticker emoji={told.emoji} size={40} />
+              <View style={{ flex: 1 }}>
+                <Text variant="overline" tone="muted">
+                  {t('home.us.onThisDay', { count: memory.years })}
+                </Text>
+                <Text variant="bodyStrong" numberOfLines={2}>
+                  {told.title}
+                </Text>
+              </View>
+              {told.href ? <ChevronRight size={18} color={colors.textMuted} /> : null}
+            </Tap>
+          ) : null}
+        </LinearGradient>
+      </Animated.View>
       <Sheet open={open} onClose={() => setOpen(false)} title={t('home.startTitle')}>
         <Text tone="muted">{t('home.startBody')}</Text>
         <DateInput label={t('home.startLabel')} value={date} onChange={setDate} />
@@ -117,7 +182,10 @@ function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind)
       testID={`nudge-${kind}`}
     >
       <Animated.View
-        style={[{ width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? accents[NUDGE_TINT[kind]].ink : accents[NUDGE_TINT[kind]].soft }, style]}
+        style={[
+          { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? accents[NUDGE_TINT[kind]].ink : accents[NUDGE_TINT[kind]].soft },
+          style,
+        ]}
       >
         <Sticker emoji={NUDGE_EMOJI[kind]} size={46} />
       </Animated.View>
@@ -345,7 +413,7 @@ export function RecentPlaces() {
       {recent.length === 0 ? (
         <Tap onPress={() => router.push('/folder/new')} pressScale={0.98}>
           <Surface lift="flat" tone="alt" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-            <MapPin size={22} color={colors.love} />
+            <Sticker emoji="📍" size={40} />
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">{t('places.emptyTitle')}</Text>
               <Text variant="caption" tone="muted">
@@ -535,12 +603,11 @@ export function PlayTogether() {
     .filter((g) => !active.some((s) => s.game === g))
     .slice(0, 4);
   const tile = (key: string, game: GameId, label: string, sub: string, onPress: () => void) => {
-    const Icon = GAME_ICONS[game];
     const a = accents[GAMES[game].accent];
     return (
       <Tap key={key} onPress={onPress} accessibilityLabel={label} pressScale={0.96} testID={`home-game-${key}`}>
-        <View style={{ width: 150, height: 132, borderRadius: radius.lg, padding: space[4], backgroundColor: a.soft, gap: space[1], justifyContent: 'space-between' }}>
-          <Icon size={24} color={a.ink} />
+        <View style={{ width: 150, height: 148, borderRadius: radius.lg, padding: space[4], backgroundColor: a.soft, gap: space[1], justifyContent: 'space-between' }}>
+          <Sticker emoji={GAME_STICKER[game]} size={50} />
           <View style={{ gap: 2 }}>
             <Text variant="bodyStrong" color={a.ink} numberOfLines={2}>
               {label}
@@ -576,7 +643,7 @@ export function PlayTogether() {
 export function LettersCard() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);
   const name = partner?.nickname || partner?.display_name || '';
@@ -603,8 +670,8 @@ export function LettersCard() {
           gap: space[4],
         }}
       >
-        <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: accents.rose.soft }}>
-          {capsule && !fresh.length ? <Hourglass size={24} color={accents.rose.ink} /> : <Mail size={24} color={accents.rose.ink} />}
+        <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? accents.rose.ink : accents.rose.soft }}>
+          {capsule && !fresh.length ? <Sticker emoji="🎁" size={44} /> : <Sticker emoji={fresh.length ? '💌' : '✉️'} size={44} />}
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="overline" tone="muted">

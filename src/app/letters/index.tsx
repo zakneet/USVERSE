@@ -46,7 +46,7 @@ export default function Letters() {
   }
 
   return (
-    <Screen back title={t('letters.title')} eyebrow={t('letters.eyebrow')} scroll={false} contentStyle={{ paddingBottom: insets.bottom + space[3], gap: space[3] }}>
+    <Screen back sticker="💌" title={t('letters.title')} eyebrow={t('letters.eyebrow')} scroll={false} contentStyle={{ paddingBottom: insets.bottom + space[3], gap: space[3] }}>
       <View style={{ flexDirection: 'row', gap: space[2] }}>
         <Button
           label={t('letters.write')}
@@ -83,7 +83,7 @@ export default function Letters() {
                 {t('letters.privacy')}
               </Text>
             </View>
-            {list.length === 0 ? <EmptyState title={t('letters.emptyTitle')} body={t('letters.emptyBody', { name })} /> : null}
+            {list.length === 0 ? <EmptyState sticker="💌" title={t('letters.emptyTitle')} body={t('letters.emptyBody', { name })} /> : null}
             {list.map((l, i) => {
               const newDay = i === 0 || dayOf(list[i - 1].created_at) !== dayOf(l.created_at);
               const mine = l.sender_id === me?.id;

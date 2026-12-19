@@ -59,7 +59,7 @@ export default function DateLab() {
   const budgetLabel = (b: Budget) => t(`dates.budget.${b}`);
 
   return (
-    <Screen back eyebrow={t('dates.eyebrow')} title={t('dates.title')}>
+    <Screen back eyebrow={t('dates.eyebrow')} title={t('dates.title')} sticker="🥂">
       {/* ───────────── our plans */}
       <View>
         <SectionTitle title={t('dates.plans')} action={t('dates.planOwn')} onAction={() => plan(null)} />

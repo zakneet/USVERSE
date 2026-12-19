@@ -39,7 +39,7 @@ export default function OurCards() {
   };
 
   return (
-    <Screen scroll back eyebrow={t('games.cards.eyebrow')} title={t('games.cards.title')}>
+    <Screen scroll back eyebrow={t('games.cards.eyebrow')} title={t('games.cards.title')} sticker="🎀">
       <Text tone="muted">{t('games.cards.subtitle')}</Text>
 
       <Surface style={{ gap: space[3] }}>
@@ -65,7 +65,7 @@ export default function OurCards() {
       ) : cards.error ? (
         <ErrorState message={t(errorKey(cards.error))} retryLabel={t('common.retry')} onRetry={() => cards.refetch()} />
       ) : grouped.length === 0 ? (
-        <EmptyState title={t('games.cards.emptyTitle')} body={t('games.cards.emptyBody')} />
+        <EmptyState sticker="🎀" title={t('games.cards.emptyTitle')} body={t('games.cards.emptyBody')} />
       ) : (
         grouped.map(({ bank, items }) => (
           <View key={bank} style={{ gap: space[2] }}>

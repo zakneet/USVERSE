@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
-import { minTouch, radius, space } from '../tokens';
+import { gradients, minTouch, radius, space } from '../tokens';
 import { Tap } from './Pressable';
 import { Text } from './Text';
 
@@ -35,9 +36,9 @@ export function Button({
   accessibilityHint?: string;
   testID?: string;
 }) {
-  const { colors, accent } = useTheme();
+  const { colors, accent, dark } = useTheme();
   const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
-    primary: { bg: colors.primary, fg: colors.onPrimary },
+    primary: { bg: 'transparent', fg: '#FFFFFF' },
     secondary: { bg: colors.surface, fg: colors.text, border: colors.borderStrong },
     soft: { bg: accent.soft, fg: accent.ink },
     ghost: { bg: 'transparent', fg: colors.text },
@@ -64,10 +65,12 @@ export function Button({
           borderColor: p.border ?? 'transparent',
           borderWidth: p.border ? StyleSheet.hairlineWidth * 2 : 0,
           alignSelf: full ? 'stretch' : 'auto',
+          overflow: variant === 'primary' ? 'hidden' : undefined,
         },
         style,
       ]}
     >
+      {variant === 'primary' ? <LinearGradient colors={dark ? gradients.loveDark : gradients.love} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {loading ? (
         <ActivityIndicator color={p.fg} />
       ) : (

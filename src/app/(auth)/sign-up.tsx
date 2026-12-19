@@ -50,7 +50,7 @@ export default function SignUp() {
   }
 
   return (
-    <Screen back eyebrow={t('brand.name')} title={t('auth.signUpTitle')}>
+    <Screen back eyebrow={t('brand.name')} title={t('auth.signUpTitle')} sticker="💌">
       <Text tone="muted">{t('auth.signUpBody')}</Text>
       <Surface style={{ gap: space[4] }}>
         <Field label={t('auth.name')} value={name} onChangeText={setName} autoComplete="name" textContentType="givenName" maxLength={60} testID="name" />

@@ -35,7 +35,7 @@ export default function GameHistory() {
   const tile = Math.floor((Math.min(width, 760) - space[5] * 2 - space[3]) / 2) - 1;
 
   return (
-    <Screen scroll back eyebrow={t('games.historyEyebrow')} title={t('games.historyTitle')}>
+    <Screen scroll back eyebrow={t('games.historyEyebrow')} title={t('games.historyTitle')} sticker="🏆">
       <Segmented<Tab>
         value={tab}
         onChange={setTab}
@@ -50,7 +50,7 @@ export default function GameHistory() {
         ) : games.error ? (
           <ErrorState message={t(errorKey(games.error))} retryLabel={t('common.retry')} onRetry={() => games.refetch()} />
         ) : groups.length === 0 ? (
-          <EmptyState title={t('games.historyTitle')} body={t('games.historyEmpty')} />
+          <EmptyState sticker="🏆" title={t('games.historyTitle')} body={t('games.historyEmpty')} />
         ) : (
           groups.map((g) => (
             <View key={g.label} style={{ gap: space[2] }}>
@@ -82,7 +82,7 @@ export default function GameHistory() {
       ) : doodles.error ? (
         <ErrorState message={t(errorKey(doodles.error))} retryLabel={t('common.retry')} onRetry={() => doodles.refetch()} />
       ) : !doodles.data?.length ? (
-        <EmptyState title={t('games.tabDoodles')} body={t('games.doodlesEmpty')} art="stars" />
+        <EmptyState title={t('games.tabDoodles')} body={t('games.doodlesEmpty')} sticker="🌈" />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
           {doodles.data.map(({ session, move }) => {

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Chip, Sheet, Text } from '@/design/components';
+import { Backdrop, Button, Chip, FloatingSticker, Sheet, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { Universe } from '@/features/universe/Universe';
@@ -23,6 +23,7 @@ export default function Welcome() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top + space[3], paddingBottom: insets.bottom + space[5] }}>
+      <Backdrop />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: space[5] }}>
         <Text variant="subhead" style={{ letterSpacing: 3 }}>
           {t('brand.name')}
@@ -32,6 +33,15 @@ export default function Welcome() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[6], paddingHorizontal: space[5] }}>
         <Animated.View entering={FadeInUp.duration(700)}>
           <Universe width={w} height={h} level={8} label={t('welcome.universeLabel')} />
+          <View pointerEvents="none" style={{ position: 'absolute', top: -18, start: -6 }}>
+            <FloatingSticker emoji="💞" size={64} />
+          </View>
+          <View pointerEvents="none" style={{ position: 'absolute', top: h * 0.3, end: -10 }}>
+            <FloatingSticker emoji="✨" size={48} delay={500} />
+          </View>
+          <View pointerEvents="none" style={{ position: 'absolute', bottom: -16, end: w * 0.18 }}>
+            <FloatingSticker emoji="💌" size={56} delay={900} />
+          </View>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(200).duration(600)} style={{ gap: space[2], maxWidth: 520, width: '100%' }}>
           <Text variant="hero" align="center">

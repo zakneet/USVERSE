@@ -48,7 +48,7 @@ export default function ReadLetter() {
   if (!letter) {
     return (
       <Screen back>
-        <EmptyState title={t('letters.goneTitle')} body={t('letters.goneBody')} action={t('letters.title')} onAction={() => router.replace('/letters')} />
+        <EmptyState sticker="✉️" title={t('letters.goneTitle')} body={t('letters.goneBody')} action={t('letters.title')} onAction={() => router.replace('/letters')} />
       </Screen>
     );
   }

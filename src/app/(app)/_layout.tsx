@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Dices, Heart, House, MapPinned } from 'lucide-react-native';
@@ -6,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
-import { elevation, radius, space } from '@/design/tokens';
+import { elevation, gradients, radius, space } from '@/design/tokens';
 import { useMe } from '@/features/session/store';
 
 export default function AppTabs() {
@@ -66,23 +67,16 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 6,
-                height: 48,
-                paddingHorizontal: focused ? space[4] : space[3],
-                borderRadius: radius.pill,
-                backgroundColor: focused ? colors.primary : 'transparent',
-              }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: focused ? space[4] : space[3], borderRadius: radius.pill, overflow: 'hidden' }}
             >
+              {focused ? <LinearGradient colors={gradients.love} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
               {it.Icon ? (
-                <it.Icon size={21} color={focused ? colors.onPrimary : colors.textMuted} fill={focused && it.name === 'index' ? accent.mid : 'transparent'} />
+                <it.Icon size={21} color={focused ? '#FFFFFF' : colors.textMuted} fill={focused && it.name === 'index' ? 'rgba(255,255,255,0.35)' : 'transparent'} />
               ) : (
                 <Avatar spec={me?.avatar} accent={me?.accent} size={26} ring={false} />
               )}
               {focused ? (
-                <Text variant="label" color={colors.onPrimary}>
+                <Text variant="label" color="#FFFFFF">
                   {it.label}
                 </Text>
               ) : null}
