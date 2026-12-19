@@ -1,7 +1,7 @@
 import { Eraser, Lock, Undo2 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button, IconButton, Tap, Text } from '@/design/components';
@@ -29,6 +29,9 @@ export function DoodleView({ doodle, size }: { doodle: Doodle; size: number }) {
   );
 }
 
+/** On phone browsers a finger on the pad draws instead of scrolling the page. */
+const NO_SCROLL = Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' } as object) : null;
+
 function DrawPad({ size, value, onChange, ink }: { size: number; value: Doodle; onChange: (d: Doodle) => void; ink: string }) {
   const { colors } = useTheme();
   const [live, setLive] = useState<number[] | null>(null);
@@ -43,7 +46,11 @@ function DrawPad({ size, value, onChange, ink }: { size: number; value: Doodle; 
       setLive(pts.current);
     },
     onUpdate: (e) => {
-      pts.current = [...pts.current, clamp(e.x), clamp(e.y)];
+      const x = clamp(e.x);
+      const y = clamp(e.y);
+      const p = pts.current;
+      if (p[p.length - 2] === x && p[p.length - 1] === y) return;
+      pts.current = [...p, x, y];
       setLive(pts.current);
     },
     onFinalize: () => {
@@ -55,7 +62,7 @@ function DrawPad({ size, value, onChange, ink }: { size: number; value: Doodle; 
   });
   return (
     <GestureDetector gesture={pan}>
-      <View testID="doodle-pad" style={{ width: size, height: size, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
+      <View testID="doodle-pad" style={[{ width: size, height: size, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }, NO_SCROLL]}>
         <DoodleView doodle={value} size={size} />
         {live ? (
           <Svg width={size} height={size} viewBox={`0 0 ${GRID} ${GRID}`} style={{ position: 'absolute' }} pointerEvents="none">

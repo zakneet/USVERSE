@@ -22,6 +22,7 @@ export function Screen({
   refreshControl,
   scrollRef,
   padded = true,
+  overlay,
 }: {
   children: ReactNode;
   scroll?: boolean;
@@ -34,6 +35,8 @@ export function Screen({
   refreshControl?: ScrollViewProps['refreshControl'];
   scrollRef?: Ref<ScrollViewInstance>;
   padded?: boolean;
+  /** Drawn above the content and outside the scroll, e.g. a celebration. */
+  overlay?: ReactNode;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -65,6 +68,7 @@ export function Screen({
           {children}
         </View>
       )}
+      {overlay}
     </View>
   );
 }
