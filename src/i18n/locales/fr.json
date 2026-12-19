@@ -294,7 +294,10 @@
     "invalid_checkin": "Choisis une ou deux façons de te sentir aimé·e.",
     "invalid_song": "Donne un titre à la chanson et utilise un lien d’une appli de musique.",
     "invalid_voice": "Ce message vocal n’a pas pu être joint. Enregistre-le à nouveau.",
-    "invalid_photos": "Certaines photos ne peuvent pas aller dans cette surprise. Choisis-les à nouveau."
+    "invalid_photos": "Certaines photos ne peuvent pas aller dans cette surprise. Choisis-les à nouveau.",
+    "not_enough_photos": "Ce jeu demande au moins 4 photos dans vos lieux partagés. Ajoutez d’abord quelques souvenirs.",
+    "not_enough_letters": "Ce jeu demande un peu plus de lettres ou de mots entre vous. Écrivez-vous d’abord.",
+    "not_enough_story": "Ce jeu demande un peu plus de souvenirs datés : lieux, événements, sorties ou chansons."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -2851,6 +2854,21 @@
         "how": "Choisissez ce que vous préféreriez, puis devinez le choix de {{name}}. Les deux réponses sont révélées ensemble.",
         "name": "Tu préfères",
         "tagline": "Des dilemmes rêveurs à deux"
+      },
+      "remember-when": {
+        "name": "Tu te souviens…",
+        "tagline": "Un quiz fait de vos lieux, de vos sorties et de vos chansons",
+        "how": "Les questions viennent de vos lieux, événements, sorties et chansons partagés. Répondez chacun de votre côté ; vous voyez qui s’en souvenait quand vous avez répondu tous les deux."
+      },
+      "photo-match": {
+        "name": "Memory de nos photos",
+        "tagline": "Le Memory avec vos propres photos",
+        "how": "Les cartes sont des photos de vos lieux partagés, jamais d’un dossier privé. Retournez-en deux chacun votre tour ; une paire, et vous rejouez, raté, et c’est au tour de {{name}}."
+      },
+      "finish-sentence": {
+        "name": "Finis ma phrase",
+        "tagline": "Comment finissaient vos lettres ?",
+        "how": "Une phrase d’une lettre ou d’un mot que vous vous êtes écrits ouvre la manche, et l’un de vous choisit comment elle finissait. Les capsules et surprises scellées restent à l’écart jusqu’à leur ouverture."
       }
     },
     "hereNow": "{{name}} est là",
@@ -3068,7 +3086,47 @@
     "doodleBy": "{{who}} · {{prompt}}",
     "sounds": "Sons des jeux",
     "soundsOn": "Sons activés",
-    "soundsOff": "Sons coupés"
+    "soundsOff": "Sons coupés",
+    "fromStory": "Tirés de notre histoire",
+    "fromStoryHint": "Des jeux faits de ce que vous avez partagé : vos lieux, vos photos, vos lettres et vos chansons.",
+    "remember": {
+      "eyebrow": "Tu te souviens…",
+      "scoreLabel": "Souvenirs retrouvés",
+      "both": "Vous vous en souveniez tous les deux !",
+      "youOnly": "Tu t’en souvenais",
+      "theyOnly": "Bonne réponse pour {{name}}",
+      "neither": "Un souvenir à revivre",
+      "q": {
+        "whenPlace": "Quand étions-nous à {{title}} ?",
+        "whenEvent": "C’était quand, {{title}} ?",
+        "whenDate": "Quand avons-nous fait notre sortie {{title}} ?",
+        "whenBegan": "Quand notre histoire a-t-elle commencé ?",
+        "whereOn": "Où étions-nous le {{date}} ?",
+        "ourSong": "Laquelle est notre chanson ?",
+        "songPlace": "Quel lieu va avec {{title}} ?",
+        "whichFirst": "Lequel est venu en premier ?"
+      }
+    },
+    "photos": {
+      "allFound": "Toutes les photos trouvées, ensemble !",
+      "photo": "Photo {{n}}"
+    },
+    "sentence": {
+      "fromThem": "{{name}} t’a écrit un jour…",
+      "fromYou": "Tu as écrit un jour…",
+      "quote": "« {{text}}… »",
+      "ending": "…{{text}}",
+      "pickEnding": "Comment finissait la phrase de {{name}} ?",
+      "theyPick": "{{name}} devine comment tu l’as finie. La vraie fin est marquée.",
+      "theEnding": "La vraie fin",
+      "youKnew": "Tu la connaissais par cœur !",
+      "theyKnew": "{{name}} la connaissait par cœur !",
+      "notQuite": "Presque, voici la vraie phrase",
+      "whole": "« {{text}} »",
+      "youWrote": "Tu l’as écrit le {{date}}",
+      "theyWrote": "De {{name}}, le {{date}}",
+      "scoreLabel": "Phrases bien finies"
+    }
   },
   "home": {
     "addEvent": "Ajouter une date",

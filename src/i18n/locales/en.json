@@ -291,7 +291,10 @@
     "invalid_checkin": "Pick one or two ways you feel loved.",
     "invalid_song": "Give the song a title, and use a link from a music app.",
     "invalid_voice": "This voice note couldn’t be attached. Record it again.",
-    "invalid_photos": "Some photos can’t go in this surprise. Choose them again."
+    "invalid_photos": "Some photos can’t go in this surprise. Choose them again.",
+    "not_enough_photos": "This game needs at least 4 photos in your shared places. Add a few memories first.",
+    "not_enough_letters": "This game needs a few more letters or notes between you. Write each other first.",
+    "not_enough_story": "This game needs a few more dated memories: places, events, dates or songs."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -2844,6 +2847,21 @@
         "how": "Choose what you would rather do, then guess what {{name}} chose. Both answers are revealed together.",
         "name": "Would You Rather",
         "tagline": "Dreamy dilemmas for two"
+      },
+      "remember-when": {
+        "name": "Remember when…",
+        "tagline": "A quiz made of your own places, dates and songs",
+        "how": "Questions come from your shared places, events, dates and songs. Answer each on your own; you see who remembered once you have both answered."
+      },
+      "photo-match": {
+        "name": "Our photo memory",
+        "tagline": "Memory Match with your own photos",
+        "how": "The cards are photos from your shared places, never a private folder. Take turns turning over two; find a pair and you go again, miss and it is {{name}}’s turn."
+      },
+      "finish-sentence": {
+        "name": "Finish my sentence",
+        "tagline": "How did your letters end?",
+        "how": "A sentence from a letter or note you wrote each other starts the round, and one of you picks how it ended. Sealed capsules and surprises stay out until they open."
       }
     },
     "hereNow": "{{name}} is here",
@@ -3057,7 +3075,47 @@
     "doodleBy": "{{who}} · {{prompt}}",
     "sounds": "Game sounds",
     "soundsOn": "Sounds on",
-    "soundsOff": "Sounds off"
+    "soundsOff": "Sounds off",
+    "fromStory": "From our story",
+    "fromStoryHint": "Games made from what you shared: your places, photos, letters and songs.",
+    "remember": {
+      "eyebrow": "Remember when…",
+      "scoreLabel": "Memories you got right",
+      "both": "You both remembered!",
+      "youOnly": "You remembered this one",
+      "theyOnly": "{{name}} remembered this one",
+      "neither": "A memory worth making again",
+      "q": {
+        "whenPlace": "When were we at {{title}}?",
+        "whenEvent": "When was {{title}}?",
+        "whenDate": "When was our date {{title}}?",
+        "whenBegan": "When did our story begin?",
+        "whereOn": "Where were we on {{date}}?",
+        "ourSong": "Which one is our song?",
+        "songPlace": "Which place goes with {{title}}?",
+        "whichFirst": "Which came first?"
+      }
+    },
+    "photos": {
+      "allFound": "Every photo found, together!",
+      "photo": "Photo {{n}}"
+    },
+    "sentence": {
+      "fromThem": "{{name}} once wrote you…",
+      "fromYou": "You once wrote…",
+      "quote": "“{{text}}…”",
+      "ending": "…{{text}}",
+      "pickEnding": "How did {{name}} finish it?",
+      "theyPick": "{{name}} is guessing how you finished it. The right ending is marked.",
+      "theEnding": "The real ending",
+      "youKnew": "You knew it by heart!",
+      "theyKnew": "{{name}} knew it by heart!",
+      "notQuite": "Not quite, here is how it went",
+      "whole": "“{{text}}”",
+      "youWrote": "You wrote this on {{date}}",
+      "theyWrote": "From {{name}}, {{date}}",
+      "scoreLabel": "Sentences finished right"
+    }
   },
   "home": {
     "addEvent": "Add a date",

@@ -1,5 +1,24 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { BookOpen, Brain, Grid3x3, Hand, HelpCircle, Lightbulb, Palette, Puzzle, Scale, Search, Sparkles, SplitSquareHorizontal, Telescope, UserRound, VenetianMask } from 'lucide-react-native';
+import {
+  BookOpen,
+  Brain,
+  CalendarHeart,
+  Grid3x3,
+  Hand,
+  HelpCircle,
+  Images,
+  Lightbulb,
+  Palette,
+  PenLine,
+  Puzzle,
+  Scale,
+  Search,
+  Sparkles,
+  SplitSquareHorizontal,
+  Telescope,
+  UserRound,
+  VenetianMask,
+} from 'lucide-react-native';
 import type { GameId } from '../model';
 
 export const GAME_ICONS: Record<GameId, LucideIcon> = {
@@ -18,6 +37,9 @@ export const GAME_ICONS: Record<GameId, LucideIcon> = {
   'future-predictions': Telescope,
   'love-bingo': Sparkles,
   'secret-mission': Hand,
+  'remember-when': CalendarHeart,
+  'photo-match': Images,
+  'finish-sentence': PenLine,
 };
 
 /** The 3D sticker each game wears on its card. */
@@ -37,4 +59,7 @@ export const GAME_STICKER: Record<GameId, string> = {
   'future-predictions': '🌠',
   'love-bingo': '🎟️',
   'secret-mission': '🎁',
+  'remember-when': '🗺️',
+  'photo-match': '🏖️',
+  'finish-sentence': '💌',
 };

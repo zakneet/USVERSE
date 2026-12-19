@@ -16,6 +16,9 @@ export const GAME_IDS = [
   'future-predictions',
   'love-bingo',
   'secret-mission',
+  'remember-when',
+  'photo-match',
+  'finish-sentence',
 ] as const;
 export type GameId = (typeof GAME_IDS)[number];
 
@@ -41,6 +44,8 @@ export type GameSession = {
   extra: ExtraCard[];
   /** 1: started before the decks grew, drawn the old way. */
   deck_v: number;
+  /** Games from our story: what the server picked from the couple's shared memories when the game started. */
+  story?: import('./story').StoryMaterial;
 };
 
 export type ExtraCard = { id: string; bank: Bank; body: Record<string, string> };
@@ -106,6 +111,9 @@ export const GAMES: Record<GameId, GameDef> = {
   'future-predictions': { id: 'future-predictions', accent: 'lavender', rounds: 6, minutes: 8, style: 'together' },
   'love-bingo': { id: 'love-bingo', accent: 'berry', rounds: 1, minutes: 0, style: 'team' },
   'secret-mission': { id: 'secret-mission', accent: 'sky', rounds: 2, minutes: 0, style: 'together' },
+  'remember-when': { id: 'remember-when', accent: 'peach', rounds: 8, minutes: 5, style: 'together' },
+  'photo-match': { id: 'photo-match', accent: 'rose', rounds: 1, minutes: 5, style: 'team' },
+  'finish-sentence': { id: 'finish-sentence', accent: 'lavender', rounds: 6, minutes: 5, style: 'turns' },
 };
 
 // ───────────────────────────────── deterministic randomness

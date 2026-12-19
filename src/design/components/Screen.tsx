@@ -86,6 +86,8 @@ export function ScreenHeader({ title, eyebrow, back, right, sticker }: { title?:
   const router = useRouter();
   const { rtl, colors } = useTheme();
   const { t } = useTranslation();
+  // A long word would break in the middle at full size beside the header buttons: use the smaller display size then.
+  const compact = !!title && Math.max(...title.split(/\s+/).map((w) => w.length)) >= (right ? 8 : 11);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 48 }}>
       {back ? <IconButton icon={rtl ? ArrowRight : ArrowLeft} label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
@@ -96,7 +98,7 @@ export function ScreenHeader({ title, eyebrow, back, right, sticker }: { title?:
           </Text>
         ) : null}
         {title ? (
-          <Text variant="title" accessibilityRole="header" numberOfLines={2}>
+          <Text variant={compact ? 'headline' : 'title'} accessibilityRole="header" numberOfLines={2}>
             {title}
           </Text>
         ) : null}

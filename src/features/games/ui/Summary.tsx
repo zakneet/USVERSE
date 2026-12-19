@@ -10,6 +10,7 @@ import { card, cardText, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
 import { DoodleView } from './doodle';
 import { nameOf, Scores } from './kit';
+import { RememberSummary, SentenceSummary } from './story';
 
 /** Every round of a finished game, kept for both of you to look back on. */
 export function Summary({ api }: { api: GameApi }) {
@@ -182,6 +183,10 @@ export function Summary({ api }: { api: GameApi }) {
         </View>
       );
     }
+    case 'remember-when':
+      return <RememberSummary api={api} />;
+    case 'finish-sentence':
+      return <SentenceSummary api={api} />;
     default:
       return null;
   }

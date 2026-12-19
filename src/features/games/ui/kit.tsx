@@ -37,7 +37,7 @@ export function PromptCard({ eyebrow, text, children, game }: { eyebrow?: string
 }
 
 /** Shown after I answered and before my partner did: no pressure, no timer. */
-export function WaitingCard({ api }: { api: GameApi }) {
+export function WaitingCard({ api, body }: { api: GameApi; body?: string | null }) {
   const { t } = useTranslation();
   const name = nameOf(api.partner);
   return (
@@ -47,9 +47,11 @@ export function WaitingCard({ api }: { api: GameApi }) {
         <Text variant="subhead" align="center">
           {api.partnerHere ? t('games.thinking', { name }) : t('games.waitingFor', { name })}
         </Text>
-        <Text variant="caption" tone="muted" align="center">
-          {t('games.waitingBody', { name })}
-        </Text>
+        {body !== null ? (
+          <Text variant="caption" tone="muted" align="center">
+            {body ?? t('games.waitingBody', { name })}
+          </Text>
+        ) : null}
       </Surface>
     </Animated.View>
   );

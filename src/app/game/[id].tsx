@@ -12,6 +12,7 @@ import { useGameSounds } from '@/features/games/sound';
 import { HeartBurst, useGameCues } from '@/features/games/ui/cues';
 import { DoodleGame } from '@/features/games/ui/doodle';
 import { nameOf } from '@/features/games/ui/kit';
+import { PhotoMatchGame, RememberGame, SentenceGame } from '@/features/games/ui/story';
 import { Summary } from '@/features/games/ui/Summary';
 import { BingoGame, MemoryMatchGame, PuzzleGame, SecretMissionGame } from '@/features/games/ui/team';
 import { ChoiceGame, TriviaGame, WordsGame } from '@/features/games/ui/together';
@@ -35,10 +36,13 @@ const BODY: Record<GameId, (p: { api: GameApi }) => ReactNode> = {
   'love-bingo': BingoGame,
   'secret-mission': SecretMissionGame,
   'doodle-duel': DoodleGame,
+  'remember-when': RememberGame,
+  'photo-match': PhotoMatchGame,
+  'finish-sentence': SentenceGame,
 };
 
 /** Games whose board stays the best record once finished. */
-const KEEP_BOARD = new Set<GameId>(['story-together', 'memory-match', 'puzzle-partners', 'love-bingo', 'secret-mission']);
+const KEEP_BOARD = new Set<GameId>(['story-together', 'memory-match', 'puzzle-partners', 'love-bingo', 'secret-mission', 'photo-match']);
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

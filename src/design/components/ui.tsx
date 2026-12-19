@@ -20,8 +20,9 @@ export function Surface({
   lift?: keyof typeof elevation;
   padded?: boolean;
 }) {
-  const { colors, accent } = useTheme();
-  const bg = { surface: colors.glass, alt: colors.surfaceAlt, sunken: colors.surfaceSunken, paper: colors.memoryPaper, accent: accent.soft }[tone];
+  const { colors, accent, dark } = useTheme();
+  // The accent tint stays light in light mode and turns deep in dark mode, so text keeps its contrast.
+  const bg = { surface: colors.glass, alt: colors.surfaceAlt, sunken: colors.surfaceSunken, paper: colors.memoryPaper, accent: dark ? accent.ink : accent.soft }[tone];
   return (
     <View
       style={[

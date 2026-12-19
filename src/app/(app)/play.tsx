@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
+import { ChevronRight, History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, useWindowDimensions, View } from 'react-native';
@@ -9,6 +9,7 @@ import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { GAME_IDS, GAMES, MOOD_GAMES, MOODS, type GameId, type GameSession, type Mood } from '@/features/games/model';
 import { useGameCards } from '@/features/games/cards';
+import { STORY_GAMES } from '@/features/games/story';
 import { GAME_STICKER } from '@/features/games/ui/icons';
 import { nameOf } from '@/features/games/ui/kit';
 import { useGameList, useStartGame } from '@/features/games/useGame';
@@ -23,6 +24,8 @@ const ROUND_CHOICES: Partial<Record<GameId, number[]>> = {
   'emoji-detective': [4, 6, 10],
   'doodle-duel': [1, 3, 5],
   'truth-or-dare': [6, 10, 16],
+  'remember-when': [5, 8, 12],
+  'finish-sentence': [4, 6, 8],
 };
 /** Banks of the couple's own cards that each game draws from (as in the server's game_banks). */
 const OWN_BANKS_OF: Partial<Record<GameId, string[]>> = {
@@ -45,7 +48,7 @@ const roundChoices = (g: GameId) => {
 
 export default function PlayScreen() {
   const { t, i18n } = useTranslation();
-  const { colors, dark } = useTheme();
+  const { colors, dark, rtl } = useTheme();
   const { width } = useWindowDimensions();
   const partner = useSession((s) => s.partner);
   const list = useGameList();
@@ -140,9 +143,50 @@ export default function PlayScreen() {
       ) : null}
 
       <View style={{ gap: space[3] }}>
+        <SectionTitle title={t('games.fromStory')} />
+        <Text variant="caption" tone="muted">
+          {t('games.fromStoryHint')}
+        </Text>
+        {STORY_GAMES.map((g, i) => {
+          const a = accents[GAMES[g].accent];
+          return (
+            <Animated.View key={g} entering={FadeInDown.delay(i * 40)}>
+              <Tap onPress={() => open(g)} accessibilityLabel={t(`games.g.${g}.name`)} accessibilityHint={t(`games.g.${g}.tagline`)} testID={`game-${g}`} pressScale={0.98}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: space[3],
+                    padding: space[4],
+                    borderRadius: radius.xl,
+                    backgroundColor: dark ? a.ink : a.soft,
+                    borderWidth: 1,
+                    borderColor: dark ? a.base : a.mid,
+                  }}
+                >
+                  <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: dark ? a.base : '#ffffffaa', alignItems: 'center', justifyContent: 'center' }}>
+                    <Sticker emoji={GAME_STICKER[g]} size={54} />
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text variant="bodyStrong" color={dark ? '#fff' : a.ink}>
+                      {t(`games.g.${g}.name`)}
+                    </Text>
+                    <Text variant="caption" color={dark ? a.soft : a.ink} style={{ opacity: 0.85 }}>
+                      {t(`games.g.${g}.tagline`)}
+                    </Text>
+                  </View>
+                  <ChevronRight size={20} color={dark ? a.soft : a.ink} style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
+                </View>
+              </Tap>
+            </Animated.View>
+          );
+        })}
+      </View>
+
+      <View style={{ gap: space[3] }}>
         <SectionTitle title={t('games.all')} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
-          {GAME_IDS.map((g, i) => {
+          {GAME_IDS.filter((g) => !(STORY_GAMES as readonly string[]).includes(g)).map((g, i) => {
             const def = GAMES[g];
             const a = accents[def.accent];
             return (

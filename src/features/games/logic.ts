@@ -165,8 +165,8 @@ export type MemoryState = { faces: number[]; matched: (string | null)[]; open: n
  * Replays card flips in order. A flip only counts when it is the player's turn and
  * the card is face down; a found pair keeps the turn, a miss passes it.
  */
-export function memoryState(seed: number, flips: GameMove<{ card: number }>[], order: [string, string]): MemoryState {
-  const faces = deck(seed, MEMORY_FACES.length * 2, 'memory').map((i) => i % MEMORY_FACES.length);
+export function memoryState(seed: number, flips: GameMove<{ card: number }>[], order: [string, string], pairCount: number = MEMORY_FACES.length, salt = 'memory'): MemoryState {
+  const faces = deck(seed, pairCount * 2, salt).map((i) => i % pairCount);
   const matched: (string | null)[] = faces.map(() => null);
   const pairs: Record<string, number> = { [order[0]]: 0, [order[1]]: 0 };
   let open: number[] = [];

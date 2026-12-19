@@ -71,6 +71,12 @@ export function formatCalendarDate(d: CalendarDate, locale: string, style: 'long
   return new Intl.DateTimeFormat(locale, opts).format(new Date(Date.UTC(y, m - 1, day)));
 }
 
+/** "June 2024" from "2024-06", in the reader's language. */
+export function formatMonth(ym: string, locale: string) {
+  const [y, m] = ym.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+}
+
 export function formatTime(date: Date, locale: string, timeZone?: string) {
   return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(date);
 }

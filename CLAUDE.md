@@ -26,14 +26,14 @@ Work on the branch `claude/usverse-main`. Commit and push after each finished pi
 
 ## Stack
 
-| Area | Packages |
-| --- | --- |
-| App | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6 |
-| Backend | Supabase: auth, Postgres, Realtime, Storage |
-| State and i18n | zustand, TanStack Query, i18next |
-| Motion and input | Reanimated, Gesture Handler 3 (hook API) |
-| 3D | three and @react-three/fiber, for the Dream House; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 4 for models |
-| Icons | lucide-react-native |
+| Area             | Packages                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App              | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6                                                        |
+| Backend          | Supabase: auth, Postgres, Realtime, Storage                                                                                                                  |
+| State and i18n   | zustand, TanStack Query, i18next                                                                                                                             |
+| Motion and input | Reanimated, Gesture Handler 3 (hook API)                                                                                                                     |
+| 3D               | three and @react-three/fiber, for the Dream House; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 4 for models |
+| Icons            | lucide-react-native                                                                                                                                          |
 
 ## Run it on a new machine
 
@@ -113,6 +113,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 ## Where things stand (19 December 2026)
 
 Done and tested:
+
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
 - **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, Coming up, Our Story card, recent places, letters card, plan-together tiles, game shortcuts.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
@@ -123,7 +124,8 @@ Done and tested:
   - Collaboration: live sync, undo/redo, versions, helper proposals, comments (pinned to any part of the plan; either partner marks one done, only the author deletes).
   - Exports, and a path-traced "Realistic photo" on the web.
   - Realism (18 December): physical sky, relief textures, ambient occlusion. Blender models: modular and curved sofas, a leather lounge chair, an arc lamp, a bed (double and king), a dining chair, a bar stool, a sun lounger, palm, monstera, and a cat and a dog. Finishes: stacked stone, fluted oak and walnut, white render. Floating stairs. The villa template uses them.
-- **15 games:** code, database, strings in three languages, unit and integration tests. Since 19 December: 1,270 cards, mood picker with consent-based spicy cards, "Our cards", history with a Doodle gallery, "your turn" push, sounds and hearts. All 15 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
+- **18 games:** code, database, strings in three languages, unit and integration tests. Since 19 December: 1,270 cards, mood picker with consent-based spicy cards, "Our cards", history with a Doodle gallery, "your turn" push, sounds and hearts. All 18 were played on the web with two accounts, including Arabic at phone width. Not yet tried on a real phone (finger drawing in Doodle Duel especially).
+- **Games from our story (19 December):** "Remember when…", "Our photo memory" and "Finish my sentence" (`games/story.ts`, `ui/story.tsx`, the "From our story" section of Play). When a game starts, `story_material` copies into `game_sessions.story` only what both partners already see: places, photos and songs outside private folders, past events (not birthdays) and lived dates, sentences of opened letters (never a sealed capsule or surprise). Rounds are capped by the material; too little gives `not_enough_photos`, `not_enough_letters` or `not_enough_story`. Tests: `tests/integration/story-games.test.ts`.
 - **Letters (`src/features/letters`, routes `letters/*`):** quick notes, letters with the envelope delivery, and time capsules. A capsule opens at 9:00 on the chosen day in the writer's time zone. Its body is hidden by RLS (`letter_bodies`) until `opens_at`, so the lock holds on the server. The sender can take back their own messages.
 - **Romance (19 December):**
   - Love check-in (`src/features/love`, route `love`): each week, one or two ways I feel loved and what I'd like to give. Kept private unless both choose to swap (RLS through `love_week_swapped`).
@@ -141,10 +143,12 @@ Done and tested:
 - **Time zones and right-to-left:** `tests/integration/time-zones.test.ts` (phone and server agree on today in ±45-minute and ±14-hour zones; a couple 25 hours apart shares 23 hours of each Parallel Day; capsules open at 9:00 in the writer's zone) and `tests/e2e/rtl.mjs` (Arabic layout in the browser).
 
 Next:
+
 1. **First use on real phones:** Android in Chrome (menu → Install app), iPhone in Safari (Share → Add to Home Screen). Email codes need the owner to add the SMTP secrets. A native iPhone app needs Apple's paid developer account; a native Android APK could be built free with EAS later.
 2. **More Dream House realism (owner's request, 18 December):** more Blender models (kitchen pieces, dining table, outdoor sofa, parasol), double-height rooms, wood ceiling beams, pergola. Try the photo render and the pets on a real phone.
 
 Every new feature needs:
+
 - a migration with RLS and RPCs;
 - its tables added to `export_my_data`;
 - an integration test for who can access what;

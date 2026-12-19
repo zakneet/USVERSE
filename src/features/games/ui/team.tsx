@@ -12,13 +12,13 @@ import { bankSize, cardText, pool, type GameMove, type GameSession } from '../mo
 import type { GameApi } from '../useGame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, TurnBanner, WaitingCard } from './kit';
 
-const useBoardWidth = (max = 420) => {
+export const useBoardWidth = (max = 420) => {
   const { width } = useWindowDimensions();
   return Math.min(max, width - space[5] * 2);
 };
 
 /** Team games end for both as soon as either phone sees the win. */
-function useEndWhen(api: GameApi, won: boolean) {
+export function useEndWhen(api: GameApi, won: boolean) {
   const sent = useRef(false);
   useEffect(() => {
     if (won && !sent.current && api.session?.status === 'active') {

@@ -11,7 +11,7 @@ import { card, cardText, GAMES, type GameId } from '../model';
 import type { GameApi } from '../useGame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, WaitingCard } from './kit';
 
-function Option({ label, selected, onPress, game, testID, marks }: { label: string; selected?: boolean; onPress?: () => void; game: GameId; testID?: string; marks?: React.ReactNode }) {
+export function Option({ label, selected, onPress, game, testID, marks }: { label: string; selected?: boolean; onPress?: () => void; game: GameId; testID?: string; marks?: React.ReactNode }) {
   const { colors } = useTheme();
   const a = accents[GAMES[game].accent];
   return (

@@ -17,6 +17,7 @@ const TINT: Record<LoveLang, (typeof accents)[keyof typeof accents]> = { words: 
 /** Once a week: how do you feel loved right now? Swapped with your partner only when you both choose to share. */
 export default function LoveCheckinScreen() {
   const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);
   const name = partner?.nickname || partner?.display_name || '';
@@ -122,7 +123,7 @@ export default function LoveCheckinScreen() {
         </Animated.View>
       ) : mine && !showForm ? (
         <Surface tone="accent" lift="flat" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-          <Lock size={18} color={accents.lavender.ink} />
+          <Lock size={18} color={colors.textMuted} />
           <Text style={{ flex: 1 }}>
             {!mine.shared ? (week.data.partnerReady ? t('love.partnerReadyShare', { name }) : t('love.keptPrivate')) : week.data.partnerReady ? t('love.almost') : t('love.waitingShare', { name })}
           </Text>
