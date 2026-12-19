@@ -13,7 +13,7 @@ import { router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { OrbitLoader, ToastHost } from '@/design/components';
@@ -75,6 +75,13 @@ function Root() {
     // Each device tidies up its own uploads that lost their memory row.
     if (linked && userId) void purgeMyOrphanedMedia().catch(() => undefined);
   }, [linked, userId]);
+  useEffect(() => {
+    // The page behind the app shows under the browser bars and the phone's gesture area: keep it in the theme's colour.
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.style.backgroundColor = colors.bg;
+    document.body.style.backgroundColor = colors.bg;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', colors.bg));
+  }, [colors.bg]);
   const top = useSegments()[0] as string | undefined;
   const onboarding = status === 'needsProfile' || status === 'needsPair';
   useEffect(() => {

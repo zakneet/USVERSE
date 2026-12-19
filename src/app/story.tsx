@@ -123,6 +123,7 @@ function MomentRow({ moment: m, last }: { moment: Moment; last: boolean }) {
   return (
     <Tap
       disabled={!href}
+      dimWhenDisabled={false}
       onPress={() => href && router.push(href)}
       accessibilityRole={href ? 'button' : undefined}
       accessibilityLabel={[title, detail, date].filter(Boolean).join('. ')}

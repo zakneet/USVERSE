@@ -47,9 +47,10 @@ export default function PlayScreen() {
       router.setParams({ game: undefined });
     }
   }, [asked]);
-  const cols = width >= 1000 ? 4 : width >= 700 ? 3 : 2;
-  const contentW = Math.min(width, 1040) - space[5] * 2;
-  const cardW = (contentW - space[3] * (cols - 1)) / cols;
+  const cols = width >= 700 ? 3 : 2;
+  // Screen content is at most 760 wide; round down so the last card of a row never wraps on fractional widths.
+  const contentW = Math.min(width, 760) - space[5] * 2;
+  const cardW = Math.floor((contentW - space[3] * (cols - 1)) / cols) - 1;
   const active = (list.data ?? []).filter((s) => s.status === 'active');
   const played = (list.data ?? []).filter((s) => s.status === 'finished').slice(0, 10);
   const name = nameOf(partner);

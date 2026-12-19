@@ -40,7 +40,7 @@ export function MemoryMatchGame({ api }: { api: GameApi }) {
   const st = useMemo(() => memoryState(s.seed, flips, order), [s.seed, flips, order]);
   const w = useBoardWidth();
   const gap = space[2];
-  const tile = (w - gap * 3) / 4;
+  const tile = Math.floor((w - gap * 3) / 4);
   const myTurn = st.turn === api.me.id;
   const [pending, setPending] = useState<number | null>(null);
   useEndWhen(api, st.done);
@@ -110,7 +110,7 @@ export function PuzzleGame({ api }: { api: GameApi }) {
   const { lit, solved } = useMemo(() => puzzleBoard(s.seed, presses), [s.seed, presses]);
   const w = useBoardWidth(380);
   const gap = space[2];
-  const tile = (w - gap * (PUZZLE_SIZE - 1)) / PUZZLE_SIZE;
+  const tile = Math.floor((w - gap * (PUZZLE_SIZE - 1)) / PUZZLE_SIZE);
   const mine = presses.filter((p) => p.player === api.me.id).length;
   useEndWhen(api, solved);
   return (
@@ -154,7 +154,7 @@ export function BingoGame({ api }: { api: GameApi }) {
   const inLine = new Set(lines.flat());
   const w = useBoardWidth(520);
   const gap = space[2];
-  const tile = (w - gap * (BINGO_SIZE - 1)) / BINGO_SIZE;
+  const tile = Math.floor((w - gap * (BINGO_SIZE - 1)) / BINGO_SIZE);
   const [busy, setBusy] = useState(false);
   return (
     <View style={{ gap: space[4], alignItems: 'center' }}>

@@ -41,7 +41,8 @@ export function Screen({
   const inner: StyleProp<ViewStyle> = [
     {
       paddingTop: insets.top + space[2],
-      paddingBottom: insets.bottom + space[16] + space[6],
+      // Clears the floating tab bar (60 tall, at least 12 above the bottom edge) with room to spare.
+      paddingBottom: insets.bottom + space[16] * 2,
       paddingHorizontal: padded ? space[5] : 0,
       width: '100%',
       maxWidth: 760,

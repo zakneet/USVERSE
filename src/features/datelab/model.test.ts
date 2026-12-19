@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawIdea, filterIdeas, groupDates, IDEAS, matches, NO_FILTERS, parseBudget, type Like, type PlannedDate } from './model';
+import { drawIdea, filterIdeas, groupDates, IDEAS, matches, NO_FILTERS, parseBudget, planTitle, type Like, type PlannedDate } from './model';
 
 const like = (idea: number, user_id: string): Like => ({ couple_id: 'c', idea, user_id, created_at: '' });
 const date = (id: string, p: Partial<PlannedDate>): PlannedDate => ({
@@ -69,5 +69,17 @@ describe('date lab', () => {
     expect(parseBudget('1,234.56')).toBe(1234.56);
     expect(parseBudget('٣٠٫٥')).toBe(30.5);
     expect(parseBudget('abc')).toBeNaN();
+  });
+});
+
+describe('planTitle', () => {
+  const texts: Record<string, string[]> = { en: ['Picnic'], fr: ['Pique-nique'] };
+  const text = (n: number, l: string) => texts[l]?.[n];
+  it('shows an unedited idea in the reader’s language', () => {
+    expect(planTitle({ title: 'Pique-nique', idea: 0 }, text, 'en', ['en', 'fr'])).toBe('Picnic');
+  });
+  it('keeps a title the planner changed, or one without an idea', () => {
+    expect(planTitle({ title: 'Pique-nique au lac', idea: 0 }, text, 'en', ['en', 'fr'])).toBe('Pique-nique au lac');
+    expect(planTitle({ title: 'Our own plan', idea: null }, text, 'fr', ['en', 'fr'])).toBe('Our own plan');
   });
 });

@@ -60,8 +60,8 @@ export default function HouseProjects() {
   const projects = useHouseProjects();
   const [creating, setCreating] = useState(false);
   const [menu, setMenu] = useState<ProjectRow | null>(null);
-  const cols = width > 1000 ? 3 : width > 640 ? 2 : 1;
-  const cardW = (Math.min(width, 1200) - space[5] * 2 - space[3] * (cols - 1)) / cols;
+  const cols = width > 640 ? 2 : 1;
+  const cardW = Math.floor((Math.min(width, 760) - space[5] * 2 - space[3] * (cols - 1)) / cols) - 1;
 
   const toggleFav = useMutation({
     mutationFn: async (p: ProjectRow) => {
@@ -197,8 +197,10 @@ function NewProjectSheet({ open, coupleId, onClose, onCreated }: { open: boolean
               testID={`template-${id}`}
               style={{ padding: space[4], borderRadius: radius.md, borderWidth: 2, borderColor: on ? accent.base : colors.border, backgroundColor: on ? accent.soft : colors.surface, gap: 2 }}
             >
-              <Text variant="bodyStrong">{t(`house.template.${id}`)}</Text>
-              <Text variant="caption" tone="muted">
+              <Text variant="bodyStrong" color={on ? accent.ink : undefined}>
+                {t(`house.template.${id}`)}
+              </Text>
+              <Text variant="caption" tone="muted" color={on ? accent.ink : undefined}>
                 {t(`house.template.${id}Hint`)}
               </Text>
             </Tap>

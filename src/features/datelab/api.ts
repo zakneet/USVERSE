@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
-import type { Like, PlannedDate } from './model';
+import { useTranslation } from 'react-i18next';
+import { LANG_CODES } from '@/i18n';
+import { planTitle, type Like, type PlannedDate } from './model';
 import { announce } from '@/features/notifications/push';
 
 export const dateKeys = { likes: ['date-likes'] as const, dates: ['planned-dates'] as const };
@@ -85,4 +87,11 @@ export function useDeleteDate() {
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: dateKeys.dates }),
   });
+}
+
+/** Plan titles in the reader's language while they are still an idea's own text. */
+export function usePlanTitle() {
+  const { i18n } = useTranslation();
+  const text = (idea: number, lng: string) => (i18n.getResource(lng, 'translation', `dates.idea.${idea}`) as string | undefined) ?? undefined;
+  return (d: Pick<PlannedDate, 'title' | 'idea'>) => planTitle(d, text, i18n.language, LANG_CODES);
 }

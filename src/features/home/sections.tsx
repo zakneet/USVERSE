@@ -10,7 +10,7 @@ import { accentOf, useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { useAddEvent, useCheckins, useEvents, useFolders, useItemCounts, useProjects, useSendNudge } from '@/features/couple/api';
 import { NUDGE_EMOJI } from '@/features/couple/Delivery';
-import { useDateLikes, usePlannedDates } from '@/features/datelab/api';
+import { useDateLikes, usePlannedDates, usePlanTitle } from '@/features/datelab/api';
 import { groupDates, matches } from '@/features/datelab/model';
 import { useFuture } from '@/features/future/api';
 import { useStorySource } from '@/features/story/api';
@@ -162,7 +162,14 @@ export function WeatherPair() {
   const mine = data?.find((c) => c.user_id === me.id);
   const theirs = data?.find((c) => c.user_id !== me.id && c.shared);
   const cell = (who: string, c: MoodCheckin | undefined, avatar: React.ReactNode, isMe: boolean) => (
-    <Tap onPress={isMe ? () => router.push('/checkin') : undefined} disabled={!isMe} pressScale={0.97} accessibilityLabel={c ? `${who}: ${t(`checkin.mood.${c.mood}`)}` : who} style={{ flex: 1 }}>
+    <Tap
+      onPress={isMe ? () => router.push('/checkin') : undefined}
+      disabled={!isMe}
+      dimWhenDisabled={false}
+      pressScale={0.97}
+      accessibilityLabel={c ? `${who}: ${t(`checkin.mood.${c.mood}`)}` : who}
+      style={{ flex: 1 }}
+    >
       <Surface lift="flat" tone="alt" style={{ gap: space[2], minHeight: 112 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           {avatar}
@@ -251,12 +258,17 @@ export function PlanTogether() {
   const me = useSession((s) => s.profile);
   const today = todayIn(me?.timezone ?? 'UTC');
   const plans = usePlannedDates();
+  const planTitleOf = usePlanTitle();
   const likes = useDateLikes();
   const future = useFuture();
   const next = groupDates(plans.data ?? [], today).upcoming[0];
   const matchCount = me ? matches(likes.data ?? [], me.id).length : 0;
   const dreams = (future.data?.items ?? []).filter((i) => i.status !== 'done').length;
-  const dateLine = next ? `${formatCalendarDate(next.planned_on!, i18n.language, 'medium')} · ${next.title}` : matchCount ? t('dates.home.matches', { count: matchCount }) : t('dates.home.empty');
+  const dateLine = next
+    ? `${formatCalendarDate(next.planned_on!, i18n.language, 'medium')} · ${planTitleOf(next)}`
+    : matchCount
+      ? t('dates.home.matches', { count: matchCount })
+      : t('dates.home.empty');
   const futureLine = dreams ? t('future.home.count', { count: dreams }) : t('future.home.empty');
   const tile = (title: string, line: string, emoji: string, tint: (typeof accents)[keyof typeof accents], onPress: () => void, testID: string) => (
     <Tap onPress={onPress} pressScale={0.97} accessibilityRole="button" accessibilityLabel={`${title}. ${line}`} style={{ flex: 1 }} testID={testID}>
@@ -285,6 +297,7 @@ export function PlanTogether() {
 }
 
 // ───────────────────────────────── our story
+const PAPER_INK = '#3B2A22';
 export function StoryCard() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -304,7 +317,8 @@ export function StoryCard() {
           </Text>
           <ChevronRight size={20} color={accents.honey.ink} style={i18n.dir() === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined} />
         </View>
-        <Text variant="bodyStrong" color={colors.memoryInk}>
+        {/* The card keeps its honey paper in both themes, so its ink stays dark too. */}
+        <Text variant="bodyStrong" color={PAPER_INK}>
           {line}
         </Text>
         {moments ? (
@@ -419,9 +433,10 @@ export function ComingUp() {
 
   const router = useRouter();
   const plans = usePlannedDates();
+  const planTitleOf = usePlanTitle();
   const dated = (plans.data ?? [])
     .filter((d) => d.status === 'planned' && d.planned_on)
-    .map((d) => ({ id: `date-${d.id}`, title: d.title, starts_on: d.planned_on!, yearly: false, kind: 'other' as EventKind, isDate: true }));
+    .map((d) => ({ id: `date-${d.id}`, title: planTitleOf(d), starts_on: d.planned_on!, yearly: false, kind: 'other' as EventKind, isDate: true }));
   const upcoming = [
     ...(couple.started_on ? [{ id: 'start', title: t('home.ourAnniversary'), starts_on: couple.started_on, yearly: true, kind: 'anniversary' as EventKind }] : []),
     ...(data ?? []),
@@ -448,6 +463,7 @@ export function ComingUp() {
             <Tap
               key={e.id}
               disabled={!e.isDate}
+              dimWhenDisabled={false}
               onPress={() => router.push('/dates')}
               accessibilityRole={e.isDate ? 'button' : undefined}
               accessibilityLabel={`${e.title}. ${formatCalendarDate(e.when.date, i18n.language)}`}

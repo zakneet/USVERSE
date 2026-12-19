@@ -8,7 +8,7 @@ import { Button, Chip, ErrorState, haptic, IconButton, OrbitLoader, Pill, Screen
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { formatCalendarDate, formatCurrency, isolate, todayIn } from '@/i18n/format';
-import { useDateLikes, useDeleteDate, usePlannedDates, useSetDateStatus, useToggleLike } from '@/features/datelab/api';
+import { useDateLikes, useDeleteDate, usePlannedDates, usePlanTitle, useSetDateStatus, useToggleLike } from '@/features/datelab/api';
 import { drawIdea, filterIdeas, groupDates, IDEAS, matches, NO_FILTERS, VIBE_EMOJI, VIBES, type Budget, type Filters, type PlannedDate } from '@/features/datelab/model';
 import { useSession } from '@/features/session/store';
 import { errorKey } from '@/lib/errors';
@@ -226,6 +226,7 @@ function IdeaRow({ idea, liked, match, onHeart, onPlan }: { idea: number; liked:
 }
 
 function DateRow({ date, today, onPress }: { date: PlannedDate; today: string; onPress: () => void }) {
+  const planTitleOf = usePlanTitle();
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const lived = date.status === 'done';
@@ -286,7 +287,7 @@ function DateRow({ date, today, onPress }: { date: PlannedDate; today: string; o
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="bodyStrong" numberOfLines={1}>
-            {isolate(date.title)}
+            {isolate(planTitleOf(date))}
           </Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {sub || (date.planned_on ? formatCalendarDate(date.planned_on, i18n.language) : t('dates.someday'))}
@@ -298,6 +299,7 @@ function DateRow({ date, today, onPress }: { date: PlannedDate; today: string; o
 }
 
 function DateSheet({ date, onClose, lang }: { date: PlannedDate | null; onClose: () => void; lang: string }) {
+  const planTitleOf = usePlanTitle();
   const { t } = useTranslation();
   const router = useRouter();
   const setStatus = useSetDateStatus();
@@ -309,7 +311,7 @@ function DateSheet({ date, onClose, lang }: { date: PlannedDate | null; onClose:
   };
   const fail = (e: unknown) => toast({ title: t(errorKey(e)), tone: 'danger' });
   return (
-    <Sheet open={date !== null} onClose={close} title={date ? isolate(date.title) : ''}>
+    <Sheet open={date !== null} onClose={close} title={date ? isolate(planTitleOf(date)) : ''}>
       {date ? (
         <View style={{ gap: space[3] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
@@ -337,7 +339,7 @@ function DateSheet({ date, onClose, lang }: { date: PlannedDate | null; onClose:
               variant="secondary"
               onPress={() => {
                 close();
-                router.push({ pathname: '/folder/new', params: { title: date.title } });
+                router.push({ pathname: '/folder/new', params: { title: planTitleOf(date) } });
               }}
             />
           ) : (

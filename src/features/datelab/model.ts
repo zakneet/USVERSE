@@ -106,3 +106,13 @@ export function parseBudget(text: string): number | null {
   if (!/^\d+$/.test(whole) || (decimals && !/^\d+$/.test(decimals))) return NaN;
   return Number(decimals ? `${whole}.${decimals}` : whole);
 }
+
+/**
+ * A plan made from an idea stores the idea's text in the planner's language. While the
+ * title is still one of those texts, show it in the reader's language instead.
+ */
+export function planTitle(d: Pick<PlannedDate, 'title' | 'idea'>, ideaText: (idea: number, lang: string) => string | undefined, lang: string, langs: readonly string[]): string {
+  if (d.idea == null) return d.title;
+  const title = d.title.trim();
+  return langs.some((l) => ideaText(d.idea!, l)?.trim() === title) ? (ideaText(d.idea, lang) ?? d.title) : d.title;
+}
