@@ -133,13 +133,13 @@ export default function NotificationSettings() {
       <Text variant="overline" tone="muted">
         {t('notifications.what')}
       </Text>
-      <Surface padded={false}>
+      <Surface padded={false} style={{ paddingHorizontal: space[4], paddingVertical: space[2] }}>
         <SwitchRow icon={Heart} title={t('notifications.love')} subtitle={t('notifications.loveHint')} value={me.push_love} onChange={(v) => set({ push_love: v })} />
         <SwitchRow icon={Dices} title={t('notifications.play')} subtitle={t('notifications.playHint')} value={me.push_play} onChange={(v) => set({ push_play: v })} />
         <SwitchRow icon={Sparkles} title={t('notifications.plans')} subtitle={t('notifications.plansHint')} value={me.push_plans} onChange={(v) => set({ push_plans: v })} />
       </Surface>
 
-      <Surface padded={false}>
+      <Surface padded={false} style={{ paddingHorizontal: space[4], paddingVertical: space[2] }}>
         <SwitchRow icon={Eye} title={t('settings.previews')} subtitle={t('settings.previewsHint')} value={me.notification_previews} onChange={(v) => set({ notification_previews: v })} />
       </Surface>
 

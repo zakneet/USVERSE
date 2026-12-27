@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/design/components';
 import { useSession } from '@/features/session/store';
@@ -6,6 +6,7 @@ import i18n from '@/i18n';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { players, type Answered, type GameId, type GameMove, type GameSession, type Mood } from './model';
+import { waitingFor, type Waiting } from './turn';
 import { announce } from '@/features/notifications/push';
 
 const LIST_COLUMNS = 'id, couple_id, game, created_by, seed, rounds, round, status, rev, created_at, updated_at, finished_at, mood, spicy, deck_start, deck_v';
@@ -36,6 +37,20 @@ export function useGameList() {
       return (data ?? []).map((r) => ({ ...(r as object), extra: [] }) as unknown as GameSession);
     },
   });
+}
+
+/** Whose turn it is in each game in progress. Keyed by revision: any move by either of you refreshes it. */
+export function useTurns(sessions: GameSession[]): Map<string, Waiting> {
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
+  const results = useQueries({ queries: sessions.map((s) => ({ queryKey: ['game-turn', s.id, s.rev], queryFn: () => load(s.id), staleTime: Infinity, enabled: !!me && !!partner })) });
+  const out = new Map<string, Waiting>();
+  if (!me || !partner) return out;
+  sessions.forEach((s, i) => {
+    const d = results[i]?.data;
+    if (d && d.session.status === 'active') out.set(s.id, waitingFor(d.session, d.moves, d.answered, players(d.session, me.id, partner.id), me.id));
+  });
+  return out;
 }
 
 export function useStartGame() {

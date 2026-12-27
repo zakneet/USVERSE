@@ -84,10 +84,14 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - `src/i18n/locales.test.ts` fails on missing keys, plural forms or placeholders, on any `t('…')` key missing from the files, and on missing game cards.
   - Locale-aware dates, lengths and areas are in `src/i18n/format.ts`.
   - Right-to-left: use `start`/`end`, `marginStart`, `paddingEnd`, `borderTopStartRadius` and so on, never left/right; mirror arrows and Send icons with `mirror`. A line that really means a physical side says `rtl: physical`. On the web, start/end follow the `dir` on the root View in `app/_layout.tsx`. `src/i18n/rtl.test.ts` enforces this and also fails on hardcoded labels, titles and placeholders.
+- **Affection envelopes (`src/features/couple/Delivery.tsx`):** gestures received while the app was closed arrive in one envelope. It waits for a tap; the tap sets `nudges.seen_at` for all of them, so it never comes back. A Supabase query is only sent once it is awaited or given a `then()`: never write `void supabase.from(…).update(…)` (`nudges.test.ts` checks).
+- **French:** say « tu » to one person, « vous » only for the couple.
+- **Fonts (`src/design/fonts.ts`):** only the current language's fonts load, and the web never waits for them.
 - **Games (`src/features/games`):**
   - Answers are sealed moves. RLS hides them until both partners have answered the same round and slot (`game_slot_open`).
   - Each move bumps `game_sessions.rev`, and clients refetch when it changes.
   - Both phones derive the game state from the session seed and the visible moves, using the deterministic random generator in `model.ts`.
+  - `turn.ts` says who each game waits for ("Your turn" on Home and Play). A new game, or a changed step, needs its rule there.
   - Cards live in the locale files as `games.c.<bank>.<n>` (append only). `BANKS` in `model.ts` holds the deck sizes and `TAGS` the moods of each card (f fun, d deep, r romantic, s spicy), so change them together.
   - Decks (`deck_v` 2): each couple has its own shuffle per game and mood; `start_game` sets `deck_start` from the rounds already played, so no card repeats until the deck is used up. Older sessions (`deck_v` 1) keep `LEGACY_BANKS`.
   - Spicy cards need `profiles.games_spicy` from both partners, checked in `start_game` (`spicy_off`). Couples write their own cards (`game_cards`, author edits, either deletes); `start_game` copies them into `session.extra`.
@@ -110,12 +114,12 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`, including stacked stone and fluted wood), ambient occlusion on the web at high quality (`Effects.web.tsx`). Stairs come straight, floating (thick treads, no risers, glass side), L-shaped or spiral.
   - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds (at most `PHOTO_PIXELS`, so dense phone screens get more samples per pixel), picks an exposure from the image, removes speckles with a 3 × 3 median and smooths the grain it measures (`develop.ts`). The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
 
-## Where things stand (19 December 2026)
+## Where things stand (27 December 2026)
 
 Done and tested:
 
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
-- **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, Coming up, Our Story card, recent places, letters card, plan-together tiles, game shortcuts.
+- **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, "Your turn" games, Coming up, Our Story card, letters card, plan-together tiles, game shortcuts. Places and the Dream House are reached from their tabs.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
   - Building parts: walls, levels, openings, roofs, stairs, pools.

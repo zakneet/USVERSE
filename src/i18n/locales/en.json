@@ -4205,6 +4205,9 @@
     "what": "What you hear about"
   },
   "nudges": {
+    "more_one": "and {{count}} more little gesture",
+    "more_other": "and {{count}} more little gestures",
+    "tapToKeep": "Tap to keep it in your heart",
     "kind": {
       "flower": "a flower",
       "hug": "a hug",

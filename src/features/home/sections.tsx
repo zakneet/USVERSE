@@ -20,7 +20,8 @@ import { milestones, timeline } from '@/features/story/model';
 import { onThisDay, sparkOfDay } from './moment';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_STICKER } from '@/features/games/ui/icons';
-import { useGameList } from '@/features/games/useGame';
+import { isMyTurn } from '@/features/games/turn';
+import { useGameList, useTurns } from '@/features/games/useGame';
 import { useLetters } from '@/features/letters/api';
 import { useLoveWeek } from '@/features/love/api';
 import { splitWeeks } from '@/features/love/model';
@@ -479,90 +480,6 @@ export function StoryCard() {
   );
 }
 
-// ───────────────────────────────── places
-export function RecentPlaces() {
-  const { t, i18n } = useTranslation();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const { data } = useFolders();
-  const { data: counts } = useItemCounts();
-  const recent = data?.slice(0, 6) ?? [];
-  return (
-    <View>
-      <SectionTitle title={t('home.recentPlaces')} action={recent.length ? t('common.seeAll') : undefined} onAction={() => router.push('/(app)/places')} />
-      {recent.length === 0 ? (
-        <Tap onPress={() => router.push('/folder/new')} pressScale={0.98}>
-          <Surface lift="flat" tone="alt" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-            <Sticker emoji="📍" size={40} />
-            <View style={{ flex: 1 }}>
-              <Text variant="bodyStrong">{t('places.emptyTitle')}</Text>
-              <Text variant="caption" tone="muted">
-                {t('places.emptyBodyShort')}
-              </Text>
-            </View>
-            <Plus size={18} color={colors.textMuted} />
-          </Surface>
-        </Tap>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[3] }}>
-          {recent.map((f, idx) => (
-            <Tap key={f.id} onPress={() => router.push(`/folder/${f.id}`)} pressScale={0.97} accessibilityLabel={f.title}>
-              <View
-                style={{
-                  width: 150,
-                  height: 170,
-                  borderRadius: radius.lg,
-                  padding: space[3],
-                  justifyContent: 'space-between',
-                  backgroundColor: f.tint ?? ['#EFEAFF', '#FFEDE5', '#E3F7EF', '#E6F0FF', '#FDE8EE'][idx % 5],
-                  transform: [{ rotate: `${idx % 2 ? 1.5 : -1.5}deg` }],
-                }}
-              >
-                <Sticker emoji={f.emoji ?? '📍'} size={40} />
-                <View>
-                  <Text variant="bodyStrong" color="#2B1A22" numberOfLines={2}>
-                    {f.title}
-                  </Text>
-                  <Text variant="caption" color="#5E4669">
-                    {formatCalendarDate(f.visited_on, i18n.language, 'short')} · {t('places.count', { count: counts?.get(f.id)?.total ?? 0 })}
-                  </Text>
-                </View>
-              </View>
-            </Tap>
-          ))}
-        </ScrollView>
-      )}
-    </View>
-  );
-}
-
-// ───────────────────────────────── dream house
-export function DreamHouseCard() {
-  const { t, i18n } = useTranslation();
-  const router = useRouter();
-  const { colors } = useTheme();
-  const { data } = useProjects();
-  const latest = data?.[0];
-  return (
-    <Tap onPress={() => (latest ? router.push(`/house/${latest.id}`) : router.push('/(app)/house'))} pressScale={0.98} accessibilityLabel={t('house.title')}>
-      <View style={{ borderRadius: radius.xl, padding: space[5], backgroundColor: colors.studioInk, gap: space[2], overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', end: -20, top: -10, opacity: 0.12 }}>
-          <House size={160} color={colors.studioBg} />
-        </View>
-        <Text variant="overline" color={colors.studioLine}>
-          {t('house.title')}
-        </Text>
-        <Text variant="headline" color={colors.studioBg}>
-          {latest ? latest.name : t('house.tagline')}
-        </Text>
-        <Text variant="caption" color={colors.studioLine}>
-          {latest ? t('house.lastEdited', { when: relativeDays(-Math.round((Date.now() - Date.parse(latest.updated_at)) / 86400000), i18n.language) }) : t('house.startCta')}
-        </Text>
-      </View>
-    </Tap>
-  );
-}
-
 // ───────────────────────────────── coming up
 const EVENT_KINDS: EventKind[] = ['anniversary', 'first_meeting', 'first_date', 'birthday', 'trip', 'milestone', 'other'];
 
@@ -666,6 +583,43 @@ export function ComingUp() {
 }
 
 export const personAccent = (a: string | null | undefined) => accentOf(a);
+
+// ───────────────────────────────── your turn
+/** Games waiting for me, right under the greeting. Hidden when there are none: no reminder of what was missed. */
+export function YourTurn() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors, dark, rtl } = useTheme();
+  const { data } = useGameList();
+  const active = (data ?? []).filter((s) => s.status === 'active').slice(0, 12);
+  const turns = useTurns(active);
+  const mine = active.filter((s) => isMyTurn(turns.get(s.id))).slice(0, 3);
+  if (!mine.length) return null;
+  return (
+    <View testID="home-your-turn">
+      <SectionTitle title={t('games.yourTurn')} />
+      <View style={{ gap: space[2] }}>
+        {mine.map((s) => {
+          const a = accents[GAMES[s.game].accent];
+          const label = t(`games.g.${s.game}.name`);
+          return (
+            <Tap key={s.id} onPress={() => router.push(`/game/${s.id}`)} pressScale={0.98} accessibilityRole="button" accessibilityLabel={`${label}. ${t('games.yourTurn')}`}>
+              <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], borderColor: colors.love }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: dark ? a.ink : a.soft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Sticker emoji={GAME_STICKER[s.game]} size={36} />
+                </View>
+                <Text variant="bodyStrong" style={{ flex: 1 }}>
+                  {label}
+                </Text>
+                <ChevronRight size={20} color={colors.love} style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
+              </Surface>
+            </Tap>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
 
 // ───────────────────────────────── play together
 /** Games in progress first, then a few suggestions that change every day. */

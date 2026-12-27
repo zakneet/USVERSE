@@ -1,14 +1,5 @@
 import '@/i18n';
-import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
-import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
-import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
-import { Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces/400Regular_Italic';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
-import { IBMPlexSansArabic_400Regular } from '@expo-google-fonts/ibm-plex-sans-arabic/400Regular';
-import { IBMPlexSansArabic_500Medium } from '@expo-google-fonts/ibm-plex-sans-arabic/500Medium';
-import { IBMPlexSansArabic_700Bold } from '@expo-google-fonts/ibm-plex-sans-arabic/700Bold';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useFonts } from 'expo-font';
 import { router, Stack, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -21,33 +12,37 @@ import { ThemeProvider, useTheme } from '@/design/theme';
 import { CoupleLive } from '@/features/couple/CoupleLive';
 import { purgeMyOrphanedMedia } from '@/features/places/media';
 import { useSession } from '@/features/session/store';
-import { restoreLanguage } from '@/i18n';
+import { loadFonts } from '@/design/fonts';
+import i18n, { restoreLanguage } from '@/i18n';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 2, refetchOnWindowFocus: false } } });
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Fraunces_600SemiBold,
-    Fraunces_400Regular_Italic,
-    DMSans_400Regular,
-    DMSans_500Medium,
-    DMSans_700Bold,
-    IBMPlexSansArabic_400Regular,
-    IBMPlexSansArabic_500Medium,
-    IBMPlexSansArabic_700Bold,
-  });
+  // The web shows text at once and swaps the font in; phones keep the splash screen until fonts are ready.
+  const [fontsReady, setFontsReady] = useState(Platform.OS === 'web');
   const [langReady, setLangReady] = useState(false);
   const init = useSession((s) => s.init);
   const accent = useSession((s) => s.profile?.accent);
 
   useEffect(() => {
-    void restoreLanguage().finally(() => setLangReady(true));
+    void restoreLanguage()
+      .catch(() => undefined)
+      .then(() => {
+        setLangReady(true);
+        return loadFonts(i18n.language);
+      })
+      .catch(() => undefined)
+      .finally(() => setFontsReady(true));
+    // Choosing Arabic later brings its fonts.
+    const onLanguage = (lang: string) => void loadFonts(lang).catch(() => undefined);
+    i18n.on('languageChanged', onLanguage);
     void init();
+    return () => i18n.off('languageChanged', onLanguage);
   }, [init]);
 
-  const ready = (fontsLoaded || !!fontError) && langReady;
+  const ready = fontsReady && langReady;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync().catch(() => undefined);
   }, [ready]);

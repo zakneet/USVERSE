@@ -4353,6 +4353,13 @@
     "what": "ما تُبلَّغ به"
   },
   "nudges": {
+    "more_zero": "ولا لفتات أخرى",
+    "more_one": "ولفتة أخرى",
+    "more_two": "ولفتتان أخريان",
+    "more_few": "و{{count}} لفتات أخرى",
+    "more_many": "و{{count}} لفتة أخرى",
+    "more_other": "و{{count}} لفتة أخرى",
+    "tapToKeep": "المس لتحفظها في قلبك",
     "kind": {
       "flower": "زهرة",
       "hug": "عناقًا",

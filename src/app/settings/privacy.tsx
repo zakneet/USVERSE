@@ -116,7 +116,7 @@ export default function PrivacySettings() {
         </Surface>
       ) : null}
 
-      <Surface padded={false}>
+      <Surface padded={false} style={{ paddingHorizontal: space[4], paddingVertical: space[2] }}>
         <ListRow icon={Download} title={t('settings.export')} subtitle={exporting ? t('common.working') : t('settings.exportHint')} onPress={exporting ? undefined : exportData} />
         <ListRow icon={KeyRound} title={t('settings.changePassword')} onPress={() => setPwOpen(true)} />
       </Surface>
@@ -124,7 +124,7 @@ export default function PrivacySettings() {
       <Text variant="overline" tone="muted">
         {t('settings.dangerZone')}
       </Text>
-      <Surface padded={false}>
+      <Surface padded={false} style={{ paddingHorizontal: space[4], paddingVertical: space[2] }}>
         {couple ? <ListRow icon={HeartCrack} danger title={t('settings.closeSpace')} subtitle={t('settings.closeSpaceHint')} onPress={() => setDanger('close')} /> : null}
         <ListRow icon={UserX} danger title={t('settings.deleteAccount')} subtitle={t('settings.deleteAccountHint')} onPress={() => setDanger('delete')} />
       </Surface>

@@ -88,7 +88,7 @@ export default function Me() {
         </Surface>
       ) : null}
 
-      <Surface padded={false}>
+      <Surface padded={false} style={{ paddingHorizontal: space[4], paddingVertical: space[2] }}>
         <ListRow icon={NotebookPen} title={t('notes.title')} subtitle={t('notes.subtitle')} onPress={() => router.push('/settings/notes')} />
         <ListRow icon={BellRing} title={t('notifications.title')} subtitle={t('notifications.subtitle')} onPress={() => router.push('/settings/notifications')} />
         <ListRow icon={Images} title={t('reminders.title')} subtitle={t('reminders.subtitle')} onPress={() => router.push('/settings/reminders')} />

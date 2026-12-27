@@ -7,20 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Chip, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import {
-  CloseToHeart,
-  ComingUp,
-  DaysTogether,
-  DreamHouseCard,
-  LettersCard,
-  LoveRow,
-  ParallelDayCard,
-  PlanTogether,
-  PlayTogether,
-  RecentPlaces,
-  StoryCard,
-  WeatherPair,
-} from '@/features/home/sections';
+import { CloseToHeart, ComingUp, DaysTogether, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
 import { useSession } from '@/features/session/store';
 import { BIOMES, nextUnlock, progressFor } from '@/features/universe/progress';
 import { Universe } from '@/features/universe/Universe';
@@ -74,6 +61,7 @@ export default function Home() {
       </Animated.View>
 
       <DaysTogether />
+      <YourTurn />
 
       <Animated.View entering={FadeInDown.delay(80).duration(500)} style={{ gap: space[3] }}>
         <View>
@@ -98,14 +86,12 @@ export default function Home() {
       </Animated.View>
 
       <LoveRow />
+      <ParallelDayCard />
       <LettersCard />
       <WeatherPair />
-      <ParallelDayCard />
       <CloseToHeart />
       <PlanTogether />
       <PlayTogether />
-      <RecentPlaces />
-      <DreamHouseCard />
       <ComingUp />
       <StoryCard />
 

@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, SectionTitle, Sheet, Surface, Tap, Text, Sticker } from '@/design/components';
+import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, Pill, SectionTitle, Sheet, Surface, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
-import { accents, radius, space } from '@/design/tokens';
+import { accents, gradients, radius, space } from '@/design/tokens';
 import { GAME_IDS, GAMES, MOOD_GAMES, MOODS, type GameId, type GameSession, type Mood } from '@/features/games/model';
 import { useGameCards } from '@/features/games/cards';
 import { STORY_GAMES } from '@/features/games/story';
 import { GAME_STICKER } from '@/features/games/ui/icons';
 import { nameOf } from '@/features/games/ui/kit';
-import { useGameList, useStartGame } from '@/features/games/useGame';
+import { isMyTurn } from '@/features/games/turn';
+import { useGameList, useStartGame, useTurns } from '@/features/games/useGame';
 import { useSession } from '@/features/session/store';
 import { relativeDays } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
@@ -72,7 +73,10 @@ export default function PlayScreen() {
   // Screen content is at most 760 wide; round down so the last card of a row never wraps on fractional widths.
   const contentW = Math.min(width, 760) - space[5] * 2;
   const cardW = Math.floor((contentW - space[3] * (cols - 1)) / cols) - 1;
-  const active = (list.data ?? []).filter((s) => s.status === 'active');
+  const allActive = (list.data ?? []).filter((s) => s.status === 'active').slice(0, 12);
+  const turns = useTurns(allActive);
+  // Games waiting for me come first.
+  const active = [...allActive].sort((a, b) => Number(isMyTurn(turns.get(b.id))) - Number(isMyTurn(turns.get(a.id))));
   const played = (list.data ?? []).filter((s) => s.status === 'finished').slice(0, 10);
   const name = nameOf(partner);
 
@@ -93,6 +97,7 @@ export default function PlayScreen() {
   const sessionRow = (s: GameSession) => {
     const a = accents[GAMES[s.game].accent];
     const theirs = s.created_by === partner?.id;
+    const waiting = turns.get(s.id);
     return (
       <Tap key={s.id} onPress={() => router.push(`/game/${s.id}`)} accessibilityLabel={t(`games.g.${s.game}.name`)} testID={`session-${s.game}`}>
         <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
@@ -109,6 +114,13 @@ export default function PlayScreen() {
                 : t('games.playedOn', { when: ago(s.finished_at ?? s.updated_at) })}
             </Text>
           </View>
+          {waiting ? (
+            <Pill
+              label={isMyTurn(waiting) ? t('games.yourTurn') : t('games.theirTurn', { name })}
+              color={isMyTurn(waiting) ? '#FFFFFF' : undefined}
+              bg={isMyTurn(waiting) ? gradients.love[1] : undefined}
+            />
+          ) : null}
           {theirs && s.status === 'active' ? <Avatar spec={partner?.avatar} accent={partner?.accent} size={30} /> : null}
         </Surface>
       </Tap>
@@ -138,7 +150,7 @@ export default function PlayScreen() {
       ) : active.length ? (
         <View style={{ gap: space[2] }}>
           <SectionTitle title={t('games.inProgress')} />
-          {active.slice(0, 6).map(sessionRow)}
+          {active.map(sessionRow)}
         </View>
       ) : null}
 

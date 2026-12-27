@@ -23,6 +23,7 @@ import { isolate } from '@/i18n/format';
 import { supabase } from '@/lib/supabase';
 import type { Couple, MemoryFolder, MemoryItem, Nudge, Profile, World } from '@/lib/types';
 import { DeliveryOverlay, useDeliveries } from './Delivery';
+import { bundleNudges } from './nudges';
 
 /**
  * One realtime channel for the couple space. Every change by the partner is
@@ -49,7 +50,7 @@ export function CoupleLive() {
       .channel(`couple-live:${couple.id}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'nudges', filter }, (p) => {
         const n = p.new as Nudge;
-        if (n.sender_id !== me.id) push({ id: n.id, kind: n.kind });
+        if (n.sender_id !== me.id) push({ id: n.id, kind: n.kind, at: n.created_at });
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couple_world', filter }, (p) => setWorld(p.new as World))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couples', filter: `id=eq.${couple.id}` }, (p) => setCouple(p.new as Couple))
@@ -127,15 +128,18 @@ export function CoupleLive() {
       })
       .subscribe();
 
-    // Unseen nudges sent while the app was closed are delivered on open.
+    // Nudges sent while the app was closed arrive in one envelope, until it is opened.
     void supabase
       .from('nudges')
       .select('*')
       .is('seen_at', null)
       .neq('sender_id', me.id)
-      .order('created_at')
-      .limit(5)
-      .then(({ data }) => data?.forEach((n: Nudge) => push({ id: n.id, kind: n.kind })));
+      .order('created_at', { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        const bundle = bundleNudges((data ?? []) as Nudge[]);
+        if (bundle) push(bundle);
+      });
 
     // If the partner closes the space, this device leaves it too.
     const membership = supabase

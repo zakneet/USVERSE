@@ -55,7 +55,7 @@
       "lovecheck": "Vos check-ins d’amour sont échangés 💞"
     },
     "nudge": {
-      "received": "{{name}} vous envoie {{what}}",
+      "received": "{{name}} t’envoie {{what}}",
       "kind": {
         "flower": "une fleur",
         "hug": "un câlin",

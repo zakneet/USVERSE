@@ -71,7 +71,10 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             >
               {focused ? <LinearGradient colors={gradients.love} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
               {it.Icon ? (
-                <it.Icon size={21} color={focused ? '#FFFFFF' : colors.textMuted} fill={focused && it.name === 'index' ? 'rgba(255,255,255,0.35)' : 'transparent'} />
+                // The View keeps the icon above the gradient: a bare SVG is painted under it on the web.
+                <View>
+                  <it.Icon size={21} color={focused ? '#FFFFFF' : colors.textMuted} fill={focused && it.name === 'index' ? 'rgba(255,255,255,0.35)' : 'transparent'} />
+                </View>
               ) : (
                 <Avatar spec={me?.avatar} accent={me?.accent} size={26} ring={false} />
               )}

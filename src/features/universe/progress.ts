@@ -3,9 +3,10 @@ import type { Biome } from '@/lib/types';
 /**
  * Universe growth. Sparks come from shared actions (server-side triggers):
  * new memory folders, memories, house building sessions, gentle nudges.
+ * The curve is gentle: something new blooms every week or so for an active couple.
  * Progress only ever grows — missing a day never takes anything away.
  */
-export const SPARKS_PER_LEVEL = 15;
+export const SPARKS_PER_LEVEL = 5;
 
 export function levelFor(sparks: number) {
   return Math.floor(Math.sqrt(Math.max(0, sparks) / SPARKS_PER_LEVEL)) + 1;
