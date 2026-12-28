@@ -1,0 +1,28 @@
+{
+  "layers": [
+    { "name": "meadow", "size": 2.0 },
+    { "name": "path", "size": 2.0 },
+    { "name": "sand", "size": 2.0 },
+    { "name": "rock", "size": 4.0 },
+    { "name": "litter", "size": 2.0 },
+    { "name": "moss", "size": 0.9 },
+    { "name": "cobble", "size": 2.2 },
+    { "name": "snow", "size": 2.4 },
+    { "name": "stonewall", "size": 2.4 },
+    { "name": "brick", "size": 1.0 },
+    { "name": "planks", "size": 2.0 },
+    { "name": "timber", "size": 1.0 },
+    { "name": "bark", "size": 1.0 },
+    { "name": "plaster", "size": 2.4 },
+    { "name": "straw", "size": 1.0 },
+    { "name": "wicker", "size": 0.4 },
+    { "name": "tiles", "size": 1.0 },
+    { "name": "marble", "size": 2.0 },
+    { "name": "metal", "size": 0.8 },
+    { "name": "leather", "size": 0.3 },
+    { "name": "denim", "size": 0.16 },
+    { "name": "knit", "size": 0.2 },
+    { "name": "felt", "size": 0.24 },
+    { "name": "skin", "size": 0.4 }
+  ]
+}
