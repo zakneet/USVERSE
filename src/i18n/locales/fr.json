@@ -4594,6 +4594,101 @@
       "tree": "votre arbre"
     }
   },
+  "island": {
+    "title": "Notre île en 3D",
+    "enter": "Explorer en 3D",
+    "enterHint": "Promenez-vous ensemble sur votre île",
+    "view": "Votre île en 3D. Touche le sol pour marcher, glisse pour regarder autour de toi.",
+    "loading": "Votre île approche…",
+    "hint": "Touche le sol pour marcher · glisse pour regarder",
+    "walk": "Marcher",
+    "alone": "{{name}} n’est pas encore là",
+    "together": "{{name}} est là avec toi",
+    "games": "Jeux de l’île",
+    "stopGame": "Arrêter la partie",
+    "start": "Jouer",
+    "again": "Rejouer",
+    "act": {
+      "wave": "Faire coucou",
+      "dance": "Danser",
+      "kiss": "Envoyer un baiser",
+      "hug": "Ouvrir les bras",
+      "hand": "Se tenir la main"
+    },
+    "hugBack": "Serrer {{name}} dans tes bras",
+    "hugCloser": "Approche-toi de {{name}} : un câlin se fait à deux",
+    "hugAlone": "Tes bras sont ouverts pour quand {{name}} arrivera",
+    "takeHand": "Prendre sa main",
+    "stand": "Se lever",
+    "spot": {
+      "house": "Notre maison rêvée",
+      "letters": "Nos lettres",
+      "tree": "Notre histoire",
+      "sit": "S’asseoir",
+      "cat": "Caresser Mochi"
+    },
+    "sky": {
+      "title": "Ciel",
+      "auto": "Heure réelle",
+      "day": "Jour",
+      "sunset": "Coucher de soleil",
+      "night": "Nuit"
+    },
+    "stars": {
+      "name": "Pluie d’étoiles",
+      "duo": "Attrapez ensemble un maximum d’étoiles filantes. Les cœurs roses valent 5 points, mais il faut être tous les deux à côté.",
+      "solo": "Attrape un maximum d’étoiles filantes. Ouvrez l’île en même temps, {{name}} et toi, pour attraper aussi les cœurs."
+    },
+    "starsHowDuo": "Courez vers les cercles ! Les cœurs s’attrapent à deux.",
+    "starsHowSolo": "Cours vers les cercles avant que les étoiles s’éteignent !",
+    "points_one": "{{count}} point !",
+    "points_many": "{{count}} points !",
+    "points_other": "{{count}} points !",
+    "newRecord": "Nouveau record !",
+    "record": "Record sur ce téléphone : {{score}}",
+    "hunt": {
+      "name": "Chasse au trésor",
+      "duo": "L’un cache un cadeau, avec un petit mot s’il veut. L’autre le cherche : froid, tiède, brûlant…",
+      "solo": "L’île cache un cadeau pour toi. Suis la chaleur pour le trouver. Avec {{name}}, vous pourrez vous le cacher l’un à l’autre."
+    },
+    "iHide": "Je le cache",
+    "theyHideIt": "{{name}} le cache",
+    "hideNow": "Trouve une bonne cachette",
+    "hideHere": "Cacher ici",
+    "theySeek": "{{name}} cherche…",
+    "closeEyes": "Ferme les yeux !",
+    "theyHide": "{{name}} te cache un cadeau",
+    "digHere": "Chercher ici",
+    "warm": {
+      "0": "Glacial",
+      "1": "Froid",
+      "2": "Tiède",
+      "3": "Chaud !",
+      "4": "Brûlant !"
+    },
+    "dig": {
+      "0": "Rien ici… c’est glacial",
+      "1": "Rien ici… encore froid",
+      "2": "Rien ici, mais ça se réchauffe",
+      "3": "Tout près !",
+      "4": "Presque ! Encore un pas"
+    },
+    "noteTitle": "Cacher le cadeau ici",
+    "noteLabel": "Un petit mot pour {{name}} (facultatif)",
+    "noteHint": "Il apparaît quand le cadeau est trouvé, puis il n’est pas conservé.",
+    "youFound_one": "Trouvé en {{count}} seconde !",
+    "youFound_many": "Trouvé en {{count}} secondes !",
+    "youFound_other": "Trouvé en {{count}} secondes !",
+    "theyFound_one": "{{name}} l’a trouvé en {{count}} seconde !",
+    "theyFound_many": "{{name}} l’a trouvé en {{count}} secondes !",
+    "theyFound_other": "{{name}} l’a trouvé en {{count}} secondes !",
+    "youMissed": "Temps écoulé ! Il était caché là",
+    "theyMissed": "Temps écoulé ! {{name}} ne l’a pas trouvé",
+    "islandHid": "L’île l’avait bien caché.",
+    "nowIHide": "À moi de cacher",
+    "nowTheyHide": "{{name}} cache à son tour",
+    "huntLeft": "{{name}} a quitté l’île : la chasse est finie"
+  },
   "welcome": {
     "haveAccount": "J’ai déjà un compte",
     "start": "Créer notre espace",

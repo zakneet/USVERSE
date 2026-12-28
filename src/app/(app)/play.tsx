@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronRight, History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -153,6 +154,29 @@ export default function PlayScreen() {
           {active.map(sessionRow)}
         </View>
       ) : null}
+
+      <View style={{ gap: space[3] }}>
+        <SectionTitle title={t('island.title')} />
+        <Tap onPress={() => router.push('/island?play=1')} accessibilityLabel={t('island.games')} accessibilityHint={t('island.enterHint')} pressScale={0.98} testID="open-island-games">
+          <LinearGradient
+            colors={gradients.love}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: radius.xl, padding: space[4], gap: space[3], flexDirection: 'row', alignItems: 'center' }}
+          >
+            <Sticker emoji="🏝️" size={64} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="bodyStrong" color="#FFFFFF">
+                {[t('island.stars.name'), t('island.hunt.name')].join(' · ')}
+              </Text>
+              <Text variant="caption" color="#FFFFFF">
+                {t('island.enterHint')}
+              </Text>
+            </View>
+            <ChevronRight size={20} color="#FFFFFF" style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
+          </LinearGradient>
+        </Tap>
+      </View>
 
       <View style={{ gap: space[3] }}>
         <SectionTitle title={t('games.fromStory')} />

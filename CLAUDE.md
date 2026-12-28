@@ -26,14 +26,14 @@ Work on the branch `claude/usverse-main`. Commit and push after each finished pi
 
 ## Stack
 
-| Area             | Packages                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| App              | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6                                                        |
-| Backend          | Supabase: auth, Postgres, Realtime, Storage                                                                                                                  |
-| State and i18n   | zustand, TanStack Query, i18next                                                                                                                             |
-| Motion and input | Reanimated, Gesture Handler 3 (hook API)                                                                                                                     |
-| 3D               | three and @react-three/fiber, for the Dream House; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 4 for models |
-| Icons            | lucide-react-native                                                                                                                                          |
+| Area             | Packages                                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App              | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6                                                                       |
+| Backend          | Supabase: auth, Postgres, Realtime, Storage                                                                                                                                 |
+| State and i18n   | zustand, TanStack Query, i18next                                                                                                                                            |
+| Motion and input | Reanimated, Gesture Handler 3 (hook API)                                                                                                                                    |
+| 3D               | three and @react-three/fiber, for the Dream House and the island; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 4 for models |
+| Icons            | lucide-react-native                                                                                                                                                         |
 
 ## Run it on a new machine
 
@@ -70,7 +70,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 ## Conventions
 
 - **Stickers:** emoji in the interface are shown as cute 3D stickers rendered in Blender (`<Sticker emoji="…" />` in `src/design/components`, falling back to the emoji when none exists). To add or change one: edit `tools/blender/stickers.py` (a function plus its emoji in `STICKERS`), run `blender -b --factory-startup -P tools/blender/stickers.py -- <dir> [name …]`, then `python3 tools/stickers_post.py <dir>` (white border, writes `assets/stickers`), and regenerate `src/design/stickers.ts` from `<dir>/manifest.json`. Card texts and Emoji Detective clues stay real emoji.
-- **Code layout:** routes live in `src/app`. Tabs are in `(app)`; full screens include `game/[id]`, `house/[id]` and `folder/[id]`. Feature code goes in `src/features/<feature>`, shared UI in `src/design/components`.
+- **Code layout:** routes live in `src/app`. Tabs are in `(app)`; full screens include `island`, `game/[id]`, `house/[id]` and `folder/[id]`. Feature code goes in `src/features/<feature>`, shared UI in `src/design/components`.
 - **Database:**
   - Each feature has its own migration in `supabase/migrations`.
   - Clients can only select, and only their couple's rows. Every write is an RPC with rate limits and clear error codes (`not_paired`, `slow_down`, …).
@@ -113,13 +113,21 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
     - Pets (`scene/Pet.tsx`): the objects `body`, `head` and `tail` keep their joint as origin. The head follows the camera when it is near; a tap makes the pet wag and float hearts. Frames are only requested while it moves, and reduced motion is respected.
   - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`, including stacked stone and fluted wood), ambient occlusion on the web at high quality (`Effects.web.tsx`). Stairs come straight, floating (thick treads, no risers, glass side), L-shaped or spiral.
   - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds (at most `PHOTO_PIXELS`, so dense phone screens get more samples per pixel), picks an exposure from the image, removes speckles with a 3 × 3 median and smooths the grain it measures (`develop.ts`). The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
+- **3D screens:** the Dream House and the island are only imported through `src/features/stage/lazy.tsx`, so three.js stays out of the first download. After an export, check that `__common-*.js` stays around 5.3 MB.
+- **3D island (`src/features/island`, route `island`):**
+  - Plain rules, tested: `model.ts` (ground, layout, obstacles, seats), `world.ts` (walking, gestures, hugs, hands), `games.ts` (Star Shower, Treasure Hunt), `sky.ts` (light by the hour). `scene/` only draws.
+  - Live over the broadcast channel `couple:<id>:island` (`link.ts`): positions, gestures and game steps. Nothing is stored; best scores stay on the device. Both phones build the same shower from its seed.
+  - Private folders never appear on the island: it is a shared screen.
+  - Models: `blender -b --factory-startup -P tools/blender/island.py -- assets/models/island [name …] [--preview folder]` (Blender 5). Slots `skin`, `hair`, `outfit`, `outfitDark` are repainted per person; limbs keep their joint as origin.
+  - The picture gets simpler by itself on slow phones (`Pace`).
 
-## Where things stand (27 December 2026)
+## Where things stand (28 December 2026)
 
 Done and tested:
 
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
 - **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, "Your turn" games, Coming up, Our Story card, letters card, plan-together tiles, game shortcuts. Places and the Dream House are reached from their tabs.
+- **3D island (28 December):** walk around it together live, gestures, hugs, seats, memory easels, day and night, unlocks by level; Star Shower and Treasure Hunt, alone or together. Checked with two scripted browsers; not yet on real phones.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
   - Building parts: walls, levels, openings, roofs, stairs, pools.

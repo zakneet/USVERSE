@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Palette } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Box, Palette } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Chip, IconButton, Screen, Sheet, Text, toast } from '@/design/components';
+import { Chip, IconButton, Screen, Sheet, Tap, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { CloseToHeart, ComingUp, DaysTogether, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
@@ -65,7 +66,27 @@ export default function Home() {
 
       <Animated.View entering={FadeInDown.delay(80).duration(500)} style={{ gap: space[3] }}>
         <View>
-          <Universe width={uw} height={Math.round(uw * 0.62)} biome={world?.biome} level={progress.level} me={me} partner={partner} label={t('home.universeLabel', { level: progress.level })} />
+          <Tap onPress={() => router.push('/island')} accessibilityLabel={t('island.enter')} accessibilityHint={t('island.enterHint')} pressScale={0.985} testID="open-island">
+            <Universe width={uw} height={Math.round(uw * 0.62)} biome={world?.biome} level={progress.level} me={me} partner={partner} label={t('home.universeLabel', { level: progress.level })} />
+            <View pointerEvents="none" style={{ position: 'absolute', bottom: space[3], start: 0, end: 0, alignItems: 'center' }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: space[4],
+                  paddingVertical: space[2],
+                  borderRadius: radius.pill,
+                  backgroundColor: 'rgba(34,21,42,0.72)',
+                }}
+              >
+                <Box size={16} color="#FFFFFF" />
+                <Text variant="label" color="#FFFFFF">
+                  {t('island.enter')}
+                </Text>
+              </View>
+            </View>
+          </Tap>
           <View style={{ position: 'absolute', top: space[3], left: space[3], right: space[3], flexDirection: 'row', justifyContent: 'space-between' }}>
             <View style={{ paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.82)' }}>
               <Text variant="label" color="#2B1A22">

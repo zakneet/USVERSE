@@ -110,6 +110,7 @@ function Root() {
           <Stack.Screen name="folder/new" options={{ presentation: 'modal' }} />
           <Stack.Screen name="house/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="game/[id]" />
+          <Stack.Screen name="island" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="letters/index" />
           <Stack.Screen name="letters/[id]" />
           <Stack.Screen name="letters/write" options={{ presentation: 'modal' }} />
