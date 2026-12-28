@@ -3,6 +3,7 @@ import { Asset } from 'expo-asset';
 /** Written by tools/art/files.mjs: every picture and model of the world, in two sizes. */
 export type Detail = 'hi' | 'lo';
 type Kind = 'tex' | 'sky' | 'model';
+const SOUND: Record<string, number> = { effects: require('../../../../assets/world/sound/effects.bin') };
 
 const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
   tex: {
@@ -143,8 +144,8 @@ const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
   },
 };
 
-export function fileUrl(kind: Kind, name: string, detail: Detail = 'hi') {
-  const id = FILES[kind][detail][name];
+export function fileUrl(kind: Kind | 'sound', name: string, detail: Detail = 'hi') {
+  const id = kind === 'sound' ? SOUND[name] : FILES[kind][detail][name];
   if (id === undefined) throw new Error(`${kind} ${name}`);
   return Asset.fromModule(id).uri;
 }

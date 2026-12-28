@@ -1,0 +1,231 @@
+import type { StoreApi } from 'zustand/vanilla';
+import type { UnlockKey } from '@/features/universe/progress';
+import { Sound } from './audio/sound';
+import { Engine, type Level } from './engine/engine';
+import { type ModelSet, models } from './engine/models';
+import type { Tier } from './engine/quality';
+import { surfaceMaterial } from './engine/surfaces';
+import { type Air, createHud, type Hud, type Session } from './hud';
+import { Input } from './input';
+import { Island } from './levels/island';
+import { Match } from './match';
+import type { Packet } from './net/flow';
+import { Link } from './net/link';
+import { type Look, lookOf, type Who } from './people/look';
+import { Person } from './people/person';
+import type { Material } from 'three';
+
+/** A shared place of ours, standing on the island. */
+export type Place = { id: string; title: string; emoji: string; tint: string; cover: string | null };
+export type Setup = {
+  canvas: HTMLCanvasElement;
+  /** Where fingers land. */
+  touch: HTMLElement;
+  couple: string;
+  me: { id: string; name: string; who: Who };
+  you: { id: string; name: string; who: Who } | null;
+  has: ReadonlySet<UnlockKey>;
+  places: Place[];
+  /** Fewer movements of the camera, for those who asked their device for it. */
+  still: boolean;
+  air: Air;
+  tier?: Tier;
+};
+
+/** A place with a game in it, opened on top of the island. */
+export interface Room extends Level {
+  hear?(p: Packet): void;
+  /** My partner came or left. */
+  here?(v: boolean): void;
+}
+
+/** The whole 3D world on this device: picture, sound, controls, and the line to the other one. */
+export class World {
+  readonly engine: Engine;
+  readonly sound = new Sound();
+  readonly input: Input;
+  readonly link: Link;
+  readonly match: Match;
+  readonly hud: StoreApi<Hud> = createHud();
+  readonly looks: { me: Look; you: Look | null };
+  people!: ModelSet;
+  skin!: Material;
+  island: Island | null = null;
+  private room: Room | null = null;
+  private veil = 1;
+  private veilTo = 1;
+  private gone = false;
+  private opening = 0;
+
+  constructor(readonly setup: Setup) {
+    this.engine = new Engine(setup.canvas, setup.tier);
+    this.input = new Input(setup.touch);
+    this.looks = { me: lookOf(setup.me.who), you: setup.you ? lookOf(setup.you.who) : null };
+    this.link = new Link(setup.couple, setup.me.id, setup.you?.id ?? null);
+    this.match = new Match({
+      hud: this.hud,
+      send: (p) => this.link.send(p),
+      here: () => this.link.here,
+      leads: this.link.leads,
+      now: () => this.link.now(),
+      open: (s) => void this.open(s),
+      close: () => void this.home(),
+    });
+    this.hud.setState({ air: setup.air, by: this.input.by });
+    this.input.onTouch = () => {
+      this.aloud(() => this.sound.wake());
+      const { by } = this.input;
+      if (this.hud.getState().by !== by) this.hud.setState({ by });
+    };
+    this.link.on((p) => {
+      if (p.k === 'air') this.island?.setAir(p as unknown as Air, false);
+      else if (['ask', 'yes', 'no', 'ready', 'go', 'more', 'end'].includes(p.k)) this.match.hear(p);
+      else if (this.room?.hear) this.room.hear(p);
+      else this.island?.hear(p);
+    });
+    this.link.onHere = (here) => {
+      this.hud.setState({ here });
+      if (here) {
+        // The one who keeps the time also shares the weather.
+        if (this.link.leads) this.link.send({ k: 'air', ...this.hud.getState().air });
+        if (!this.room) this.sound.play('invite', { gain: 0.5 });
+      } else this.match.alone();
+      this.island?.partner(here);
+      this.room?.here?.(here);
+    };
+    this.engine.onFrame = (dt) => this.before(dt);
+    this.engine.onDrawn = () => this.input.done();
+  }
+
+  /** Loads what is always needed, then the island. */
+  async start() {
+    const parts = { people: 0, island: 0 };
+    const show = () => this.hud.setState({ loading: Math.min(0.99, parts.people * 0.15 + parts.island * 0.85) });
+    void this.sound.load();
+    try {
+      const people = models('people', this.engine.quality.detail).then((m) => {
+        parts.people = 1;
+        show();
+        return m;
+      });
+      const island = await Island.load(this, (v) => {
+        parts.island = v;
+        show();
+      });
+      this.people = await people;
+      this.skin = surfaceMaterial(this.engine.surfaces, { person: true });
+      if (this.gone) return island.dispose();
+      island.settle();
+      this.island = island;
+      this.engine.open(island);
+      await this.engine.warm(island);
+      if (this.gone) return;
+      this.hud.setState({ loading: null });
+      this.veilTo = 0;
+      this.engine.start();
+      this.link.start();
+    } catch (e) {
+      if (!this.gone) {
+        console.error(e);
+        this.hud.setState({ failed: true });
+      }
+    }
+  }
+
+  /** A device that cannot play sounds still plays the game. */
+  private aloud(f: () => void) {
+    if (this.mute) return;
+    try {
+      f();
+    } catch (e) {
+      this.mute = true;
+      console.warn(e);
+    }
+  }
+  private mute = false;
+
+  person(look: Look, seed: number) {
+    return new Person(this.people, look, this.skin, seed);
+  }
+  get level(): Level | null {
+    return this.room ?? this.island;
+  }
+  /** Fades to dark and back around a change of place. */
+  private async through(change: () => Promise<void> | void) {
+    const turn = ++this.opening;
+    this.veilTo = 1;
+    await new Promise((r) => setTimeout(r, 420));
+    if (this.gone || turn !== this.opening) return;
+    try {
+      await change();
+    } finally {
+      if (turn === this.opening) this.veilTo = 0;
+    }
+  }
+
+  /** Opens a game; those of the island are played where they stand. */
+  private async open(s: Session) {
+    const { island } = this;
+    if (!island) return;
+    this.sound.play('ok', { gain: 0.6 });
+    await this.through(async () => {
+      this.shut();
+      await island.play(s);
+    });
+  }
+  private async home() {
+    await this.through(() => {
+      this.shut();
+      this.island?.play(null);
+      if (this.island) this.engine.open(this.island);
+      this.hud.setState({ place: 'island' });
+    });
+  }
+  /** Shows a room in place of the island. */
+  enter(room: Room, place: Hud['place']) {
+    this.shut();
+    this.room = room;
+    this.engine.open(room);
+    this.hud.setState({ place });
+  }
+  private shut() {
+    const r = this.room;
+    this.room = null;
+    if (!r) return;
+    if (this.island) this.engine.open(this.island);
+    r.dispose();
+  }
+
+  private before(dt: number) {
+    this.input.read();
+    const l = this.level;
+    if (l) {
+      const m = l.camera.matrixWorld.elements;
+      this.aloud(() => this.sound.update(l.camera.position, { x: m[0], y: m[1], z: m[2] }));
+    }
+    if (this.veil !== this.veilTo) {
+      const step = dt / 0.4;
+      this.veil = this.veilTo > this.veil ? Math.min(this.veilTo, this.veil + step) : Math.max(this.veilTo, this.veil - step);
+      this.engine.post.fade = this.veil * this.veil * (3 - 2 * this.veil);
+    }
+    const { direct } = this.link;
+    if (direct !== this.hud.getState().direct) this.hud.setState({ direct });
+  }
+
+  /** Changes sky, season or weather, for both when we are together. */
+  setAir(air: Partial<Air>) {
+    const next = { ...this.hud.getState().air, ...air };
+    this.island?.setAir(next, false);
+    this.link.send({ k: 'air', ...next });
+    return next;
+  }
+
+  dispose() {
+    this.gone = true;
+    this.link.close();
+    this.shut();
+    this.input.dispose();
+    this.sound.dispose();
+    this.engine.dispose();
+  }
+}

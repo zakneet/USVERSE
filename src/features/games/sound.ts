@@ -6,16 +6,26 @@ const KEY = 'usverse.gameSounds';
 const SOURCES = { pop: require('../../../assets/sounds/pop.wav'), reveal: require('../../../assets/sounds/reveal.wav'), win: require('../../../assets/sounds/win.wav') };
 export type Cue = keyof typeof SOURCES;
 
-/** Game sounds are on by default, stored on this device only. */
-export const useGameSounds = create<{ on: boolean; set: (on: boolean) => void }>((set) => ({
+const MUSIC_KEY = 'usverse.gameMusic';
+
+/** Game sounds and the music of the 3D world are on by default, stored on this device only. */
+export const useGameSounds = create<{ on: boolean; music: boolean; set: (on: boolean) => void; setMusic: (on: boolean) => void }>((set) => ({
   on: true,
+  music: true,
   set: (on) => {
     set({ on });
     void AsyncStorage.setItem(KEY, on ? '1' : '0');
   },
+  setMusic: (music) => {
+    set({ music });
+    void AsyncStorage.setItem(MUSIC_KEY, music ? '1' : '0');
+  },
 }));
 void AsyncStorage.getItem(KEY).then((v) => {
   if (v === '0') useGameSounds.setState({ on: false });
+});
+void AsyncStorage.getItem(MUSIC_KEY).then((v) => {
+  if (v === '0') useGameSounds.setState({ music: false });
 });
 
 const players: Partial<Record<Cue, AudioPlayer>> = {};

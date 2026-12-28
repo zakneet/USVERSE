@@ -1,0 +1,8 @@
+import type { ComponentType } from 'react';
+import type { Profile } from '@/lib/types';
+import type { Game } from '../hud';
+import type { World } from '../world';
+
+export type GameHudProps = { world: World; me: Profile; partner: Profile | null; name: string };
+/** Each game brings what is shown over its picture. */
+export const HUDS: Partial<Record<Game, ComponentType<GameHudProps>>> = {};

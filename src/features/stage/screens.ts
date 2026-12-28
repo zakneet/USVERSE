@@ -4,4 +4,4 @@
  * every page downloads.
  */
 export { HouseEditor } from '@/features/house/HouseEditor';
-export { IslandScreen } from '@/features/island/IslandScreen';
+export { WorldScreen } from '@/features/world/WorldScreen';

@@ -224,7 +224,7 @@ def rig_trunk(v):
     spine = 1 - hips - chest
     neck = ss(y, 1.325, 1.375)
     arm = ss(x, 0.115, 0.175) * ss(y, 1.17, 1.24) * 0.45 * (1 - neck)
-    leg = 0.5 * (1 - ss(y, 0.80, 0.90)) * ss(x, 0.0, 0.05)
+    leg = (1 - ss(y, 0.80, 0.90)) * ss(x, 0.0, 0.045)  # as the trousers below, or the thighs come through
     L = v[:, 0] > 0
     return [('hips', hips * (1 - leg)), ('spine', spine), ('chest', chest * (1 - neck) * (1 - arm)), ('neck', neck), ('armL', arm * L), ('armR', arm * ~L), ('legL', hips * leg * L), ('legR', hips * leg * ~L)]
 
@@ -485,16 +485,16 @@ def scalp(az, s, lift=0.0, hug=False):
     return p
 
 
-def lock(m, path, width, thick, slot=HAIR, out=None, rig=rig_hair, k=8, tint=1.0, mat='felt', twist=0.0):
+def lock(m, path, width, thick, slot=HAIR, out=None, rig=rig_hair, k=8, tint=1.0, mat='felt', twist=0.0, whole=False):
     """One strand of hair: flat, thick in the middle, pointed at the end."""
     p = np.asarray(path, F)
-    if LO and len(p) > 7:
+    if LO and len(p) > 7 and not whole:
         keep = np.unique(np.r_[np.arange(0, len(p), 2), len(p) - 1])
         if out is not None and np.ndim(out) == 2:
             out = np.asarray(out)[keep]
         p = p[keep]
     n = len(p)
-    k = 6 if LO else k
+    k = min(k, 4) if whole and LO else 6 if LO else k
     t = np.linspace(0, 1, n)
     d = np.gradient(p, axis=0)
     d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
@@ -653,7 +653,7 @@ def hair_wavy(m):
 
 def hair_curly(m):
     cap_shell(m, 0.02)
-    n = 84 if LO else 145
+    n = 112 if LO else 145
     g = math.pi * (3 - math.sqrt(5))
     for i in range(n):
         el = math.asin(1 - (i + 0.5) / n * 1.60)
@@ -667,12 +667,12 @@ def hair_curly(m):
         e1 = np.cross(d, Y if abs(d[1]) < 0.9 else X)
         e1 /= np.linalg.norm(e1)
         e2 = np.cross(d, e1)
-        t = np.linspace(0, 1, 18)
-        turn = (2.0 + m.rng.random() * 0.8) * TAU * t + m.rng.random() * 6
-        r = 0.019 * np.sin(np.clip(t * 1.1 + 0.12, 0, 1) * math.pi) ** 0.5 + 0.002
+        t = np.linspace(0, 1, 15 if LO else 20)
+        turn = ((1.7 if LO else 2.0) + m.rng.random() * (0.4 if LO else 0.8)) * TAU * t + m.rng.random() * 6
+        r = (0.021 if LO else 0.019) * np.sin(np.clip(t * 1.1 + 0.12, 0, 1) * math.pi) ** 0.5 + 0.002
         fall = -Y * (0.030 * t * t)[:, None]
         p = c + np.outer(np.cos(turn) * r, e1) + np.outer(np.sin(turn) * r, e2) + np.outer(0.052 * t - 0.006, d) + fall
-        lock(m, p, 0.017, 0.015, out=d, rig=HEADW, k=6)
+        lock(m, p, 0.017, 0.015, out=d, rig=HEADW, k=6, whole=True)
 
 
 def hair_bun(m):
@@ -737,8 +737,8 @@ def body_shape(k):
     """Half width, half depth and offset of the clothed trunk by height; k as in skeleton()."""
     f = max(-k, 0)
     b = max(k, 0)
-    wide = ramp([(0.60, 0.150), (0.80, 0.150 + 0.008 * f), (0.88, 0.153 + 0.010 * f), (0.95, 0.146 + 0.002 * f), (1.03, 0.139 - 0.018 * f + 0.006 * b), (1.12, 0.148 - 0.012 * f + 0.010 * b), (1.20, 0.158 - 0.012 * f + 0.013 * b), (1.255, 0.156 - 0.010 * f + 0.012 * b), (1.295, 0.122 - 0.004 * f + 0.008 * b), (1.322, 0.080), (1.342, 0.060)])
-    deep = ramp([(0.60, 0.118), (0.80, 0.118 + 0.004 * f), (0.88, 0.121 + 0.006 * f), (0.95, 0.113), (1.03, 0.103 - 0.008 * f), (1.12, 0.111 + 0.004 * f), (1.19, 0.117 + 0.010 * f), (1.265, 0.102), (1.30, 0.085), (1.325, 0.067), (1.342, 0.060)])
+    wide = ramp([(0.60, 0.164), (0.80, 0.168 + 0.005 * f), (0.88, 0.166 + 0.006 * f), (0.95, 0.153 + 0.002 * f), (1.03, 0.139 - 0.018 * f + 0.006 * b), (1.12, 0.148 - 0.012 * f + 0.010 * b), (1.20, 0.158 - 0.012 * f + 0.013 * b), (1.262, 0.158 - 0.010 * f + 0.012 * b), (1.300, 0.140 - 0.006 * f + 0.010 * b), (1.324, 0.098), (1.342, 0.060)])
+    deep = ramp([(0.60, 0.124), (0.80, 0.127 + 0.003 * f), (0.88, 0.126 + 0.005 * f), (0.95, 0.115), (1.03, 0.103 - 0.008 * f), (1.12, 0.111 + 0.004 * f), (1.19, 0.117 + 0.010 * f), (1.265, 0.102), (1.30, 0.085), (1.325, 0.067), (1.342, 0.060)])
     z = ramp([(0.60, -0.004), (0.88, -0.006), (1.03, 0.002), (1.17, 0.006 + 0.008 * f), (1.265, -0.004), (1.342, -0.012)])
     return wide, deep, z
 
@@ -800,13 +800,13 @@ def hands(m, sk):
 
 def jeans(m, k, slot=0, tint=rgb(196, 206, 226), end=0.075, cuff=True, mat='denim', loose=1.0):
     f = max(-k, 0)
-    r = ramp([(0.0, 0.056), (0.075, 0.060), (0.17, 0.0585), (0.30, 0.066), (0.42, 0.0655), (0.48, 0.067), (0.58, 0.078), (0.72, 0.090 + 0.003 * f), (0.84, 0.094 + 0.004 * f), (0.93, 0.088)])
+    r = ramp([(0.0, 0.056), (0.075, 0.060), (0.17, 0.0585), (0.30, 0.066), (0.42, 0.0655), (0.48, 0.067), (0.58, 0.078), (0.72, 0.088 + 0.003 * f), (0.79, 0.090 + 0.003 * f), (0.84, 0.084), (0.93, 0.070)])
     for s in (-1, 1):
         rows = []
         N = 40
         for i in range(N):
             y = end + (0.93 - end) * i / (N - 1)
-            cx = s * float(np.interp(y, [0, 0.095, 0.475, 0.80, 0.93], [0.093, 0.092, 0.090, 0.084, 0.062]))
+            cx = s * float(np.interp(y, [0, 0.095, 0.475, 0.79, 0.93], [0.093, 0.092, 0.090, 0.080, 0.054]))
             cz = float(np.interp(y, [0, 0.095, 0.35, 0.475, 0.865], [-0.012, -0.012, -0.010, 0.004, -0.002]))
             knee, ank = math.exp(-((y - 0.47) / 0.055) ** 2), math.exp(-((y - 0.13) / 0.05) ** 2)
             w = folds(y * 80 + s, 0.018 + 0.045 * knee + 0.05 * ank, 3)
@@ -904,7 +904,7 @@ def sweater(m, k):
     # The inside of the hem, and the seams of the sleeves.
     ring(m, 0.840, float(z(0.84)), float(w(0.84)) - 0.008, float(d(0.84)) - 0.008, 0.010, 'knit', DARK, rib=46)
     ring(m, 1.352, -0.012, 0.0565, 0.0545, 0.0125, 'knit', MAIN, rig_neck, rib=30, tall=1.7, tilt=-0.16)
-    r = ramp([(-0.08, 0.050), (-0.03, 0.060), (0.03, 0.0600), (0.12, 0.0545), (0.24, 0.0510), (0.33, 0.0500), (0.43, 0.0470), (0.48, 0.044)])
+    r = ramp([(-0.08, 0.046), (-0.03, 0.054), (0.03, 0.0565), (0.12, 0.0540), (0.24, 0.0510), (0.33, 0.0500), (0.43, 0.0470), (0.48, 0.044)])
     for s in (-1, 1):
         sleeve(m, s, sk, lambda t: r(t) * (1 + 0.04 * max(k, 0)), 'knit', MAIN)
     hands(m, sk)
@@ -947,7 +947,7 @@ def hoodie(m, k):
 
     v, f, n = surface(hood, (-0.13, 1.18, -0.19), (0.13, 1.42, 0.10), 0.0042, 900 if LO else 2400)
     m.add(v, f, 'felt', MAIN, rig_trunk, n=n)
-    r = ramp([(-0.08, 0.056), (-0.03, 0.068), (0.03, 0.0680), (0.12, 0.0625), (0.24, 0.0590), (0.33, 0.0580), (0.43, 0.0530), (0.48, 0.046)])
+    r = ramp([(-0.08, 0.052), (-0.03, 0.061), (0.03, 0.0640), (0.12, 0.0615), (0.24, 0.0590), (0.33, 0.0580), (0.43, 0.0530), (0.48, 0.046)])
     for s in (-1, 1):
         sleeve(m, s, sk, r, 'felt', MAIN, wr=0.08, seed=2, cuffslot=DARK)
     hands(m, sk)
@@ -1014,6 +1014,10 @@ def dress(m, k):
         c = a0 + dr * 0.143
         V = loft([(c + dr * q, ex, Z, 0.046 + e2, 0.046 + e2, 2.0, ribs(22, 0.02)) for q, e2 in ((-0.010, 0.0), (-0.006, 0.004), (0.004, 0.004), (0.008, 0.0))], 40)
         m.add(V[0], V[1], 'knit', LIGHT, rig_arm(s, sk), uv=V[3], n=V[2])
+        # A bracelet where the hand begins.
+        c = a0 + dr * (UPPER + FORE - 0.004)
+        th = np.linspace(0, TAU, 25)
+        pipe(m, [c + ex * math.cos(q) * 0.0305 + Z * math.sin(q) * 0.0315 + dr * 0.002 * math.sin(q * 2) for q in th[:-1]], 0.0042, 'metal' if s > 0 else 'leather', tint=rgb(255, 206, 120) if s > 0 else rgb(196, 92, 110), rig=[('hand' + n, 0.5), ('fore' + n, 0.5)], sides=6 if LO else 8, metal=1.0 if s > 0 else 0.0, rough=0.7, closed=True)
     hands(m, sk)
     # Warm tights and boots.
     rl = ramp([(0.0, 0.040), (0.095, 0.0400), (0.20, 0.0460), (0.32, 0.0560), (0.42, 0.0510), (0.48, 0.0530), (0.60, 0.0690), (0.75, 0.0800), (0.90, 0.0820)])

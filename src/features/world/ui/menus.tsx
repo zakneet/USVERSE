@@ -1,0 +1,155 @@
+import { Volume2, VolumeX } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { Switch, View } from 'react-native';
+import { Button, Chip, Sheet, Sticker, Surface, Tap, Text } from '@/design/components';
+import { useTheme } from '@/design/theme';
+import { space } from '@/design/tokens';
+import { useGameSounds } from '@/features/games/sound';
+import type { Air, Game } from '../hud';
+import { CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
+import type { World } from '../world';
+import { useHud } from './glass';
+import { PLAYABLE } from './games';
+
+/** All games in one list; each tells how it is played alone and together. */
+export function GamesSheet({ world, open, onClose, partner }: { world: World; open: boolean; onClose: () => void; partner: string }) {
+  const { t } = useTranslation();
+  const here = useHud(world, (h) => h.here);
+  return (
+    <Sheet open={open} onClose={onClose} title={t('world.games')}>
+      {PLAYABLE.map((g) => (
+        <GameCard
+          key={g.game}
+          game={g.game}
+          emoji={g.emoji}
+          here={here}
+          partner={partner}
+          onDuo={() => (onClose(), world.match.invite(g.game, g.opts?.() ?? {}))}
+          onSolo={g.solo ? () => (onClose(), world.match.solo(g.game, g.opts?.() ?? {})) : undefined}
+        />
+      ))}
+    </Sheet>
+  );
+}
+
+export function GameCard({ game, emoji, here, partner, onDuo, onSolo }: { game: Game; emoji: string; here: boolean; partner: string; onDuo: () => void; onSolo?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Surface style={{ gap: space[3] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+        <Sticker emoji={emoji} size={44} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="subhead">{t(`world.game.${game}.name`)}</Text>
+          <Text variant="body" tone="muted">
+            {t(`world.game.${game}.about`)}
+          </Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+        {here ? <Button size="sm" label={t('world.playWith', { name: partner })} onPress={onDuo} testID={`duo-${game}`} /> : null}
+        {onSolo ? <Button size="sm" variant={here ? 'secondary' : 'primary'} label={t('world.playSolo')} onPress={onSolo} testID={`solo-${game}`} /> : null}
+        {!here && !onSolo ? (
+          <Text variant="caption" tone="muted">
+            {t('world.needsTwo', { name: partner })}
+          </Text>
+        ) : null}
+      </View>
+    </Surface>
+  );
+}
+
+const SKIES = ['golden', 'day', 'dusk', 'night', 'real'] as const;
+const SEASONS = ['auto', 'spring', 'summer', 'autumn', 'winter'] as const;
+const WEATHERS = ['clear', 'rain', 'snow'] as const;
+const FACE = { golden: '🌅', day: '☀️', dusk: '🌆', night: '🌙', real: '🕰️', auto: '📅', spring: '🌸', summer: '🌻', autumn: '🍂', winter: '⛄', clear: '🌤️', rain: '🌧️', snow: '❄️' } as const;
+
+/** Sky, season, weather and sound. */
+export function AirSheet({ world, open, onClose, onAir }: { world: World; open: boolean; onClose: () => void; onAir: (a: Air) => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const air = useHud(world, (h) => h.air);
+  const here = useHud(world, (h) => h.here);
+  const sounds = useGameSounds();
+  const row = <K extends keyof Air>(k: K, all: readonly Air[K][]) => (
+    <View style={{ gap: space[2] }}>
+      <Text variant="label" tone="muted">
+        {t(`world.air.${k as string}`)}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+        {all.map((v) => (
+          <Chip key={v} label={`${FACE[v]} ${t(`world.air.${v as string}`)}`} selected={air[k] === v} onPress={() => onAir(world.setAir({ [k]: v } as Partial<Air>))} />
+        ))}
+      </View>
+    </View>
+  );
+  return (
+    <Sheet open={open} onClose={onClose} title={t('world.air.title')}>
+      {row('sky', SKIES)}
+      {row('season', SEASONS)}
+      {row('weather', WEATHERS)}
+      {here ? (
+        <Text variant="caption" tone="muted">
+          {t('world.air.shared')}
+        </Text>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+        {sounds.on ? <Volume2 size={20} color={colors.text} /> : <VolumeX size={20} color={colors.text} />}
+        <Text variant="body" style={{ flex: 1 }}>
+          {t('world.sounds')}
+        </Text>
+        <Switch value={sounds.on} onValueChange={sounds.set} accessibilityLabel={t('world.sounds')} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+        <Text variant="body" style={{ flex: 1 }}>
+          {t('world.music')}
+        </Text>
+        <Switch value={sounds.music && sounds.on} disabled={!sounds.on} onValueChange={sounds.setMusic} accessibilityLabel={t('world.music')} />
+      </View>
+    </Sheet>
+  );
+}
+
+const face = (p: Point & { yaw: number }, d: number) => {
+  const at = ahead(p, d);
+  return { ...at, yaw: facing(at, p) };
+};
+const TRAVEL: { id: string; emoji: string; at: Point & { yaw: number } }[] = [
+  { id: 'plaza', emoji: '⛲', at: { x: PLAZA.x, z: PLAZA.z + 2.4, yaw: Math.PI } },
+  { id: 'house', emoji: '🏡', at: face(HOUSE, 6.6) },
+  { id: 'kitchen', emoji: '🍕', at: face(PIZZERIA, 7.4) },
+  { id: 'tree', emoji: '🌸', at: { x: LOVE_TREE.x + 0.6, z: LOVE_TREE.z + 5, yaw: Math.PI } },
+  { id: 'escape', emoji: '🗝️', at: face(TOWER, 5.6) },
+  { id: 'race', emoji: '✈️', at: { x: DOCK.x - 3.4, z: DOCK.z, yaw: DOCK.yaw } },
+  { id: 'duel', emoji: '🎪', at: face(STAGE, 6) },
+  { id: 'draw', emoji: '🎨', at: face(EASEL, 2.4) },
+  { id: 'fire', emoji: '🔥', at: { x: CAMPFIRE.x + 0.3, z: CAMPFIRE.z - 3.6, yaw: 0 } },
+];
+/** Straight to a place: quicker than walking, and possible for everyone. */
+export function TravelSheet({ world, open, onClose }: { world: World; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Sheet open={open} onClose={onClose} title={t('world.travel')}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
+        {TRAVEL.map((p) => (
+          <Tap
+            key={p.id}
+            accessibilityLabel={t(`world.place.${p.id}`)}
+            testID={`go-${p.id}`}
+            onPress={() => {
+              onClose();
+              world.island?.go(p.at);
+            }}
+            style={{ flexBasis: 130, flexGrow: 1 }}
+          >
+            <Surface style={{ alignItems: 'center', gap: space[1], paddingVertical: space[3] }}>
+              <Sticker emoji={p.emoji} size={34} />
+              <Text variant="label" align="center">
+                {t(`world.place.${p.id}`)}
+              </Text>
+            </Surface>
+          </Tap>
+        ))}
+      </View>
+    </Sheet>
+  );
+}

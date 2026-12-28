@@ -4660,5 +4660,101 @@
     },
     "expires": "The code works for one hour.",
     "ignore": "Didn’t ask for this? You can ignore this email: nothing changes."
+  },
+  "world": {
+    "title": "Our world in 3D",
+    "view": "Your island in 3D. Drag on the left to walk, drag elsewhere to look around, tap the ground to go there.",
+    "loading": "Your island is coming into view…",
+    "failed": "The 3D world could not start here. Check your connection and try again.",
+    "hintTouch": "Left thumb to walk · right thumb to look around",
+    "hintKeys": "Arrows or WASD to walk · Space to jump · drag to look around",
+    "here": "{{name}} is here with you",
+    "notHere": "{{name}} isn’t here yet",
+    "alone": "{{name}} isn’t on the island yet",
+    "closer": "Go closer to {{name}}: a hug takes two",
+    "games": "Games",
+    "travel": "Go to…",
+    "feelings": "Show how you feel",
+    "tender": "For the two of you",
+    "jump": "Jump",
+    "stand": "Stand up",
+    "guitar": "Play the guitar",
+    "they": {
+      "hug": "Hug {{name}} back",
+      "kiss": "Kiss {{name}}",
+      "slow": "Dance with {{name}}",
+      "hand": "Take {{name}}’s hand"
+    },
+    "waiting": {
+      "hug": "Your arms are open for {{name}}…",
+      "kiss": "Waiting for {{name}}’s kiss…",
+      "slow": "You’re inviting {{name}} to dance…"
+    },
+    "want": {
+      "hug": "Hug",
+      "kiss": "Kiss",
+      "slow": "Slow dance",
+      "hand": "Hold hands"
+    },
+    "act": {
+      "wave": "Wave",
+      "dance": "Dance",
+      "laugh": "Laugh",
+      "clap": "Clap",
+      "cheer": "Cheer",
+      "shy": "Be shy",
+      "think": "Think",
+      "surprise": "Be surprised",
+      "lie": "Lie down and look at the sky"
+    },
+    "spot": {
+      "house": "Our Dream House",
+      "letters": "Our letters",
+      "tree": "Our story",
+      "sit": "Sit down",
+      "swing": "Sit on the swing"
+    },
+    "place": {
+      "plaza": "The square",
+      "house": "Our house",
+      "kitchen": "The pizzeria",
+      "tree": "The love tree",
+      "escape": "The old tower",
+      "race": "The sky pier",
+      "duel": "The bandstand",
+      "draw": "The easel",
+      "fire": "The campfire"
+    },
+    "air": {
+      "title": "Sky and sound",
+      "sky": "Sky",
+      "season": "Season",
+      "weather": "Weather",
+      "golden": "Golden hour",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night",
+      "real": "Real time",
+      "auto": "Right now",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter",
+      "clear": "Clear",
+      "rain": "Rain",
+      "snow": "Snow",
+      "shared": "You both see the same sky while you’re together here."
+    },
+    "sounds": "Sounds",
+    "music": "Music",
+    "playWith": "Play with {{name}}",
+    "playSolo": "Play alone",
+    "needsTwo": "This one takes two: open the island at the same time as {{name}}.",
+    "invited": "{{name}} wants to play {{game}} with you",
+    "inviting": "Asking {{name}} to play {{game}}…",
+    "accept": "Let’s play",
+    "later": "Later",
+    "webTitle": "Your island lives in the browser",
+    "webBody": "Open USVERSE in your phone’s browser to walk on it together in 3D."
   }
 }

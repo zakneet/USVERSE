@@ -287,10 +287,10 @@ export class Person {
     const seated = Math.max(0, Math.min(1, (lo - 0.75) / 0.5));
     const flutter = Math.sin(this.time * 2.7) * 0.02;
     const aims = [
-      Math.min(1.15, Math.max(hi - 0.42, drag * 0.4 + flutter)) + flare * (1 - seated),
-      seated ? lo * 0.95 * seated + 0.5 * seated : Math.min(lo + 0.42, drag + flutter) - flare,
-      Math.max(0, tl - 0.45) * 0.95 * (1 - seated) + lo * 0.8 * seated + drag * 0.5,
-      Math.max(0, tr - 0.45) * 0.95 * (1 - seated) + lo * 0.8 * seated + drag * 0.5,
+      Math.min(1.15, Math.max(hi * 0.9 - 0.2, drag * 0.4 + flutter)) + flare * (1 - seated),
+      seated ? lo * 0.95 * seated + 0.5 * seated : Math.min(lo * 0.9 + 0.2, drag + flutter) - flare,
+      Math.max(0, tl * 0.85 - 0.2) * (1 - seated) + lo * 0.8 * seated + drag * 0.5,
+      Math.max(0, tr * 0.85 - 0.2) * (1 - seated) + lo * 0.8 * seated + drag * 0.5,
     ];
     const outs = [side * 0.4, side * 0.4, Math.max(side, ol - 0.22, 0) + side * 0.3 + flare - 0.25 * seated, Math.min(side, 0.22 - or, 0) + side * 0.3 - flare + 0.25 * seated];
     (['skF', 'skB', 'skL', 'skR'] as const).forEach((n, i) => {
@@ -300,8 +300,10 @@ export class Person {
         k[at + 1] = (k[at + 1] + (goal - k[at]) * 170 * step) * Math.exp(-11 * step);
         k[at] += k[at + 1] * step;
       }
-      // The front never sinks into the thighs.
-      if (i === 0) k[0] = Math.max(k[0], Math.min(1.1, hi - 0.48));
+      // The cloth never sinks into the thighs.
+      if (i === 0) k[0] = Math.max(k[0], Math.min(1.1, hi * 0.9 - 0.25));
+      else if (i === 1) k[4] = Math.min(k[4], lo * 0.9 + 0.25);
+      else k[i * 4] = Math.max(k[i * 4], Math.min(0.9, (i === 2 ? tl : tr) * 0.85 - 0.25) * (1 - seated));
       bones[n].quaternion.setFromAxisAngle(a.set(1, 0, 0), -k[i * 4]).premultiply(q.setFromAxisAngle(a.set(0, 0, 1), k[i * 4 + 2]));
     });
   }

@@ -4709,5 +4709,101 @@
     },
     "expires": "Le code reste valable une heure.",
     "ignore": "Tu n’as rien demandé ? Ignore cet e-mail : rien ne change."
+  },
+  "world": {
+    "title": "Notre monde en 3D",
+    "view": "Votre île en 3D. Glisse à gauche pour marcher, ailleurs pour regarder autour de toi, touche le sol pour y aller.",
+    "loading": "Votre île approche…",
+    "failed": "Le monde en 3D n’a pas pu démarrer ici. Vérifie ta connexion et réessaie.",
+    "hintTouch": "Pouce gauche pour marcher · pouce droit pour regarder",
+    "hintKeys": "Flèches ou ZQSD pour marcher · Espace pour sauter · glisse pour regarder",
+    "here": "{{name}} est là avec toi",
+    "notHere": "{{name}} n’est pas encore là",
+    "alone": "{{name}} n’est pas encore sur l’île",
+    "closer": "Approche-toi de {{name}} : un câlin se fait à deux",
+    "games": "Jeux",
+    "travel": "Aller à…",
+    "feelings": "Montrer ce que tu ressens",
+    "tender": "Rien que vous deux",
+    "jump": "Sauter",
+    "stand": "Se lever",
+    "guitar": "Jouer de la guitare",
+    "they": {
+      "hug": "Serrer {{name}} dans tes bras",
+      "kiss": "Embrasser {{name}}",
+      "slow": "Danser avec {{name}}",
+      "hand": "Prendre la main de {{name}}"
+    },
+    "waiting": {
+      "hug": "Tes bras sont ouverts pour {{name}}…",
+      "kiss": "Tu attends le baiser de {{name}}…",
+      "slow": "Tu invites {{name}} à danser…"
+    },
+    "want": {
+      "hug": "Câlin",
+      "kiss": "Bisou",
+      "slow": "Slow",
+      "hand": "Se tenir la main"
+    },
+    "act": {
+      "wave": "Faire coucou",
+      "dance": "Danser",
+      "laugh": "Rire",
+      "clap": "Applaudir",
+      "cheer": "Sauter de joie",
+      "shy": "Faire l’intimidé",
+      "think": "Réfléchir",
+      "surprise": "Être surpris",
+      "lie": "S’allonger et regarder le ciel"
+    },
+    "spot": {
+      "house": "Notre maison rêvée",
+      "letters": "Nos lettres",
+      "tree": "Notre histoire",
+      "sit": "S’asseoir",
+      "swing": "Monter sur la balançoire"
+    },
+    "place": {
+      "plaza": "La place",
+      "house": "Notre maison",
+      "kitchen": "La pizzeria",
+      "tree": "L’arbre d’amour",
+      "escape": "La vieille tour",
+      "race": "Le ponton du ciel",
+      "duel": "Le kiosque",
+      "draw": "Le chevalet",
+      "fire": "Le feu de camp"
+    },
+    "air": {
+      "title": "Ciel et son",
+      "sky": "Ciel",
+      "season": "Saison",
+      "weather": "Météo",
+      "golden": "Heure dorée",
+      "day": "Jour",
+      "dusk": "Crépuscule",
+      "night": "Nuit",
+      "real": "Heure réelle",
+      "auto": "En ce moment",
+      "spring": "Printemps",
+      "summer": "Été",
+      "autumn": "Automne",
+      "winter": "Hiver",
+      "clear": "Beau temps",
+      "rain": "Pluie",
+      "snow": "Neige",
+      "shared": "Vous voyez le même ciel quand vous êtes ici ensemble."
+    },
+    "sounds": "Sons",
+    "music": "Musique",
+    "playWith": "Jouer avec {{name}}",
+    "playSolo": "Jouer en solo",
+    "needsTwo": "Celui-ci se joue à deux : ouvrez l’île en même temps, {{name}} et toi.",
+    "invited": "{{name}} veut jouer à {{game}} avec toi",
+    "inviting": "Invitation à {{game}} envoyée à {{name}}…",
+    "accept": "On y va !",
+    "later": "Plus tard",
+    "webTitle": "Votre île vit dans le navigateur",
+    "webBody": "Ouvre USVERSE dans le navigateur de ton téléphone pour vous y promener ensemble en 3D."
   }
 }

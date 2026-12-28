@@ -31,6 +31,7 @@ export class Engine {
   level: Level | null = null;
   paused = false;
   onFrame: ((dt: number) => void) | null = null;
+  onDrawn: (() => void) | null = null;
   private raf = 0;
   private last = 0;
   private slow = 0;
@@ -125,6 +126,7 @@ export class Engine {
     l.sky.update(dt);
     this.gl.info.reset();
     this.post.render(l.scene, l.camera, l.sky.mood);
+    this.onDrawn?.();
   }
 
   /** Watches the frame rate: first a slightly smaller picture, then, next time, a lighter world. */

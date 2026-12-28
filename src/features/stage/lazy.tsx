@@ -13,7 +13,7 @@ function Waiting() {
 }
 
 /** A 3D screen whose engine is downloaded the first time it opens. */
-export function stage(name: 'HouseEditor' | 'IslandScreen') {
+export function stage(name: 'HouseEditor' | 'WorldScreen') {
   const Screen = lazy(async () => ({ default: (await import('./screens'))[name] as ComponentType }));
   return function Stage() {
     return (
