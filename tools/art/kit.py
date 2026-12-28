@@ -644,7 +644,8 @@ def build(models, distance=0.9, ground=0.0, power=1.0):
             d = distance.get(name, 0.9) if isinstance(distance, dict) else distance
             # Leaves darken what they cover, but only a little: they let light through.
             ao = bake_shade(a['v'], a['f'], d, g)
-            a['shade'] = np.clip(a['shade'] * np.clip(ao, 0, 1) ** power, 0.06, 1)
+            # Pieces that hide at rest and come out later (eyelids) say so with `free`.
+            a['shade'] = np.where(a.get('free', 0) > 0.5 if 'free' in a else False, a['shade'], np.clip(a['shade'] * np.clip(ao, 0, 1) ** power, 0.06, 1)).astype(F)
         cards = None
         if m.cards:
             off = 0

@@ -10,13 +10,15 @@ import { type ModelSet, models } from '../engine/models';
 import type { Sky } from '../engine/sky';
 import type { Session } from '../hud';
 import { place, type Wardrobe } from '../island/scenery';
-import { random } from '../island/map';
+import { angleDelta, random } from '../island/map';
 import type { Packet } from '../net/flow';
 import { Motion } from '../net/motion';
 import type { Person } from '../people/person';
+import { MOCHI, type Pet } from '../people/pet';
 import type { Room, World } from '../world';
 import { keepBest } from './best';
 import { Bot } from './bot';
+import { catAt } from './cat';
 import {
   BAKE,
   BELT,
@@ -26,6 +28,7 @@ import {
   COLS,
   type Cooked,
   cookedAt,
+  CUDDLE,
   type Item,
   job,
   type Kitchen,
@@ -52,6 +55,7 @@ const FOV = 27;
 const v = new Vector3();
 const l = new Vector3();
 const r = new Vector3();
+const cv = new Vector3();
 
 export type Job = 'chop' | 'roll' | 'douse' | 'throw' | 'dash' | null;
 /** What the buttons and tickets over the picture need. */
@@ -173,6 +177,7 @@ export class KitchenRoom implements Room {
   private hint: Hint | null = null;
   private moss = shared.uMoss.value;
   private bot: Bot | null = null;
+  private cat: { pet: Pet; food: Food; purr: number; was: string } | null = null;
   private time = 0;
 
   static async load(world: World, s: Session): Promise<KitchenRoom> {
@@ -262,10 +267,23 @@ export class KitchenRoom implements Room {
     this.me.onStep = (_s, f) => world.sound.play('stone', { gain: 0.07 + 0.1 * f });
     if (this.you) this.you.onStep = (_s, f) => world.sound.play('stone', { gain: 0.05 + 0.07 * f });
 
+    if (shift.chaos.includes('cat')) {
+      const pet = world.pet(MOCHI, 2);
+      pet.root.visible = false;
+      // Seen from up here a real cat would get lost.
+      pet.root.scale.setScalar(1.5);
+      const snack = new Food(set, wear.solid);
+      snack.scale.setScalar(0.5);
+      pet.mouth.add(snack);
+      pet.onStep = (f) => world.sound.play('stone', { gain: 0.05 * f, rate: 1.7, at: pet.root.position, reach: 9 });
+      scene.add(pet.root);
+      this.cat = { pet, food: snack, purr: 0, was: '' };
+    }
+
     const { sound } = world;
     sound.prepare(
-      ['grab', 'plate', 'drop', 'splat', 'chop', 'dough', 'slide', 'ding', 'coin', 'steam', 'flame', 'swish', 'pop', 'tick', 'go', 'no', 'gong', 'applause', 'sparkle'],
-      ['fire', 'sizzle', 'crowd', 'rain'],
+      ['grab', 'plate', 'drop', 'splat', 'chop', 'dough', 'slide', 'ding', 'coin', 'steam', 'flame', 'swish', 'pop', 'tick', 'go', 'no', 'gong', 'applause', 'sparkle', 'meow', 'heart'],
+      ['fire', 'sizzle', 'crowd', 'rain', 'purr'],
     );
     sound.score('kitchen');
     const oven = this.table.k.spots.find((s) => s.kind === 'oven')!;
@@ -274,6 +292,7 @@ export class KitchenRoom implements Room {
       sound.loop('crowd', { gain: 0.05 }),
       sound.loop('sizzle', { gain: 0.04 }),
       sound.loop('rain', { gain: 0 }),
+      sound.loop('purr', { gain: 0 }),
     ];
     this.look(0);
   }
@@ -457,7 +476,17 @@ export class KitchenRoom implements Room {
         this.shake = 0.4;
         navigator.vibrate?.([40, 40, 40]);
         return;
+      case 'steal':
+        say('grab', 0.6, 1.3);
+        return sound.play('meow', { gain: 0.5, rate: 1.12, delay: 0.1 });
+      case 'cuddle':
+        sound.play('meow', { gain: 0.55, rate: 1.25 });
+        sound.play('heart', { gain: 0.5, delay: 0.15 });
+        this.flash = { id: ++this.flashes, points: CUDDLE.points };
+        bits.burst({ kind: 'heart', at: { x: n.x, y: (this.cat?.pet.root.position.y ?? 0) + 0.55, z: n.z }, n: 9, spread: 0.2 });
+        return;
       case 'chaos':
+        if (n.kind === 'cat') return sound.play('meow', { gain: 0.6 });
         sound.play(n.kind === 'rush' ? 'ding' : 'gong', { gain: 0.6 });
         if (n.kind === 'rush') for (const d of [0.16, 0.32]) sound.play('ding', { gain: 0.5, delay: d, rate: 1.1 });
         return;
@@ -654,6 +683,8 @@ export class KitchenRoom implements Room {
       gauges.sign('point', s.x, (s.kind === 'oven' ? 1.95 : s.item || s.gives ? 1.62 : 1.3) + 0, s.z + (s.kind === 'oven' ? 0.35 : 0), 1, 0.3);
     // In the first evening an arrow stands over every place the hint speaks of.
     if (this.hint && !k.over) for (const q of k.spots) if (this.meant(this.hint, q, t)) gauges.sign('point', q.x, q.kind === 'oven' ? 2.05 : 1.75, q.z + (q.kind === 'oven' ? 0.35 : 0), 1, 0.5);
+    const m = k.cat && k.cat.mode !== 'cuddle' && !k.over ? catAt(k, t) : null;
+    if (m) gauges.sign('point', m.x, m.up * TOP + 1.05, m.z, 1, 0.42);
     if (this.pick !== null) {
       const it = k.loose.find((x) => x.item.id === this.pick);
       if (it) gauges.sign('point', it.x, 0.6, it.z, 1, 0.28);
@@ -703,11 +734,36 @@ export class KitchenRoom implements Room {
 
     this.pose(this.me, this.who, this.body, dt, t);
     if (this.you && this.other) this.pose(this.you, this.them, this.other, dt, t);
+    this.prowl(dt, t);
     bits.update(dt);
     this.lamps(time);
     const heat = this.shift.seconds ? t / this.shift.seconds : t / 200;
     this.world.sound.drive(k.over ? 0 : Math.min(1, Math.max(0, heat * 0.75 + (k.chaos ? 0.25 : 0) + (fires ? 0.2 : 0))));
   }
+  /** Mochi, wherever the numbers say she is. */
+  private prowl(dt: number, t: number) {
+    if (!this.cat) return;
+    const { pet, food } = this.cat;
+    const { k } = this.table;
+    const at = catAt(k, t);
+    pet.root.visible = !!at;
+    this.cat.purr += ((k.cat?.mode === 'cuddle' ? 0.5 : 0) - this.cat.purr) * (1 - Math.exp(-dt * 5));
+    this.loops[4]?.set({ gain: this.cat.purr });
+    if (!at || !k.cat) return;
+    const { mode, mouth, spot } = k.cat;
+    // Whoever is closest is looked at.
+    const [a, b] = [this.body, this.other];
+    const c = b && Math.hypot(b.x - at.x, b.z - at.z) < Math.hypot(a.x - at.x, a.z - at.z) ? b : a;
+    pet.root.position.set(at.x, at.up * (TOP + 0.02), at.z);
+    const turn = at.speed > 0 ? at.yaw : mode === 'cuddle' ? Math.atan2(c.x - at.x, c.z - at.z) : pet.root.rotation.y;
+    pet.root.rotation.y += angleDelta(pet.root.rotation.y, turn) * (1 - Math.exp(-dt * 14));
+    food.show(mouth);
+    pet.context.mouth = !!mouth;
+    pet.act(at.speed > 0 ? null : mode === 'cuddle' ? 'happy' : spot !== null ? 'eat' : 'sit');
+    cv.set(c.x, 1.3, c.z);
+    pet.update(dt, { speed: at.speed, up: at.hop, look: mode === 'out' || spot !== null ? null : cv });
+  }
+
   private free(it: Item, seen: Set<number>) {
     seen.add(it.id);
     let o = this.loose.get(it.id);
@@ -935,6 +991,7 @@ export class KitchenRoom implements Room {
     this.world.engine.post.exposure = 1;
     this.me.dispose();
     this.you?.dispose();
+    this.cat?.pet.dispose();
     this.bits.dispose();
     this.gauges.dispose();
     this.sky.dispose();

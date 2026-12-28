@@ -1,5 +1,6 @@
 import type { MoodName } from '../engine/sky';
-import { BAKE, BELT, type ChaosKind, type Action, cookedAt, FIRE, type Kitchen, type RecipeId, RECIPES, workAt } from './rules';
+import { enter, lasts, leave, route } from './cat';
+import { BAKE, BELT, type ChaosKind, type Action, COLS, cookedAt, FIRE, type Kitchen, type RecipeId, RECIPES, type Thing, workAt } from './rules';
 
 export type Shift = {
   id: string;
@@ -137,16 +138,55 @@ export class Host {
       const rush = k.chaos?.kind === 'rush';
       this.nextOrder = t + (rush ? 4 : shift.every * (duo ? 1 : 1.7) * (1.08 - 0.36 * heat) * (0.85 + this.r() * 0.3));
     }
-    if (k.chaos && t >= k.chaos.until) out.push({ do: 'calm' });
+    this.mochi(k, t, out);
+    if (k.chaos && t >= k.chaos.until && !k.cat) out.push({ do: 'calm' });
     if (!k.chaos && t >= this.nextChaos && !quiet) {
       if (!this.bag.length) this.bag = [...shift.chaos].sort(() => this.r() - 0.5);
       const kind = this.bag.pop()!;
-      const lasts = { dark: 15, slip: 18, rush: 10, flour: 9, cat: 16 }[kind];
+      const lasts = { dark: 15, slip: 18, rush: 10, flour: 9, cat: 24 }[kind];
       out.push({ do: 'chaos', kind, until: t + lasts });
       if (kind === 'rush') this.nextOrder = t + 0.5;
       this.nextChaos = t + lasts + (endless ? 16 - 8 * heat : 20) + this.r() * 8;
     }
     return out;
+  }
+  /** She comes in, looks for something good, and goes home with it, unless somebody cuddles her first. */
+  private mochi(k: Kitchen, t: number, out: Action[]) {
+    const c = k.cat;
+    const hungry = k.chaos?.kind === 'cat';
+    if (!c) {
+      if (!hungry || t >= k.chaos!.until - 6) return;
+      const seat = [3, 4, 2, 5, 1, 6].map((q) => 4 * COLS + q).find((q) => !k.spots.some((s) => s.row * COLS + s.col === q));
+      const path = seat === undefined ? null : enter(k, seat);
+      if (path) out.push({ do: 'cat', path, for: lasts(k, path, 'in') + 0.9 });
+      return;
+    }
+    if (t < c.t1) return;
+    const at = c.path[c.path.length - 1];
+    const go = () => {
+      const path = leave(k, at);
+      out.push({ do: 'cat', path, mode: 'out', for: lasts(k, path, 'out', c.from), from: c.path.length > 1 ? undefined : c.from });
+    };
+    if (c.mode === 'out') {
+      out.push({ do: 'cat', path: null });
+      if (hungry) out.push({ do: 'calm' });
+    } else if (c.mode === 'cuddle' || !hungry || t >= k.chaos!.until) go();
+    else {
+      const s = c.spot === null ? null : k.spots[c.spot];
+      if (s?.item && !s.by && !s.fire) {
+        out.push({ do: 'snatch', spot: s.i });
+        return go();
+      }
+      // Whatever lies around, what smells best first; a pizza somebody works on is left alone.
+      const likes = (x: Thing) => (({ shrimp: 5, cheese: 4, ball: 1 }) as Partial<Record<Thing, number>>)[x] ?? 0;
+      const found = k.spots
+        .filter((x) => x.item && x.item.kind !== 'spray' && x.item.kind !== 'pizza' && !x.by && !x.fire && (x.kind === 'counter' || x.kind === 'board' || x.kind === 'belt'))
+        .map((x) => ({ x, path: route(k, at, x.row * COLS + x.col) }))
+        .filter((x) => x.path)
+        .sort((p, q) => likes(q.x.item!.kind) * 1.5 - q.path!.length - (likes(p.x.item!.kind) * 1.5 - p.path!.length))[0];
+      if (found) out.push({ do: 'cat', path: found.path, spot: found.x.i, for: lasts(k, found.path!, 'in') + 1.2 });
+      else out.push({ do: 'cat', path: [at], mode: 'wait', for: 1 });
+    }
   }
   private order(heat: number): Action {
     const { recipes, wait } = this.shift;

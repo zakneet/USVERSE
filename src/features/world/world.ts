@@ -2,6 +2,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { UnlockKey } from '@/features/universe/progress';
 import { Sound } from './audio/sound';
 import { Engine, type Level } from './engine/engine';
+import { furMaterial, SHELLS } from './engine/fur';
 import { type ModelSet, models } from './engine/models';
 import type { Tier } from './engine/quality';
 import { surfaceMaterial } from './engine/surfaces';
@@ -13,6 +14,7 @@ import type { Packet } from './net/flow';
 import { Link } from './net/link';
 import { type Look, lookOf, type Who } from './people/look';
 import { Person } from './people/person';
+import { Pet, type PetLook } from './people/pet';
 import type { Material } from 'three';
 
 /** A shared place of ours, standing on the island. */
@@ -49,7 +51,9 @@ export class World {
   readonly hud: StoreApi<Hud> = createHud();
   readonly looks: { me: Look; you: Look | null };
   people!: ModelSet;
+  animals!: ModelSet;
   skin!: Material;
+  fur!: Material;
   island: Island | null = null;
   private room: Room | null = null;
   private veil = 1;
@@ -103,7 +107,8 @@ export class World {
     const show = () => this.hud.setState({ loading: Math.min(0.99, parts.people * 0.15 + parts.island * 0.85) });
     void this.sound.load();
     try {
-      const people = models('people', this.engine.quality.detail).then((m) => {
+      const { detail, tier } = this.engine.quality;
+      const people = Promise.all([models('people', detail), models('pets', detail)]).then((m) => {
         parts.people = 1;
         show();
         return m;
@@ -112,8 +117,9 @@ export class World {
         parts.island = v;
         show();
       });
-      this.people = await people;
+      [this.people, this.animals] = await people;
       this.skin = surfaceMaterial(this.engine.surfaces, { person: true });
+      this.fur = furMaterial(this.engine.surfaces, SHELLS[tier]);
       if (this.gone) return island.dispose();
       island.settle();
       this.island = island;
@@ -146,6 +152,9 @@ export class World {
 
   person(look: Look, seed: number) {
     return new Person(this.people, look, this.skin, seed);
+  }
+  pet(look: PetLook, seed = 0) {
+    return new Pet(this.animals, look, this.skin, this.fur, SHELLS[this.engine.quality.tier], seed);
   }
   get level(): Level | null {
     return this.room ?? this.island;

@@ -1,5 +1,6 @@
 import type { Packet } from '../net/flow';
 import { type Action, apply, type Kitchen, type News, setUp, type Who } from './rules';
+import { catAt, under } from './cat';
 import { Host, type Shift } from './shifts';
 
 /**
@@ -56,6 +57,16 @@ export class Table {
       }
       this.happen(a, t);
     }
+    const { cat } = this.k;
+    if (!cat || cat.mode === 'cuddle' || !this.o.close || t - cat.t0 < 0.25) return;
+    const m = catAt(this.k, t)!;
+    const you: Who = this.o.who === 'a' ? 'b' : 'a';
+    for (const who of this.o.duo ? [this.o.who, you] : [this.o.who])
+      if (this.o.close(who, m.x, m.z)) {
+        const { cell, up } = under(this.k, m.x, m.z);
+        this.happen({ do: 'cuddle', who, cell, from: { x: m.x, z: m.z, up } }, t);
+        return;
+      }
   }
   private happen(a: Action, t: number, w?: number) {
     const news = apply(this.k, a, t);
@@ -69,7 +80,7 @@ export class Table {
     if (p.k === 'kw' && this.host) {
       const a = p.a as Action;
       // Nobody speaks for the other, and the evening is run here.
-      if (!a || !('who' in a) || a.who === this.o.who || a.do === 'land') return;
+      if (!a || !('who' in a) || a.who === this.o.who || a.do === 'land' || a.do === 'cuddle') return;
       if (!this.happen(a, t, p.w as number)) this.o.send({ k: 'kn', w: p.w });
       return;
     }

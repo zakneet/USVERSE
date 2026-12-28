@@ -70,6 +70,16 @@ export type Order = { id: number; recipe: RecipeId; from: number; until: number 
 export type Flying = { item: Item; by: Who; x0: number; z0: number; x1: number; z1: number; t0: number; t1: number; who?: Who; spot?: number };
 export type Loose = { item: Item; x: number; z: number };
 export type ChaosKind = 'dark' | 'slip' | 'rush' | 'flour' | 'cat';
+/** Mochi on her way: cells she passes, what she is after, and what she already has. */
+export type Trip = {
+  path: number[];
+  mode: 'in' | 'wait' | 'out' | 'cuddle';
+  spot: number | null;
+  t0: number;
+  t1: number;
+  mouth: Item | null;
+  /** Where she stood, when not in the middle of the first cell. */ from?: { x: number; z: number; up: number };
+};
 export type Kitchen = {
   spots: Spot[];
   hands: Record<Who, Item | null>;
@@ -79,6 +89,7 @@ export type Kitchen = {
   flying: Flying[];
   loose: Loose[];
   chaos: { kind: ChaosKind; until: number } | null;
+  cat: Trip | null;
   score: number;
   served: number;
   late: number;
@@ -98,6 +109,8 @@ export const COAL = 18;
 export const FIRE = 23;
 export const FLIGHT = 0.5;
 export const BELT = 1.1;
+/** Points for being nice to a hungry cat. */
+export const CUDDLE = { points: 8, for: 1.8 };
 
 const wantsKnife = (k: Thing) => k === 'cheese' || k === 'mushroom' || k === 'pepper';
 const isTopping = (k: Thing): k is Topping => (TOPPINGS as readonly string[]).includes(k);
@@ -123,6 +136,7 @@ export function setUp(map: readonly string[]): Kitchen {
     flying: [],
     loose: [],
     chaos: null,
+    cat: null,
     score: 0,
     served: 0,
     late: 0,
@@ -202,7 +216,9 @@ export type Action =
   | { do: 'belt' }
   | { do: 'chaos'; kind: ChaosKind; until: number }
   | { do: 'calm' }
+  | { do: 'cat'; path: number[] | null; mode?: Trip['mode']; spot?: number | null; for?: number; from?: Trip['from'] }
   | { do: 'snatch'; spot: number }
+  | { do: 'cuddle'; who: Who; cell: number; from: NonNullable<Trip['from']> }
   | { do: 'end' };
 /** What happened, for sounds and small effects. */
 export type News =
@@ -214,6 +230,8 @@ export type News =
   | { n: 'throw'; who: Who }
   | { n: 'caught'; who: Who }
   | { n: 'fell'; x: number; z: number }
+  | { n: 'steal'; spot: number; kind: Thing }
+  | { n: 'cuddle'; who: Who; x: number; z: number }
   | { n: 'order'; id: number }
   | { n: 'late'; id: number }
   | { n: 'fire'; spot: number }
@@ -415,13 +433,30 @@ export function apply(k: Kitchen, a: Action, t: number): News[] | null {
       }
       return any ? [] : null;
     }
+    case 'cat':
+      k.cat = a.path ? { path: a.path, mode: a.mode ?? 'in', spot: a.spot ?? null, t0: t, t1: t + (a.for ?? 0), mouth: k.cat?.mouth ?? null, from: a.from } : null;
+      return [];
     case 'snatch': {
       const s = k.spots[a.spot];
-      if (!s?.item || s.fire || s.by) return null;
-      const { kind } = s.item;
+      if (!k.cat || k.cat.mouth || !s?.item || s.fire || s.by) return null;
+      k.cat.mouth = s.item;
       s.item = null;
       s.work = 0;
-      return [{ n: 'take', spot: s.i, kind }];
+      return [{ n: 'steal', spot: s.i, kind: k.cat.mouth.kind }];
+    }
+    case 'cuddle': {
+      // A cuddle is better than cheese: she lets go of what she took.
+      if (!k.cat || k.cat.mode === 'cuddle') return null;
+      const { mouth } = k.cat;
+      const { x, z } = a.from;
+      if (mouth) {
+        const s = k.spots.find((q) => q.row * COLS + q.col === a.cell);
+        if (s && !s.item && !s.fire && holds(s)) s.item = mouth;
+        else if (!s) k.loose.push({ item: mouth, x, z });
+      }
+      k.cat = { path: [a.cell], mode: 'cuddle', spot: null, t0: t, t1: t + CUDDLE.for, mouth: null, from: a.from };
+      k.score += CUDDLE.points;
+      return [{ n: 'cuddle', who: a.who, x, z }];
     }
     case 'chaos':
       k.chaos = { kind: a.kind, until: a.until };
