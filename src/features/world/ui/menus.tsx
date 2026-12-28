@@ -1,4 +1,5 @@
-import { Volume2, VolumeX } from 'lucide-react-native';
+import { ChevronDown, Volume2, VolumeX } from 'lucide-react-native';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch, View } from 'react-native';
 import { Button, Chip, Sheet, Sticker, Surface, Tap, Text } from '@/design/components';
@@ -9,46 +10,57 @@ import type { Air, Game } from '../hud';
 import { CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
 import type { World } from '../world';
 import { useHud } from './glass';
-import { PLAYABLE } from './games';
+import type { Opts } from '../kitchen/Options';
+import { PLAYABLE, type Playable } from './games';
 
-/** All games in one list; each tells how it is played alone and together. */
-export function GamesSheet({ world, open, onClose, partner }: { world: World; open: boolean; onClose: () => void; partner: string }) {
+/** All games in one list, or the one whose door I stand at. */
+export function GamesSheet({ world, open, only, onClose, partner }: { world: World; open: boolean; only: Game | null; onClose: () => void; partner: string }) {
   const { t } = useTranslation();
   const here = useHud(world, (h) => h.here);
+  const shown = only ? PLAYABLE.filter((g) => g.game === only) : PLAYABLE;
   return (
     <Sheet open={open} onClose={onClose} title={t('world.games')}>
-      {PLAYABLE.map((g) => (
+      {shown.map((g) => (
         <GameCard
           key={g.game}
-          game={g.game}
-          emoji={g.emoji}
+          play={g}
           here={here}
           partner={partner}
-          onDuo={() => (onClose(), world.match.invite(g.game, g.opts?.() ?? {}))}
-          onSolo={g.solo ? () => (onClose(), world.match.solo(g.game, g.opts?.() ?? {})) : undefined}
+          wide={shown.length === 1}
+          onDuo={(o) => (onClose(), world.match.invite(g.game, o))}
+          onSolo={(o) => (onClose(), world.match.solo(g.game, o))}
         />
       ))}
     </Sheet>
   );
 }
 
-export function GameCard({ game, emoji, here, partner, onDuo, onSolo }: { game: Game; emoji: string; here: boolean; partner: string; onDuo: () => void; onSolo?: () => void }) {
+/** A game: what it is, its choices once it is opened, and with whom. */
+export function GameCard({ play, here, partner, wide, onDuo, onSolo }: { play: Playable; here: boolean; partner: string; wide?: boolean; onDuo: (o: Opts) => void; onSolo: (o: Opts) => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { game, emoji, solo, Options } = play;
+  const [opts, setOpts] = useState<Opts>(() => play.opts?.() ?? {});
+  const [more, setMore] = useState(!!wide);
   return (
     <Surface style={{ gap: space[3] }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-        <Sticker emoji={emoji} size={44} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="subhead">{t(`world.game.${game}.name`)}</Text>
-          <Text variant="body" tone="muted">
-            {t(`world.game.${game}.about`)}
-          </Text>
+      <Tap accessibilityLabel={t(`world.game.${game}.name`)} accessibilityState={Options ? { expanded: more } : undefined} onPress={() => setMore(!more)} testID={`game-${game}`}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+          <Sticker emoji={emoji} size={44} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="subhead">{t(`world.game.${game}.name`)}</Text>
+            <Text variant="body" tone="muted">
+              {t(`world.game.${game}.about`)}
+            </Text>
+          </View>
+          {Options ? <ChevronDown size={20} color={colors.textMuted} style={{ transform: [{ rotate: more ? '180deg' : '0deg' }] }} /> : null}
         </View>
-      </View>
+      </Tap>
+      {Options && more ? <Options value={opts} onChange={setOpts} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
-        {here ? <Button size="sm" label={t('world.playWith', { name: partner })} onPress={onDuo} testID={`duo-${game}`} /> : null}
-        {onSolo ? <Button size="sm" variant={here ? 'secondary' : 'primary'} label={t('world.playSolo')} onPress={onSolo} testID={`solo-${game}`} /> : null}
-        {!here && !onSolo ? (
+        {here ? <Button size="sm" label={t('world.playWith', { name: partner })} onPress={() => onDuo(opts)} testID={`duo-${game}`} /> : null}
+        {solo ? <Button size="sm" variant={here ? 'secondary' : 'primary'} label={t('world.playSolo')} onPress={() => onSolo(opts)} testID={`solo-${game}`} /> : null}
+        {!here && !solo ? (
           <Text variant="caption" tone="muted">
             {t('world.needsTwo', { name: partner })}
           </Text>

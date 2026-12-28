@@ -319,6 +319,7 @@ export class Sky {
     shared.uFogSun.value.setRGB(...m.fogSun);
     shared.uFog.value.x = m.haze;
     shared.uGlow.value = Math.min(1, Math.max(0, (m.night - 0.05) * 1.6));
+    this.plain(m);
     // The light from all around is measured again a few times during a change.
     const step = Math.floor(s * 6);
     if (step !== this.envAt) {
@@ -341,13 +342,21 @@ export class Sky {
     this.scene.environment = this.env.texture;
     this.scene.environmentIntensity = m.sky;
     old?.dispose();
-    // A plain two-colour version for grass and particles.
+  }
+
+  /** A plain two-colour version for grass and particles. */
+  private plain(m: Mood) {
     const k = m.sky;
     const g = m.ground;
     shared.uSkyDown.value.setRGB(g[0] * 2.2 * k, g[1] * 2.2 * k, g[2] * 2.2 * k);
     const up: Record<MoodName, RGB> = { golden: [0.19, 0.2, 0.27], day: [0.17, 0.29, 0.52], dusk: [0.17, 0.16, 0.26], night: [0.006, 0.012, 0.031], grey: [0.31, 0.36, 0.45] };
     const c = up[this.name];
     shared.uSkyUp.value.copy(new Color(c[0] * k, c[1] * k, c[2] * k));
+  }
+
+  /** Takes the light back after another place was shown: these numbers are shared by all. */
+  again() {
+    this.apply();
   }
 
   dispose() {

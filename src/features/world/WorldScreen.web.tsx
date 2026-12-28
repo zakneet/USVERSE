@@ -74,6 +74,7 @@ export function WorldScreen() {
       if (gone) return;
       const s = latest.current;
       w = new World({ canvas: c, touch: el, couple: couple.id, me: whoOf(s.me!, 0), you: s.partner ? whoOf(s.partner, 1) : null, has: s.has, places: s.places, still: s.still, air });
+      if (__DEV__) Object.assign(globalThis, { world: w });
       const fit = () => w?.engine.resize(c.clientWidth, c.clientHeight);
       fit();
       watch = new ResizeObserver(fit);

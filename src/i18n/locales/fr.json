@@ -4804,6 +4804,94 @@
     "accept": "On y va !",
     "later": "Plus tard",
     "webTitle": "Votre île vit dans le navigateur",
-    "webBody": "Ouvre USVERSE dans le navigateur de ton téléphone pour vous y promener ensemble en 3D."
+    "webBody": "Ouvre USVERSE dans le navigateur de ton téléphone pour vous y promener ensemble en 3D.",
+    "stop": "Arrêter la partie ?",
+    "goOn": "Continuer",
+    "island": "Retour à l'île",
+    "getReady": "Prêt ?",
+    "waitFor": "On attend {{name}}…",
+    "again": "Encore",
+    "best": "Record",
+    "record": "Nouveau record !",
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles",
+    "game": {
+      "kitchen": {
+        "name": "La pizzeria",
+        "about": "Étalez, coupez, enfournez et servez avant que les clients perdent patience. Chaque service est plus fou que le précédent."
+      }
+    },
+    "kitchen": {
+      "shift": "Service {{n}}",
+      "locked": "S'ouvre avec une étoile au service {{n}}",
+      "daily": "Le plat du jour",
+      "dailyAbout": "Une cuisine différente chaque jour. C'est fini quand trois clients sont partis.",
+      "left": "Temps restant",
+      "score": "Pièces",
+      "served": "Pizzas servies",
+      "lost": "Clients partis",
+      "late_one": "{{count}} client parti",
+      "late_other": "{{count}} clients partis",
+      "next": "Service suivant",
+      "use": {
+        "take": "Prendre",
+        "put": "Poser",
+        "join": "Ajouter",
+        "bake": "Enfourner",
+        "serve": "Servir",
+        "bin": "Jeter",
+        "none": "Rien à prendre ici"
+      },
+      "job": {
+        "chop": "Couper",
+        "roll": "Étaler la pâte",
+        "douse": "Éteindre le feu",
+        "throw": "Lancer",
+        "dash": "Foncer"
+      },
+      "chaos": {
+        "dark": "Panne de courant !",
+        "slip": "Le sol est mouillé !",
+        "rush": "Coup de feu !",
+        "flour": "De la farine partout !",
+        "cat": "Mochi a faim !"
+      },
+      "done": {
+        "0": "Les clients ont encore faim",
+        "1": "Bien cuisiné !",
+        "2": "Quel service !",
+        "3": "Un service parfait !"
+      },
+      "hint": {
+        "dough": "Prends de la pâte dans la caisse en bois",
+        "put": "Pose la pâte sur un plan de travail libre",
+        "roll": "Étale-la avec le deuxième bouton",
+        "fill": "Ajoute la sauce, le fromage coupé et le basilic",
+        "bake": "Elle est prête pour le four",
+        "wait": "Ça cuit quelques secondes. Commence la suivante !",
+        "out": "Sors-la avant qu'elle brûle",
+        "serve": "Sers-la au passe-plat, à droite"
+      },
+      "recipe": {
+        "margherita": "Margherita",
+        "funghi": "Funghi",
+        "verdura": "Verdura",
+        "mare": "Mare",
+        "bianca": "Bianca",
+        "capricciosa": "Capricciosa",
+        "tutta": "Tutta"
+      },
+      "topping": {
+        "sauce": "sauce tomate",
+        "cheese": "fromage",
+        "basil": "basilic",
+        "mushroom": "champignons",
+        "pepper": "poivrons",
+        "olive": "olives",
+        "shrimp": "crevettes"
+      },
+      "late_many": "{{count}} clients partis"
+    },
+    "stars_many": "{{count}} étoiles"
   }
 }

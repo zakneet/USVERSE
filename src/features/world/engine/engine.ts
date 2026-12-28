@@ -95,6 +95,7 @@ export class Engine {
 
   open(level: Level) {
     this.level = level;
+    level.sky.again();
     this.post.exposure = level.exposure ?? 1;
     this.fit();
   }

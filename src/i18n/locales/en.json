@@ -4755,6 +4755,92 @@
     "accept": "Let’s play",
     "later": "Later",
     "webTitle": "Your island lives in the browser",
-    "webBody": "Open USVERSE in your phone’s browser to walk on it together in 3D."
+    "webBody": "Open USVERSE in your phone’s browser to walk on it together in 3D.",
+    "stop": "Stop the game?",
+    "goOn": "Keep playing",
+    "island": "Back to the island",
+    "getReady": "Get ready…",
+    "waitFor": "Waiting for {{name}}…",
+    "again": "Again",
+    "best": "Best",
+    "record": "New record!",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "game": {
+      "kitchen": {
+        "name": "Pizza kitchen",
+        "about": "Roll, chop, bake and serve before the guests lose patience. Every shift gets wilder."
+      }
+    },
+    "kitchen": {
+      "shift": "Shift {{n}}",
+      "locked": "Opens with one star in shift {{n}}",
+      "daily": "Today's special",
+      "dailyAbout": "A different kitchen every day. It ends when three guests have left.",
+      "left": "Time left",
+      "score": "Coins",
+      "served": "Pizzas served",
+      "lost": "Guests who left",
+      "late_one": "{{count}} guest left",
+      "late_other": "{{count}} guests left",
+      "next": "Next shift",
+      "use": {
+        "take": "Take",
+        "put": "Put down",
+        "join": "Add",
+        "bake": "Into the oven",
+        "serve": "Serve",
+        "bin": "Throw away",
+        "none": "Nothing to take here"
+      },
+      "job": {
+        "chop": "Chop",
+        "roll": "Roll the dough",
+        "douse": "Put out the fire",
+        "throw": "Throw",
+        "dash": "Dash"
+      },
+      "chaos": {
+        "dark": "Power cut!",
+        "slip": "The floor is wet!",
+        "rush": "Rush hour!",
+        "flour": "Flour everywhere!",
+        "cat": "Mochi is hungry!"
+      },
+      "done": {
+        "0": "The guests are still hungry",
+        "1": "Well cooked!",
+        "2": "What a shift!",
+        "3": "A perfect shift!"
+      },
+      "hint": {
+        "dough": "Take some dough from the wooden box",
+        "put": "Put the dough on a free counter",
+        "roll": "Now roll it out with the second button",
+        "fill": "Add sauce, chopped cheese and basil",
+        "bake": "It's ready for the oven",
+        "wait": "It bakes for a few seconds. Start the next one!",
+        "out": "Take it out before it burns",
+        "serve": "Serve it at the hatch on the right"
+      },
+      "recipe": {
+        "margherita": "Margherita",
+        "funghi": "Funghi",
+        "verdura": "Verdura",
+        "mare": "Mare",
+        "bianca": "Bianca",
+        "capricciosa": "Capricciosa",
+        "tutta": "Tutta"
+      },
+      "topping": {
+        "sauce": "tomato sauce",
+        "cheese": "cheese",
+        "basil": "basil",
+        "mushroom": "mushrooms",
+        "pepper": "peppers",
+        "olive": "olives",
+        "shrimp": "shrimps"
+      }
+    }
   }
 }

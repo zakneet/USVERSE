@@ -1,4 +1,14 @@
+import type { ComponentType } from 'react';
 import type { Game } from '../hud';
+import { firstShift, KitchenOptions, type Opts } from '../kitchen/Options';
 
-/** What can be played, in the order shown. `opts` travel with the invitation. */
-export const PLAYABLE: { game: Game; emoji: string; solo: boolean; opts?: () => Record<string, unknown> }[] = [];
+export type Playable = {
+  game: Game;
+  emoji: string;
+  solo: boolean;
+  /** What travels with the invitation, and how it is chosen. */
+  opts?: () => Opts;
+  Options?: ComponentType<{ value: Opts; onChange: (o: Opts) => void }>;
+};
+/** What can be played, in the order shown. */
+export const PLAYABLE: Playable[] = [{ game: 'kitchen', emoji: '🍕', solo: true, opts: firstShift, Options: KitchenOptions }];

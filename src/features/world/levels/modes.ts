@@ -3,7 +3,12 @@ import type { Island, Mode } from './island';
 
 /** Opens the game asked for. Each comes with its own code, loaded when first played. */
 export async function startMode(island: Island, s: Session): Promise<Mode | null> {
-  void island;
-  void s;
-  return null;
+  const { world } = island;
+  switch (s.game) {
+    case 'kitchen':
+      await (await import('../kitchen/level')).openKitchen(world, s);
+      return null;
+    default:
+      return null;
+  }
 }

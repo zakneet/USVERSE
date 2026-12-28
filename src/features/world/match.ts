@@ -30,6 +30,7 @@ export class Match {
   startAt: number | null = null;
   private mine = false;
   private theirs = false;
+  private pause = 0.6;
 
   constructor(private readonly w: Wires) {}
 
@@ -73,26 +74,27 @@ export class Match {
     const s = this.w.hud.getState().session;
     if (!s) return;
     this.mine = true;
+    this.pause = delay;
     if (!s.duo) this.startAt = this.w.now() + delay;
     else {
       this.w.send({ k: 'ready', id: s.id });
-      this.both(delay);
+      this.both();
     }
   }
-  private both(delay = 0.6) {
+  private both() {
     const s = this.w.hud.getState().session;
     if (!s || !this.mine || !this.theirs || !this.w.leads || this.startAt !== null) return;
-    this.startAt = this.w.now() + delay + 0.4;
+    this.startAt = this.w.now() + this.pause + 0.4;
     this.w.hud.setState({ waiting: false });
     this.w.send({ k: 'go', id: s.id, at: this.startAt });
   }
 
-  /** Another round of the same game: both screens start it. */
-  again(seed?: number) {
+  /** Another round of the same game, or its next part: both screens start it. */
+  again(seed?: number, opts?: Record<string, unknown>) {
     const s = this.w.hud.getState().session;
     if (!s) return;
-    const next: Session = { ...s, id: id(), seed: seed ?? seedOf(id()) };
-    if (s.duo) this.w.send({ k: 'more', from: s.id, id: next.id, seed: next.seed });
+    const next: Session = { ...s, id: id(), seed: seed ?? seedOf(id()), opts: opts ?? s.opts };
+    if (s.duo) this.w.send({ k: 'more', from: s.id, id: next.id, seed: next.seed, opts: next.opts });
     this.enter(next);
   }
   /** Leaves the game, for both. */
@@ -148,7 +150,8 @@ export class Match {
         }
         return;
       case 'more':
-        if (session?.duo && session.id === p.from && typeof p.id === 'string' && typeof p.seed === 'number') this.enter({ ...session, id: p.id, seed: p.seed });
+        if (session?.duo && session.id === p.from && typeof p.id === 'string' && typeof p.seed === 'number')
+          this.enter({ ...session, id: p.id, seed: p.seed, opts: p.opts && typeof p.opts === 'object' ? (p.opts as Record<string, unknown>) : session.opts });
         return;
       case 'end':
         if (session?.duo && session.id === p.id) this.out();

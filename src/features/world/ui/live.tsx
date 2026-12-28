@@ -6,9 +6,10 @@ import type { World } from '../world';
 import { CREAM, GLASS, RIM } from './glass';
 
 const p = new Vector3();
+const ORIGIN = { position: 'absolute', left: 0, top: 0 } as const; // rtl: physical (moved in screen pixels)
 type Dom = { style: { transform: string; opacity: string } } | null;
 /** Runs with every picture, outside React: these move sixty times a second. */
-function useFrames(f: () => void) {
+export function useFrames(f: () => void) {
   const latest = useRef(f);
   useEffect(() => {
     latest.current = f;
@@ -42,11 +43,8 @@ export function StickView({ world }: { world: World }) {
     <View
       ref={base}
       pointerEvents="none"
-      // rtl: physical (follows the finger, in screen pixels)
       style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
+        ...ORIGIN,
         width: 116,
         height: 116,
         borderRadius: 58,
@@ -90,12 +88,7 @@ export function NameTag({ world, name }: { world: World; name: string }) {
     el.style.transform = `translate(${((x + 1) / 2) * w - 80}px, ${((1 - y) / 2) * h - 34}px)`;
   });
   return (
-    <View
-      ref={box}
-      pointerEvents="none"
-      // rtl: physical (follows a point of the 3D picture)
-      style={{ position: 'absolute', left: 0, top: 0, width: 160, alignItems: 'center', opacity: 0 }}
-    >
+    <View ref={box} pointerEvents="none" style={{ ...ORIGIN, width: 160, alignItems: 'center', opacity: 0 }}>
       <View style={{ backgroundColor: GLASS, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1, borderColor: RIM }}>
         <Text variant="caption" weight="medium" color={CREAM} numberOfLines={1}>
           {name}

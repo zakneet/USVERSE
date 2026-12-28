@@ -9,7 +9,7 @@ import { Avatar, haptic, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import type { Profile } from '@/lib/types';
-import type { Air } from '../hud';
+import type { Air, Game } from '../hud';
 import type { Spot } from '../island/map';
 import type { Act, Want } from '../island/walk';
 import type { World } from '../world';
@@ -47,6 +47,8 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
   const moved = useHud(world, (h) => h.moved);
   const by = useHud(world, (h) => h.by);
   const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel'>(startGames ? 'games' : 'none');
+  /** The door I came through: only its game is shown. */
+  const [only, setOnly] = useState<Game | null>(null);
   const [wheel, setWheel] = useState<'none' | 'feel' | 'love'>('none');
   const name = partner?.nickname || partner?.display_name || '';
   const keys = by === 'keys';
@@ -55,7 +57,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
 
   const offer = (s: Spot): { emoji: string; label: string; go: () => void } | null => {
     const game = PLAYABLE.find((g) => g.game === s.kind);
-    if (game) return { emoji: game.emoji, label: t(`world.game.${game.game}.name`), go: () => setMenu('games') };
+    if (game) return { emoji: game.emoji, label: t(`world.game.${game.game}.name`), go: () => (setOnly(game.game), setMenu('games')) };
     switch (s.kind) {
       case 'house':
         return { emoji: '🏡', label: t('world.spot.house'), go: () => router.push('/house') };
@@ -99,13 +101,13 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
           </Plate>
         </View>
         <View style={{ flexDirection: tall ? 'column' : 'row', gap: space[2] }}>
-          <Round icon={Gamepad2} label={t('world.games')} onPress={() => setMenu('games')} size={46} testID="island-games" />
+          <Round icon={Gamepad2} label={t('world.games')} onPress={() => (setOnly(null), setMenu('games'))} size={46} testID="island-games" />
           <Round icon={MapPin} label={t('world.travel')} onPress={() => setMenu('travel')} size={46} testID="island-travel" />
           <Round icon={CloudSun} label={t('world.air.title')} onPress={() => setMenu('air')} size={46} testID="island-air" />
         </View>
       </View>
 
-      {!moved ? (
+      {!moved && wheel === 'none' && !act ? (
         <Animated.View
           entering={FadeIn.delay(1200)}
           exiting={FadeOut}
@@ -187,7 +189,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         </View>
       ) : null}
 
-      <GamesSheet world={world} open={menu === 'games'} onClose={() => setMenu('none')} partner={name} />
+      <GamesSheet key={only ?? 'all'} world={world} only={only} open={menu === 'games'} onClose={() => setMenu('none')} partner={name} />
       <AirSheet world={world} open={menu === 'air'} onClose={() => setMenu('none')} onAir={onAir} />
       <TravelSheet world={world} open={menu === 'travel'} onClose={() => setMenu('none')} />
     </View>
