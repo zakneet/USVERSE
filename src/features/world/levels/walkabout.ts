@@ -61,6 +61,10 @@ export abstract class Walkabout implements Level {
   protected abstract step(b: Body, force: number): void;
   /** Chooses the music of the moment. */
   protected abstract music(): void;
+  /** Whether there is something in the sky to look up for. */
+  protected get skyward() {
+    return false;
+  }
   /** Whether one may ask for the things around just now. */
   protected get busy() {
     return false;
@@ -368,7 +372,7 @@ export abstract class Walkabout implements Level {
         scene = { yaw: axis + Math.PI / 2 + flip + Math.sin(time * 0.22) * 0.35, pitch: 0.07, dist: walker.pair === 'kiss' ? 1.75 : 2.5, fov: 36 };
       }
     }
-    follow.update(dt, { focus, drag: input.drag, zoom: input.zoom, turn: input.way.x * Math.min(1, walker.me.speed / 3), scene });
+    follow.update(dt, { focus, drag: input.drag, zoom: input.zoom, turn: input.way.x * Math.min(1, walker.me.speed / 3), scene, up: this.skyward ? 1 - 0.6 * Math.min(1, walker.me.speed / 2) : 0 });
     return focus;
   }
 

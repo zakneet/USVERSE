@@ -254,6 +254,8 @@ export class World {
   }
 
   /** Changes sky, season or weather, for both when we are together. */
+  /** What day and time it is here. */
+  date = () => new Date();
   setAir(air: Partial<Air>) {
     const next = { ...this.hud.getState().air, ...air };
     this.sky(next);

@@ -5,12 +5,13 @@
  */
 export type Vibe = 'cozy' | 'outside' | 'food' | 'culture' | 'adventure';
 export type Budget = 0 | 1 | 2 | 3;
-export type Idea = { vibe: Vibe; budget: Budget; apart: boolean };
+export type Idea = { vibe: Vibe; budget: Budget; apart: boolean; /** One for Tunisia, where we come from. */ here: boolean };
 
 export const VIBES: readonly Vibe[] = ['cozy', 'outside', 'food', 'culture', 'adventure'];
 export const VIBE_EMOJI: Record<Vibe, string> = { cozy: '🕯️', outside: '🌿', food: '🍝', culture: '🎭', adventure: '🧭' };
 
-const i = (vibe: Vibe, budget: Budget, apart = false): Idea => ({ vibe, budget, apart });
+const i = (vibe: Vibe, budget: Budget, apart = false): Idea => ({ vibe, budget, apart, here: false });
+const tn = (vibe: Vibe, budget: Budget, apart = false): Idea => ({ vibe, budget, apart, here: true });
 export const IDEAS: readonly Idea[] = [
   i('cozy', 0),
   i('food', 1),
@@ -48,14 +49,30 @@ export const IDEAS: readonly Idea[] = [
   i('adventure', 0, true),
   i('cozy', 0),
   i('outside', 2),
+  tn('outside', 1),
+  tn('food', 1),
+  tn('culture', 1),
+  tn('outside', 0),
+  tn('food', 1),
+  tn('adventure', 1),
+  tn('adventure', 3),
+  tn('adventure', 3),
+  tn('culture', 2),
+  tn('outside', 2),
+  tn('culture', 1),
+  tn('food', 1),
+  tn('outside', 2),
+  tn('cozy', 0),
+  tn('cozy', 0, true),
+  tn('food', 1),
 ];
 
-export type Filters = { vibe: Vibe | null; maxBudget: Budget; apart: boolean };
-export const NO_FILTERS: Filters = { vibe: null, maxBudget: 3, apart: false };
+export type Filters = { vibe: Vibe | null; maxBudget: Budget; apart: boolean; here: boolean };
+export const NO_FILTERS: Filters = { vibe: null, maxBudget: 3, apart: false, here: false };
 
 /** Indexes of the ideas that fit the filters. */
 export function filterIdeas(f: Filters): number[] {
-  return IDEAS.flatMap((idea, n) => ((f.vibe === null || idea.vibe === f.vibe) && idea.budget <= f.maxBudget && (!f.apart || idea.apart) ? [n] : []));
+  return IDEAS.flatMap((idea, n) => ((f.vibe === null || idea.vibe === f.vibe) && idea.budget <= f.maxBudget && (!f.apart || idea.apart) && (!f.here || idea.here) ? [n] : []));
 }
 
 /** A random idea from the list, never the one just shown when there is a choice. */

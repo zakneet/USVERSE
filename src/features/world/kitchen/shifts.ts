@@ -31,7 +31,7 @@ export const SHIFTS: readonly Shift[] = [
   { id: '3', map: MARKET, recipes: ['margherita', 'funghi', 'verdura'], chaos: ['cat'], seconds: 170, mood: 'day', every: 14, wait: 78, goals: [80, 170, 285] },
   { id: '4', map: RIVER, recipes: ['margherita', 'funghi', 'verdura'], chaos: ['rush', 'flour'], seconds: 180, mood: 'golden', every: 15, wait: 80, goals: [65, 140, 230] },
   { id: '5', map: BELTS, recipes: ['funghi', 'mare', 'bianca'], chaos: ['dark', 'cat'], seconds: 180, mood: 'night', every: 13.5, wait: 76, goals: [65, 140, 230] },
-  { id: '6', map: ISLAND, recipes: ['margherita', 'mare', 'capricciosa'], chaos: ['slip', 'rush'], seconds: 180, mood: 'dusk', every: 14, wait: 78, goals: [85, 185, 310] },
+  { id: '6', map: ISLAND, recipes: ['margherita', 'goulette', 'capricciosa'], chaos: ['slip', 'rush'], seconds: 180, mood: 'dusk', every: 14, wait: 78, goals: [85, 185, 310] },
   { id: '7', map: MARKET, recipes: ['verdura', 'bianca', 'capricciosa'], chaos: ['dark', 'flour', 'cat'], seconds: 190, mood: 'night', every: 13.5, wait: 74, goals: [75, 160, 265] },
   { id: '8', map: MAZE, recipes: ['mare', 'capricciosa', 'tutta', 'bianca'], chaos: ['slip', 'dark', 'rush', 'cat', 'flour'], seconds: 200, mood: 'night', every: 14, wait: 78, goals: [80, 170, 285] },
 ];
@@ -56,7 +56,7 @@ export function special(seed: number): Shift {
   };
   const map = pick([MARKET, BELTS, ISLAND, MAZE, RIVER], 1)[0];
   const has = new Set(map.join(' ').split(/\s+/));
-  const can = (['margherita', 'funghi', 'verdura', 'mare', 'bianca', 'capricciosa', 'tutta'] as RecipeId[]).filter((id) => needs(id).every((c) => has.has(c)));
+  const can = (['margherita', 'funghi', 'verdura', 'mare', 'bianca', 'capricciosa', 'tutta', 'goulette'] as RecipeId[]).filter((id) => needs(id).every((c) => has.has(c)));
   return {
     id: 'daily',
     map,

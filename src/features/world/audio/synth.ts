@@ -984,6 +984,62 @@ export const SOUNDS = {
     add(b, burst(sr, 0.06, rnd, 'band', 1400, 0.8, hit(0.0008, 0.012)), 0.9, floor(sr * 0.93));
     return finish(b, sr, 0.6, 0.03);
   },
+  /** A rocket climbs. */
+  whistle: (sr, rnd) =>
+    finish(
+      add(
+        tone(
+          sr,
+          1.05,
+          (t) => 760 + 1500 * (t / 1.05) ** 1.4 + 26 * sin(TAU * 13 * t),
+          (t) => min(1, t / 0.08) * max(0, 1 - t / 1.05) ** 0.7 * 0.5,
+        ),
+        burst(
+          sr,
+          1.05,
+          rnd,
+          'band',
+          (t) => 1400 + 2200 * t,
+          1.2,
+          (t) => min(1, t / 0.05) * max(0, 1 - t / 1.05),
+        ),
+        0.6,
+      ),
+      sr,
+      0.6,
+      0.05,
+    ),
+  /** It bursts, far away over the clouds. */
+  boom: (sr, rnd) =>
+    finish(
+      add(
+        add(
+          burst(sr, 1.7, rnd, 'low', (t) => 1500 * exp(-t / 0.09) + 130, 0.7, hit(0.002, 0.3)),
+          tone(sr, 1.7, (t) => 38 + 62 * exp(-t / 0.07), hit(0.002, 0.3)),
+          0.95,
+        ),
+        burst(sr, 0.05, rnd, 'high', 2000, 0.7, hit(0.0005, 0.009)),
+        0.35,
+      ),
+      sr,
+      0.95,
+      0.1,
+    ),
+  /** Golden rain: hundreds of tiny cracks. */
+  crackle: (sr, rnd) =>
+    finish(
+      grains(
+        sr,
+        1.7,
+        rnd,
+        (t) => 95 * exp(-t / 0.75),
+        (r) => burst(sr, 0.012, r, 'high', 2600 + r() * 2600, 0.8, hit(0.0002, 0.0016)),
+        (r) => 0.3 + 0.7 * r() ** 2,
+      ),
+      sr,
+      0.6,
+      0.1,
+    ),
   /** A "youyou", as at a Tunisian wedding: a high voice that trills between two notes. */
   youyou: (sr, rnd) => {
     const [len, rate] = [1.5, 9.5];

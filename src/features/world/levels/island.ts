@@ -29,6 +29,7 @@ import {
   SWING,
   TOWER,
 } from '../island/map';
+import { Fireworks } from '../island/fireworks';
 import { Scenery } from '../island/scenery';
 import { type Body, Walker } from '../island/walk';
 import type { Packet } from '../net/flow';
@@ -69,6 +70,7 @@ const TALL: Tall[] = [
 export class Island extends Walkabout {
   readonly where = 'island';
   readonly easel: Easel;
+  readonly fireworks: Fireworks;
   mode: Mode | null = null;
   /** The animal we raise together, once there is one. */
   pet: Companion | null = null;
@@ -105,6 +107,7 @@ export class Island extends Walkabout {
     this.air = world.hud.getState().air;
     this.ambience = new Ambience(world.sound, world.setup.has.has('pond'));
     this.easel = new Easel(scene);
+    this.fireworks = new Fireworks(world, scene, this.bits);
     this.setAir(this.air, true);
   }
 
@@ -171,8 +174,22 @@ export class Island extends Walkabout {
   }
   hear(p: Packet) {
     if (this.meet(p)) return;
+    if (p.k === 'boom') return this.fireworks.fire(Number(p.s), this.camera);
     if (p.k === 'pet' || p.k === 'petdo' || p.k === 'petn') return this.pet?.hear(p);
     this.mode?.hear?.(p);
+  }
+
+  /** Sends a firework up for both of us. */
+  rocket() {
+    if (this.time - this.shot < 0.3) return;
+    this.shot = this.time;
+    const s = Math.floor(Math.random() * 2 ** 31);
+    this.fireworks.fire(s, this.camera);
+    this.world.link.send({ k: 'boom', s });
+  }
+  private shot = 0;
+  protected override get skyward() {
+    return this.fireworks.on;
   }
 
   /** Steps up to a photo, or back again. */
@@ -265,6 +282,7 @@ export class Island extends Walkabout {
 
     this.tell(dt);
     this.look(dt, time);
+    this.fireworks.update(dt, time, this.camera);
     this.bits.update(dt);
     this.land.update(dt, time, this.camera.position, follow.at, this.sky.mood.night);
     this.ambience.update(dt, { night: this.sky.mood.night, rain: this.air.weather === 'rain', snow: this.air.weather === 'snow', cold: this.land.season === 'winter', ear: this.camera.position });
@@ -368,6 +386,7 @@ export class Island extends Walkabout {
     if (this.guest) this.tryPet(null);
     this.ambience.dispose();
     this.easel.dispose();
+    this.fireworks.dispose();
     this.keep?.dispose();
     this.rest();
     this.scene.traverse((o) => {

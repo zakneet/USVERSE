@@ -53,6 +53,10 @@ describe('translations', () => {
     }
   });
 
+  it('French keeps ! ? : ; and « » on the line of their word', () => {
+    expect([...L.fr].filter(([, v]) => /\S [!?;:»]|« /.test(v)).map(([k]) => k)).toEqual([]);
+  });
+
   it('plural keys cover the plural forms of each language', () => {
     for (const [lang, forms] of [
       ['en', ['one', 'other']],

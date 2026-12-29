@@ -202,7 +202,23 @@
       "32": "Have a dessert-only dinner from your favourite bakery.",
       "33": "Plan your dream trip together, down to the last detail.",
       "34": "Cook breakfast for dinner and eat it in pyjamas.",
-      "35": "Go camping, or sleep under the stars in a garden."
+      "35": "Go camping, or sleep under the stars in a garden.",
+      "36": "Walk up the blue and white lanes of Sidi Bou Saïd, then share a mint tea with pine nuts above the sea.",
+      "37": "Share a hot bambalouni and eat it facing the sea, sugar everywhere.",
+      "38": "Get lost in the medina of Tunis on purpose, and each choose a small gift for the other.",
+      "39": "Walk along the beach at La Marsa at sunset, shoes in hand.",
+      "40": "Fold brik together. Whoever breaks the egg does the dishes.",
+      "41": "Spend a day in Kelibia: the fort in the morning, the clear water in the afternoon.",
+      "42": "Take a weekend in Djerba: quiet beaches, and the painted walls of Erriadh.",
+      "43": "Spend a night at the edge of the Sahara, near Douz or Tozeur, under more stars than you can count.",
+      "44": "Visit the amphitheatre of El Jem and imagine the noise it once made.",
+      "45": "Walk among the cork oaks of Aïn Draham, then warm up by a fire.",
+      "46": "Sit among the columns of Carthage and invent the story of two people who lived there.",
+      "47": "Make a Sunday couscous together, and call someone in the family for their secret.",
+      "48": "Stroll around the old port of Bizerte at the end of the day, grilled fish included.",
+      "49": "Play a round of chkobba with real cards. The loser makes the tea.",
+      "50": "Each make a mint tea at home, then drink it together on a video call.",
+      "51": "Go for a late bowl of lablabi and see who can take more harissa."
     },
     "ideas_one": "{{count}} idea",
     "ideas_other": "{{count}} ideas",
@@ -249,7 +265,8 @@
       "food": "Food",
       "outside": "Outdoors"
     },
-    "weDidIt": "We did it!"
+    "weDidIt": "We did it!",
+    "here": "In Tunisia"
   },
   "errors": {
     "already_paired": "One of you is already in a shared space.",
@@ -5253,7 +5270,8 @@
       "shy": "Be shy",
       "think": "Think",
       "surprise": "Be surprised",
-      "lie": "Lie down and look at the sky"
+      "lie": "Lie down and look at the sky",
+      "rocket": "Fireworks"
     },
     "spot": {
       "house": "Our Dream House",
@@ -5408,7 +5426,8 @@
         "mare": "Mare",
         "bianca": "Bianca",
         "capricciosa": "Capricciosa",
-        "tutta": "Tutta"
+        "tutta": "Tutta",
+        "goulette": "La Goulette"
       },
       "topping": {
         "sauce": "tomato sauce",
@@ -6202,6 +6221,26 @@
         "must": "If you can take, you have to. And if one card has exactly the same value, you take that one, not a sum.",
         "sweep": "Take everything on the table and that’s a chkobba: 1 point each time, except with the very last card of the deal.",
         "points": "At the end of the deal, 1 point each for: most cards (karta), most diamonds (dinari), most sevens, or sixes if it’s a tie (bermila), and the 7 of diamonds (7 el 7ayya). Nobody scores a tie."
+      }
+    },
+    "special": {
+      "eve": "The last day of the year",
+      "eveSub": "Countdown at midnight: be here, both of you!",
+      "newyear": "Happy {{n}}!",
+      "newyearSub": "Another year, the two of you",
+      "valentine": "Happy Valentine’s Day",
+      "valentineSub": "Tonight the sky is full of hearts",
+      "anniversary_one": "{{count}} year together!",
+      "anniversary_other": "{{count}} years together!",
+      "anniversarySub": "Happy anniversary to you both",
+      "eventSub": "It’s today!",
+      "midnight": "Midnight in {{time}}",
+      "home": {
+        "eve": "Tonight: fireworks, and a countdown at midnight",
+        "newyear": "Happy {{n}}! Fireworks tonight",
+        "valentine": "Tonight, hearts in the sky",
+        "anniversary": "Your day: fireworks tonight",
+        "event": "{{title}} is today: fireworks tonight"
       }
     }
   }

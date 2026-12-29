@@ -19,6 +19,7 @@ export class Follow {
   private room = 1;
   private idle = 9;
   private wide = 50;
+  private tilt = 0;
   readonly at = new Vector3();
   private fresh = true;
 
@@ -47,6 +48,8 @@ export class Follow {
       /** A place to look at the two of us from, for tender moments. */
       scene?: { yaw: number; pitch: number; dist: number; fov: number } | null;
       lift?: number;
+      /** Looks up at the sky, 0 to 1, with us at the bottom of the picture. */
+      up?: number;
     },
   ) {
     const { camera } = this;
@@ -58,7 +61,8 @@ export class Follow {
     this.pitch = clamp(this.pitch + o.drag.y * k * 0.8, -0.32, 1.25);
     this.want = clamp(this.want * (1 + o.zoom * 0.14), 2.2, 11);
     if (o.turn && this.idle > 0.7) this.yaw -= o.turn * dt * 1.25;
-    let fov = (portrait ? 61 : 50) + this.open;
+    this.tilt += ((o.up ?? 0) - this.tilt) * (1 - Math.exp(-dt * 1.6));
+    let fov = (portrait ? 61 : 50) + this.open + 7 * this.tilt;
     let reach = this.want * (portrait ? 1.08 : 1);
     if (o.scene && this.idle > 1.5) {
       const e = 1 - Math.exp(-dt * 2.2);
@@ -81,8 +85,9 @@ export class Follow {
       this.at.z += (o.focus.z - this.at.z) * e;
       this.at.y += (o.focus.y - this.at.y) * (1 - Math.exp(-dt * 6));
     }
-    const c = Math.cos(this.pitch);
-    dir.set(-Math.sin(this.yaw) * c, Math.sin(this.pitch), -Math.cos(this.yaw) * c);
+    const pitch = Math.max(-0.32, this.pitch - 0.33 * this.tilt);
+    const c = Math.cos(pitch);
+    dir.set(-Math.sin(this.yaw) * c, Math.sin(pitch), -Math.cos(this.yaw) * c);
     // How far back one can go before a wall.
     let free = this.reach ? clamp(this.reach(this.at, dir, this.dist + 0.1) / this.dist, 0.05, 1) : 1;
     const steps = this.reach ? 0 : 14;
@@ -101,7 +106,7 @@ export class Follow {
     const low = this.ground(eye.x, eye.z) + (this.reach ? 0.12 : 0.38);
     if (eye.y < low) eye.y = low;
     camera.position.copy(eye);
-    camera.lookAt(this.at.x, this.at.y + (o.lift ?? 0), this.at.z);
+    camera.lookAt(this.at.x, this.at.y + (o.lift ?? 0) + 0.75 * this.tilt, this.at.z);
     this.fresh = false;
   }
 }

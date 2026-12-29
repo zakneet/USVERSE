@@ -10,8 +10,12 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { useSession } from '@/features/session/store';
 import { nextUnlock, progressFor } from '@/features/universe/progress';
+import { useEvents } from '@/features/couple/api';
 import { islandCover } from '@/features/world/covers';
+import { special } from '@/features/world/special';
 import { hourIn } from '@/i18n/format';
+
+const BADGE = { paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radius.lg, backgroundColor: 'rgba(24,12,28,0.66)' } as const;
 
 /** The way into our world: the island by today's light, what grows next, and the games. */
 export function WorldCard() {
@@ -20,6 +24,8 @@ export function WorldCard() {
   const w = useContentWidth();
   const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
   const sparks = useSession((s) => s.world?.sparks ?? 0);
+  const since = useSession((s) => s.couple?.started_on ?? null);
+  const today = special(new Date(), since, useEvents().data);
   const progress = progressFor(sparks);
   const next = nextUnlock(progress.level);
   const h = Math.round(Math.min(w * 0.7, 360));
@@ -30,13 +36,19 @@ export function WorldCard() {
           <Image source={islandCover(hourIn(tz))} style={{ width: '100%', height: h }} contentFit="cover" transition={300} />
         </Tap>
         <LinearGradient pointerEvents="none" colors={['rgba(24,12,28,0)', 'rgba(24,12,28,0.78)']} style={{ position: 'absolute', start: 0, end: 0, bottom: 0, height: Math.round(h * 0.55) }} />
-        <View
-          pointerEvents="none"
-          style={{ position: 'absolute', top: space[3], start: space[3], paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radius.pill, backgroundColor: 'rgba(24,12,28,0.6)' }}
-        >
-          <Text variant="label" color="#FFFFFF">
-            {t('home.level', { level: progress.level })}
-          </Text>
+        <View pointerEvents="none" style={{ position: 'absolute', top: space[3], start: space[3], end: space[3], alignItems: 'flex-start', gap: space[2] }}>
+          <View style={BADGE}>
+            <Text variant="label" color="#FFFFFF">
+              {t('home.level', { level: progress.level })}
+            </Text>
+          </View>
+          {today ? (
+            <View style={BADGE} testID="today">
+              <Text variant="label" color="#FFE2A6">
+                🎆 {t(`world.special.home.${today.id}`, { n: today.n, title: today.title })}
+              </Text>
+            </View>
+          ) : null}
         </View>
         <View pointerEvents="box-none" style={{ position: 'absolute', start: space[4], end: space[4], bottom: space[4], gap: space[3] }}>
           <Text variant="headline" color="#FFFFFF" pointerEvents="none">

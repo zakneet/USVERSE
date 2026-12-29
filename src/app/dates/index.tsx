@@ -129,6 +129,7 @@ export default function DateLab() {
           {([0, 1, 2, 3] as Budget[]).map((b) => (
             <Chip key={b} label={t(`dates.maxBudget.${b}`)} icon={Wallet} selected={filters.maxBudget === b} onPress={() => setFilters({ ...filters, maxBudget: b })} />
           ))}
+          <Chip label={t('dates.here')} emoji="🇹🇳" selected={filters.here} onPress={() => setFilters({ ...filters, here: !filters.here })} tint={accents.rose.base} />
           <Chip label={t('dates.apart')} emoji="🌍" selected={filters.apart} onPress={() => setFilters({ ...filters, apart: !filters.apart })} tint={accents.sky.base} />
         </View>
       </View>

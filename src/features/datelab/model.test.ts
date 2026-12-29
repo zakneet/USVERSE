@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawIdea, filterIdeas, groupDates, IDEAS, matches, NO_FILTERS, parseBudget, planTitle, type Like, type PlannedDate } from './model';
+import { drawIdea, filterIdeas, groupDates, IDEAS, matches, NO_FILTERS, parseBudget, planTitle, type Like, type PlannedDate, VIBES } from './model';
 
 const like = (idea: number, user_id: string): Like => ({ couple_id: 'c', idea, user_id, created_at: '' });
 const date = (id: string, p: Partial<PlannedDate>): PlannedDate => ({
@@ -23,13 +23,19 @@ const date = (id: string, p: Partial<PlannedDate>): PlannedDate => ({
 describe('date lab', () => {
   it('filters ideas by vibe, budget and distance', () => {
     expect(filterIdeas(NO_FILTERS)).toHaveLength(IDEAS.length);
-    const free = filterIdeas({ vibe: null, maxBudget: 0, apart: false });
+    const free = filterIdeas({ vibe: null, maxBudget: 0, apart: false, here: false });
     expect(free.every((n) => IDEAS[n].budget === 0)).toBe(true);
-    const apartFood = filterIdeas({ vibe: 'food', maxBudget: 3, apart: true });
+    const apartFood = filterIdeas({ vibe: 'food', maxBudget: 3, apart: true, here: false });
     expect(apartFood.length).toBeGreaterThan(0);
     expect(apartFood.every((n) => IDEAS[n].vibe === 'food' && IDEAS[n].apart)).toBe(true);
     // every vibe has at least one idea for couples apart
-    for (const v of ['cozy', 'food', 'culture', 'adventure'] as const) expect(filterIdeas({ vibe: v, maxBudget: 3, apart: true }).length, v).toBeGreaterThan(0);
+    for (const v of ['cozy', 'food', 'culture', 'adventure'] as const) expect(filterIdeas({ vibe: v, maxBudget: 3, apart: true, here: false }).length, v).toBeGreaterThan(0);
+  });
+
+  it('has a corner for Tunisia, with something for every mood', () => {
+    const here = filterIdeas({ ...NO_FILTERS, here: true });
+    expect(here.length).toBeGreaterThanOrEqual(16);
+    for (const v of VIBES) expect(filterIdeas({ ...NO_FILTERS, vibe: v, here: true }).length, v).toBeGreaterThan(0);
   });
 
   it('draws a different idea than the last one when it can', () => {

@@ -89,7 +89,7 @@ export function Gestures({
           </Animated.View>
         ) : wheel !== 'none' ? (
           <Animated.View entering={ZoomIn.duration(160)} exiting={FadeOut.duration(100)}>
-            <Plate style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2], maxWidth: 212, padding: space[3], borderRadius: 26 }}>
+            <Plate style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2], maxWidth: tall ? 212 : 330, padding: space[3], borderRadius: 26 }}>
               {wheel === 'feel'
                 ? FEELINGS.map((f) => (
                     <Round
@@ -103,7 +103,7 @@ export function Gestures({
                       }}
                       testID={`act-${f.act}`}
                     />
-                  ))
+                  )).concat(place.where === 'island' ? <Round key="rocket" emoji="🎆" label={t('world.act.rocket')} onPress={() => world.island?.rocket()} testID="act-rocket" /> : [])
                 : TENDER.map((f) => <Round key={f.want} emoji={f.emoji} label={t(`world.want.${f.want}`)} on={a.want === f.want || undefined} onPress={() => ask(f.want)} testID={`want-${f.want}`} />)}
               {wheel === 'love' ? (
                 <Round

@@ -10,7 +10,7 @@ export type Item = { id: number; kind: Thing; cut?: boolean; on?: Topping[]; coo
 export type Cooked = 'raw' | 'done' | 'burnt';
 export type Who = 'a' | 'b';
 
-export type RecipeId = 'margherita' | 'funghi' | 'verdura' | 'mare' | 'bianca' | 'capricciosa' | 'tutta';
+export type RecipeId = 'margherita' | 'funghi' | 'verdura' | 'mare' | 'bianca' | 'capricciosa' | 'tutta' | 'goulette';
 export const RECIPES: Record<RecipeId, Topping[]> = {
   margherita: ['sauce', 'cheese', 'basil'],
   funghi: ['sauce', 'cheese', 'mushroom'],
@@ -19,6 +19,8 @@ export const RECIPES: Record<RecipeId, Topping[]> = {
   bianca: ['cheese', 'mushroom', 'basil'],
   capricciosa: ['sauce', 'cheese', 'mushroom', 'olive'],
   tutta: ['sauce', 'cheese', 'mushroom', 'pepper', 'shrimp'],
+  /** From the harbour of Tunis, where the Sicilians made their pizzas. */
+  goulette: ['sauce', 'cheese', 'shrimp', 'olive'],
 };
 
 export type SpotKind = 'source' | 'counter' | 'board' | 'oven' | 'pass' | 'bin' | 'stand' | 'belt';
