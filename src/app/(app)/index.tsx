@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Screen, Text } from '@/design/components';
+import { useContentWidth, useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { CloseToHeart, ComingUp, DaysTogether, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
@@ -19,6 +20,10 @@ export default function Home() {
   const reload = useSession((s) => s.reload);
   const [refreshing, setRefreshing] = useState(false);
 
+  // On a lying phone our days and our island stand side by side, both in sight.
+  const lying = useLying();
+  const full = useContentWidth();
+  const half = (full - space[4]) / 2;
   const part = partOfDay(hourIn(me.timezone));
   const today = todayIn(me.timezone);
 
@@ -41,12 +46,16 @@ export default function Home() {
         </View>
       </Animated.View>
 
-      <DaysTogether />
-      <YourTurn />
-
-      <Animated.View entering={FadeInDown.delay(80).duration(500)}>
-        <WorldCard />
-      </Animated.View>
+      <View style={lying ? { flexDirection: 'row', gap: space[4] } : { gap: space[5] }}>
+        <View style={lying ? { width: half } : undefined}>
+          <DaysTogether />
+        </View>
+        {lying ? null : <YourTurn />}
+        <Animated.View entering={FadeInDown.delay(80).duration(500)} style={lying ? { width: half } : undefined}>
+          <WorldCard width={lying ? half : full} />
+        </Animated.View>
+      </View>
+      {lying ? <YourTurn /> : null}
 
       <LoveRow />
       <ParallelDayCard />

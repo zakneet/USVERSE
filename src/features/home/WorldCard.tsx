@@ -5,7 +5,6 @@ import { Box, Gamepad2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Tap, Text } from '@/design/components';
-import { useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { useSession } from '@/features/session/store';
@@ -18,10 +17,9 @@ import { hourIn } from '@/i18n/format';
 const BADGE = { paddingHorizontal: space[3], paddingVertical: 6, borderRadius: radius.lg, backgroundColor: 'rgba(24,12,28,0.66)' } as const;
 
 /** The way into our world: the island by today's light, what grows next, and the games. */
-export function WorldCard() {
+export function WorldCard({ width: w }: { width: number }) {
   const { t } = useTranslation();
   const { colors, accent } = useTheme();
-  const w = useContentWidth();
   const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
   const sparks = useSession((s) => s.world?.sparks ?? 0);
   const since = useSession((s) => s.couple?.started_on ?? null);
