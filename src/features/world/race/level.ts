@@ -576,18 +576,19 @@ export class RaceMode implements Mode {
       }
 
       const other = planes[who === 'me' ? 'you' : 'me'];
-      const close = other?.root.visible && other.at.distanceTo(p.at) < 26 ? p.root.worldToLocal(v2.copy(other.at).add(v.set(0, 0.8, 0))) : null;
+      const near = other?.root.visible && other.at.distanceTo(p.at) < 26 && p.root.worldToLocal(v2.copy(other.at)).z > -1;
+      const look = near ? v.copy(other.at).setY(other.at.y + 0.8) : null;
       if (p.person) {
         const mood = p.mood && p.mood.until > this.time ? p.mood.name : null;
         // The island may still have moved them while the race was loading.
         p.person.root.position.set(0, 0.02, -0.14);
         p.person.root.rotation.set(0, 0, 0);
         p.person.act(mood ?? 'pilot', { seat: 0.3, at: [clamp(p.bank, -1, 1), clamp(p.nose * 2, -1, 1), 0] });
-        p.person.update(dt, { speed: 0, up: false, look: close && close.z > -1 ? close : null, hold: null });
+        p.person.update(dt, { speed: 0, up: false, look, hold: null });
       }
       if (p.cat) {
         p.cat.context = { lean: clamp(p.bank, -1, 1) };
-        p.cat.update(dt, { speed: 0, look: close && close.z > -1 ? close : null });
+        p.cat.update(dt, { speed: 0, look });
       }
       const loud = who === 'me' ? 0.1 : cat ? 0.12 : 0.16;
       p.loop?.set({ gain: t < -90 ? 0 : loud, rate: (cat ? 1.25 : 0.72) + r.speed * 0.012 + (r.boost > 0 ? 0.12 : 0), at: who === 'me' ? undefined : p.at });

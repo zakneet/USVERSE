@@ -16,6 +16,12 @@ export async function startMode(island: Island, s: Session): Promise<Mode | null
       world.match.ready(3.6);
       return mode;
     }
+    case 'duel': {
+      const mode = new (await import('../duel/level')).DuelMode(island, s);
+      await world.engine.warm(island);
+      world.match.ready(3.6);
+      return mode;
+    }
     default:
       return null;
   }

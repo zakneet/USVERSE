@@ -264,7 +264,12 @@ export const PLANTS: Plant[] = (() => {
     if (out.some((o) => dist(p, o) < (small ? 2.0 : 4.6))) continue;
     out.push({ kind, ...p, yaw: rnd() * Math.PI * 2, scale: 0.8 + rnd() * 0.5 });
   }
-  return out;
+  // One sees the bandstand from the front, and from there the front of it.
+  return out.filter((p) => {
+    const [dx, dz] = [p.x - STAGE.x, p.z - STAGE.z];
+    const far = dx * Math.sin(STAGE.yaw) + dz * Math.cos(STAGE.yaw);
+    return !(far > 2 && far < 9 && Math.abs(dx * Math.cos(STAGE.yaw) - dz * Math.sin(STAGE.yaw)) < 2 + far * 0.3);
+  });
 })();
 
 // ───────────────────────────────── things to do

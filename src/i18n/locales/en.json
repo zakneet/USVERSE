@@ -5426,6 +5426,10 @@
       "escape": {
         "name": "The old tower",
         "about": "Locked in, one on each side of the wall. You see the machines, your love sees the clues. Talk, or stay in there."
+      },
+      "duel": {
+        "name": "Lightning duel",
+        "about": "Eleven quick reaction games, a few seconds each. First to four points wins, and the loser owes a prize."
       }
     },
     "kitchen": {
@@ -5722,6 +5726,145 @@
         "jump": "Space: jump, turbo",
         "use": "E or Enter: the main button",
         "work": "F: the second button"
+      }
+    },
+    "stake": {
+      "title": "What you play for: the loser gives it to the winner",
+      "for": "Playing for: {{level}}",
+      "owed": "{{name}} owes you:",
+      "owe": "You owe {{name}}:",
+      "easy": {
+        "0": "A compliment nobody ever gave before",
+        "1": "A mint tea, served with a smile",
+        "2": "Thirty seconds of silly dancing",
+        "3": "The choice of the next film",
+        "4": "A song, sung out loud",
+        "5": "Tonight’s dishes",
+        "6": "A photo with the worst face possible",
+        "7": "A royal nickname until tomorrow",
+        "8": "A joke told in a funny accent",
+        "9": "Any dessert the winner wants",
+        "10": "A little note, written by hand",
+        "11": "The last piece, no discussion",
+        "12": "A two-minute hand massage",
+        "13": "A makroudh, or the sweetest thing in the house"
+      },
+      "medium": {
+        "0": "A one-minute hug, without a word",
+        "1": "Ten kisses on the neck",
+        "2": "A twenty-second kiss",
+        "3": "Five minutes of shoulder massage",
+        "4": "A slow dance with the lights off",
+        "5": "A kiss on each eyelid, then on the lips",
+        "6": "A voice message in the softest voice",
+        "7": "A stolen kiss before midnight",
+        "8": "Five compliments whispered in the ear",
+        "9": "A kiss at every red light this week",
+        "10": "Breakfast in bed",
+        "11": "Fingers through the hair until the episode ends",
+        "12": "A kiss wherever the winner chooses",
+        "13": "An evening cuddled up under one blanket"
+      },
+      "hard": {
+        "0": "Ten minutes of massage with oil",
+        "1": "A shower for two",
+        "2": "One piece of clothing less, the winner’s choice",
+        "3": "Five minutes of kissing, no hands",
+        "4": "A fantasy whispered in the ear",
+        "5": "Ten minutes of doing what the winner says",
+        "6": "A striptease, one song long",
+        "7": "A night where the winner decides everything",
+        "8": "Kisses from the neck down to the navel",
+        "9": "A very daring message, tomorrow in the middle of the day",
+        "10": "Five minutes blindfolded, at the winner’s mercy",
+        "11": "Three kisses, in places the winner chooses",
+        "12": "A very slow dance, right up against the winner",
+        "13": "The most tender wake-up there is, tomorrow morning"
+      }
+    },
+    "duel": {
+      "press": "PRESS",
+      "wait": "Wait for the heart…",
+      "early": "Too early!",
+      "round": "Round {{n}}",
+      "waiting": "{{name}} is still playing…",
+      "instead": "{{name}} left: Mochi takes their place",
+      "points_one": "{{name}}: {{count}} point",
+      "points_other": "{{name}}: {{count}} points",
+      "score": "Score",
+      "reflex": "Best reflex",
+      "newReflex": "New reflex record!",
+      "rank": "Mochi’s level",
+      "ms": "{{n}} ms",
+      "s": "{{n}} s",
+      "target_one": "Stop at exactly {{count}} second",
+      "target_other": "Stop at exactly {{count}} seconds",
+      "heart": "Heart",
+      "storm": "Storm",
+      "take": {
+        "me": "Your point!",
+        "you": "{{name}}’s point",
+        "both": "A tie! One point each"
+      },
+      "ink": {
+        "0": "RED",
+        "1": "BLUE",
+        "2": "YELLOW",
+        "3": "WHITE"
+      },
+      "arrow": {
+        "0": "Up",
+        "1": "Right",
+        "2": "Down",
+        "3": "Left"
+      },
+      "kind": {
+        "draw": {
+          "name": "The signal",
+          "how": "Press as soon as the heart appears. Not before!"
+        },
+        "hearts": {
+          "name": "Only the hearts",
+          "how": "Press on every heart, let the rest go by."
+        },
+        "needle": {
+          "name": "Bull’s-eye",
+          "how": "Stop the needle in the middle, three times."
+        },
+        "mash": {
+          "name": "Tap, tap, tap!",
+          "how": "Pull the heart to your side: press as fast as you can."
+        },
+        "clock": {
+          "name": "To the second",
+          "how": "The clock hides. Stop it at the right moment."
+        },
+        "odd": {
+          "name": "Odd one out",
+          "how": "Find the one that isn’t like the others."
+        },
+        "count": {
+          "name": "How many hearts?",
+          "how": "Count quickly, then answer.",
+          "ask": "How many hearts?"
+        },
+        "colour": {
+          "name": "Liar!",
+          "how": "Pick the colour of the word, not what it says."
+        },
+        "memo": {
+          "name": "Who’s new?",
+          "how": "Look closely. One of them will change.",
+          "ask": "Which one is new?"
+        },
+        "arrows": {
+          "name": "Dance steps",
+          "how": "Repeat the arrows without a mistake."
+        },
+        "pop": {
+          "name": "Heart catcher",
+          "how": "Touch the hearts, avoid the storms."
+        }
       }
     }
   }

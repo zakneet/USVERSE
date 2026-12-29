@@ -13,7 +13,9 @@ import { CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PIZZERIA, PLAZA, STAGE, TOWER,
 import type { World } from '../world';
 import { useHud } from './glass';
 import type { Opts } from '../kitchen/Options';
+import type { Level } from '@/features/games/model';
 import { PLAYABLE, type Playable } from './games';
+import { StakePicker } from './stake';
 
 /** All games in one list, or the one whose door I stand at. */
 export function GamesSheet({ world, open, only, onClose, partner }: { world: World; open: boolean; only: Game | null; onClose: () => void; partner: string }) {
@@ -41,12 +43,14 @@ export function GamesSheet({ world, open, only, onClose, partner }: { world: Wor
 export function GameCard({ play, here, partner, wide, onDuo, onSolo }: { play: Playable; here: boolean; partner: string; wide?: boolean; onDuo: (o: Opts) => void; onSolo: (o: Opts) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { game, emoji, solo, Options } = play;
+  const { game, emoji, solo, Options, stake } = play;
   const [opts, setOpts] = useState<Opts>(() => play.opts?.() ?? {});
   const [more, setMore] = useState(!!wide);
+  const [level, setLevel] = useState<Level>('easy');
+  const opens = !!Options || (!!stake && here);
   return (
     <Surface style={{ gap: space[3] }}>
-      <Tap accessibilityLabel={t(`world.game.${game}.name`)} accessibilityState={Options ? { expanded: more } : undefined} onPress={() => setMore(!more)} testID={`game-${game}`}>
+      <Tap accessibilityLabel={t(`world.game.${game}.name`)} accessibilityState={opens ? { expanded: more } : undefined} onPress={() => setMore(!more)} testID={`game-${game}`}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
           <Sticker emoji={emoji} size={44} />
           <View style={{ flex: 1, gap: 2 }}>
@@ -55,12 +59,13 @@ export function GameCard({ play, here, partner, wide, onDuo, onSolo }: { play: P
               {t(`world.game.${game}.about`)}
             </Text>
           </View>
-          {Options ? <ChevronDown size={20} color={colors.textMuted} style={{ transform: [{ rotate: more ? '180deg' : '0deg' }] }} /> : null}
+          {opens ? <ChevronDown size={20} color={colors.textMuted} style={{ transform: [{ rotate: more ? '180deg' : '0deg' }] }} /> : null}
         </View>
       </Tap>
       {Options && more ? <Options value={opts} onChange={setOpts} /> : null}
+      {stake && here && more ? <StakePicker value={level} onChange={setLevel} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
-        {here ? <Button size="sm" label={t('world.playWith', { name: partner })} onPress={() => onDuo(opts)} testID={`duo-${game}`} /> : null}
+        {here ? <Button size="sm" label={t('world.playWith', { name: partner })} onPress={() => onDuo(stake ? { ...opts, stake: level } : opts)} testID={`duo-${game}`} /> : null}
         {solo ? <Button size="sm" variant={here ? 'secondary' : 'primary'} label={t('world.playSolo')} onPress={() => onSolo(opts)} testID={`solo-${game}`} /> : null}
         {!here && !solo ? (
           <Text variant="caption" tone="muted">

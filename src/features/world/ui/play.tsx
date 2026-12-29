@@ -91,6 +91,7 @@ export function Result({
   lines = [],
   deeds,
   aside,
+  extra,
   children,
 }: {
   title: string;
@@ -99,6 +100,8 @@ export function Result({
   stars?: number;
   lines?: { label: string; value: string; gold?: boolean }[];
   deeds: Deed[];
+  /** Under the lines. */
+  extra?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -170,6 +173,7 @@ export function Result({
               ))}
             </View>
           ) : null}
+          {extra}
           <View style={{ flexDirection: flat ? 'row' : 'column', gap: space[2], marginTop: space[1] }}>
             {deeds.map((d) => (
               <View key={d.label} style={{ flex: flat ? 1 : undefined }}>

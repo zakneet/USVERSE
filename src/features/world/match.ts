@@ -65,7 +65,7 @@ export class Match {
   private enter(session: Session) {
     this.startAt = null;
     this.mine = this.theirs = false;
-    this.w.hud.setState({ invite: null, session, waiting: session.duo, game: null });
+    this.w.hud.setState({ invite: null, session, waiting: session.duo, game: null, swaps: 0 });
     this.w.open(session);
   }
 

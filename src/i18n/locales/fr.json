@@ -5475,6 +5475,10 @@
       "escape": {
         "name": "La vieille tour",
         "about": "Enfermés, chacun de son côté du mur. L'un voit les machines, l'autre les indices. Parlez-vous, ou restez-y !"
+      },
+      "duel": {
+        "name": "Duel éclair",
+        "about": "Onze mini-jeux de réflexes, quelques secondes chacun. Le premier à quatre points gagne, et le perdant doit un gage."
       }
     },
     "kitchen": {
@@ -5776,6 +5780,147 @@
         "jump": "Espace : sauter, turbo",
         "use": "E ou Entrée : le bouton principal",
         "work": "F : le deuxième bouton"
+      }
+    },
+    "stake": {
+      "title": "L’enjeu : ce que le perdant offre au gagnant",
+      "for": "Enjeu : {{level}}",
+      "owed": "{{name}} te doit :",
+      "owe": "Tu dois à {{name}} :",
+      "easy": {
+        "0": "Un compliment que personne n’a jamais fait",
+        "1": "Un thé à la menthe servi avec le sourire",
+        "2": "Trente secondes de danse ridicule",
+        "3": "Le choix du prochain film",
+        "4": "Une chanson chantée à voix haute",
+        "5": "La vaisselle de ce soir",
+        "6": "Une photo avec la pire grimace",
+        "7": "Un surnom royal jusqu’à demain",
+        "8": "Une blague racontée avec un accent",
+        "9": "Un dessert au choix",
+        "10": "Un petit mot écrit à la main",
+        "11": "Le dernier morceau, sans discuter",
+        "12": "Un massage des mains de deux minutes",
+        "13": "Un makroudh, ou ce qu’il y a de plus sucré à la maison"
+      },
+      "medium": {
+        "0": "Un câlin d’une minute, sans parler",
+        "1": "Dix baisers dans le cou",
+        "2": "Un baiser de vingt secondes",
+        "3": "Cinq minutes de massage des épaules",
+        "4": "Un slow, lumière éteinte",
+        "5": "Un baiser sur chaque paupière, puis sur la bouche",
+        "6": "Un message vocal avec la voix la plus douce",
+        "7": "Un baiser volé avant minuit",
+        "8": "Cinq compliments murmurés à l’oreille",
+        "9": "Un baiser à chaque feu rouge de la semaine",
+        "10": "Un petit-déjeuner au lit",
+        "11": "Des caresses dans les cheveux jusqu’à la fin de l’épisode",
+        "12": "Un baiser à l’endroit choisi par le gagnant",
+        "13": "Une soirée blottis sous la même couverture"
+      },
+      "hard": {
+        "0": "Dix minutes de massage à l’huile",
+        "1": "Une douche à deux",
+        "2": "Un vêtement en moins, choisi par le gagnant",
+        "3": "Cinq minutes de baisers, sans les mains",
+        "4": "Un fantasme murmuré à l’oreille",
+        "5": "Dix minutes à obéir au gagnant",
+        "6": "Un strip-tease, le temps d’une chanson",
+        "7": "Une nuit où le gagnant décide de tout",
+        "8": "Des baisers du cou jusqu’au nombril",
+        "9": "Un message très osé, demain en pleine journée",
+        "10": "Cinq minutes les yeux bandés, à la merci du gagnant",
+        "11": "Trois baisers aux endroits choisis par le gagnant",
+        "12": "Une danse très lente, tout contre le gagnant",
+        "13": "Le réveil le plus tendre qui soit, demain matin"
+      }
+    },
+    "duel": {
+      "press": "APPUIE",
+      "wait": "Attends le cœur…",
+      "early": "Trop tôt !",
+      "round": "Manche {{n}}",
+      "waiting": "{{name}} joue encore…",
+      "instead": "{{name}} est parti·e : Mochi prend sa place",
+      "points_one": "{{name}} : {{count}} point",
+      "points_many": "{{name}} : {{count}} points",
+      "points_other": "{{name}} : {{count}} points",
+      "score": "Score",
+      "reflex": "Meilleur réflexe",
+      "newReflex": "Nouveau record de réflexe !",
+      "rank": "Niveau de Mochi",
+      "ms": "{{n}} ms",
+      "s": "{{n}} s",
+      "target_one": "Arrête-toi à {{count}} seconde pile",
+      "target_many": "Arrête-toi à {{count}} secondes pile",
+      "target_other": "Arrête-toi à {{count}} secondes pile",
+      "heart": "Cœur",
+      "storm": "Orage",
+      "take": {
+        "me": "Point pour toi !",
+        "you": "Point pour {{name}}",
+        "both": "Égalité ! Un point chacun"
+      },
+      "ink": {
+        "0": "ROUGE",
+        "1": "BLEU",
+        "2": "JAUNE",
+        "3": "BLANC"
+      },
+      "arrow": {
+        "0": "Haut",
+        "1": "Droite",
+        "2": "Bas",
+        "3": "Gauche"
+      },
+      "kind": {
+        "draw": {
+          "name": "Le signal",
+          "how": "Appuie dès que le cœur apparaît. Pas avant !"
+        },
+        "hearts": {
+          "name": "Rien que les cœurs",
+          "how": "Appuie sur chaque cœur, laisse passer le reste."
+        },
+        "needle": {
+          "name": "Dans le mille",
+          "how": "Arrête l’aiguille au milieu, trois fois."
+        },
+        "mash": {
+          "name": "Tape, tape, tape !",
+          "how": "Tire le cœur de ton côté : appuie le plus vite possible."
+        },
+        "clock": {
+          "name": "À la seconde",
+          "how": "Le chrono se cache. Arrête-le au bon moment."
+        },
+        "odd": {
+          "name": "L’intrus",
+          "how": "Trouve celui qui n’est pas comme les autres."
+        },
+        "count": {
+          "name": "Combien de cœurs ?",
+          "how": "Compte vite, puis réponds.",
+          "ask": "Combien de cœurs ?"
+        },
+        "colour": {
+          "name": "Menteur !",
+          "how": "Choisis la couleur du mot, pas ce qu’il dit."
+        },
+        "memo": {
+          "name": "Qui est nouveau ?",
+          "how": "Regarde bien. L’un d’eux va changer.",
+          "ask": "Lequel est nouveau ?"
+        },
+        "arrows": {
+          "name": "Le pas de danse",
+          "how": "Refais les flèches sans te tromper."
+        },
+        "pop": {
+          "name": "Attrape-cœurs",
+          "how": "Touche les cœurs, évite les orages."
+        }
       }
     }
   }

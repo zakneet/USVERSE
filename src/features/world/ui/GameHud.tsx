@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { Profile } from '@/lib/types';
 import type { Game } from '../hud';
+import { DuelView } from '../duel/Hud';
 import { EscapeView } from '../escape/Hud';
 import { KitchenView } from '../kitchen/Hud';
 import { RaceView } from '../race/Hud';
@@ -8,4 +9,4 @@ import type { World } from '../world';
 
 export type GameHudProps = { world: World; me: Profile; partner: Profile | null; name: string };
 /** Each game brings what is shown over its picture. */
-export const HUDS: Partial<Record<Game, ComponentType<GameHudProps>>> = { kitchen: KitchenView, escape: EscapeView, race: RaceView };
+export const HUDS: Partial<Record<Game, ComponentType<GameHudProps>>> = { kitchen: KitchenView, escape: EscapeView, race: RaceView, duel: DuelView };

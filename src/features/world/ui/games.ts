@@ -12,10 +12,13 @@ export type Playable = {
   /** What travels with the invitation, and how it is chosen. */
   opts?: () => Opts;
   Options?: ComponentType<{ value: Opts; onChange: (o: Opts) => void }>;
+  /** The loser owes the winner something. */
+  stake?: boolean;
 };
 /** What can be played, in the order shown. */
 export const PLAYABLE: Playable[] = [
   { game: 'kitchen', emoji: '🍕', solo: true, opts: firstShift, Options: KitchenOptions },
   { game: 'escape', emoji: '🗝️', solo: true, opts: firstRank, Options: EscapeOptions },
-  { game: 'race', emoji: '✈️', solo: true, opts: firstWay, Options: RaceOptions },
+  { game: 'race', emoji: '✈️', solo: true, opts: firstWay, Options: RaceOptions, stake: true },
+  { game: 'duel', emoji: '⚡', solo: true, stake: true },
 ];

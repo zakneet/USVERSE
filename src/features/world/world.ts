@@ -83,7 +83,9 @@ export class World {
     };
     this.link.on((p) => {
       if (p.k === 'air') this.island?.setAir(p as unknown as Air, false);
-      else if (['ask', 'yes', 'no', 'ready', 'go', 'more', 'end'].includes(p.k)) this.match.hear(p);
+      else if (p.k === 'swap') {
+        if (typeof p.n === 'number') this.hud.setState({ swaps: Math.max(this.hud.getState().swaps, Math.min(99, p.n)) });
+      } else if (['ask', 'yes', 'no', 'ready', 'go', 'more', 'end'].includes(p.k)) this.match.hear(p);
       else if (this.room?.hear) this.room.hear(p);
       else this.island?.hear(p);
     });
@@ -219,6 +221,14 @@ export class World {
     }
     const { direct } = this.link;
     if (direct !== this.hud.getState().direct) this.hud.setState({ direct });
+  }
+
+  /** Another prize, on both phones. */
+  swap() {
+    const swaps = this.hud.getState().swaps + 1;
+    this.hud.setState({ swaps });
+    if (this.hud.getState().session?.duo) this.link.send({ k: 'swap', n: swaps });
+    this.sound.play('swish', { gain: 0.4 });
   }
 
   /** Changes sky, season or weather, for both when we are together. */

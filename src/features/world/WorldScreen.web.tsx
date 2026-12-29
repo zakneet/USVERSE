@@ -118,6 +118,9 @@ function Over({ world, me, partner, onBack, onAir, startGames }: { world: World;
   const ready = useHud(world, (h) => h.loading === null && !h.failed);
   const session = useHud(world, (h) => h.session);
   const name = nameOf(partner);
+  // Back from a game one is on the island, not in the list again.
+  const [played, setPlayed] = useState(false);
+  if (session && !played) setPlayed(true);
   if (!ready) return null;
   const Game = session ? HUDS[session.game] : undefined;
   return (
@@ -127,7 +130,7 @@ function Over({ world, me, partner, onBack, onAir, startGames }: { world: World;
           <Game key={session.id} world={world} me={me} partner={partner} name={name} />
         ) : null
       ) : (
-        <IslandHud world={world} partner={partner} onBack={onBack} onAir={onAir} startGames={startGames} />
+        <IslandHud world={world} partner={partner} onBack={onBack} onAir={onAir} startGames={startGames && !played} />
       )}
       <InviteCard world={world} name={name} />
     </>

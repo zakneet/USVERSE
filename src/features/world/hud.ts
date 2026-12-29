@@ -49,6 +49,8 @@ export type Hud = {
   by: 'touch' | 'keys' | 'pad';
   /** Each game keeps its own numbers here. */
   game: unknown;
+  /** How often the prize of this round was put back for another one. */
+  swaps: number;
 };
 
 export const createHud = (): StoreApi<Hud> =>
@@ -67,4 +69,5 @@ export const createHud = (): StoreApi<Hud> =>
     moved: false,
     by: 'keys',
     game: null,
+    swaps: 0,
   }));

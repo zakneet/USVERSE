@@ -97,7 +97,7 @@ export function Round({
 }
 
 /** Down for as long as the finger stays. Several can be held at once, while the other thumb steers. */
-function Hold({ onHold, label, testID, style, children }: { onHold: (down: boolean) => void; label: string; testID?: string; style: ViewStyle; children: ReactNode }) {
+export function Hold({ onHold, label, testID, style, children }: { onHold: (down: boolean) => void; label: string; testID?: string; style: ViewStyle; children?: ReactNode }) {
   const box = useRef<ComponentRef<typeof View>>(null);
   const latest = useRef(onHold);
   const [down, setDown] = useState(false);

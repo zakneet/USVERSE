@@ -6,6 +6,7 @@ import { Button, ErrorState, Sticker, Text } from '@/design/components';
 import { space } from '@/design/tokens';
 import type { World } from '../world';
 import { PLAYABLE } from './games';
+import { StakeLine, stakeOf } from './stake';
 import { CREAM, GOLD, Plate, useHud } from './glass';
 
 /** While the world is on its way. */
@@ -71,6 +72,7 @@ export function InviteCard({ world, name }: { world: World; name: string }) {
             {invite.by === 'you' ? t('world.invited', { name, game: title }) : t('world.inviting', { name, game: title })}
           </Text>
         </View>
+        {game.stake ? <StakeLine level={stakeOf(invite.opts)} /> : null}
         {invite.by === 'you' ? (
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Button size="sm" label={t('world.accept')} onPress={() => world.match.accept()} testID="invite-yes" />

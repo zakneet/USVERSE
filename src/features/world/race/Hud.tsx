@@ -11,6 +11,7 @@ import { CREAM, GOLD, Plate, Round, SHADE, useHud } from '../ui/glass';
 import type { GameHudProps } from '../ui/GameHud';
 import { StickView, useFrames } from '../ui/live';
 import { Count, Leave, Result } from '../ui/play';
+import { StakeCard } from '../ui/stake';
 import { CHARGE } from './fly';
 import type { RaceHud } from './level';
 import { EMOJI, LAPS } from './race';
@@ -191,6 +192,7 @@ export function RaceView({ world, name: partner }: GameHudProps) {
             ...(done.place ? [{ label: name, value: done.theirs === null ? t('world.race.stillFlying') : flown(done.theirs) }] : []),
             { label: done.record ? t('world.record') : t('world.best'), value: flown(done.best), gold: done.record },
           ]}
+          extra={done.place && g.rival === 'you' ? <StakeCard world={world} won={done.place === 1} name={partner} /> : null}
           deeds={[
             ...(next && done.stars > 1 ? [{ label: t('world.race.next'), variant: 'primary' as const, onPress: () => world.match.again(undefined, { ...next }), testID: 'race-next' }] : []),
             {
