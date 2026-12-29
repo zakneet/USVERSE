@@ -18,23 +18,42 @@ export const NUDGE_EMOJI: Record<NudgeKind, string> = { hug: '🤗', kiss: '💋
  * A nudge, or a letter that has just arrived (opened on tap). A nudge may stand for
  * several sent while the app was closed: `kinds` and `more` describe the others.
  */
-type Delivery = { id: string; kind: 'letter' } | { id: string; kind: NudgeKind; at: string; kinds?: NudgeKind[]; more?: number };
-type DeliveryState = { queue: Delivery[]; openedUpTo: number; push: (d: Delivery) => void; pop: () => void; opened: (at: string) => void };
+export type Gesture = { id: string; kind: NudgeKind; at: string; kinds?: NudgeKind[]; more?: number };
+type Delivery = { id: string; kind: 'letter' } | Gesture;
+type DeliveryState = {
+  queue: Delivery[];
+  openedUpTo: number;
+  /** The first page is in front: it shows what arrives in its own mailbox. */
+  held: boolean;
+  hold: (v: boolean) => void;
+  /** Lying in that mailbox: it waits there, and does not float in over another page. */
+  boxed: string[];
+  box: (id: string, inside: boolean) => void;
+  push: (d: Delivery) => void;
+  drop: (id: string) => void;
+  opened: (at: string) => void;
+};
 export const useDeliveries = create<DeliveryState>((set, get) => ({
   queue: [],
   openedUpTo: 0,
+  held: false,
+  hold: (held) => set({ held }),
+  boxed: [],
+  box: (id, inside) => {
+    if (get().boxed.includes(id) !== inside) set({ boxed: inside ? [...get().boxed, id] : get().boxed.filter((b) => b !== id) });
+  },
   push: (d) => {
     // Already opened in this session: never shown twice, even if saving it is still under way.
     if (d.kind !== 'letter' && Date.parse(d.at) <= get().openedUpTo) return;
     if (get().queue.some((q) => q.id === d.id)) return;
     set({ queue: [...get().queue, d] });
   },
-  pop: () => set({ queue: get().queue.slice(1) }),
+  drop: (id) => set({ queue: get().queue.filter((q) => q.id !== id) }),
   opened: (at) => set({ openedUpTo: Math.max(get().openedUpTo, Date.parse(at)) }),
 }));
 
 /** Opening an envelope settles every gesture received up to that one, for good and on every device. */
-async function markOpened(at: string) {
+export async function markOpened(at: string) {
   useDeliveries.getState().opened(at);
   const me = useSession.getState().profile?.id;
   if (!me) return;
@@ -49,13 +68,14 @@ async function markOpened(at: string) {
  * It waits for a tap, then never comes back.
  */
 export function DeliveryOverlay() {
-  const current = useDeliveries((s) => s.queue[0]);
-  const pop = useDeliveries((s) => s.pop);
-  if (!current) return null;
-  return <DeliveryCard key={current.id} delivery={current} onDone={pop} />;
+  const current = useDeliveries((s) => s.queue.find((q) => !s.boxed.includes(q.id)));
+  const drop = useDeliveries((s) => s.drop);
+  const held = useDeliveries((s) => s.held);
+  if (!current || held) return null;
+  return <DeliveryCard key={current.id} delivery={current} onDone={drop} />;
 }
 
-function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => void }) {
+function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: (id: string) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const partner = usePartner();
@@ -75,13 +95,13 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
       emoji.value = withDelay(1150, withSequence(withSpring(1.35, { damping: 6 }), withSpring(1)));
     }
     if (delivery.kind !== 'letter') return;
-    const timer = setTimeout(onDone, 6000);
+    const timer = setTimeout(() => onDone(delivery.id), 6000);
     return () => clearTimeout(timer);
   }, [delivery.id, delivery.kind, onDone, reduced, y, flap, card, emoji]);
 
   const envelope = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { rotate: `${(1 - flap.value) * -4}deg` }] }));
   const flapStyle = useAnimatedStyle(() => ({ transform: [{ perspective: 600 }, { rotateX: `${flap.value * 180}deg` }], zIndex: flap.value > 0.5 ? 0 : 3 }));
-  const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -card.value * 90 }], opacity: Math.min(1, card.value * 1.4) }));
+  const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -card.value * 112 }], opacity: Math.min(1, card.value * 1.4) }));
   const emojiStyle = useAnimatedStyle(() => ({ transform: [{ scale: emoji.value }] }));
   const more = delivery.kind === 'letter' ? 0 : (delivery.more ?? 0);
   const others = delivery.kind === 'letter' ? [] : (delivery.kinds ?? []).filter((k) => k !== delivery.kind).slice(0, 4);
@@ -93,7 +113,7 @@ function DeliveryCard({ delivery, onDone }: { delivery: Delivery; onDone: () => 
       <Pressable
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' }]}
         onPress={() => {
-          onDone();
+          onDone(delivery.id);
           if (delivery.kind === 'letter') router.push(`/letters/${delivery.id}`);
           else void markOpened(delivery.at);
         }}

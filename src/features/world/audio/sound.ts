@@ -1,5 +1,6 @@
 import { bar, hertz, type Track, type TrackName, TRACKS } from './score';
 import { fileUrl } from '../engine/files';
+import { grab } from '../engine/store';
 import { type Bank, openBank } from './bank';
 import { note, type Voice } from './notes';
 import type { LoopName, SoundName } from './synth';
@@ -123,7 +124,7 @@ export class Sound {
   /** Fetches the packed effects; the game goes on without them until then. */
   async load() {
     try {
-      const r = await fetch(fileUrl('sound', 'effects'));
+      const r = await grab(fileUrl('sound', 'effects'));
       if (r.ok) this.bank = openBank(await r.arrayBuffer());
     } catch {
       // Offline or blocked: a silent game is still a game.

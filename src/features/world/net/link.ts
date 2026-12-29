@@ -18,7 +18,8 @@ const seconds = () => performance.now() / 1000;
  * The live line between the two of us in the 3D world. It starts on the
  * couple's private channel and moves to a direct phone-to-phone line as soon
  * as one opens; if that breaks, it goes back. Nothing is stored, and leaving
- * the world hangs up at once.
+ * the world hangs up at once. On the first screen of the app the line is down:
+ * nobody is told that the other one has opened it.
  */
 export class Link {
   /** The other one is in the world, now. */
@@ -29,7 +30,7 @@ export class Link {
   /** Decides ties and keeps the time: the same one of us on both phones. */
   readonly leads: boolean;
   onHere: (here: boolean) => void = () => undefined;
-  private readonly visit = Math.random().toString(36).slice(2, 10);
+  private visit = '';
   private readonly base = Date.now() / 1000 - seconds();
   private theirVisit = '';
   private flow = new Flow();
@@ -38,6 +39,9 @@ export class Link {
   private open = false;
   private away = false;
   private closed = false;
+  /** Picked up, or about to. */
+  private up = false;
+  private leaving: Promise<void> = Promise.resolve();
   private heardAt = 0;
   private spokeAt = 0;
   private pingAt = 0;
@@ -67,7 +71,15 @@ export class Link {
     return this.base + seconds() + (this.here && !this.leads ? this.clock.offset : 0);
   }
 
-  start() {
+  /** Picks up: from now on the other one can see that I am here. */
+  async start() {
+    if (this.closed || this.up) return;
+    this.up = true;
+    await this.leaving;
+    if (this.closed || !this.up || this.channel) return;
+    this.visit = Math.random().toString(36).slice(2, 10);
+    this.away = document.visibilityState === 'hidden';
+    this.calls = this.callAt = 0;
     const ch = supabase.channel(`couple:${this.couple}:world`, { config: { private: true, broadcast: { self: false } } });
     ch.on('broadcast', { event: 'w' }, ({ payload }) => this.hear(payload as Envelope));
     ch.subscribe((status) => {
@@ -282,17 +294,37 @@ export class Link {
     } else if (this.open) this.post({ hi: 1 });
   };
 
-  close() {
-    if (this.closed) return;
+  /** Hangs up; `start` picks up again. */
+  stop() {
+    if (!this.up) return;
+    this.up = false;
+    const ch = this.channel;
+    if (!ch) return;
     this.bye();
-    this.closed = true;
     clearInterval(this.timer);
     document.removeEventListener('visibilitychange', this.visibility);
     window.removeEventListener('pagehide', this.bye);
-    const ch = this.channel;
-    this.hangUp();
-    this.here = false;
+    this.lost();
+    this.channel = null;
+    this.open = false;
+    // The goodbye goes out first.
+    this.leaving = new Promise((done) =>
+      setTimeout(
+        () =>
+          void supabase.removeChannel(ch).then(
+            () => done(),
+            () => done(),
+          ),
+        300,
+      ),
+    );
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.onHere = () => undefined;
+    this.stop();
     this.ears.clear();
-    if (ch) setTimeout(() => void supabase.removeChannel(ch), 300);
   }
 }

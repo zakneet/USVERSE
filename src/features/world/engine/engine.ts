@@ -30,6 +30,8 @@ export class Engine {
   post: Post;
   level: Level | null = null;
   paused = false;
+  /** A calm picture is drawn thirty times a second: half the work, and the phone stays cool. */
+  calm = false;
   onFrame: ((dt: number) => void) | null = null;
   onDrawn: (() => void) | null = null;
   private raf = 0;
@@ -85,6 +87,11 @@ export class Engine {
     this.fit();
   }
 
+  /** The picture in pixels of the page. */
+  get size() {
+    return { w: this.w, h: this.h };
+  }
+
   private fit() {
     const l = this.level;
     if (!l) return;
@@ -110,6 +117,7 @@ export class Engine {
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
       const real = (now - this.last) / 1000;
+      if (this.calm && real < 0.03) return;
       this.last = now;
       if (this.paused || document.hidden) return;
       this.pace(real);
@@ -134,7 +142,8 @@ export class Engine {
   private pace(dt: number) {
     if (dt > 0.4) return;
     this.frames++;
-    this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.05;
+    // Thirty on purpose counts as sixty.
+    this.fps += ((this.calm ? 2 : 1) / Math.max(dt, 1e-3) - this.fps) * 0.05;
     if (this.frames < 90) return;
     this.slow = this.fps < 42 ? this.slow + dt : 0;
     this.quick = this.fps > 57 ? this.quick + dt : 0;

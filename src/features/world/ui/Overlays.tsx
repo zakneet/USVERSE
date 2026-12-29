@@ -47,6 +47,33 @@ function Veil({ part, text }: { part: number; text: string }) {
   );
 }
 
+/** I would like to play this one together: it starts by itself as soon as my partner is here. */
+export function WishCard({ world, name }: { world: World; name: string }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const wish = useHud(world, (h) => h.wish);
+  if (!wish) return null;
+  const game = PLAYABLE.find((g) => g.game === wish.game);
+  if (!game) return null;
+  const drop = () => world.hud.setState({ wish: null });
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 68, start: space[4], end: space[4], alignItems: 'center' }}>
+      <Plate tone="gold" style={{ backgroundColor: 'rgba(38,20,30,0.92)', padding: space[4], borderRadius: 24, gap: space[3], maxWidth: 380, width: '100%' }} testID="wish">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+          <Sticker emoji={game.emoji} size={42} />
+          <Text variant="bodyStrong" color={CREAM} style={{ flex: 1 }}>
+            {t('world.wish', { name, game: t(`world.game.${wish.game}.name`) })}
+          </Text>
+        </View>
+        <View style={{ flexDirection: 'row', gap: space[2] }}>
+          {game.solo ? <Button size="sm" label={t('world.playSolo')} onPress={() => (drop(), world.match.solo(wish.game, wish.opts))} testID="wish-solo" /> : null}
+          <Button size="sm" variant="secondary" label={t('common.cancel')} onPress={drop} testID="wish-cancel" />
+        </View>
+      </Plate>
+    </View>
+  );
+}
+
 /** "Come and play": from my partner, or on its way to them. */
 export function InviteCard({ world, name }: { world: World; name: string }) {
   const { t } = useTranslation();

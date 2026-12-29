@@ -3401,7 +3401,6 @@
       "youPicked": "Tu as choisi : {{what}}",
       "yours": "Ton choix"
     },
-    "continue": "Reprendre",
     "different": "Différent",
     "doodle": {
       "clear": "Effacer le dessin",
@@ -3425,7 +3424,6 @@
     "end": "Terminer la partie",
     "endBody": "Elle se termine aussi pour {{name}}. Les réponses déjà données restent enregistrées.",
     "endTitle": "Terminer cette partie ?",
-    "eyebrow": "Jeux",
     "finished": "Terminé",
     "future": {
       "kept": "Gardé dans votre historique de jeux, pour y repenser un jour.",
@@ -3793,7 +3791,8 @@
       "easyText": "Des rires et des questions tendres.",
       "mediumText": "Câlins, baisers et séduction.",
       "hardText": "Chaud et intime, rien que pour vous deux. 18+"
-    }
+    },
+    "yourTurnIn": "À toi de jouer : {{game}}"
   },
   "home": {
     "addEvent": "Ajouter une date",
@@ -3803,9 +3802,6 @@
     "checkInCta": "Dire comment je me sens",
     "comingUp": "À venir",
     "daysEdit": "Modifier notre date de début",
-    "daysOfUs_many": "{{count}} jours de nous",
-    "daysOfUs_one": "{{count}} jour de nous",
-    "daysOfUs_other": "{{count}} jours de nous",
     "eventDate": "Date",
     "eventTitle": "De quoi s’agit-il ?",
     "greeting": {
@@ -3875,13 +3871,36 @@
       "40": "Dis à {{name}} pourquoi ta journée est plus belle grâce à lui ou elle."
     },
     "us": {
-      "eyebrow": "Rien que vous deux",
-      "spark": "La petite étincelle du jour",
       "onThisDay_one": "Ce jour-là, il y a un an",
       "onThisDay_many": "Ce jour-là, il y a {{count}} ans",
       "onThisDay_other": "Ce jour-là, il y a {{count}} ans"
     },
-    "closeToHeart": "Au plus près du cœur"
+    "closeToHeart": "Au plus près du cœur",
+    "front": {
+      "days_one": "jour ensemble",
+      "days_many": "jours ensemble",
+      "days_other": "jours ensemble",
+      "daysFull_one": "{{count}} jour ensemble",
+      "daysFull_many": "{{count}} de jours ensemble",
+      "daysFull_other": "{{count}} jours ensemble",
+      "letter": "Une lettre de {{name}}",
+      "letters_one": "{{count}} lettre de {{name}}",
+      "letters_many": "{{count}} de lettres de {{name}}",
+      "letters_other": "{{count}} lettres de {{name}}",
+      "write": "Écrire à {{name}}",
+      "arriving": "Votre île arrive",
+      "walk": "Explorer l’île",
+      "more": "Tout le reste",
+      "touch": "Envoyer quelque chose à {{name}}",
+      "love": "Autre chose",
+      "back": "Merci",
+      "return": "Renvoyer {{what}}",
+      "mission": "La mission du jour",
+      "missionTurn": "{{name}} a répondu. À toi !",
+      "missionOpen": "Voir vos deux réponses",
+      "since": "Depuis quand ?",
+      "skip": "Passer le vol"
+    }
   },
   "house": {
     "addLevel": "Ajouter un étage",
@@ -5247,8 +5266,8 @@
       "mochi": "un petit mochi",
       "pond": "un étang",
       "rainbow": "un arc-en-ciel",
-      "swing": "une balançoire à deux",
-      "tree": "votre arbre"
+      "tree": "les fleurs de votre arbre",
+      "lampions": "des lampions dans votre arbre"
     }
   },
   "welcome": {
@@ -6188,11 +6207,6 @@
       "up": "Monter à l’étage",
       "down": "Descendre"
     },
-    "ours": "Notre île",
-    "enter": "Explorer en 3D",
-    "enterHint": "Promenez-vous ensemble sur votre île",
-    "library": "Vos jeux en 3D",
-    "libraryHint": "En direct, chacun sur son téléphone. Presque tous se jouent aussi en solo.",
     "chkobba": {
       "goal": {
         "0": "Une seule donne",
@@ -6302,6 +6316,8 @@
         "anniversary": "Votre jour à vous : feux d’artifice ce soir",
         "event": "{{title}}, c’est aujourd’hui : feux d’artifice ce soir"
       }
-    }
+    },
+    "wish": "{{game}} commence dès que {{name}} arrive",
+    "play": "Jouer"
   }
 }

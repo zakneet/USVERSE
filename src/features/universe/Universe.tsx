@@ -142,7 +142,7 @@ export const Universe = memo(function Universe({
               <Circle cx={160} cy={18} r={7} fill={sky.ground} />
             </G>
           ) : null}
-          {has.has('swing') ? (
+          {has.has('tree') ? (
             <G stroke="#8C6248" strokeWidth={1.2}>
               <Path d="M146 30 L146 44 M154 30 L154 44" />
               <Path d="M144 44 L156 44" strokeWidth={2.4} strokeLinecap="round" />

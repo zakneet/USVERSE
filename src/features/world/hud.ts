@@ -35,6 +35,10 @@ export type Hud = {
   loading: number | null;
   failed: boolean;
   place: 'island' | 'kitchen' | 'escape' | 'home';
+  /** The picture behind the first screens: still flying towards it, or there. Null while we walk about. */
+  front: 'flying' | 'there' | null;
+  /** A game to be asked for as soon as my partner is here. */
+  wish: { game: Game; opts: Record<string, unknown> } | null;
   here: boolean;
   /** My partner is here, but walks about somewhere else. */
   elsewhere: 'island' | 'home' | null;
@@ -62,6 +66,8 @@ export const createHud = (): StoreApi<Hud> =>
     loading: 0,
     failed: false,
     place: 'island',
+    front: null,
+    wish: null,
     here: false,
     elsewhere: null,
     direct: false,

@@ -133,6 +133,7 @@ const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
       areas: require('../../../../assets/world/model/hi/areas.bin'),
       cliffs: require('../../../../assets/world/model/hi/cliffs.bin'),
       escape: require('../../../../assets/world/model/hi/escape.bin'),
+      front: require('../../../../assets/world/model/hi/front.bin'),
       kitchen: require('../../../../assets/world/model/hi/kitchen.bin'),
       memories: require('../../../../assets/world/model/hi/memories.bin'),
       people: require('../../../../assets/world/model/hi/people.bin'),
@@ -144,6 +145,7 @@ const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
       areas: require('../../../../assets/world/model/lo/areas.bin'),
       cliffs: require('../../../../assets/world/model/lo/cliffs.bin'),
       escape: require('../../../../assets/world/model/lo/escape.bin'),
+      front: require('../../../../assets/world/model/lo/front.bin'),
       kitchen: require('../../../../assets/world/model/lo/kitchen.bin'),
       memories: require('../../../../assets/world/model/lo/memories.bin'),
       people: require('../../../../assets/world/model/lo/people.bin'),
@@ -159,3 +161,6 @@ export function fileUrl(kind: Kind | 'sound', name: string, detail: Detail = 'hi
   if (id === undefined) throw new Error(`${kind} ${name}`);
   return Asset.fromModule(id).uri;
 }
+
+/** Every file there is, in both sizes. */
+export const allFiles = () => [SOUND, ...Object.values(FILES).flatMap((f) => [f.hi, f.lo])].flatMap((f) => Object.values(f).map((id) => Asset.fromModule(id).uri));

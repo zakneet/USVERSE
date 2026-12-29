@@ -59,6 +59,7 @@ import { PlanView } from '@/features/house/plan/PlanView';
 import { CameraRig, type CameraMode } from '@/features/house/scene/CameraRig';
 import { usePhoto } from '@/features/house/scene/photo';
 import { Viewport3D, WalkPad } from '@/features/house/scene/Viewport3D';
+import { releaseWorld } from '@/features/world/release';
 import { useSession } from '@/features/session/store';
 import { formatArea, formatLength } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
@@ -78,6 +79,7 @@ const CAMERAS: { mode: CameraMode; icon: LucideIcon }[] = [
 type Rail = 'select' | 'wall' | 'room' | 'opening' | 'area' | 'stair' | 'library';
 
 export function HouseEditor() {
+  useEffect(releaseWorld, []);
   const { id } = useLocalSearchParams<{ id: string }>();
   const projectId = String(id);
   const { t, i18n } = useTranslation();

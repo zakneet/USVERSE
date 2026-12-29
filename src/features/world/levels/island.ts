@@ -30,6 +30,7 @@ import {
   TOWER,
 } from '../island/map';
 import { Fireworks } from '../island/fireworks';
+import { Front } from '../island/front';
 import { Scenery } from '../island/scenery';
 import { type Body, Walker } from '../island/walk';
 import type { Packet } from '../net/flow';
@@ -38,7 +39,9 @@ import { Keepsakes } from '../memories/keepsakes';
 import { Companion } from '../pet/companion';
 import type { Pet, PetLook } from '../people/pet';
 import type { World } from '../world';
+import type { View } from '../front/view';
 import { startMode } from './modes';
+import { Perch } from './perch';
 import { Follow, type Tall } from './follow';
 import { Walkabout } from './walkabout';
 
@@ -57,6 +60,8 @@ export interface Mode {
   here?(v: boolean): void;
   /** Whether one may walk around meanwhile. */
   walks: boolean;
+  /** Nobody walks, but we are in the picture where the mode has put us. */
+  sits?: boolean;
   dispose(): void;
 }
 
@@ -78,6 +83,8 @@ export class Island extends Walkabout {
   private guest: Pet | null = null;
   /** Our places, each with its photo in a frame. */
   keep: Keepsakes | null = null;
+  /** The numbers and the mailbox in front of the swing. */
+  front: Front | null = null;
   /** The photo we are looking at, and how close we already are. */
   private gaze: number | null = null;
   private gazed = 0;
@@ -93,7 +100,7 @@ export class Island extends Walkabout {
     const air = world.hud.getState().air;
     const [land] = await Promise.all([Scenery.load(world.engine, scene, world.setup.has, step), sky.set(moodFor(air), true)]);
     const island = new Island(world, scene, sky, land);
-    island.keep = await Keepsakes.load(island, world.setup.places);
+    [island.keep, island.front] = await Promise.all([Keepsakes.load(island, world.setup.places), Front.load(scene, land, world.engine.quality.detail, world.setup.has, world.setup.days)]);
     return island;
   }
 
@@ -115,8 +122,8 @@ export class Island extends Walkabout {
   settle() {
     const { world } = this;
     const { has, places } = world.setup;
-    this.seats = seatsFor(has);
-    this.spots = spotsFor(has, places.length);
+    this.seats = seatsFor();
+    this.spots = spotsFor(places.length);
     this.walker = new Walker({ blocks: obstacles(has, places.length), seats: this.seats, floor: (x, z) => floorHeight(x, z) });
     const kept = MEMORIES.slice(0, places.length).map((p) => ({ x: p.x, z: p.z, r: 0.8, top: floorHeight(p.x, p.z) + 2.5 }));
     this.follow = new Follow(this.camera, floorHeight, [...TALL, ...kept]);
@@ -132,6 +139,33 @@ export class Island extends Walkabout {
     this.follow.yaw = Math.PI + 0.12;
     this.follow.pitch = 0.17;
     this.follow.jump();
+  }
+
+  /** The picture behind the first screens of the app; null when we walk about again, next to the swing. */
+  stage(view: View | null, how?: 'cut' | 'glide' | 'fly') {
+    if (view) {
+      if (!(this.mode instanceof Perch)) {
+        this.mode?.dispose();
+        this.mode = new Perch(this);
+        this.world.sound.score(null);
+      }
+      (this.mode as Perch).show(view, how);
+      return;
+    }
+    if (!(this.mode instanceof Perch)) return;
+    this.mode.dispose();
+    this.mode = null;
+    this.walker.arrive({ ...ahead(SWING, 2.1, this.world.link.leads ? -0.7 : 0.7), yaw: SWING.yaw });
+    this.follow.yaw = SWING.yaw + Math.PI * 0.94;
+    this.follow.pitch = 0.17;
+    this.follow.jump();
+    this.world.sound.score(this.tune());
+  }
+  get perch() {
+    return this.mode instanceof Perch ? this.mode : null;
+  }
+  seat(id: string) {
+    return this.seats.find((s) => s.id === id)!;
   }
 
   /** Coming out of the house. */
@@ -153,7 +187,7 @@ export class Island extends Walkabout {
     if (!atOnce) this.turnSky();
     this.world.hud.setState({ night: moodFor(this.air) === 'night' });
   }
-  private turnSky() {
+  turnSky() {
     const m = moodFor(this.air);
     if (m !== this.sky.name) void this.sky.set(m).catch(() => undefined);
     this.world.sound.score(this.tune());
@@ -268,11 +302,12 @@ export class Island extends Walkabout {
   update(dt: number, time: number) {
     const { world, walker, follow } = this;
     const walks = !this.mode || this.mode.walks;
+    const seen = walks || !!this.mode?.sits;
     this.due(time);
     this.steer(walks);
     this.follows(dt);
     walker.update(dt);
-    if (walks) {
+    if (seen) {
       this.swingBy(dt);
       this.place(dt);
     }
@@ -282,10 +317,18 @@ export class Island extends Walkabout {
 
     this.tell(dt);
     this.look(dt, time);
+    this.front?.update(dt, time);
     this.fireworks.update(dt, time, this.camera);
     this.bits.update(dt);
     this.land.update(dt, time, this.camera.position, follow.at, this.sky.mood.night);
-    this.ambience.update(dt, { night: this.sky.mood.night, rain: this.air.weather === 'rain', snow: this.air.weather === 'snow', cold: this.land.season === 'winter', ear: this.camera.position });
+    this.ambience.update(dt, {
+      night: this.sky.mood.night,
+      rain: this.air.weather === 'rain',
+      snow: this.air.weather === 'snow',
+      cold: this.land.season === 'winter',
+      ear: this.camera.position,
+      quiet: !!this.perch,
+    });
     this.clock -= dt;
     if (this.clock < 0) {
       this.clock = 0.1;
@@ -297,7 +340,6 @@ export class Island extends Walkabout {
   /** The swing goes by itself as long as someone sits on it; the same on both phones. */
   private swingBy(dt: number) {
     const s = this.land.swing;
-    if (!s) return;
     const on = [this.walker.me.seat, this.walker.you?.seat].some((x) => x?.startsWith('swing'));
     this.swingK += ((on ? 0.36 : 0.02) - this.swingK) * (1 - Math.exp(-dt * (on ? 0.6 : 0.8)));
     const a = this.swingK * Math.sin((this.world.link.now() % 4000) * ((Math.PI * 2) / 3.4));
@@ -309,7 +351,7 @@ export class Island extends Walkabout {
   }
   protected override ride(at: Vector3, seat: string) {
     const s = this.land.swing;
-    if (!s || !seat.startsWith('swing')) return;
+    if (!seat.startsWith('swing')) return;
     // Feet hang half a metre below the seat.
     v.set(seat.endsWith('a') ? -0.34 : 0.34, -0.5, 0).applyMatrix4(s.matrixWorld);
     at.copy(v);

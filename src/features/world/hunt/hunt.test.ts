@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dist, edgeAt, obstacles, PLAZA } from '../island/map';
 import { heat, pulse, spotFor, starsFor, warmth, winner } from './rules';
 
-const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'swing']), 8);
+const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'lampions']), 8);
 describe('treasure hunt', () => {
   it('gets warmer the nearer one is', () => {
     expect([25, 15, 8, 4, 1].map(warmth)).toEqual([0, 1, 2, 3, 4]);

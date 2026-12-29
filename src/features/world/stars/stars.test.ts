@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dist, obstacles } from '../island/map';
 import { ARENA, FALL, gain, heightOf, makeShower, PAIR_REACH, REACH, reach, REST, SECONDS, starsFor, times, TOP } from './rules';
 
-const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'swing']), 8);
+const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'lampions']), 8);
 const me = (x: number, z: number, up = 0) => ({ x, z, up });
 
 describe('star shower', () => {

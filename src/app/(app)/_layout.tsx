@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Dices, Heart, House, MapPinned } from 'lucide-react-native';
@@ -8,8 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Tap, Text } from '@/design/components';
 import { Rail, useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
-import { elevation, gradients, radius, space } from '@/design/tokens';
+import { elevation, radius, space } from '@/design/tokens';
+import { isMyTurn } from '@/features/games/turn';
+import { useGameList, useTurns } from '@/features/games/useGame';
 import { useMe } from '@/features/session/store';
+
+/** The chosen tab: the blue of our island's signs. */
+const TAB = '#17529C';
+/** How many games wait for me. */
+const ALERT = '#C2344F';
 
 export default function AppTabs() {
   const lying = useLying();
@@ -32,12 +38,14 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const lying = useLying();
   const insets = useSafeAreaInsets();
   const me = useMe();
+  const turns = useTurns((useGameList().data ?? []).filter((s) => s.status === 'active').slice(0, 12));
+  const mine = [...turns.values()].filter(isMyTurn).length;
   const items = [
-    { name: 'index', label: t('tabs.us'), Icon: Heart },
-    { name: 'play', label: t('tabs.play'), Icon: Dices },
-    { name: 'places', label: t('tabs.places'), Icon: MapPinned },
-    { name: 'house', label: t('tabs.house'), Icon: House },
-    { name: 'me', label: t('tabs.me'), Icon: null },
+    { name: 'index', label: t('tabs.us'), Icon: Heart, waiting: 0 },
+    { name: 'play', label: t('tabs.play'), Icon: Dices, waiting: mine },
+    { name: 'places', label: t('tabs.places'), Icon: MapPinned, waiting: 0 },
+    { name: 'house', label: t('tabs.house'), Icon: House, waiting: 0 },
+    { name: 'me', label: t('tabs.me'), Icon: null, waiting: 0 },
   ];
   return (
     <View
@@ -73,7 +81,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               haptic="select"
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={it.label}
+              accessibilityLabel={it.waiting ? `${it.label}. ${t('games.yourTurn')}` : it.label}
               testID={`tab-${it.name}`}
               onPress={() => {
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -88,18 +96,36 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 width: lying ? 48 : undefined,
                 paddingHorizontal: lying ? 0 : focused ? space[4] : space[3],
                 borderRadius: radius.pill,
-                overflow: 'hidden',
+                backgroundColor: focused ? TAB : 'transparent',
               }}
             >
-              {focused ? <LinearGradient colors={gradients.love} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-              {it.Icon ? (
-                // The View keeps the icon above the gradient: a bare SVG is painted under it on the web.
-                <View>
-                  <it.Icon size={21} color={focused ? '#FFFFFF' : colors.textMuted} fill={focused && it.name === 'index' ? 'rgba(255,255,255,0.35)' : 'transparent'} />
-                </View>
-              ) : (
-                <Avatar spec={me?.avatar} accent={me?.accent} size={26} ring={false} />
-              )}
+              <View>
+                {it.Icon ? (
+                  <it.Icon size={22} strokeWidth={2.2} color={focused ? '#FFFFFF' : colors.textMuted} fill={focused && it.name === 'index' ? '#FFFFFF' : 'transparent'} />
+                ) : (
+                  <Avatar spec={me?.avatar} accent={me?.accent} size={28} ring={false} />
+                )}
+                {it.waiting && !focused ? (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -7,
+                      end: -9,
+                      minWidth: 18,
+                      height: 18,
+                      paddingHorizontal: 4,
+                      borderRadius: 9,
+                      backgroundColor: ALERT,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text variant="caption" weight="bold" color="#FFFFFF" align="center" style={{ fontSize: 11, lineHeight: 18 }}>
+                      {it.waiting}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               {focused && !lying ? (
                 <Text variant="label" color="#FFFFFF">
                   {it.label}

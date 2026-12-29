@@ -30,5 +30,8 @@ export function fileUrl(kind: Kind | 'sound', name: string, detail: Detail = 'hi
   if (id === undefined) throw new Error(\`\${kind} \${name}\`);
   return Asset.fromModule(id).uri;
 }
+
+/** Every file there is, in both sizes. */
+export const allFiles = () => [SOUND, ...Object.values(FILES).flatMap((f) => [f.hi, f.lo])].flatMap((f) => Object.values(f).map((id) => Asset.fromModule(id).uri));
 `;
 writeFileSync(new URL('../../src/features/world/engine/files.ts', import.meta.url), out);

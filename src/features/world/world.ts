@@ -2,16 +2,19 @@ import type { StoreApi } from 'zustand/vanilla';
 import type { UnlockKey } from '@/features/universe/progress';
 import { Sound } from './audio/sound';
 import { Engine, type Level } from './engine/engine';
+import { allFiles } from './engine/files';
+import { tidy } from './engine/store';
 import { furMaterial, SHELLS } from './engine/fur';
 import { type ModelSet, models } from './engine/models';
 import type { Tier } from './engine/quality';
 import { surfaceMaterial } from './engine/surfaces';
-import { type Air, createHud, type Hud, type Session } from './hud';
+import { type Air, createHud, type Game, type Hud, type Session } from './hud';
 import { Input } from './input';
 import { Island } from './levels/island';
 import { Match } from './match';
 import type { Packet } from './net/flow';
 import { Link } from './net/link';
+import type { Margins, View } from './front/view';
 import { type Look, lookOf, type Who } from './people/look';
 import { Person } from './people/person';
 import { Pet, type PetLook } from './people/pet';
@@ -28,6 +31,8 @@ export type Setup = {
   you: { id: string; name: string; who: Who } | null;
   has: ReadonlySet<UnlockKey>;
   places: Place[];
+  /** How many days we have been together; null when we have not said since when. */
+  days: number | null;
   /** Fewer movements of the camera, for those who asked their device for it. */
   still: boolean;
   air: Air;
@@ -61,6 +66,11 @@ export class World {
   private veil = 1;
   private veilTo = 1;
   private gone = false;
+  /** What the screen on top wants to see; null to walk about. */
+  private view: View | null = null;
+  private fly = false;
+  /** What the buttons and the menu of that screen cover. */
+  margins: Margins = { bottom: 150, left: 0, right: 0 };
   private opening = 0;
 
   constructor(readonly setup: Setup) {
@@ -93,6 +103,11 @@ export class World {
     });
     this.link.onHere = (here) => {
       this.hud.setState(here ? { here } : { here, elsewhere: null });
+      const { wish } = this.hud.getState();
+      if (here && wish) {
+        this.hud.setState({ wish: null });
+        this.match.invite(wish.game, wish.opts);
+      }
       if (here) {
         // The one who keeps the time also shares the weather.
         if (this.link.leads) this.link.send({ k: 'air', ...this.hud.getState().air });
@@ -128,18 +143,84 @@ export class World {
       island.settle();
       this.island = island;
       this.engine.open(island);
+      if (this.view) island.stage(this.view);
       await this.engine.warm(island);
       if (this.gone) return;
+      // The wishes may have changed while everything was on its way.
+      if (this.view) island.stage(this.view, this.fly ? 'fly' : 'cut');
+      else {
+        island.stage(null);
+        void this.link.start();
+      }
       this.hud.setState({ loading: null });
+      // Behind a screen the picture comes in softly by itself.
+      if (this.view) this.veil = 0;
       this.veilTo = 0;
       this.engine.start();
-      this.link.start();
+      setTimeout(() => void tidy(allFiles()).catch(() => undefined), 8000);
     } catch (e) {
       if (!this.gone) {
         console.error(e);
         this.hud.setState({ failed: true });
       }
     }
+  }
+
+  /**
+   * What the screen on top shows: a view of the island behind it, or, with null,
+   * the island one walks on. Only then does the other one learn that I am here.
+   */
+  show(view: View | null, how: 'cut' | 'glide' | 'fly' = 'cut') {
+    const was = this.view;
+    this.view = view;
+    this.fly = how === 'fly';
+    const { island } = this;
+    if (view) this.link.stop();
+    if (!island || this.hud.getState().loading !== null) return;
+    if (view) {
+      if (!was) this.clear();
+      const glides = how === 'glide' && !!was && was.at !== 'place' && view.at !== 'place';
+      island.stage(view, how === 'fly' ? 'fly' : glides ? 'glide' : 'cut');
+      // From one place to another through a moment of dark.
+      if (!glides) this.veil = 1;
+      this.veilTo = 0;
+      return;
+    }
+    if (!was) return;
+    this.veil = 1;
+    this.veilTo = 0;
+    island.stage(null);
+    this.hud.setState({ front: null });
+    void this.link.start();
+  }
+  /** No screen shows the world: nothing is drawn, and the line is down. */
+  sleep() {
+    this.engine.paused = true;
+    this.sound.rest(true);
+    this.link.stop();
+  }
+  wake() {
+    this.engine.paused = false;
+    this.sound.rest(document.hidden);
+    // Hours may have passed since: the sky outside has moved on.
+    this.island?.turnSky();
+    if (!this.view && this.island && this.hud.getState().loading === null) void this.link.start();
+  }
+  /** Ends whatever was going on, at once: the screen that showed it is gone. */
+  private clear() {
+    const { island } = this;
+    this.opening++;
+    this.match.startAt = null;
+    this.shut();
+    void island?.play(null);
+    island?.tryPet(null);
+    if (this.hud.getState().gaze !== null) island?.gazeAt(null);
+    this.hud.setState({ session: null, invite: null, wish: null, waiting: false, game: null, place: 'island', here: false, elsewhere: null, moved: false });
+  }
+  /** Asks for a game as soon as we are both here. */
+  wish(game: Game, opts: Record<string, unknown>) {
+    if (this.link.here) this.match.invite(game, opts);
+    else this.hud.setState({ wish: { game, opts } });
   }
 
   /** A device that cannot play sounds still plays the game. */

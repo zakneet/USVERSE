@@ -121,7 +121,14 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Private folders never appear on the island: it is a shared screen.
   - Everything one sees or hears is made by the scripts in `tools/art`, never downloaded. Models: `blender -b --factory-startup -P tools/art/areas.py -- <folder> [lo] [names]`, then `map.mjs` and `files.mjs` (→ `assets/world`). Sounds: `node --experimental-strip-types tools/art/sounds.mjs`. In `aMat`, a glow of 2/255 keeps snow away.
   - Special evenings (`special.ts`): New Year, Valentine's day, the couple's day and its own dates bring fireworks; the last hour of the year is counted down.
-- **Playing on a phone:** `src/lib/pad.ts` (the stick is under the right thumb unless changed), `src/lib/fullscreen.ts`, and `useLying` in `src/design/page.ts`. Every game has a layout for a lying phone; the older ones use `Split` in `games/ui/frame.tsx`.
+- **The island behind Home and Play:**
+  - One world is shared by all pages (`world/keeper.ts`, `useWorld.ts`): its canvas moves from page to page, sleeps when nobody looks and ends after two minutes. The house editor calls `releaseWorld` first, so a phone never runs two 3D scenes.
+  - `world/WorldBackdrop.web.tsx` shows it without walking (`levels/perch.ts`). `front/view.ts` holds the camera and where things lie in the picture (`ANCHORS`), so the papers and buttons laid over it stay in place on every screen; `front/places.ts` holds the camera of each game's place. After changing one, look at 320 × 568, 390 × 844 and 844 × 390.
+  - Home never tells who is there: the live link only starts when one walks on the island.
+  - The flight comes once a day, and never with reduced motion. Until the scene is ready, the last picture of the day (kept on the device, erased on signing out) or a drawn cover shows; whoever saves data keeps the picture.
+  - Gestures wait in the mailbox (`boxed` in `Delivery.tsx`) and only open when touched.
+  - Downloaded world files stay in the Cache API (`engine/store.ts`). `tools/art/front.py` makes the numbers, the mailbox and the lampions.
+- **Playing on a phone:** `src/lib/pad.ts` (the stick is under the right thumb unless changed), `src/lib/fullscreen.ts`, and `useLying` in `src/design/page.tsx`. Every game has a layout for a lying phone; the older ones use `Split` in `games/ui/frame.tsx`.
 - **Levels:** `deck_v` 3 games start as easy, medium (kisses, flirting) or hard (intimate, both partners must allow spicy cards; `start_game` checks). `LEVEL_GAMES` in `model.ts`. Texts stay tasteful, between consenting adults, with a swap for whoever prefers another card.
 - **Our pet (`src/features/pet`, table `pets`):** one per couple. It grows with days and care, and is never ill, sad or gone.
 
@@ -130,7 +137,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
 Done and tested:
 
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
-- **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, "Your turn" games, Coming up, Our Story card, letters card, plan-together tiles, game shortcuts. Places and the Dream House are reached from their tabs.
+- **Home (new look, 29 December):** the first page is the living island: the two of us on the swing, our days in light bulbs, a mailbox that holds what my partner sent, today's mission on a paper hung from the branch. Touching my partner sends a kiss, a hug or a flower. Below the fold: greeting, "Your turn" games, all the gestures, Parallel Day, letters, mood weather check-ins, plans, Coming up, Our Story, island level. Play opens on the eight places of the 3D games, with the card games below. The tab bar is a plain pill with flat icons: the owner asked for it to stay simple.
 - **Our world (29 December):** a realistic island for two, with gestures, hugs, seats, seasons, weather, day and night, a pet, places for our memories and the Dream House to walk through. Games: pizzeria, old tower (escape), sky race, duels, easel, star shower, treasure hunt, Chkobba in a café from Sidi Bou Saïd. Alone or together, in three languages, lying and upright. Checked with two scripted browsers; not yet on real phones, and the sounds only by numbers. The migrations `20261229…` were read closely but not run on a local stack (no Docker on that machine), nor was `tests/integration/our-pet.test.ts`.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**

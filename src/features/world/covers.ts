@@ -13,6 +13,9 @@ export const GAME_COVER: Record<Game, number> = {
   chkobba: require('../../../assets/world/covers/chkobba.webp'),
 };
 
+/** The sticker of each game, in the order we show them. */
+export const GAME_FACE: Record<Game, string> = { chkobba: '🃏', kitchen: '🍕', escape: '🗝️', race: '✈️', duel: '⚡', draw: '🎨', stars: '🌠', hunt: '🎁' };
+
 const ISLAND = {
   green: {
     day: require('../../../assets/world/covers/island_day.webp'),

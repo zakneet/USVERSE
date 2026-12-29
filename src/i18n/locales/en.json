@@ -3394,7 +3394,6 @@
       "youPicked": "You picked: {{what}}",
       "yours": "Pick yours"
     },
-    "continue": "Continue",
     "different": "Different",
     "doodle": {
       "clear": "Clear the drawing",
@@ -3418,7 +3417,6 @@
     "end": "End game",
     "endBody": "It ends for {{name}} too. Answers already given stay saved.",
     "endTitle": "End this game?",
-    "eyebrow": "Games",
     "finished": "Finished",
     "future": {
       "kept": "Kept in your games history, so you can look back one day.",
@@ -3782,7 +3780,8 @@
       "easyText": "Laughs and tender questions.",
       "mediumText": "Hugs, kisses and flirting.",
       "hardText": "Hot and intimate, for the two of you only. 18+"
-    }
+    },
+    "yourTurnIn": "Your turn: {{game}}"
   },
   "home": {
     "addEvent": "Add a date",
@@ -3792,8 +3791,6 @@
     "checkInCta": "Share how you feel",
     "comingUp": "Coming up",
     "daysEdit": "Edit the date we started",
-    "daysOfUs_one": "{{count}} day of us",
-    "daysOfUs_other": "{{count}} days of us",
     "eventDate": "Date",
     "eventTitle": "What is it?",
     "greeting": {
@@ -3861,12 +3858,32 @@
       "40": "Tell {{name}} why today is better because they exist."
     },
     "us": {
-      "eyebrow": "Just the two of you",
-      "spark": "Today’s little spark",
       "onThisDay_one": "On this day, a year ago",
       "onThisDay_other": "On this day, {{count}} years ago"
     },
-    "closeToHeart": "Close to the heart"
+    "closeToHeart": "Close to the heart",
+    "front": {
+      "days_one": "day together",
+      "days_other": "days together",
+      "daysFull_one": "{{count}} day together",
+      "daysFull_other": "{{count}} days together",
+      "letter": "A letter from {{name}}",
+      "letters_one": "{{count}} letter from {{name}}",
+      "letters_other": "{{count}} letters from {{name}}",
+      "write": "Write to {{name}}",
+      "arriving": "Your island is on its way",
+      "walk": "Explore the island",
+      "more": "Everything else",
+      "touch": "Send something to {{name}}",
+      "love": "Another gesture",
+      "back": "Thank you",
+      "return": "Send {{what}} back",
+      "mission": "Today’s mission",
+      "missionTurn": "{{name}} has answered. Your turn!",
+      "missionOpen": "See your two answers",
+      "since": "Since when?",
+      "skip": "Skip the flight"
+    }
   },
   "house": {
     "addLevel": "Add a floor",
@@ -5201,8 +5218,8 @@
       "mochi": "a mochi pet",
       "pond": "a pond",
       "rainbow": "a rainbow",
-      "swing": "a swing for two",
-      "tree": "your tree"
+      "tree": "blossom on your tree",
+      "lampions": "paper lanterns in your tree"
     }
   },
   "welcome": {
@@ -6130,11 +6147,6 @@
       "up": "Go upstairs",
       "down": "Go downstairs"
     },
-    "ours": "Our island",
-    "enter": "Explore in 3D",
-    "enterHint": "Walk around your island together",
-    "library": "Your 3D games",
-    "libraryHint": "Live, both on your phones at the same time. Most can also be played alone.",
     "chkobba": {
       "goal": {
         "0": "One deal",
@@ -6242,6 +6254,8 @@
         "anniversary": "Your day: fireworks tonight",
         "event": "{{title}} is today: fireworks tonight"
       }
-    }
+    },
+    "wish": "{{game}} starts as soon as {{name}} is here",
+    "play": "Play"
   }
 }

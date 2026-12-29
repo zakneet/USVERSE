@@ -3422,7 +3422,6 @@
       "youPicked": "اخترت: {{what}}",
       "yours": "اختر ما تفضّله"
     },
-    "continue": "تابع",
     "different": "مختلفة",
     "doodle": {
       "clear": "امسح الرسم",
@@ -3446,7 +3445,6 @@
     "end": "إنهاء اللعبة",
     "endBody": "ستنتهي لدى {{name}} أيضًا. تبقى الإجابات المقدَّمة محفوظة.",
     "endTitle": "إنهاء هذه اللعبة؟",
-    "eyebrow": "ألعاب",
     "finished": "انتهت",
     "future": {
       "kept": "محفوظ في سجل ألعابكما، لتعودا إليه يومًا ما.",
@@ -3826,7 +3824,8 @@
       "easyText": "ضحك وأسئلة حنونة.",
       "mediumText": "أحضان وقبلات ومغازلة.",
       "hardText": "ساخن وحميم، لكما وحدكما. +18"
-    }
+    },
+    "yourTurnIn": "دورك في {{game}}"
   },
   "home": {
     "addEvent": "إضافة تاريخ",
@@ -3836,12 +3835,6 @@
     "checkInCta": "شارك ما تشعر به",
     "comingUp": "قريبًا",
     "daysEdit": "تعديل تاريخ بدايتنا",
-    "daysOfUs_few": "{{count}} أيام معًا",
-    "daysOfUs_many": "{{count}} يومًا معًا",
-    "daysOfUs_one": "يوم واحد معًا",
-    "daysOfUs_other": "{{count}} يوم معًا",
-    "daysOfUs_two": "يومان معًا",
-    "daysOfUs_zero": "بداية قصتنا",
     "eventDate": "التاريخ",
     "eventTitle": "ما المناسبة؟",
     "greeting": {
@@ -3917,8 +3910,6 @@
       "40": "أخبر {{name}} لماذا يومك أجمل لأنه موجود."
     },
     "us": {
-      "eyebrow": "أنتما فقط",
-      "spark": "شرارة اليوم الصغيرة",
       "onThisDay_zero": "في مثل هذا اليوم",
       "onThisDay_one": "في مثل هذا اليوم قبل عام",
       "onThisDay_two": "في مثل هذا اليوم قبل عامين",
@@ -3926,7 +3917,41 @@
       "onThisDay_many": "في مثل هذا اليوم قبل {{count}} عامًا",
       "onThisDay_other": "في مثل هذا اليوم قبل {{count}} عام"
     },
-    "closeToHeart": "قريب من القلب"
+    "closeToHeart": "قريب من القلب",
+    "front": {
+      "days_zero": "يوم معًا",
+      "days_one": "يوم معًا",
+      "days_two": "يومان معًا",
+      "days_few": "أيام معًا",
+      "days_many": "يومًا معًا",
+      "days_other": "يوم معًا",
+      "daysFull_zero": "{{count}} يوم معًا",
+      "daysFull_one": "يوم واحد معًا ({{count}})",
+      "daysFull_two": "يومان معًا ({{count}})",
+      "daysFull_few": "{{count}} أيام معًا",
+      "daysFull_many": "{{count}} يومًا معًا",
+      "daysFull_other": "{{count}} يوم معًا",
+      "letter": "رسالة من {{name}}",
+      "letters_zero": "{{count}} رسالة من {{name}}",
+      "letters_one": "رسالة من {{name}} ({{count}})",
+      "letters_two": "رسالتان من {{name}} ({{count}})",
+      "letters_few": "{{count}} رسائل من {{name}}",
+      "letters_many": "{{count}} رسالة من {{name}}",
+      "letters_other": "{{count}} رسالة من {{name}}",
+      "write": "اكتب إلى {{name}}",
+      "arriving": "جزيرتكما في الطريق",
+      "walk": "تجوّل في الجزيرة",
+      "more": "كل شيء آخر",
+      "touch": "أرسل شيئًا إلى {{name}}",
+      "love": "شيء آخر",
+      "back": "شكرًا",
+      "return": "الرد: {{what}}",
+      "mission": "مهمة اليوم",
+      "missionTurn": "أجاب {{name}}. حان دورك!",
+      "missionOpen": "شاهدا إجابتيكما",
+      "since": "منذ متى؟",
+      "skip": "تخطي الرحلة"
+    }
   },
   "house": {
     "addLevel": "إضافة طابق",
@@ -5385,8 +5410,8 @@
       "mochi": "حيوان موتشي أليف",
       "pond": "بركة",
       "rainbow": "قوس قزح",
-      "swing": "أرجوحة لشخصين",
-      "tree": "شجرتكما"
+      "tree": "أزهار شجرتكما",
+      "lampions": "فوانيس ورقية في شجرتكما"
     }
   },
   "welcome": {
@@ -6362,11 +6387,6 @@
       "up": "اصعد إلى الأعلى",
       "down": "انزل"
     },
-    "ours": "جزيرتنا",
-    "enter": "استكشف بالأبعاد الثلاثية",
-    "enterHint": "تجوّلا معًا في جزيرتكما",
-    "library": "ألعابكما ثلاثية الأبعاد",
-    "libraryHint": "مباشرةً، كلٌّ على هاتفه. ومعظمها يمكن لعبه منفردًا أيضًا.",
     "chkobba": {
       "goal": {
         "0": "جولة واحدة",
@@ -6482,6 +6502,8 @@
         "anniversary": "يومكما الخاص: ألعاب نارية الليلة",
         "event": "{{title}} اليوم: ألعاب نارية الليلة"
       }
-    }
+    },
+    "wish": "تبدأ {{game}} حالما يصل {{name}}",
+    "play": "العبا"
   }
 }

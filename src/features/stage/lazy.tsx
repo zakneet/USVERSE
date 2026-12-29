@@ -2,6 +2,8 @@ import { type ComponentType, lazy, Suspense } from 'react';
 import { View } from 'react-native';
 import { OrbitLoader } from '@/design/components';
 import { useTheme } from '@/design/theme';
+import type { BackdropProps } from '@/features/world/front/backdrop';
+import type { Game } from '@/features/world/hud';
 
 function Waiting() {
   const { colors } = useTheme();
@@ -11,6 +13,22 @@ function Waiting() {
     </View>
   );
 }
+
+/** The living world behind a page: the page itself never waits for it. */
+const Behind = lazy(async () => ({ default: (await import('./screens')).WorldBackdrop }));
+export const WorldBehind = (props: BackdropProps) => (
+  <Suspense fallback={null}>
+    <Behind {...props} />
+  </Suspense>
+);
+
+/** How to start one of our 3D games: it knows their rules, which come with the engine. */
+const Start = lazy(async () => ({ default: (await import('./screens')).StartSheet }));
+export const StartGame = (props: { game: Game; open: boolean; onClose: () => void }) => (
+  <Suspense fallback={null}>
+    <Start {...props} />
+  </Suspense>
+);
 
 /** A 3D screen whose engine is downloaded the first time it opens. */
 export function stage(name: 'HouseEditor' | 'WorldScreen') {

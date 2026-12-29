@@ -1,11 +1,12 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { ChevronRight, History, Play as PlayIcon, SquarePen } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, Pill, SectionTitle, Sheet, Surface, Tap, Text, Sticker } from '@/design/components';
-import { useContentWidth } from '@/design/page';
+import { RefreshControl, ScrollView, type ScrollViewInstance, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar, Button, Chip, ErrorState, OrbitLoader, Pill, SectionTitle, Sheet, Surface, Tap, Text, Sticker } from '@/design/components';
+import { PageBody, useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { accents, gradients, radius, space } from '@/design/tokens';
 import { GAME_IDS, GAMES, LEVEL_GAMES, levelOf, type GameId, type GameSession, type Mood } from '@/features/games/model';
@@ -17,7 +18,7 @@ import { LevelPicker, useBothYes } from '@/features/games/ui/levels';
 import { isMyTurn } from '@/features/games/turn';
 import { useGameList, useStartGame, useTurns } from '@/features/games/useGame';
 import { useSession } from '@/features/session/store';
-import { Library } from '@/features/world/Library';
+import { Places } from '@/features/world/Places';
 import { relativeDays } from '@/i18n/format';
 import { errorKey } from '@/lib/errors';
 
@@ -54,6 +55,12 @@ export default function PlayScreen() {
   const { t, i18n } = useTranslation();
   const { colors, dark, rtl } = useTheme();
   const contentW = useContentWidth();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const focused = useIsFocused();
+  const page = useRef<ScrollViewInstance>(null);
+  const [inSight, setInSight] = useState(true);
   const partner = useSession((s) => s.partner);
   const list = useGameList();
   const start = useStartGame();
@@ -128,111 +135,127 @@ export default function PlayScreen() {
     );
   };
 
+  const waiting = active.find((s) => isMyTurn(turns.get(s.id)));
   return (
-    <Screen
-      scroll
-      eyebrow={t('games.eyebrow')}
-      title={t('games.title')}
-      sticker="🎲"
-      refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={colors.textMuted} />}
-    >
-      <Text variant="quote" tone="muted">
-        {t('games.subtitle')}
-      </Text>
-      <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-        <Button label={t('games.ourCards')} icon={SquarePen} variant="soft" size="sm" onPress={() => router.push('/games/cards')} testID="open-our-cards" />
-        <Button label={t('games.history')} icon={History} variant="soft" size="sm" onPress={() => router.push('/games/history')} testID="open-history" />
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView
+        ref={page}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={100}
+        onScroll={(e) => setInSight(e.nativeEvent.contentOffset.y < height * 0.6)}
+        refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={() => void list.refetch()} tintColor={colors.textMuted} />}
+      >
+        <Places
+          width={width}
+          height={height}
+          focused={focused}
+          inSight={inSight}
+          turn={waiting ? { label: t('games.yourTurnIn', { game: t(`games.g.${waiting.game}.name`) }), open: () => router.push(`/game/${waiting.id}`) } : null}
+          onMore={() => page.current?.scrollTo({ y: height - insets.top - space[4], animated: !reduced })}
+        />
+        <PageBody>
+          <View style={{ gap: space[2] }}>
+            <Text variant="title" accessibilityRole="header">
+              {t('games.title')}
+            </Text>
+            <Text variant="quote" tone="muted">
+              {t('games.subtitle')}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
+            <Button label={t('games.ourCards')} icon={SquarePen} variant="soft" size="sm" onPress={() => router.push('/games/cards')} testID="open-our-cards" />
+            <Button label={t('games.history')} icon={History} variant="soft" size="sm" onPress={() => router.push('/games/history')} testID="open-history" />
+          </View>
 
-      {list.isLoading ? (
-        <OrbitLoader />
-      ) : list.error ? (
-        <ErrorState message={t(errorKey(list.error))} retryLabel={t('common.retry')} onRetry={() => list.refetch()} />
-      ) : active.length ? (
-        <View style={{ gap: space[2] }}>
-          <SectionTitle title={t('games.inProgress')} />
-          {active.map(sessionRow)}
-        </View>
-      ) : null}
+          {list.isLoading ? (
+            <OrbitLoader />
+          ) : list.error ? (
+            <ErrorState message={t(errorKey(list.error))} retryLabel={t('common.retry')} onRetry={() => list.refetch()} />
+          ) : active.length ? (
+            <View style={{ gap: space[2] }}>
+              <SectionTitle title={t('games.inProgress')} />
+              {active.map(sessionRow)}
+            </View>
+          ) : null}
 
-      <Library />
-
-      <View style={{ gap: space[3] }}>
-        <SectionTitle title={t('games.fromStory')} />
-        <Text variant="caption" tone="muted">
-          {t('games.fromStoryHint')}
-        </Text>
-        {STORY_GAMES.map((g, i) => {
-          const a = accents[GAMES[g].accent];
-          return (
-            <Animated.View key={g} entering={FadeInDown.delay(i * 40)}>
-              <Tap onPress={() => open(g)} accessibilityLabel={t(`games.g.${g}.name`)} accessibilityHint={t(`games.g.${g}.tagline`)} testID={`game-${g}`} pressScale={0.98}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: space[3],
-                    padding: space[4],
-                    borderRadius: radius.xl,
-                    backgroundColor: dark ? a.ink : a.soft,
-                    borderWidth: 1,
-                    borderColor: dark ? a.base : a.mid,
-                  }}
-                >
-                  <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: dark ? a.base : '#ffffffaa', alignItems: 'center', justifyContent: 'center' }}>
-                    <Sticker emoji={GAME_STICKER[g]} size={54} />
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text variant="bodyStrong" color={dark ? '#fff' : a.ink}>
-                      {t(`games.g.${g}.name`)}
-                    </Text>
-                    <Text variant="caption" color={dark ? a.soft : a.ink} style={{ opacity: 0.85 }}>
-                      {t(`games.g.${g}.tagline`)}
-                    </Text>
-                  </View>
-                  <ChevronRight size={20} color={dark ? a.soft : a.ink} style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
-                </View>
-              </Tap>
-            </Animated.View>
-          );
-        })}
-      </View>
-
-      <View style={{ gap: space[3] }}>
-        <SectionTitle title={t('games.all')} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
-          {GAME_IDS.filter((g) => !(STORY_GAMES as readonly string[]).includes(g)).map((g, i) => {
-            const def = GAMES[g];
-            const a = accents[def.accent];
-            return (
-              <Animated.View key={g} entering={FadeInDown.delay(i * 25)} style={{ width: cardW }}>
-                <Tap onPress={() => open(g)} accessibilityLabel={t(`games.g.${g}.name`)} accessibilityHint={t(`games.g.${g}.tagline`)} testID={`game-${g}`} pressScale={0.97}>
-                  <Surface style={{ gap: space[2], minHeight: 168 }}>
-                    <View style={{ width: 60, height: 60, borderRadius: radius.lg, backgroundColor: dark ? a.ink : a.soft, alignItems: 'center', justifyContent: 'center' }}>
-                      <Sticker emoji={GAME_STICKER[g]} size={52} />
+          <View style={{ gap: space[3] }}>
+            <SectionTitle title={t('games.fromStory')} />
+            <Text variant="caption" tone="muted">
+              {t('games.fromStoryHint')}
+            </Text>
+            {STORY_GAMES.map((g, i) => {
+              const a = accents[GAMES[g].accent];
+              return (
+                <Animated.View key={g} entering={FadeInDown.delay(i * 40)}>
+                  <Tap onPress={() => open(g)} accessibilityLabel={t(`games.g.${g}.name`)} accessibilityHint={t(`games.g.${g}.tagline`)} testID={`game-${g}`} pressScale={0.98}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: space[3],
+                        padding: space[4],
+                        borderRadius: radius.xl,
+                        backgroundColor: dark ? a.ink : a.soft,
+                        borderWidth: 1,
+                        borderColor: dark ? a.base : a.mid,
+                      }}
+                    >
+                      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: dark ? a.base : '#ffffffaa', alignItems: 'center', justifyContent: 'center' }}>
+                        <Sticker emoji={GAME_STICKER[g]} size={54} />
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text variant="bodyStrong" color={dark ? '#fff' : a.ink}>
+                          {t(`games.g.${g}.name`)}
+                        </Text>
+                        <Text variant="caption" color={dark ? a.soft : a.ink} style={{ opacity: 0.85 }}>
+                          {t(`games.g.${g}.tagline`)}
+                        </Text>
+                      </View>
+                      <ChevronRight size={20} color={dark ? a.soft : a.ink} style={rtl ? { transform: [{ scaleX: -1 }] } : undefined} />
                     </View>
-                    <Text variant="bodyStrong">{t(`games.g.${g}.name`)}</Text>
-                    <Text variant="caption" tone="muted" numberOfLines={3} style={{ flex: 1 }}>
-                      {t(`games.g.${g}.tagline`)}
-                    </Text>
-                    <Text variant="caption" tone="subtle">
-                      {[t(`games.style.${def.style}`), def.minutes ? t('games.minutes', { count: def.minutes }) : t('games.anytime')].join(' · ')}
-                    </Text>
-                  </Surface>
-                </Tap>
-              </Animated.View>
-            );
-          })}
-        </View>
-      </View>
+                  </Tap>
+                </Animated.View>
+              );
+            })}
+          </View>
 
-      {played.length ? (
-        <View style={{ gap: space[2] }}>
-          <SectionTitle title={t('games.playedTogether')} />
-          {played.map(sessionRow)}
-        </View>
-      ) : null}
+          <View style={{ gap: space[3] }}>
+            <SectionTitle title={t('games.all')} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[3] }}>
+              {GAME_IDS.filter((g) => !(STORY_GAMES as readonly string[]).includes(g)).map((g, i) => {
+                const def = GAMES[g];
+                const a = accents[def.accent];
+                return (
+                  <Animated.View key={g} entering={FadeInDown.delay(i * 25)} style={{ width: cardW }}>
+                    <Tap onPress={() => open(g)} accessibilityLabel={t(`games.g.${g}.name`)} accessibilityHint={t(`games.g.${g}.tagline`)} testID={`game-${g}`} pressScale={0.97}>
+                      <Surface style={{ gap: space[2], minHeight: 168 }}>
+                        <View style={{ width: 60, height: 60, borderRadius: radius.lg, backgroundColor: dark ? a.ink : a.soft, alignItems: 'center', justifyContent: 'center' }}>
+                          <Sticker emoji={GAME_STICKER[g]} size={52} />
+                        </View>
+                        <Text variant="bodyStrong">{t(`games.g.${g}.name`)}</Text>
+                        <Text variant="caption" tone="muted" numberOfLines={3} style={{ flex: 1 }}>
+                          {t(`games.g.${g}.tagline`)}
+                        </Text>
+                        <Text variant="caption" tone="subtle">
+                          {[t(`games.style.${def.style}`), def.minutes ? t('games.minutes', { count: def.minutes }) : t('games.anytime')].join(' · ')}
+                        </Text>
+                      </Surface>
+                    </Tap>
+                  </Animated.View>
+                );
+              })}
+            </View>
+          </View>
 
+          {played.length ? (
+            <View style={{ gap: space[2] }}>
+              <SectionTitle title={t('games.playedTogether')} />
+              {played.map(sessionRow)}
+            </View>
+          ) : null}
+        </PageBody>
+      </ScrollView>
       <Sheet
         open={!!pick}
         onClose={() => setPick(null)}
@@ -284,6 +307,6 @@ export default function PlayScreen() {
           </View>
         ) : null}
       </Sheet>
-    </Screen>
+    </View>
   );
 }

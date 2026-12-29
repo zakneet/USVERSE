@@ -3,8 +3,8 @@ import { Motion } from '../net/motion';
 import { dist, floorHeight, isFree, obstacles, PLAZA, seatsFor, spotsFor, MEMORIES, settle, ahead, DOCK, HOUSE, PIZZERIA } from './map';
 import { body, HAND_GAP, PAIR, readWire, RUN, toWire, Walker, type Body, type News } from './walk';
 
-const ALL = new Set(['cottage', 'tree', 'flowers', 'pond', 'lanterns', 'swing', 'mochi', 'rainbow', 'islet'] as const);
-const land = { blocks: obstacles(ALL, 8), seats: seatsFor(ALL), floor: (x: number, z: number) => floorHeight(x, z) };
+const ALL = new Set(['cottage', 'tree', 'flowers', 'pond', 'lanterns', 'lampions', 'mochi', 'rainbow', 'islet'] as const);
+const land = { blocks: obstacles(ALL, 8), seats: seatsFor(), floor: (x: number, z: number) => floorHeight(x, z) };
 const make = (x: number, z: number, yaw = 0) => {
   const w = new Walker(land);
   w.arrive({ x, z, yaw });
@@ -64,7 +64,7 @@ describe('walking', () => {
     }
   });
   it('reaches every place on foot', () => {
-    for (const s of spotsFor(ALL, MEMORIES.length)) {
+    for (const s of spotsFor(MEMORIES.length)) {
       if (s.kind === 'seat') continue;
       const near = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].some((i) => isFree({ x: s.x + Math.sin(i / 1.9) * s.r * 0.95, z: s.z + Math.cos(i / 1.9) * s.r * 0.95 }, land.blocks));
       expect(near, s.id).toBe(true);

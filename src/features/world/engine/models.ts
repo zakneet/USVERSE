@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { type Detail, fileUrl } from './files';
+import { grab } from './store';
 
 /**
  * Reads the packed models of tools/art/kit.py. `solid` pieces wear the drawn
@@ -145,7 +146,7 @@ const sets = new Map<string, Promise<ModelSet>>();
 export function models(set: string, detail: Detail = 'hi'): Promise<ModelSet> {
   let p = sets.get(set + detail);
   if (!p) {
-    p = fetch(fileUrl('model', set, detail))
+    p = grab(fileUrl('model', set, detail))
       .then((r) => {
         if (!r.ok) throw new Error('not_found');
         return r.arrayBuffer();

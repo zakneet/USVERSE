@@ -1,31 +1,33 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useIsFocused } from 'expo-router';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Screen, Text } from '@/design/components';
-import { useContentWidth, useLying } from '@/design/page';
+import { RefreshControl, ScrollView, type ScrollViewInstance, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text } from '@/design/components';
+import { PageBody } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
-import { CloseToHeart, ComingUp, DaysTogether, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
-import { WorldCard } from '@/features/home/WorldCard';
+import { Front } from '@/features/home/Front';
+import { CloseToHeart, ComingUp, IslandLevel, LettersCard, LoveRow, MomentCard, ParallelDayCard, PlanTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
 import { useSession } from '@/features/session/store';
 import { formatCalendarDate, hourIn, partOfDay, todayIn } from '@/i18n/format';
 
+/** Our island fills the first page; what is new today lies one swipe below. */
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const focused = useIsFocused();
   const qc = useQueryClient();
   const me = useSession((s) => s.profile)!;
   const reload = useSession((s) => s.reload);
   const [refreshing, setRefreshing] = useState(false);
-
-  // On a lying phone our days and our island stand side by side, both in sight.
-  const lying = useLying();
-  const full = useContentWidth();
-  const half = (full - space[4]) / 2;
-  const part = partOfDay(hourIn(me.timezone));
-  const today = todayIn(me.timezone);
+  const [inSight, setInSight] = useState(true);
+  const page = useRef<ScrollViewInstance>(null);
 
   async function refresh() {
     setRefreshing(true);
@@ -34,38 +36,38 @@ export default function Home() {
   }
 
   return (
-    <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.love} />}>
-      <Animated.View entering={FadeInDown.duration(500)} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-        <View style={{ flex: 1 }}>
-          <Text variant="overline" tone="muted">
-            {formatCalendarDate(today, i18n.language, 'long')}
-          </Text>
-          <Text variant="title" accessibilityRole="header">
-            {t(`home.greeting.${part}`, { name: me.nickname || me.display_name })}
-          </Text>
-        </View>
-      </Animated.View>
-
-      <View style={lying ? { flexDirection: 'row', gap: space[4] } : { gap: space[5] }}>
-        <View style={lying ? { width: half } : undefined}>
-          <DaysTogether />
-        </View>
-        {lying ? null : <YourTurn />}
-        <Animated.View entering={FadeInDown.delay(80).duration(500)} style={lying ? { width: half } : undefined}>
-          <WorldCard width={lying ? half : full} />
-        </Animated.View>
-      </View>
-      {lying ? <YourTurn /> : null}
-
-      <LoveRow />
-      <ParallelDayCard />
-      <LettersCard />
-      <WeatherPair />
-      <CloseToHeart />
-      <PlanTogether />
-      <PlayTogether />
-      <ComingUp />
-      <StoryCard />
-    </Screen>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView
+        ref={page}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={100}
+        onScroll={(e) => setInSight(e.nativeEvent.contentOffset.y < height * 0.6)}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.love} />}
+      >
+        <Front width={width} height={height} focused={focused} inSight={inSight} onMore={() => page.current?.scrollTo({ y: height - insets.top - space[4], animated: !reduced })} />
+        <PageBody>
+          <View>
+            <Text variant="title" accessibilityRole="header">
+              {t(`home.greeting.${partOfDay(hourIn(me.timezone))}`, { name: me.nickname || me.display_name })}
+            </Text>
+            <Text variant="caption" tone="muted">
+              {formatCalendarDate(todayIn(me.timezone), i18n.language, 'long')}
+            </Text>
+          </View>
+          <MomentCard />
+          <YourTurn />
+          <LoveRow />
+          <ParallelDayCard />
+          <LettersCard />
+          <WeatherPair />
+          <CloseToHeart />
+          <PlanTogether />
+          <ComingUp />
+          <StoryCard />
+          <IslandLevel />
+        </PageBody>
+      </ScrollView>
+    </View>
   );
 }

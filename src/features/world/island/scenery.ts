@@ -189,8 +189,11 @@ export class Scenery {
     );
     many(root, plants.get('boulder'), w, stand(['boulder'], -0.12));
     many(root, plants.get('rock'), w, stand(['rock'], -0.06), high);
-    place(root, plants.get('lovetree'), w, { x: LOVE_TREE.x, y: groundHeight(LOVE_TREE.x, LOVE_TREE.z), z: LOVE_TREE.z, scale: has.has('tree') ? 1 : 0.34 });
-    if (has.has('swing')) this.swing = place(root, plants.get('swing'), w, { x: SWING.x, y: groundHeight(SWING.x, SWING.z) + 0.5, z: SWING.z, yaw: SWING.yaw });
+    // Our tree and its swing are there from the first day; the blossom comes with the second level.
+    const tree = plants.get('lovetree');
+    const blooms = has.has('tree');
+    place(root, blooms ? tree : { solid: tree.solid, cards: null }, w, { x: LOVE_TREE.x, y: groundHeight(LOVE_TREE.x, LOVE_TREE.z), z: LOVE_TREE.z });
+    this.swing = place(root, plants.get('swing'), w, { x: SWING.x, y: groundHeight(SWING.x, SWING.z) + 0.5, z: SWING.z, yaw: SWING.yaw });
 
     // Wild flowers grow in patches, lavender on the dry side.
     type Clump = { x: number; y: number; z: number; yaw: number; scale: number };
@@ -280,6 +283,7 @@ export class Scenery {
     this.pollen = new Motes('pollen', high ? 320 : 140, rnd);
     this.flies = new Motes('firefly', high ? 130 : 60, rnd);
     this.petals = new Motes('petal', high ? 210 : 90, rnd);
+    this.petals.visible = blooms;
     this.petals.center.set(LOVE_TREE.x, groundHeight(LOVE_TREE.x, LOVE_TREE.z) + 3.4, LOVE_TREE.z);
     this.rain = new Motes('rain', high ? 2200 : 900, rnd);
     this.snow = new Motes('snow', high ? 2000 : 800, rnd);
@@ -357,7 +361,7 @@ export class Scenery {
       ),
     );
   }
-  swing: Group | null = null;
+  readonly swing: Group;
 
   setSeason(s: Season) {
     this.season = s;

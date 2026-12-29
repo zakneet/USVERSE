@@ -2,7 +2,7 @@ import { BROOK, CAMPFIRE, groundHeight, LOVE_TREE, POND, type Point } from '../i
 import type { LoopName, SoundName } from './synth';
 import type { Playing, Sound } from './sound';
 
-type Now = { night: number; rain: boolean; snow: boolean; cold: boolean; ear: { x: number; y: number; z: number } };
+type Now = { /** Only a picture behind the app: not a sound. */ quiet: boolean; night: number; rain: boolean; snow: boolean; cold: boolean; ear: { x: number; y: number; z: number } };
 const BIRDS: SoundName[] = ['bird1', 'bird2', 'bird3', 'bird4'];
 
 /** What the island sounds like when nobody does anything. */
@@ -28,7 +28,14 @@ export class Ambience {
     l.set({ gain, at: at && { x: at.x, y: at.y ?? groundHeight(at.x, at.z) + 0.4, z: at.z } });
   }
 
+  private hushed = false;
   update(dt: number, n: Now) {
+    if (n.quiet) {
+      if (!this.hushed) for (const l of this.loops.values()) l.set({ gain: 0 });
+      this.hushed = true;
+      return;
+    }
+    this.hushed = false;
     this.clock -= dt;
     if (this.clock <= 0) {
       this.clock = 0.12;

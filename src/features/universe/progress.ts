@@ -30,7 +30,7 @@ export const UNLOCKS = [
   { level: 3, key: 'flowers' },
   { level: 4, key: 'pond' },
   { level: 5, key: 'lanterns' },
-  { level: 6, key: 'swing' },
+  { level: 6, key: 'lampions' },
   { level: 7, key: 'mochi' },
   { level: 8, key: 'rainbow' },
   { level: 10, key: 'islet' },

@@ -18,6 +18,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { fileUrl, type Detail } from './files';
+import { grab } from './store';
 import { COMMON, FOG, LIGHTS, share } from './gl';
 import layerList from './layers.json';
 
@@ -33,11 +34,17 @@ const COUNT = LAYERS.length;
 export type Uniforms = Record<string, IUniform>;
 
 export async function picture(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  const r = await grab(url);
+  if (!r.ok) throw new Error('not_found');
+  const local = URL.createObjectURL(await r.blob());
   const im = new Image();
-  im.crossOrigin = 'anonymous';
   im.decoding = 'async';
-  im.src = url;
-  await im.decode();
+  im.src = local;
+  try {
+    await im.decode();
+  } finally {
+    URL.revokeObjectURL(local);
+  }
   return im;
 }
 

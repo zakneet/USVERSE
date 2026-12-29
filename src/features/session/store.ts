@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import type { Couple, Profile, World } from '@/lib/types';
 import { turnOff } from '@/features/notifications/push';
+import { forgetPictures } from '@/features/world/front/still';
 
 export type SessionStatus = 'booting' | 'unconfigured' | 'signedOut' | 'needsProfile' | 'needsPair' | 'ready' | 'error';
 
@@ -115,6 +116,7 @@ export const useSession = create<SessionState>((set, get) => ({
     // This device stops receiving this account's notifications.
     await Promise.race([turnOff().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
     await supabase.auth.signOut();
+    void forgetPictures();
     set({ status: 'signedOut', session: null, profile: null, couple: null, partner: null, world: null });
   },
 }));

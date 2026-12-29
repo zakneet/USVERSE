@@ -4,4 +4,6 @@
  * every page downloads.
  */
 export { HouseEditor } from '@/features/house/HouseEditor';
+export { StartSheet } from '@/features/world/ui/StartSheet';
+export { WorldBackdrop } from '@/features/world/WorldBackdrop';
 export { WorldScreen } from '@/features/world/WorldScreen';

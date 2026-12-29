@@ -17,6 +17,7 @@ import { useFuture } from '@/features/future/api';
 import { useStorySource } from '@/features/story/api';
 import { describe } from '@/features/story/describe';
 import { milestones, timeline } from '@/features/story/model';
+import { nextUnlock, progressFor } from '@/features/universe/progress';
 import { onThisDay, sparkOfDay } from './moment';
 import { deck, GAME_IDS, GAMES, type GameId } from '@/features/games/model';
 import { GAME_STICKER } from '@/features/games/ui/icons';
@@ -37,22 +38,16 @@ import type { EventKind, Mood, MoodCheckin, NudgeKind } from '@/lib/types';
 
 export const MOOD_GLYPH: Record<Mood, string> = { sunny: '☀️', calm: '🌤️', cloudy: '☁️', rainy: '🌧️', stormy: '⛈️', sparkly: '✨' };
 
-// ───────────────────────────────── days together
-export function DaysTogether() {
+// ───────────────────────────────── since when
+export function StartDateSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const { colors, dark } = useTheme();
-  const router = useRouter();
   const couple = useSession((s) => s.couple)!;
-  const me = useSession((s) => s.profile);
-  const partner = useSession((s) => s.partner);
-  const partnerName = partner?.nickname || partner?.display_name || '';
-  const src = useStorySource();
   const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
   const setCouple = useSession((s) => s.setCouple);
-  const [open, setOpen] = useState(false);
   const [date, setDate] = useState<string | null>(couple.started_on);
   const [busy, setBusy] = useState(false);
   const today = todayIn(tz);
+  const anniversary = couple.started_on ? nextAnniversary(couple.started_on, today) : null;
 
   async function save() {
     if (!date) return;
@@ -62,110 +57,91 @@ export function DaysTogether() {
     if (error) toast({ title: t(errorKey(error)), tone: 'danger' });
     else {
       setCouple(data);
-      setOpen(false);
+      onClose();
     }
   }
-
-  const days = couple.started_on ? daysBetween(couple.started_on, today) : null;
-  const anniversary = couple.started_on ? nextAnniversary(couple.started_on, today) : null;
-  const spark = sparkOfDay(couple.id, today);
-  const memory = src.data ? onThisDay(timeline(src.data, tz), today) : null;
-  const told = memory ? describe(memory.moment, { t, name: partnerName, mine: 'from' in memory.moment && memory.moment.from === me?.id, coupleId: couple.id, listFormat: (l) => l.join(', ') }) : null;
-
   return (
-    <>
-      <Animated.View entering={FadeInDown.delay(60).duration(500)}>
-        <LinearGradient
-          colors={dark ? ['#3B2A66', '#5A2E48', '#3A2230'] : ['#ECE4FF', '#FDE3EC', '#FFE6D8']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{ borderRadius: radius.xl, padding: space[5], gap: space[4], overflow: 'hidden', borderWidth: 1, borderColor: colors.glassBorder }}
+    <Sheet open={open} onClose={onClose} title={t('home.startTitle')}>
+      {anniversary ? (
+        <Text variant="bodyStrong">
+          {anniversary.inDays === 0
+            ? t('home.anniversaryToday', { years: anniversary.years })
+            : t('home.anniversaryIn', { years: anniversary.years, when: relativeDays(anniversary.inDays, i18n.language) })}
+        </Text>
+      ) : null}
+      <Text tone="muted">{t('home.startBody')}</Text>
+      <DateInput label={t('home.startLabel')} value={date} onChange={setDate} />
+      <Button label={t('common.save')} onPress={save} loading={busy} disabled={!date || daysBetween(date, today) < 0} />
+    </Sheet>
+  );
+}
+
+// ───────────────────────────────── a thought for today, and what happened on this day
+export function MomentCard() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const couple = useSession((s) => s.couple)!;
+  const me = useSession((s) => s.profile);
+  const partner = useSession((s) => s.partner);
+  const name = partner?.nickname || partner?.display_name || '';
+  const src = useStorySource();
+  const tz = me?.timezone ?? 'UTC';
+  const today = todayIn(tz);
+  const memory = src.data ? onThisDay(timeline(src.data, tz), today) : null;
+  const told = memory ? describe(memory.moment, { t, name, mine: 'from' in memory.moment && memory.moment.from === me?.id, coupleId: couple.id, listFormat: (l) => l.join(', ') }) : null;
+  return (
+    <View style={{ gap: space[3] }}>
+      <Text variant="quote" testID="home-spark">
+        {t(`home.spark.${sparkOfDay(couple.id, today)}`, { name })}
+      </Text>
+      {memory && told ? (
+        <Tap
+          onPress={() => (told.href ? router.push(told.href) : undefined)}
+          disabled={!told.href}
+          dimWhenDisabled={false}
+          accessibilityLabel={`${t('home.us.onThisDay', { count: memory.years })}: ${told.title}`}
+          testID="home-on-this-day"
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-            <Tap onPress={() => setOpen(true)} pressScale={0.98} accessibilityLabel={t('home.daysEdit')} style={{ flex: 1 }}>
-              <Text variant="overline" color={colors.love}>
-                {t('home.us.eyebrow')}
+          <Surface style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+            <Sticker emoji={told.emoji} size={40} />
+            <View style={{ flex: 1 }}>
+              <Text variant="caption" tone="muted">
+                {t('home.us.onThisDay', { count: memory.years })}
               </Text>
-              {days !== null && days >= 0 ? (
-                <>
-                  <Text variant="hero" style={{ fontSize: 54, lineHeight: 60 }} color={colors.love}>
-                    {new Intl.NumberFormat(i18n.language).format(days)}
-                  </Text>
-                  <Text variant="bodyStrong">{t('home.daysOfUs', { count: days })}</Text>
-                  {anniversary ? (
-                    <Text variant="caption" tone="muted">
-                      {anniversary.inDays === 0
-                        ? t('home.anniversaryToday', { years: anniversary.years })
-                        : t('home.anniversaryIn', { years: anniversary.years, when: relativeDays(anniversary.inDays, i18n.language) })}
-                    </Text>
-                  ) : null}
-                </>
-              ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[2] }}>
-                  <CalendarHeart size={20} color={colors.love} />
-                  <Text variant="bodyStrong" style={{ flex: 1 }}>
-                    {t('home.setStart')}
-                  </Text>
-                  <ChevronRight size={18} color={colors.textMuted} />
-                </View>
-              )}
-            </Tap>
-            <View style={{ alignItems: 'center' }}>
-              <CouplePortrait me={me ?? {}} partner={partner} size={60} />
-              <View style={{ marginTop: -14 }}>
-                <FloatingSticker emoji="💞" size={38} />
-              </View>
-            </View>
-          </View>
-
-          <View style={{ height: 1, backgroundColor: dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.85)' }} />
-
-          <View style={{ gap: 6 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Sparkles size={14} color={colors.love} />
-              <Text variant="overline" color={colors.love}>
-                {t('home.us.spark')}
+              <Text variant="bodyStrong" numberOfLines={2}>
+                {told.title}
               </Text>
             </View>
-            <Text variant="quote" testID="home-spark">
-              {t(`home.spark.${spark}`, { name: partnerName })}
-            </Text>
-          </View>
+            {told.href ? <ChevronRight size={18} color={colors.textMuted} /> : null}
+          </Surface>
+        </Tap>
+      ) : null}
+    </View>
+  );
+}
 
-          {memory && told ? (
-            <Tap
-              onPress={() => (told.href ? router.push(told.href) : undefined)}
-              disabled={!told.href}
-              dimWhenDisabled={false}
-              accessibilityLabel={`${t('home.us.onThisDay', { count: memory.years })}: ${told.title}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radius.lg, backgroundColor: dark ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.7)' }}
-              testID="home-on-this-day"
-            >
-              <Sticker emoji={told.emoji} size={40} />
-              <View style={{ flex: 1 }}>
-                <Text variant="overline" tone="muted">
-                  {t('home.us.onThisDay', { count: memory.years })}
-                </Text>
-                <Text variant="bodyStrong" numberOfLines={2}>
-                  {told.title}
-                </Text>
-              </View>
-              {told.href ? <ChevronRight size={18} color={colors.textMuted} /> : null}
-            </Tap>
-          ) : null}
-        </LinearGradient>
-      </Animated.View>
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('home.startTitle')}>
-        <Text tone="muted">{t('home.startBody')}</Text>
-        <DateInput label={t('home.startLabel')} value={date} onChange={setDate} />
-        <Button label={t('common.save')} onPress={save} loading={busy} disabled={!date || daysBetween(date, today) < 0} />
-      </Sheet>
-    </>
+// ───────────────────────────────── what grows next on our island
+export function IslandLevel() {
+  const { t } = useTranslation();
+  const { colors, accent } = useTheme();
+  const progress = progressFor(useSession((s) => s.world?.sparks ?? 0));
+  const next = nextUnlock(progress.level);
+  return (
+    <View style={{ gap: 6 }}>
+      <Text variant="bodyStrong">{t('home.level', { level: progress.level })}</Text>
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surfaceSunken, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(4, progress.ratio * 100)}%`, height: 8, borderRadius: 4, backgroundColor: accent.base }} />
+      </View>
+      <Text variant="caption" tone="muted">
+        {next ? t('home.nextUnlock', { count: progress.remaining, what: t(`universe.unlock.${next.key}`) }) : t('home.allUnlocked')}
+      </Text>
+    </View>
   );
 }
 
 // ───────────────────────────────── one-tap love
-const NUDGES: NudgeKind[] = ['hug', 'kiss', 'thinking', 'miss', 'flower', 'laugh', 'proud'];
+export const NUDGES: NudgeKind[] = ['hug', 'kiss', 'thinking', 'miss', 'flower', 'laugh', 'proud'];
 
 const NUDGE_TINT: Record<NudgeKind, keyof typeof accents> = { hug: 'honey', kiss: 'rose', thinking: 'lavender', proud: 'peach', miss: 'sky', flower: 'mint', laugh: 'honey' };
 
@@ -200,29 +176,35 @@ function NudgeButton({ kind, onSend }: { kind: NudgeKind; onSend: (k: NudgeKind)
   );
 }
 
-export function LoveRow() {
+export function LoveRow({ title = true, onSent }: { title?: boolean; onSent?: (k: NudgeKind) => void }) {
   const { t } = useTranslation();
   const partner = useSession((s) => s.partner);
-  const send = useSendNudge();
+  const send = useSendLove(onSent);
   return (
     <View>
-      <SectionTitle title={t('home.sendLove', { name: partner?.display_name ?? '' })} />
+      {title ? <SectionTitle title={t('home.sendLove', { name: partner?.display_name ?? '' })} /> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
         {NUDGES.map((k) => (
-          <NudgeButton
-            key={k}
-            kind={k}
-            onSend={(kind) =>
-              send.mutate(kind, {
-                onSuccess: () => toast({ title: t('nudges.sent', { what: t(`nudges.kind.${kind}`), name: partner?.display_name ?? '' }) }),
-                onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }),
-              })
-            }
-          />
+          <NudgeButton key={k} kind={k} onSend={send} />
         ))}
       </ScrollView>
     </View>
   );
+}
+/** Sends a gesture, and says so once it has really left. */
+export function useSendLove(onSent?: (k: NudgeKind) => void) {
+  const { t } = useTranslation();
+  const partner = useSession((s) => s.partner);
+  const send = useSendNudge();
+  return (kind: NudgeKind) =>
+    send.mutate(kind, {
+      onSuccess: () => {
+        const said = t('nudges.sent', { what: t(`nudges.kind.${kind}`), name: partner?.display_name ?? '' });
+        toast({ title: said[0].toUpperCase() + said.slice(1) });
+        onSent?.(kind);
+      },
+      onError: (e) => toast({ title: t(errorKey(e)), tone: 'danger' }),
+    });
 }
 
 // ───────────────────────────────── emotional weather (voluntary)
@@ -617,58 +599,6 @@ export function YourTurn() {
           );
         })}
       </View>
-    </View>
-  );
-}
-
-// ───────────────────────────────── play together
-/** Games in progress first, then a few suggestions that change every day. */
-export function PlayTogether() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const tz = useSession((s) => s.profile?.timezone ?? 'UTC');
-  const partner = useSession((s) => s.partner);
-  const { data } = useGameList();
-  const active = (data ?? []).filter((s) => s.status === 'active').slice(0, 3);
-  const day = todayIn(tz);
-  const daySeed = Number(day.replaceAll('-', ''));
-  const picks = deck(daySeed, GAME_IDS.length, 'home')
-    .map((i) => GAME_IDS[i])
-    .filter((g) => !active.some((s) => s.game === g))
-    .slice(0, 4);
-  const tile = (key: string, game: GameId, label: string, sub: string, onPress: () => void) => {
-    const a = accents[GAMES[game].accent];
-    return (
-      <Tap key={key} onPress={onPress} accessibilityLabel={label} pressScale={0.96} testID={`home-game-${key}`}>
-        <View style={{ width: 150, height: 148, borderRadius: radius.lg, padding: space[4], backgroundColor: a.soft, gap: space[1], justifyContent: 'space-between' }}>
-          <Sticker emoji={GAME_STICKER[game]} size={50} />
-          <View style={{ gap: 2 }}>
-            <Text variant="bodyStrong" color={a.ink} numberOfLines={2}>
-              {label}
-            </Text>
-            <Text variant="caption" color={a.ink} numberOfLines={1} style={{ opacity: 0.8 }}>
-              {sub}
-            </Text>
-          </View>
-        </View>
-      </Tap>
-    );
-  };
-  return (
-    <View style={{ gap: space[3] }}>
-      <SectionTitle title={t('games.title')} action={t('games.all')} onAction={() => router.push('/(app)/play')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[3] }}>
-        {active.map((s) =>
-          tile(s.id, s.game, t(`games.g.${s.game}.name`), s.created_by === partner?.id ? t('games.startedBy', { name: partner?.nickname || partner?.display_name || '' }) : t('games.continue'), () =>
-            router.push(`/game/${s.id}`),
-          ),
-        )}
-        {picks.map((g) =>
-          tile(g, g, t(`games.g.${g}.name`), GAMES[g].minutes ? t('games.minutes', { count: GAMES[g].minutes }) : t('games.anytime'), () =>
-            router.push({ pathname: '/(app)/play', params: { game: g } }),
-          ),
-        )}
-      </ScrollView>
     </View>
   );
 }

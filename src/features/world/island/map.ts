@@ -77,6 +77,9 @@ export const CAMPFIRE = { x: 5, z: 18.4 };
 export const MAILBOX = { x: -10.4, z: -7.6, yaw: 0.9 };
 /** The seat of the swing, under the long branch of the tree. */
 export const SWING = { x: 2.4, z: -20.6, yaw: 0.12 };
+/** On the lawn in front of the swing: our days in big numbers, and a mailbox one can see from the first screen. */
+export const NUMBERS = { x: 1.5, z: -16.2, yaw: 0.02, scale: 0.37 };
+export const POST = { x: 2.14, z: -14.3, yaw: -0.46, scale: 0.72 };
 export const PET_HOME = { x: -18.6, z: -2.9, yaw: 0.9 };
 export const GARDEN = { x: -22.4, z: -8.2, yaw: 0.92 };
 /** The blue café: its terrace looks out over the clouds, where the sun goes down. */
@@ -387,21 +390,21 @@ export function floorHeight(x: number, z: number, bed = true) {
 }
 export const bridgeTop = (along: number) => 0.06 + 0.5 * Math.cos((clamp(along / BRIDGE.reach, -1, 1) * Math.PI) / 2);
 
-export function seatsFor(has: ReadonlySet<UnlockKey>): Seat[] {
+export function seatsFor(): Seat[] {
   const out: Seat[] = [];
   const pair = (id: string, p: Placed, half: number, h: number) => {
     for (const side of [-1, 1]) out.push({ id: `${id}${side < 0 ? 'a' : 'b'}`, ...ahead(p, 0, half * side), yaw: p.yaw, h });
   };
   LOGS.forEach((l, i) => pair(`log${i}`, l, 0.42, 0.42));
   BENCHES.forEach((b, i) => pair(`bench${i}`, b, 0.36, 0.45));
-  if (has.has('swing')) pair('swing', SWING, 0.34, 0.52);
+  pair('swing', SWING, 0.34, 0.52);
   // The café: the bench along its wall, and the small table by the parapet.
   pair('cafe', { ...ahead(CAFE, -0.62, 1.55), yaw: CAFE.yaw }, 0.5, 0.42);
   for (const s of [-1, 1]) out.push({ id: `tea${s < 0 ? 'a' : 'b'}`, ...ahead(CAFE, 2.95, -3.1 + s * 0.78), yaw: CAFE.yaw - (s * Math.PI) / 2, h: 0.46 });
   return out;
 }
 
-export function spotsFor(has: ReadonlySet<UnlockKey>, places: number): Spot[] {
+export function spotsFor(places: number): Spot[] {
   const spots: Spot[] = [
     { id: 'house', kind: 'house', ...ahead(HOUSE, 5.0), r: 2.2 },
     { id: 'kitchen', kind: 'kitchen', ...ahead(PIZZERIA, 4.4), r: 2.4 },
@@ -410,12 +413,13 @@ export function spotsFor(has: ReadonlySet<UnlockKey>, places: number): Spot[] {
     { id: 'duel', kind: 'duel', x: STAGE.x, z: STAGE.z, r: 3.4 },
     { id: 'draw', kind: 'draw', ...ahead(EASEL, 1.1), r: 1.7 },
     { id: 'letters', kind: 'letters', x: MAILBOX.x, z: MAILBOX.z, r: 1.7 },
+    { id: 'post', kind: 'letters', x: POST.x, z: POST.z, r: 1.3 },
     { id: 'pet', kind: 'pet', ...ahead(PET_HOME, 1.5), r: 1.9 },
     { id: 'tree', kind: 'tree', ...LOVE_TREE, r: 2.4 },
     { id: 'chkobba', kind: 'chkobba', ...ahead(CAFE, CARD_TABLE.z, CARD_TABLE.x), r: 1.75 },
   ];
   MEMORIES.slice(0, places).forEach((e, index) => spots.push({ id: `memory${index}`, kind: 'memory', x: e.x, z: e.z, r: 2.1, index }));
-  for (const s of seatsFor(has)) spots.push({ id: s.id, kind: 'seat', x: s.x, z: s.z, r: 1.1 });
+  for (const s of seatsFor()) spots.push({ id: s.id, kind: 'seat', x: s.x, z: s.z, r: 1.1 });
   return spots;
 }
 
@@ -435,6 +439,8 @@ export function obstacles(has: ReadonlySet<UnlockKey>, places: number): Circle[]
     { ...LOVE_TREE, r: 1.0 },
     { ...CAMPFIRE, r: 0.85 },
     { x: MAILBOX.x, z: MAILBOX.z, r: 0.3 },
+    { x: POST.x, z: POST.z, r: 0.25 },
+    ...wall(NUMBERS, -0.55, 0.55, 0, 0.16),
     { x: EASEL.x, z: EASEL.z, r: 0.5 },
     { x: PET_HOME.x, z: PET_HOME.z, r: 0.85 },
     ...PLANTS.map((d) => ({ x: d.x, z: d.z, r: BLOCK[d.kind] * d.scale })),
@@ -474,7 +480,7 @@ export function obstacles(has: ReadonlySet<UnlockKey>, places: number): Circle[]
     out.push({ ...ahead(CAFE, z, x), r });
   for (const l of LOGS) out.push(...wall(l, -0.75, 0.75, 0, 0.26));
   for (const b of BENCHES) out.push(...wall(b, -0.6, 0.6, -0.1, 0.3));
-  if (has.has('swing')) out.push(...wall(SWING, -0.75, 0.75, 0, 0.12));
+  out.push(...wall(SWING, -0.75, 0.75, 0, 0.12));
   for (let i = 1; i < BROOK.length; i++)
     for (let k = 0; k < 4; k++) {
       const c = { x: lerp(BROOK[i - 1].x, BROOK[i].x, k / 4), z: lerp(BROOK[i - 1].z, BROOK[i].z, k / 4), r: 0.55 };

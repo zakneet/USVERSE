@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dist, obstacles, random } from '../island/map';
 import { type Ball, Brain, flight, FLIGHT, type Human, type News, ORDERS } from './brain';
 
-const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'swing']), 8);
+const blocks = obstacles(new Set(['tree', 'flowers', 'pond', 'lanterns', 'lampions']), 8);
 const me = (x = 0, z = 6, yaw = 0, speed = 0): Human => ({ x, z, yaw, speed });
 const run = (b: Brain, secs: number, who: () => Human, f?: () => void) => {
   for (let t = 0; t < secs; t += 1 / 60) {
