@@ -4,6 +4,7 @@
 // opens Safari, which does not share its session with the installed app.
 // `npm test` fails when the files drift. Usage: node scripts/email-templates.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const LANGS = ['en', 'fr', 'ar'];
 const RTL = new Set(['ar']);
@@ -70,7 +71,7 @@ export function localConfig() {
   return text;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const [file, t] of Object.entries(emailTemplates())) {
     writeFileSync(new URL(`../supabase/templates/${file}.html`, import.meta.url), t.html);
     writeFileSync(new URL(`../supabase/templates/${file}.subject`, import.meta.url), t.subject + '\n');

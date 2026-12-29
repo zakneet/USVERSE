@@ -26,14 +26,14 @@ Work on the branch `claude/usverse-main`. Commit and push after each finished pi
 
 ## Stack
 
-| Area             | Packages                                                                                                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App              | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6                                                                       |
-| Backend          | Supabase: auth, Postgres, Realtime, Storage                                                                                                                                 |
-| State and i18n   | zustand, TanStack Query, i18next                                                                                                                                            |
-| Motion and input | Reanimated, Gesture Handler 3 (hook API)                                                                                                                                    |
-| 3D               | three and @react-three/fiber, for the Dream House and the island; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 4 for models |
-| Icons            | lucide-react-native                                                                                                                                                         |
+| Area             | Packages                                                                                                                                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App              | Expo SDK 58, React Native 0.88, React 19, expo-router 58 (typed routes, React Compiler), TypeScript 6                                                                                                        |
+| Backend          | Supabase: auth, Postgres, Realtime, Storage                                                                                                                                                                  |
+| State and i18n   | zustand, TanStack Query, i18next                                                                                                                                                                             |
+| Motion and input | Reanimated, Gesture Handler 3 (hook API)                                                                                                                                                                     |
+| 3D               | three alone for the island and its games; three and @react-three/fiber for the Dream House editor; three-gpu-pathtracer pinned at 0.0.28 (its last WebGL version) for realistic photos; Blender 5 for models |
+| Icons            | lucide-react-native                                                                                                                                                                                          |
 
 ## Run it on a new machine
 
@@ -85,7 +85,7 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
   - Locale-aware dates, lengths and areas are in `src/i18n/format.ts`.
   - Right-to-left: use `start`/`end`, `marginStart`, `paddingEnd`, `borderTopStartRadius` and so on, never left/right; mirror arrows and Send icons with `mirror`. A line that really means a physical side says `rtl: physical`. On the web, start/end follow the `dir` on the root View in `app/_layout.tsx`. `src/i18n/rtl.test.ts` enforces this and also fails on hardcoded labels, titles and placeholders.
 - **Affection envelopes (`src/features/couple/Delivery.tsx`):** gestures received while the app was closed arrive in one envelope. It waits for a tap; the tap sets `nudges.seen_at` for all of them, so it never comes back. A Supabase query is only sent once it is awaited or given a `then()`: never write `void supabase.from(…).update(…)` (`nudges.test.ts` checks).
-- **French:** say « tu » to one person, « vous » only for the couple.
+- **French:** say « tu » to one person, « vous » only for the couple. A no-break space goes before ! ? : ; » and after « (`locales.test.ts` checks).
 - **Fonts (`src/design/fonts.ts`):** only the current language's fonts load, and the web never waits for them.
 - **Games (`src/features/games`):**
   - Answers are sealed moves. RLS hides them until both partners have answered the same round and slot (`game_slot_open`).
@@ -113,21 +113,25 @@ Needs Node 22, Docker Desktop (running) and Git. On Windows, use Git Bash or WSL
     - Pets (`scene/Pet.tsx`): the objects `body`, `head` and `tail` keep their joint as origin. The head follows the camera when it is near; a tap makes the pet wag and float hearts. Frames are only requested while it moves, and reduced motion is respected.
   - Realism: physical sky (`scene/sky.ts`), relief maps derived from the procedural textures (`patterns.ts`, including stacked stone and fluted wood), ambient occlusion on the web at high quality (`Effects.web.tsx`). Stairs come straight, floating (thick treads, no risers, glass side), L-shaped or spiral.
   - "Realistic photo" in Export (web): `PhotoRender.web.tsx` path-traces the current view for up to 50 seconds (at most `PHOTO_PIXELS`, so dense phone screens get more samples per pixel), picks an exposure from the image, removes speckles with a 3 × 3 median and smooths the grain it measures (`develop.ts`). The tracer gives later meshes the wrong material after one with several materials, so those are split while it runs; three r187 lacks a shader chunk the tracer includes, so it is stubbed.
-- **3D screens:** the Dream House and the island are only imported through `src/features/stage/lazy.tsx`, so three.js stays out of the first download. After an export, check that `__common-*.js` stays around 5.3 MB.
-- **3D island (`src/features/island`, route `island`):**
-  - Plain rules, tested: `model.ts` (ground, layout, obstacles, seats), `world.ts` (walking, gestures, hugs, hands), `games.ts` (Star Shower, Treasure Hunt), `sky.ts` (light by the hour). `scene/` only draws.
-  - Live over the broadcast channel `couple:<id>:island` (`link.ts`): positions, gestures and game steps. Nothing is stored; best scores stay on the device. Both phones build the same shower from its seed.
+- **3D screens:** the Dream House and the world are only imported through `src/features/stage/lazy.tsx` → `screens.ts`, so three.js stays out of the first download. Never write `import()` inside the 3D code: Metro would move three.js into `__common-*.js`. After an export, `WebGLRenderer` must only be found in `screens-*.js`.
+- **Our world (`src/features/world`, route `island`):** plain three.js, no React inside the scene. The buttons (`ui/`) are React Native and read the store `world.hud`.
+  - `engine/` draws (sky, one painted material with 25 surfaces, leaves, grass, fur, particles, post-processing) and picks its own quality on slow phones. `island/` is the map, the ground and walking; `people/`, `pet/`, `audio/`, `home/` (the Dream House, on foot).
+  - A game is a `Mode` played on the island (race, duel, draw, stars, hunt, chkobba) or a `Room` of its own (kitchen, escape), started by `match.ts`. Its rules are plain and tested: the same actions give the same state on both phones. Alone, one plays with Mochi the cat, who never passes for the partner.
+  - Live over the broadcast channel `couple:<id>:island`, and directly from phone to phone when the network allows it (WebRTC, STUN only). Nothing is stored. Check every number that comes from the other phone.
   - Private folders never appear on the island: it is a shared screen.
-  - Models: `blender -b --factory-startup -P tools/blender/island.py -- assets/models/island [name …] [--preview folder]` (Blender 5). Slots `skin`, `hair`, `outfit`, `outfitDark` are repainted per person; limbs keep their joint as origin.
-  - The picture gets simpler by itself on slow phones (`Pace`).
+  - Everything one sees or hears is made by the scripts in `tools/art`, never downloaded. Models: `blender -b --factory-startup -P tools/art/areas.py -- <folder> [lo] [names]`, then `map.mjs` and `files.mjs` (→ `assets/world`). Sounds: `node --experimental-strip-types tools/art/sounds.mjs`. In `aMat`, a glow of 2/255 keeps snow away.
+  - Special evenings (`special.ts`): New Year, Valentine's day, the couple's day and its own dates bring fireworks; the last hour of the year is counted down.
+- **Playing on a phone:** `src/lib/pad.ts` (the stick is under the right thumb unless changed), `src/lib/fullscreen.ts`, and `useLying` in `src/design/page.ts`. Every game has a layout for a lying phone; the older ones use `Split` in `games/ui/frame.tsx`.
+- **Levels:** `deck_v` 3 games start as easy, medium (kisses, flirting) or hard (intimate, both partners must allow spicy cards; `start_game` checks). `LEVEL_GAMES` in `model.ts`. Texts stay tasteful, between consenting adults, with a swap for whoever prefers another card.
+- **Our pet (`src/features/pet`, table `pets`):** one per couple. It grows with days and care, and is never ill, sad or gone.
 
-## Where things stand (28 December 2026)
+## Where things stand (29 December 2026)
 
 Done and tested:
 
 - **Accounts:** sign-up and sign-in, onboarding, and secure pairing with consent from both partners. Email confirmation and password reset by code (`tests/integration/email-auth.test.ts`, `(auth)/forgot`).
 - **Home:** animated greeting, avatars, live mini universe, Parallel Day card, one-tap affection with animated delivery, voluntary mood weather check-ins, anniversaries and events, "Your turn" games, Coming up, Our Story card, letters card, plan-together tiles, game shortcuts. Places and the Dream House are reached from their tabs.
-- **3D island (28 December):** walk around it together live, gestures, hugs, seats, memory easels, day and night, unlocks by level; Star Shower and Treasure Hunt, alone or together. Checked with two scripted browsers; not yet on real phones.
+- **Our world (29 December):** a realistic island for two, with gestures, hugs, seats, seasons, weather, day and night, a pet, places for our memories and the Dream House to walk through. Games: pizzeria, old tower (escape), sky race, duels, easel, star shower, treasure hunt, Chkobba in a café from Sidi Bou Saïd. Alone or together, in three languages, lying and upright. Checked with two scripted browsers; not yet on real phones, and the sounds only by numbers. The migrations `20261229…` were read closely but not run on a local stack (no Docker on that machine), nor was `tests/integration/our-pet.test.ts`.
 - **Places:** a memory folder per place with photos, videos and notes stored on the device; folders can be renamed and carry a date and place. Also a love map and reminders to rewatch.
 - **Dream House 3D studio:**
   - Building parts: walls, levels, openings, roofs, stairs, pools.
@@ -146,7 +150,7 @@ Done and tested:
   - Voice notes (`src/features/voice`, up to 3 minutes) in notes, letters and memory folders. A letter's voice file follows the letter's seal (`letter_voice_open` in the storage policy).
   - Tests: `tests/integration/romance.test.ts`.
 - **Parallel Day (`src/features/parallel`, route `parallel`):** one mission a day for both (30 missions, text or photo, shuffled per couple so none repeats within a cycle). Each answers in their own day, today or yesterday by their profile time zone. Answers and photos stay sealed by RLS and storage policy until both answered. Replaced the old home "daily mission".
-- **Date Lab (`src/features/datelab`, routes `dates/*`):** 36 date ideas (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
+- **Date Lab (`src/features/datelab`, routes `dates/*`):** 52 date ideas, 16 of them for Tunisia where the owner comes from (`dates.idea.<n>`, append only: hearts and plans store the index) with vibe, budget and "we're apart" filters, and a surprise draw. A heart stays private until both heart the same idea (a match, RLS via `i_like_idea`). Planned dates have a day or "someday", place, budget in a chosen currency, and appear in "Coming up" on home.
 - **Our Future (`src/features/future`, routes `future/*`):** shared board of dreams (Dreaming, Planning, Lived it) with category, target year and a checklist of steps.
 - **Our Story (`src/features/story`, route `story`):** a timeline of everything shared (events, places, letters, capsules, Parallel Days, dates lived, dreams, houses, games per local day), 19 milestones without streaks (`story.m.<id>`, checked by `locales.test.ts`), and shared counters (`trackers`: films, sushi… with +/−, never below 0).
 - **Push notifications:** Web Push for the installed web app and Expo push for native builds, sent by the `notify` Edge Function. Settings per device and per category, previews off by default, a test button. Tested end to end against a stand-in push service; a real browser subscription could not be tried in the cloud session (its network blocks Google's push registration host).

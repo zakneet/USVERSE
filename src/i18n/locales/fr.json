@@ -5776,7 +5776,7 @@
       "early": "Trop tôt !",
       "round": "Manche {{n}}",
       "waiting": "{{name}} joue encore…",
-      "instead": "{{name}} est parti·e : Mochi prend sa place",
+      "instead": "{{name}} n’est plus là : Mochi prend sa place",
       "points_one": "{{name}} : {{count}} point",
       "points_many": "{{name}} : {{count}} points",
       "points_other": "{{name}} : {{count}} points",

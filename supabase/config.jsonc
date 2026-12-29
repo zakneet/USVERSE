@@ -286,7 +286,7 @@
       // Built by `node scripts/email-templates.mjs` from the app's locale files.
       "template": {
         "confirmation": { "subject": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"fr\" }}{{ .Token }} est ton code USVERSE{{ else if eq $l \"ar\" }}{{ .Token }} هو رمزك في USVERSE{{ else }}{{ .Token }} is your USVERSE code{{ end }}", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"fr\" }}{{ .Token }} : ton code pour un nouveau mot de passe USVERSE{{ else if eq $l \"ar\" }}{{ .Token }}: رمزك لكلمة مرور جديدة في USVERSE{{ else }}{{ .Token }}: your code for a new USVERSE password{{ end }}", "content_path": "./supabase/templates/recovery.html" }
+        "recovery": { "subject": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"fr\" }}{{ .Token }} : ton code pour un nouveau mot de passe USVERSE{{ else if eq $l \"ar\" }}{{ .Token }}: رمزك لكلمة مرور جديدة في USVERSE{{ else }}{{ .Token }}: your code for a new USVERSE password{{ end }}", "content_path": "./supabase/templates/recovery.html" }
       },
 
       // Uncomment to customize notification email template
