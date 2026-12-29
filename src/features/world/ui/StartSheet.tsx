@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, Sheet, Text } from '@/design/components';
-import { RedKey } from '@/design/paper';
+import { MainKey } from '@/design/paper';
 import { space } from '@/design/tokens';
 import type { Level } from '@/features/games/model';
 import { nameOf } from '@/features/games/ui/kit';
@@ -41,7 +41,7 @@ function Choices({ play, onClose }: { play: Playable; onClose: () => void }) {
       {Options ? <Options value={opts} onChange={setOpts} /> : null}
       {stake ? <StakePicker value={level} onChange={setLevel} /> : null}
       <View style={{ gap: space[2] }}>
-        <RedKey label={t('world.playWith', { name })} onPress={() => go('duo')} testID={`start-duo-${game}`} />
+        <MainKey label={t('world.playWith', { name })} onPress={() => go('duo')} testID={`start-duo-${game}`} />
         {solo ? <Button full variant="ghost" label={t('world.playSolo')} onPress={() => go('solo')} testID={`start-solo-${game}`} /> : null}
       </View>
     </View>

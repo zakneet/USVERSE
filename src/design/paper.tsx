@@ -7,7 +7,7 @@ import { Tap, Text } from './components';
 import { space } from './tokens';
 
 export const INK = '#1F2A52';
-const RED = ['#D5404F', '#B32438'] as const;
+const PINK = ['#E2478B', '#C2286A'] as const;
 
 const hole = (x: number, y: number, r = 3.6) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const SHAPES = {
@@ -57,8 +57,8 @@ export function Sway({ children, style, drop }: { children: ReactNode; style?: S
   return <Animated.View style={[style, { transformOrigin: `50% ${-drop}px` }, swing]}>{children}</Animated.View>;
 }
 
-/** The one thing to do on a page: a red key that goes down under the finger. */
-export function RedKey({ label, onPress, testID, style, disabled }: { label: string; onPress: () => void; testID?: string; style?: StyleProp<ViewStyle>; disabled?: boolean }) {
+/** The one thing to do on a page: a pink key that goes down under the finger. */
+export function MainKey({ label, onPress, testID, style, disabled }: { label: string; onPress: () => void; testID?: string; style?: StyleProp<ViewStyle>; disabled?: boolean }) {
   return (
     <Tap
       onPress={onPress}
@@ -66,11 +66,11 @@ export function RedKey({ label, onPress, testID, style, disabled }: { label: str
       testID={testID}
       disabled={disabled}
       pressScale={0.97}
-      style={[{ height: 54, borderRadius: 27, backgroundColor: '#7D1424', paddingBottom: 4 }, style]}
+      style={[{ height: 54, borderRadius: 27, backgroundColor: '#841A4A', paddingBottom: 4 }, style]}
     >
       <LinearGradient
-        colors={RED}
-        style={{ flex: 1, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[5], borderTopWidth: 1, borderColor: 'rgba(255,190,190,0.55)' }}
+        colors={PINK}
+        style={{ flex: 1, borderRadius: 25, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[5], borderTopWidth: 1, borderColor: 'rgba(255,200,222,0.6)' }}
       >
         <Text variant="subhead" color="#FFF6E4" align="center" numberOfLines={1} style={{ fontSize: 18 }}>
           {label}

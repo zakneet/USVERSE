@@ -15,7 +15,7 @@ import { useMe } from '@/features/session/store';
 /** The chosen tab: the blue of our island's signs. */
 const TAB = '#17529C';
 /** How many games wait for me. */
-const ALERT = '#C2344F';
+const ALERT = '#C2286A';
 
 export default function AppTabs() {
   const lying = useLying();

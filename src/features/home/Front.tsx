@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { Sheet, Sticker, Tap, Text } from '@/design/components';
 import { Rail } from '@/design/page';
-import { Enamel, INK, Paper, RedKey, Sway } from '@/design/paper';
+import { Enamel, INK, Paper, MainKey, Sway } from '@/design/paper';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { useEvents } from '@/features/couple/api';
@@ -31,7 +31,7 @@ import type { NudgeKind } from '@/lib/types';
 import { LoveRow, StartDateSheet, useSendLove } from './sections';
 
 const HOME_VIEW: Look = { at: 'home' };
-/** The bar at the bottom, and the red key above it. */
+/** The bar at the bottom, and the main key above it. */
 const BAR = 60;
 const KEY = 54;
 /** What one sends with one touch, and what comes back for what was received. */
@@ -268,7 +268,7 @@ export function Front({ width: w, height: h, focused, inSight, onMore }: { width
           ) : null}
 
           <View style={{ position: 'absolute', start: space[5] + (rail ? rail + space[3] : 0), end: space[5], bottom: under, flexDirection: 'row', justifyContent: 'center', gap: space[3] }}>
-            <RedKey label={t('home.front.walk')} onPress={() => router.push('/island')} testID="open-island" style={{ flex: 1, maxWidth: 320 }} />
+            <MainKey label={t('home.front.walk')} onPress={() => router.push('/island')} testID="open-island" style={{ flex: 1, maxWidth: 320 }} />
             <Tap
               onPress={onMore}
               accessibilityLabel={t('home.front.more')}
@@ -421,7 +421,7 @@ function Received({ gift, name, wide, bottom, side, onDone }: { gift: Gesture; n
               </>,
             )
           : null}
-        <RedKey label={t('home.front.return', { what: t(`nudges.kind.${back}`) })} onPress={() => onDone(back)} testID="gift-return" />
+        <MainKey label={t('home.front.return', { what: t(`nudges.kind.${back}`) })} onPress={() => onDone(back)} testID="gift-return" />
         <Tap onPress={() => onDone(null)} accessibilityLabel={t('home.front.back')} testID="gift-close" style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text variant="label" align="center" color="#51608F">
             {t('home.front.back')}

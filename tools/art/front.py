@@ -102,7 +102,8 @@ if __name__ == '__main__':
         ms[name] = Model(520)
         bulb(ms[name], lit)
     ms['mailbox'] = Model(77)
-    mailbox(ms['mailbox'])
+    # Evening light turns a soft pink red: this one leans to blue, so that it stays pink all day.
+    mailbox(ms['mailbox'], rgb(240, 96, 172))
     for k, tint in LANTERNS.items():
         ms[k] = Model(530)
         lantern(ms[k], tint)

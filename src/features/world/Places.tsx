@@ -8,7 +8,7 @@ import { type GestureResponderEvent, Platform, ScrollView, type ScrollViewInstan
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sticker, Tap, Text } from '@/design/components';
 import { Rail } from '@/design/page';
-import { Enamel, INK, RedKey } from '@/design/paper';
+import { Enamel, INK, MainKey } from '@/design/paper';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { StartGame, WorldBehind } from '@/features/stage/lazy';
@@ -164,7 +164,7 @@ export function Places({
           })}
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: space[3], paddingHorizontal: edge }}>
-          <RedKey
+          <MainKey
             label={t('world.play')}
             onPress={() => {
               setAsked(true);

@@ -81,10 +81,9 @@ def a_house(m):
         bicycle(m)
 
 
-def mailbox(m):
+def mailbox(m, pink=rgb(214, 74, 92)):
     m.box((0, 0.52, 0), (0.10, 1.1, 0.10), 'timber', 0.014, DARKWOOD)
     m.box((0, 0.98, 0.0), (0.26, 0.05, 0.44), 'timber', 0.012, DARKWOOD)
-    pink = rgb(214, 74, 92)
     r, L = 0.14, 0.46
     n = 8 if LO else 16
     a = np.linspace(0, math.pi, n + 1)
