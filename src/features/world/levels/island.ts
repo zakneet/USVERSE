@@ -37,6 +37,7 @@ import { Keepsakes } from '../memories/keepsakes';
 import { Companion } from '../pet/companion';
 import type { Pet, PetLook } from '../people/pet';
 import type { World } from '../world';
+import { startMode } from './modes';
 import { Follow, type Tall } from './follow';
 import { Walkabout } from './walkabout';
 
@@ -243,7 +244,6 @@ export class Island extends Walkabout {
       this.world.sound.score(this.tune());
       return;
     }
-    const { startMode } = await import('./modes');
     this.mode = await startMode(this, s);
   }
 

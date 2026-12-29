@@ -4,6 +4,7 @@ import type { HouseDoc } from '@/features/house/model/types';
 import { SupabaseHouseTransport } from '@/features/house/sync/supabaseTransport';
 import { supabase } from '@/lib/supabase';
 import type { Room, World } from '../world';
+import { HomeRoom } from './level';
 
 export type Home = { id: string; name: string };
 
@@ -21,7 +22,7 @@ export function useHomes() {
 
 /** The newest state of a house, ready to be walked into. */
 export async function openHome(world: World, id: string): Promise<Room> {
-  const [{ HomeRoom }, { doc }] = await Promise.all([import('./level'), new SupabaseHouseTransport(supabase).load(id)]);
+  const { doc } = await new SupabaseHouseTransport(supabase).load(id);
   const room = await HomeRoom.load(world, doc);
   await world.engine.warm(room);
   return room;
