@@ -13,8 +13,9 @@ export class Follow {
   yaw = Math.PI;
   pitch = 0.2;
   dist = 4.9;
-  /** The usual distance, changed by pinching. */
-  private want = 4.9;
+  /** The usual distance, changed by pinching, and the height the view comes back to. */
+  want = 4.9;
+  rest = 0.2;
   private room = 1;
   private idle = 9;
   private wide = 50;
@@ -61,7 +62,7 @@ export class Follow {
       this.pitch += (o.scene.pitch - this.pitch) * e;
       reach = o.scene.dist * (portrait ? 1.25 : 1);
       fov = o.scene.fov * (portrait ? 1.15 : 1);
-    } else if (this.idle > 4 && !o.scene) this.pitch += (0.2 - this.pitch) * (1 - Math.exp(-dt * 0.5)) * Math.min(1, Math.abs(o.turn ?? 0) + 0.1);
+    } else if (this.idle > 4 && !o.scene) this.pitch += (this.rest - this.pitch) * (1 - Math.exp(-dt * 0.5)) * Math.min(1, Math.abs(o.turn ?? 0) + 0.1);
     this.dist += (reach - this.dist) * (1 - Math.exp(-dt * 4));
     this.wide += (fov - this.wide) * (1 - Math.exp(-dt * 3));
     if (Math.abs(camera.fov - this.wide) > 0.02) {

@@ -23,4 +23,6 @@ export const PLAYABLE: Playable[] = [
   { game: 'race', emoji: '✈️', solo: true, opts: firstWay, Options: RaceOptions, stake: true },
   { game: 'duel', emoji: '⚡', solo: true, stake: true },
   { game: 'draw', emoji: '🎨', solo: true, opts: () => ({ way: 'guess', level: 'easy' }), Options: DrawOptions },
+  { game: 'stars', emoji: '🌠', solo: true },
+  { game: 'hunt', emoji: '🎁', solo: true, stake: true },
 ];

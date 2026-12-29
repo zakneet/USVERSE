@@ -5483,6 +5483,14 @@
       "draw": {
         "name": "Atelier à deux",
         "about": "Une seule toile, vos deux pinceaux. Peignez, devinez, ou dessinez une moitié chacun."
+      },
+      "stars": {
+        "name": "Pluie d’étoiles",
+        "about": "La nuit tombe et le ciel vous pleut dessus. Une étoile attrapée en plein vol vaut double, et les cœurs se prennent à deux."
+      },
+      "hunt": {
+        "name": "Chasse au trésor",
+        "about": "L’un cache un cadeau avec un petit mot, l’autre le cherche au battement de cœur : froid, tiède, brûlant… Puis on échange."
       }
     },
     "kitchen": {
@@ -6120,6 +6128,73 @@
         "10": "Violet",
         "11": "Rose"
       }
+    },
+    "treasure": {
+      "warm": {
+        "0": "Glacial",
+        "1": "Froid",
+        "2": "Tiède",
+        "3": "Chaud !",
+        "4": "Brûlant !"
+      },
+      "dig": {
+        "0": "Rien ici… c’est glacial",
+        "1": "Rien ici… encore froid",
+        "2": "Rien ici, mais ça se réchauffe",
+        "3": "Tout près !",
+        "4": "Presque ! Encore un pas"
+      },
+      "hideNow": "Trouve une bonne cachette",
+      "hideHere": "Cacher ici",
+      "closeEyes": "Ferme les yeux !",
+      "theyHide": "{{name}} te cache un cadeau",
+      "digHere": "Chercher ici",
+      "noteTitle": "Cacher le cadeau ici",
+      "noteLabel": "Un petit mot pour {{name}} (facultatif)",
+      "noteHint": "Il apparaît quand le cadeau est trouvé, puis il n’est pas conservé.",
+      "youMissed": "Temps écoulé ! Il était caché là",
+      "theyMissed": "Temps écoulé ! {{name}} ne l’a pas trouvé",
+      "nowIHide": "À moi de cacher",
+      "nowTheyHide": "{{name}} cache à son tour",
+      "youFound_one": "Trouvé en {{count}} seconde !",
+      "youFound_many": "Trouvé en {{count}} secondes !",
+      "youFound_other": "Trouvé en {{count}} secondes !",
+      "theyFound_one": "{{name}} l’a trouvé en {{count}} seconde !",
+      "theyFound_many": "{{name}} l’a trouvé en {{count}} secondes !",
+      "theyFound_other": "{{name}} l’a trouvé en {{count}} secondes !",
+      "howDuo": "L’un cache, l’autre cherche, puis on échange. Le plus rapide gagne, et le perdant doit un gage.",
+      "howSolo": "L’île a caché trois cadeaux. Écoute ton cœur : plus il bat vite, plus tu brûles. Puis creuse !",
+      "round": "Cadeau {{n}} sur {{all}}",
+      "digging": "Tu creuses…",
+      "theySeek": "{{name}} est à {{count}} m de ton cadeau",
+      "seconds": "{{count}} s",
+      "total": "Temps total",
+      "allFound": "Tous les cadeaux trouvés !",
+      "win": {
+        "me": "Tu as le meilleur flair !",
+        "you": "{{name}} a le meilleur flair !",
+        "both": "Aussi malins l’un que l’autre !"
+      }
+    },
+    "starfall": {
+      "points_one": "{{count}} point !",
+      "points_many": "{{count}} points !",
+      "points_other": "{{count}} points !",
+      "howDuo": "Courez dans la lumière ! En sautant, on les attrape en plein vol : points doublés. Les cœurs se prennent à deux.",
+      "howSolo": "Cours dans la lumière ! En sautant, tu les attrapes en plein vol : points doublés.",
+      "left_one": "Encore {{count}} seconde",
+      "left_many": "Encore {{count}} secondes",
+      "left_other": "Encore {{count}} secondes",
+      "flash": {
+        "flight": "En plein vol !",
+        "heart": "Ensemble !",
+        "comet": "Des ailes aux pieds !"
+      },
+      "fast": "Turbo",
+      "caught": "Étoiles attrapées",
+      "inFlight": "En plein vol",
+      "hearts": "Cœurs à deux",
+      "chain": "Plus longue série"
     }
   }
 }

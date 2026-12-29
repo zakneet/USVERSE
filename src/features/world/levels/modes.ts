@@ -28,6 +28,17 @@ export async function startMode(island: Island, s: Session): Promise<Mode | null
       world.match.ready(3.6);
       return mode;
     }
+    case 'stars': {
+      const mode = new (await import('../stars/level')).StarsMode(island, s);
+      await world.engine.warm(island);
+      world.match.ready(3.6);
+      return mode;
+    }
+    case 'hunt': {
+      const mode = await (await import('../hunt/level')).HuntMode.load(island, s);
+      world.match.ready(3.6);
+      return mode;
+    }
     default:
       return null;
   }

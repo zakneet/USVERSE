@@ -54,6 +54,8 @@ export class Walker {
   /** Where to go: x and y as on the screen, turned by the camera's yaw. */
   way = { x: 0, y: 0 };
   slow = false;
+  /** Wings on the feet: how much faster than usual. */
+  boost = 1;
   view = 0;
   target: Point | null = null;
   frozen = false;
@@ -157,7 +159,7 @@ export class Walker {
       const c = Math.cos(this.view);
       vx = this.way.x * -c + this.way.y * s;
       vz = this.way.x * s + this.way.y * c;
-      const v = this.slow ? WALK : WALK * 0.7 + (RUN - WALK * 0.7) * clamp((push - 0.15) / 0.8, 0, 1);
+      const v = (this.slow ? WALK : WALK * 0.7 + (RUN - WALK * 0.7) * clamp((push - 0.15) / 0.8, 0, 1)) * this.boost;
       vx *= v / push;
       vz *= v / push;
     } else if (this.target) {

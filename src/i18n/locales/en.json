@@ -5434,6 +5434,14 @@
       "draw": {
         "name": "Studio for two",
         "about": "One canvas, your two brushes. Paint, guess, or draw a half each."
+      },
+      "stars": {
+        "name": "Star shower",
+        "about": "Night falls and the sky rains down on you. A star caught in flight counts double, and hearts take the two of you."
+      },
+      "hunt": {
+        "name": "Treasure hunt",
+        "about": "One hides a gift with a little note, the other finds it by heartbeat: cold, warm, burning… Then you swap."
       }
     },
     "kitchen": {
@@ -6064,6 +6072,69 @@
         "10": "Purple",
         "11": "Pink"
       }
+    },
+    "treasure": {
+      "warm": {
+        "0": "Freezing",
+        "1": "Cold",
+        "2": "Warm",
+        "3": "Hot!",
+        "4": "Burning!"
+      },
+      "dig": {
+        "0": "Nothing here… it’s freezing",
+        "1": "Nothing here… still cold",
+        "2": "Nothing here, but it’s getting warmer",
+        "3": "So close!",
+        "4": "Almost! One more step"
+      },
+      "hideNow": "Find a good hiding place",
+      "hideHere": "Hide it here",
+      "closeEyes": "Close your eyes!",
+      "theyHide": "{{name}} is hiding a gift for you",
+      "digHere": "Look here",
+      "noteTitle": "Hide the gift here",
+      "noteLabel": "A little note for {{name}} (optional)",
+      "noteHint": "It appears when the gift is found, and isn’t kept afterwards.",
+      "youMissed": "Time’s up! It was hidden right here",
+      "theyMissed": "Time’s up! {{name}} didn’t find it",
+      "nowIHide": "My turn to hide",
+      "nowTheyHide": "{{name}} hides now",
+      "youFound_one": "Found in {{count}} second!",
+      "youFound_other": "Found in {{count}} seconds!",
+      "theyFound_one": "{{name}} found it in {{count}} second!",
+      "theyFound_other": "{{name}} found it in {{count}} seconds!",
+      "howDuo": "One hides, the other seeks, then you swap. The fastest wins, and the loser owes a dare.",
+      "howSolo": "The island hid three gifts. Listen to your heart: the faster it beats, the closer you are. Then dig!",
+      "round": "Gift {{n}} of {{all}}",
+      "digging": "Digging…",
+      "theySeek": "{{name}} is {{count}} m from your gift",
+      "seconds": "{{count}} s",
+      "total": "Total time",
+      "allFound": "All gifts found!",
+      "win": {
+        "me": "You have the better nose!",
+        "you": "{{name}} has the better nose!",
+        "both": "Two equal noses!"
+      }
+    },
+    "starfall": {
+      "points_one": "{{count}} point!",
+      "points_other": "{{count}} points!",
+      "howDuo": "Run into the light! Jump to catch them in flight for double points. Hearts need both of you.",
+      "howSolo": "Run into the light! Jump to catch them in flight for double points.",
+      "left_one": "{{count}} second left",
+      "left_other": "{{count}} seconds left",
+      "flash": {
+        "flight": "In flight!",
+        "heart": "Together!",
+        "comet": "Wings on your feet!"
+      },
+      "fast": "Turbo",
+      "caught": "Stars caught",
+      "inFlight": "In flight",
+      "hearts": "Hearts together",
+      "chain": "Longest chain"
     }
   }
 }

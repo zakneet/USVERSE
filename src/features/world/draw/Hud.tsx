@@ -536,7 +536,7 @@ export function DrawView({ world, name }: GameHudProps) {
               {
                 position: 'absolute',
                 bottom: insets.bottom + 8,
-                top: insets.top + (left ? 8 : 58),
+                top: insets.top + (left === rtl ? 58 : 8),
                 justifyContent: guess ? 'flex-start' : 'space-between',
                 width: Math.max(150, column),
                 alignItems: 'center',
