@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { Game } from '../hud';
+import { DrawOptions } from '../draw/Options';
 import { EscapeOptions, firstRank } from '../escape/Options';
 import { RaceOptions } from '../race/Options';
 import { firstWay } from '../race/setup';
@@ -21,4 +22,5 @@ export const PLAYABLE: Playable[] = [
   { game: 'escape', emoji: '🗝️', solo: true, opts: firstRank, Options: EscapeOptions },
   { game: 'race', emoji: '✈️', solo: true, opts: firstWay, Options: RaceOptions, stake: true },
   { game: 'duel', emoji: '⚡', solo: true, stake: true },
+  { game: 'draw', emoji: '🎨', solo: true, opts: () => ({ way: 'guess', level: 'easy' }), Options: DrawOptions },
 ];

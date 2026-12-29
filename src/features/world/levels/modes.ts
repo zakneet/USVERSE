@@ -22,6 +22,12 @@ export async function startMode(island: Island, s: Session): Promise<Mode | null
       world.match.ready(3.6);
       return mode;
     }
+    case 'draw': {
+      const mode = new (await import('../draw/level')).DrawMode(island, s);
+      await world.engine.warm(island);
+      world.match.ready(3.6);
+      return mode;
+    }
     default:
       return null;
   }

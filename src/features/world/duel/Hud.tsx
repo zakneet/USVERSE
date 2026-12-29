@@ -19,6 +19,8 @@ import type { DuelHud, DuelMode } from './level';
 import { type Arrow, GOAL, type Got, HEART, INKS, type Kind, needleAt, type Spec } from './rules';
 
 const web = (o: object) => o as ViewStyle;
+/** A place in a picture, counted from its left edge in every language. */
+const put = (x: number, y: number, more: object = {}) => web({ left: x, top: y, ...more }); // rtl: physical (a field to aim at)
 const RED = '#E2382F';
 const BLUE = '#2F86E2';
 const FACE: Record<Kind, string> = { draw: '⚡', hearts: '💕', needle: '🎯', mash: '👆', clock: '⏱️', odd: '🔎', count: '🔢', colour: '🎨', memo: '🧠', arrows: '🧭', pop: '🎈' };
@@ -204,7 +206,7 @@ function Field({ world, spec, width, height }: { world: World; spec: Extract<Spe
   return (
     <View ref={box} style={[{ width, height, borderRadius: 18, backgroundColor: 'rgba(255,243,224,0.07)', overflow: 'hidden' }, web({ direction: 'ltr', touchAction: 'none' })]}>
       {spec.drops.map((d) => (
-        <View key={d.id} style={[{ position: 'absolute', width: size, height: size }, web({ left: d.x * width - size / 2, top: d.y * height - size / 2, visibility: 'hidden' })]}>
+        <View key={d.id} style={[{ position: 'absolute', width: size, height: size }, put(d.x * width - size / 2, d.y * height - size / 2, { visibility: 'hidden' })]}>
           <Hold label={t(d.bad ? 'world.duel.storm' : 'world.duel.heart')} onHold={(down) => down && modeOf(world)?.pop(d.id)} style={{ width: size, height: size }}>
             <Sticker emoji={d.bad ? '⛈️' : HEART} size={size} />
           </Hold>

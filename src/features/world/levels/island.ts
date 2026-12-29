@@ -36,6 +36,7 @@ import type { Packet } from '../net/flow';
 import { Motion } from '../net/motion';
 import type { MoveName } from '../people/moves';
 import type { Person } from '../people/person';
+import { Easel } from '../draw/easel';
 import type { World } from '../world';
 import { Follow, type Tall } from './follow';
 
@@ -78,6 +79,7 @@ export class Island implements Level {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(50, 1, 0.1, 700);
   readonly bits = new Bits();
+  readonly easel: Easel;
   me!: Person;
   you: Person | null = null;
   walker!: Walker;
@@ -120,6 +122,7 @@ export class Island implements Level {
     this.air = world.hud.getState().air;
     this.ambience = new Ambience(world.sound, world.setup.has.has('pond'));
     scene.add(this.bits);
+    this.easel = new Easel(scene);
     this.setAir(this.air, true);
   }
 
@@ -603,6 +606,7 @@ export class Island implements Level {
     this.me?.dispose();
     this.you?.dispose();
     this.bits.dispose();
+    this.easel.dispose();
     this.sky.dispose();
     this.scene.traverse((o) => {
       const m = o as unknown as { geometry?: { dispose(): void }; material?: { dispose(): void } };
