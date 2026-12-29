@@ -17,6 +17,7 @@ import type { Air } from './hud';
 import { MEMORIES } from './island/map';
 import { HUDS } from './ui/GameHud';
 import { useHud } from './ui/glass';
+import { HomeHud } from './ui/HomeHud';
 import { IslandHud } from './ui/IslandHud';
 import { InviteCard, Loading } from './ui/Overlays';
 import { World } from './world';
@@ -128,6 +129,7 @@ export function WorldScreen() {
 function Over({ world, me, partner, onBack, onAir, startGames }: { world: World; me: Profile; partner: Profile | null; onBack: () => void; onAir: (a: Air) => void; startGames: boolean }) {
   const ready = useHud(world, (h) => h.loading === null && !h.failed);
   const session = useHud(world, (h) => h.session);
+  const place = useHud(world, (h) => h.place);
   const name = nameOf(partner);
   const pet = usePet().data;
   useEffect(() => {
@@ -144,6 +146,8 @@ function Over({ world, me, partner, onBack, onAir, startGames }: { world: World;
         Game ? (
           <Game key={session.id} world={world} me={me} partner={partner} name={name} />
         ) : null
+      ) : place === 'home' ? (
+        <HomeHud world={world} partner={partner} onAir={onAir} />
       ) : (
         <IslandHud world={world} partner={partner} onBack={onBack} onAir={onAir} startGames={startGames && !played} />
       )}

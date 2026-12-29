@@ -4,6 +4,7 @@ import { View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Vector3 } from 'three';
 import { Text } from '@/design/components';
+import type { Walkabout } from '../levels/walkabout';
 import type { World } from '../world';
 import { usePad } from '@/lib/pad';
 import { CREAM, GLASS, RIM, useHud } from './glass';
@@ -101,9 +102,8 @@ export function NameTag({ world, name }: { world: World; name: string }) {
   useFrames(() => {
     const el = box.current as unknown as Dom;
     if (!el) return;
-    const i = world.island;
-    const show = !!i?.tag.on && world.level === i;
-    if (!show) {
+    const i = world.level as Walkabout | null;
+    if (!i?.tag?.on) {
       el.style.opacity = '0';
       return;
     }

@@ -288,9 +288,10 @@ export const PLANTS: Plant[] = (() => {
 })();
 
 // ───────────────────────────────── things to do
-export type SpotKind = 'house' | 'letters' | 'memory' | 'seat' | 'pet' | 'tree' | 'kitchen' | 'escape' | 'race' | 'duel' | 'draw';
-export type Spot = Point & { id: string; kind: SpotKind; r: number; index?: number };
-export type Seat = Placed & { id: string; h: number };
+export type SpotKind = 'house' | 'stairs' | 'door' | 'letters' | 'memory' | 'seat' | 'pet' | 'tree' | 'kitchen' | 'escape' | 'race' | 'duel' | 'draw';
+/** With a height, only for those who are on that floor. */
+export type Spot = Point & { id: string; kind: SpotKind; r: number; index?: number; y?: number };
+export type Seat = Placed & { id: string; h: number; /** One lies there. */ lie?: boolean };
 
 export const ahead = (p: Placed, d: number, side = 0) => ({ x: p.x + Math.sin(p.yaw) * d + Math.cos(p.yaw) * side, z: p.z + Math.cos(p.yaw) * d - Math.sin(p.yaw) * side });
 

@@ -18,25 +18,36 @@ import { cover, edgeAt, groundHeight, HOUSE, PIZZERIA, TOWER } from './map';
 /** Half the side of the square the ground pictures cover. */
 export const HALF = 37;
 
-/** Height, grass and cover of the whole island as small pictures the graphics card can read. */
-export function groundMaps(size: number) {
+/** A piece of ground: its outline, its height, and what covers it where. */
+export type Ground = {
+  half: number;
+  edge: (a: number) => number;
+  height: (x: number, z: number) => number;
+  cover: (x: number, z: number) => ReturnType<typeof cover>;
+  shade: (x: number, z: number) => number;
+};
+const ISLAND: Ground = { half: HALF, edge: edgeAt, height: groundHeight, cover, shade };
+
+/** Height, grass and cover of the ground as small pictures the graphics card can read. */
+export function groundMaps(size: number, on: Ground = ISLAND) {
   const field = new Uint16Array(size * size * 4);
   const a = new Uint8Array(size * size * 4);
   const b = new Uint8Array(size * size * 4);
   for (let j = 0; j < size; j++)
     for (let i = 0; i < size; i++) {
-      const x = ((i + 0.5) / size) * 2 * HALF - HALF;
-      const z = ((j + 0.5) / size) * 2 * HALF - HALF;
+      const x = ((i + 0.5) / size) * 2 * on.half - on.half;
+      const z = ((j + 0.5) / size) * 2 * on.half - on.half;
       const k = (j * size + i) * 4;
-      const inside = Math.hypot(x, z) < edgeAt(Math.atan2(x, z)) + 1.5;
-      const c = inside ? cover(x, z) : null;
-      field[k] = DataUtils.toHalfFloat(inside ? groundHeight(x, z) : -3);
+      const inside = Math.hypot(x, z) < on.edge(Math.atan2(x, z)) + 1.5;
+      const c = inside ? on.cover(x, z) : null;
+      const dark = on.shade(x, z);
+      field[k] = DataUtils.toHalfFloat(inside ? on.height(x, z) : -3);
       field[k + 1] = DataUtils.toHalfFloat(c ? c.grass : 0);
       field[k + 2] = DataUtils.toHalfFloat(c ? c.wild : 0);
-      field[k + 3] = DataUtils.toHalfFloat(shade(x, z));
+      field[k + 3] = DataUtils.toHalfFloat(dark);
       if (!c) continue;
       a.set([c.path * 255, c.cobble * 255, c.sand * 255, c.rock * 255], k);
-      b.set([c.litter * 255, c.grass * 255, c.wild * 255, shade(x, z) * 255], k);
+      b.set([c.litter * 255, c.grass * 255, c.wild * 255, dark * 255], k);
     }
   const tex = (data: Uint8Array | Uint16Array, half: boolean) => {
     const t = new DataTexture(data, size, size, RGBAFormat, half ? HalfFloatType : UnsignedByteType);
@@ -98,6 +109,12 @@ const COLOR = /* glsl */ `
 }
 `;
 
+/** What the ground wears: grass, paths and stones where the pictures say so. */
+export function meadow(s: Surfaces, maps: GroundMaps, half: number, water: number) {
+  const uniforms: Uniforms = { uCoverA: { value: maps.a }, uCoverB: { value: maps.b }, uGround: { value: new Vector4(1 / (2 * half), water, 0, 0) }, uFall: { value: 0 } };
+  return { uniforms, material: surfaceMaterial(s, { outside: true, extra: { key: 'ground', uniforms, fragmentHead: GROUND, color: COLOR } }) };
+}
+
 /** The ground itself: rings that follow the shape of the rim. */
 export function terrain(s: Surfaces, maps: GroundMaps, water: number, rings: number, sectors: number) {
   const n = (rings + 1) * sectors;
@@ -142,9 +159,8 @@ export function terrain(s: Surfaces, maps: GroundMaps, water: number, rings: num
   g.setAttribute('aMat', new BufferAttribute(mat, 4));
   g.setAttribute('aTint', new BufferAttribute(tint, 4, true));
   g.setIndex(new BufferAttribute(index, 1));
-  const uniforms: Uniforms = { uCoverA: { value: maps.a }, uCoverB: { value: maps.b }, uGround: { value: new Vector4(1 / (2 * HALF), water, 0, 0) }, uFall: { value: 0 } };
-  const m = surfaceMaterial(s, { outside: true, extra: { key: 'ground', uniforms, fragmentHead: GROUND, color: COLOR } });
-  const mesh = new Mesh(g, m);
+  const { material, uniforms } = meadow(s, maps, HALF, water);
+  const mesh = new Mesh(g, material);
   mesh.receiveShadow = true;
   mesh.castShadow = true;
   return { mesh, uniforms };

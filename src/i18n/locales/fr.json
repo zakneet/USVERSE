@@ -6254,6 +6254,20 @@
       "open_many": "Voir les {{count}} photos",
       "open_other": "Voir les {{count}} photos",
       "add": "Ouvrir ce souvenir"
+    },
+    "home": {
+      "enter": "Entrer : {{house}}",
+      "decorate": "Décorer",
+      "inside": "{{name}} est dans votre maison",
+      "join": "Rejoindre {{name}} à l’intérieur",
+      "outside": "Sortir",
+      "garden": "Le jardin",
+      "storey": "Étage {{n}}",
+      "with": "{{name}} est là, avec toi",
+      "away": "{{name}} est dehors, sur l’île",
+      "lie": "S’allonger",
+      "up": "Monter à l’étage",
+      "down": "Descendre"
     }
   }
 }

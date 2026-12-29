@@ -6193,6 +6193,20 @@
       "open_one": "See the photo",
       "open_other": "See the {{count}} photos",
       "add": "Open this memory"
+    },
+    "home": {
+      "enter": "Go inside {{house}}",
+      "decorate": "Decorate",
+      "inside": "{{name}} is in your house",
+      "join": "Join {{name}} inside",
+      "outside": "Go outside",
+      "garden": "The garden",
+      "storey": "Floor {{n}}",
+      "with": "{{name}} is here with you",
+      "away": "{{name}} is outside, on the island",
+      "lie": "Lie down",
+      "up": "Go upstairs",
+      "down": "Go downstairs"
     }
   }
 }

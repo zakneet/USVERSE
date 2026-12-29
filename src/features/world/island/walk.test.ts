@@ -4,7 +4,7 @@ import { dist, floorHeight, isFree, obstacles, PLAZA, seatsFor, spotsFor, MEMORI
 import { body, HAND_GAP, PAIR, readWire, RUN, toWire, Walker, type Body, type News } from './walk';
 
 const ALL = new Set(['cottage', 'tree', 'flowers', 'pond', 'lanterns', 'swing', 'mochi', 'rainbow', 'islet'] as const);
-const land = { blocks: obstacles(ALL, 8), seats: seatsFor(ALL), floor: floorHeight };
+const land = { blocks: obstacles(ALL, 8), seats: seatsFor(ALL), floor: (x: number, z: number) => floorHeight(x, z) };
 const make = (x: number, z: number, yaw = 0) => {
   const w = new Walker(land);
   w.arrive({ x, z, yaw });

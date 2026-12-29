@@ -1,44 +1,28 @@
 import { useRouter } from 'expo-router';
-import { ArrowUp, ChevronLeft, CloudSun, Gamepad2, Heart, MapPin, PawPrint, Settings2, Smile, X } from 'lucide-react-native';
+import { ChevronLeft, CloudSun, Gamepad2, MapPin, PawPrint, Settings2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, haptic, Text, toast } from '@/design/components';
+import { Avatar, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { usePet } from '@/features/pet/api';
+import { errorKey } from '@/lib/errors';
 import type { Profile } from '@/lib/types';
+import { openHome, useHomes } from '../home/api';
 import type { Air, Game } from '../hud';
 import { ahead, PET_HOME, type Spot } from '../island/map';
-import type { Act, Want } from '../island/walk';
 import type { World } from '../world';
-import { Corner, CornerRow } from './corner';
+import { type Chance, Gestures } from './Gestures';
 import { PLAYABLE } from './games';
-import { CREAM, GOLD, Offer, Plate, Round, SHADE, useHud } from './glass';
+import { CREAM, Offer, Plate, Round, useHud } from './glass';
 import { NameTag, StickView } from './live';
 import { AirSheet, GamesSheet, PadSheet, TravelSheet } from './menus';
 import { MemoryCard } from './MemoryCard';
 import { PetStudio, PetThought, PetWheel } from './PetMenu';
 import { TurnButton } from './play';
-
-const FEELINGS: { act: Act; emoji: string }[] = [
-  { act: 'wave', emoji: '👋' },
-  { act: 'dance', emoji: '💃' },
-  { act: 'laugh', emoji: '😂' },
-  { act: 'clap', emoji: '👏' },
-  { act: 'cheer', emoji: '🥳' },
-  { act: 'shy', emoji: '☺️' },
-  { act: 'think', emoji: '🤔' },
-  { act: 'surprise', emoji: '😮' },
-  { act: 'lie', emoji: '🌌' },
-];
-const TENDER: { want: Want; emoji: string }[] = [
-  { want: 'hug', emoji: '🤗' },
-  { want: 'kiss', emoji: '💋' },
-  { want: 'slow', emoji: '🌹' },
-];
 
 /** The buttons of the island. What can be done here and now is said in words, at the thumb. */
 export function IslandHud({ world, partner, onBack, onAir, startGames }: { world: World; partner: Profile | null; onBack: () => void; onAir: (a: Air) => void; startGames: boolean }) {
@@ -54,21 +38,24 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
   const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel' | 'pad'>(startGames ? 'games' : 'none');
   /** The door I came through: only its game is shown. */
   const [only, setOnly] = useState<Game | null>(null);
-  const [wheel, setWheel] = useState<'none' | 'feel' | 'love' | 'pet'>('none');
   const [studio, setStudio] = useState(false);
   const pet = usePet();
+  const homes = useHomes();
+  const house = homes.data?.[0];
+  const enter = () => house && void world.visit(() => openHome(world, house.id)).catch((e: unknown) => toast({ title: t(errorKey(e)), tone: 'danger' }));
+  const elsewhere = useHud(world, (s) => s.elsewhere);
   const gaze = useHud(world, (s) => s.gaze);
   const name = partner?.nickname || partner?.display_name || '';
   const keys = by === 'keys';
   const island = world.island!;
   const tall = height > width;
 
-  const offer = (s: Spot): { emoji: string; label: string; go: () => void } | null => {
+  const offer = (s: Spot): Omit<Chance, 'id'> | null => {
     const game = PLAYABLE.find((g) => g.game === s.kind);
     if (game) return { emoji: game.emoji, label: t(`world.game.${game.game}.name`), go: () => (setOnly(game.game), setMenu('games')) };
     switch (s.kind) {
       case 'house':
-        return { emoji: '🏡', label: t('world.spot.house'), go: () => router.push('/house') };
+        return house ? { emoji: '🚪', label: t('world.home.enter', { house: house.name }), go: enter } : { emoji: '🏡', label: t('world.spot.house'), go: () => router.push('/house') };
       case 'letters':
         return { emoji: '💌', label: t('world.spot.letters'), go: () => router.push('/letters') };
       case 'tree':
@@ -86,22 +73,18 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         return null;
     }
   };
-  const act = a.spot ? offer(a.spot) : null;
+  const now = a.spot ? offer(a.spot) : null;
+  const act = now ? { ...now, id: a.spot!.id } : null;
+  const chances: Chance[] = act ? [act] : [];
+  if (a.spot?.kind === 'house' && house)
+    chances.push({ id: 'decorate', emoji: '🛋️', label: t('world.home.decorate'), go: () => router.push(homes.data!.length > 1 ? '/house' : `/house/${house.id}`) });
 
-  const ask = (w: Want) => {
-    setWheel('none');
-    island.ask(w);
-    if (here && w === 'hug' && a.far > 3) toast({ title: t('world.closer', { name }) });
-  };
   /** To ours, or to the little house where one can be chosen. */
-  const petting = () => {
-    if (pet.data) return setWheel(wheel === 'pet' ? 'none' : 'pet');
+  const petting = (toggle: () => void) => {
+    if (pet.data) return toggle();
     island.go({ ...ahead(PET_HOME, 2.6), yaw: PET_HOME.yaw + Math.PI });
     setStudio(true);
   };
-  const paw = pet.isSuccess ? <Round icon={wheel === 'pet' ? X : PawPrint} label={pet.data?.name ?? t('world.pet.adoptTitle')} onPress={petting} testID="island-pet" /> : null;
-  const asked = a.theyWant ? TENDER.find((x) => x.want === a.theyWant) : null;
-
   if (gaze !== null) return <MemoryCard world={world} index={gaze} />;
   if (studio) return <PetStudio world={world} onClose={() => setStudio(false)} />;
   return (
@@ -120,9 +103,14 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
           <Plate testID="island-status" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 6 }}>
             {here ? <Avatar spec={partner?.avatar} accent={partner?.accent} size={24} seed={3} ring={false} /> : null}
             <Text variant="caption" weight="medium" color={CREAM}>
-              {here ? t('world.here', { name }) : t('world.notHere', { name })}
+              {elsewhere === 'home' ? t('world.home.inside', { name }) : here ? t('world.here', { name }) : t('world.notHere', { name })}
             </Text>
           </Plate>
+          {elsewhere === 'home' && house ? (
+            <View style={{ marginTop: space[2] }}>
+              <Offer tone="rose" emoji="🚪" label={t('world.home.join', { name })} onPress={enter} testID="home-join" />
+            </View>
+          ) : null}
         </View>
         <View style={{ flexDirection: tall ? 'column' : 'row', gap: space[2] }}>
           <Round icon={Gamepad2} label={t('world.games')} onPress={() => (setOnly(null), setMenu('games'))} size={46} testID="island-games" />
@@ -132,7 +120,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         </View>
       </View>
 
-      {!moved && wheel === 'none' && !act ? (
+      {!moved && !act ? (
         <Animated.View
           entering={FadeIn.delay(1200)}
           exiting={FadeOut}
@@ -147,78 +135,20 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         </Animated.View>
       ) : null}
 
-      {/* the thumb that does not steer */}
-      <Corner world={world}>
-        {asked ? (
-          <Animated.View key={asked.want} entering={ZoomIn.springify().damping(14)}>
-            <Offer tone="rose" emoji={asked.emoji} label={t(`world.they.${asked.want}`, { name })} onPress={() => ask(asked.want)} testID="island-answer" />
-          </Animated.View>
-        ) : a.theyReach ? (
-          <Animated.View entering={ZoomIn.springify().damping(14)}>
-            <Offer tone="rose" emoji="🤝" label={t('world.they.hand', { name })} onPress={() => island.hand()} testID="island-hand" />
-          </Animated.View>
-        ) : null}
-        {a.seat ? <Offer emoji="🧍" label={t('world.stand')} hint={keys ? '␣' : undefined} onPress={() => island.walker.stand()} /> : null}
-        {a.seat?.startsWith('log') ? <Offer emoji="🎸" label={t('world.guitar')} onPress={() => island.act('guitar')} /> : null}
-        {act ? (
-          <Animated.View key={a.spot!.id} entering={FadeInDown.duration(180)}>
-            <Offer emoji={act.emoji} label={act.label} hint={keys ? 'E' : undefined} onPress={act.go} testID="island-action" />
-          </Animated.View>
-        ) : null}
-        {wheel === 'pet' ? (
-          <Animated.View entering={ZoomIn.duration(160)} exiting={FadeOut.duration(100)}>
-            <PetWheel world={world} onClose={() => setWheel('none')} />
-          </Animated.View>
-        ) : wheel !== 'none' ? (
-          <Animated.View entering={ZoomIn.duration(160)} exiting={FadeOut.duration(100)}>
-            <Plate style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2], maxWidth: 212, padding: space[3], borderRadius: 26 }}>
-              {wheel === 'feel'
-                ? FEELINGS.map((f) => (
-                    <Round
-                      key={f.act}
-                      emoji={f.emoji}
-                      label={t(`world.act.${f.act}`)}
-                      on={a.act === f.act || undefined}
-                      onPress={() => {
-                        setWheel('none');
-                        island.act(f.act);
-                      }}
-                      testID={`act-${f.act}`}
-                    />
-                  ))
-                : TENDER.map((f) => <Round key={f.want} emoji={f.emoji} label={t(`world.want.${f.want}`)} on={a.want === f.want || undefined} onPress={() => ask(f.want)} testID={`want-${f.want}`} />)}
-              {wheel === 'love' ? (
-                <Round
-                  emoji="🤝"
-                  label={t('world.want.hand')}
-                  on={a.hand || undefined}
-                  onPress={() => {
-                    setWheel('none');
-                    island.hand();
-                    haptic('light');
-                  }}
-                  testID="want-hand"
-                />
-              ) : null}
-            </Plate>
-          </Animated.View>
-        ) : null}
-        {tall ? paw : null}
-        <CornerRow world={world}>
-          {tall ? null : paw}
-          <Round icon={wheel === 'feel' ? X : Smile} label={t('world.feelings')} onPress={() => setWheel(wheel === 'feel' ? 'none' : 'feel')} testID="island-feel" />
-          <Round icon={wheel === 'love' ? X : Heart} label={t('world.tender')} tone={here ? 'rose' : undefined} onPress={() => setWheel(wheel === 'love' ? 'none' : 'love')} testID="island-love" />
-          <Round icon={ArrowUp} label={t('world.jump')} size={66} onHold={(d) => world.input.hold('jump', d)} hint={keys ? '␣' : undefined} testID="island-jump" />
-        </CornerRow>
-      </Corner>
-
-      {a.want && !a.pair ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 76, start: 0, end: 0, alignItems: 'center' }}>
-          <Text variant="body" color={GOLD} style={SHADE} align="center">
-            {here ? t(`world.waiting.${a.want}`, { name }) : t('world.alone', { name })}
-          </Text>
-        </View>
-      ) : null}
+      <Gestures
+        world={world}
+        place={island}
+        name={name}
+        chances={chances}
+        pet={
+          pet.isSuccess
+            ? {
+                button: (open, toggle) => <Round icon={open ? X : PawPrint} label={pet.data?.name ?? t('world.pet.adoptTitle')} onPress={() => petting(toggle)} testID="island-pet" />,
+                wheel: (close) => <PetWheel world={world} onClose={close} />,
+              }
+            : undefined
+        }
+      />
 
       <GamesSheet key={only ?? 'all'} world={world} only={only} open={menu === 'games'} onClose={() => setMenu('none')} partner={name} />
       <AirSheet world={world} open={menu === 'air'} onClose={() => setMenu('none')} onAir={onAir} />

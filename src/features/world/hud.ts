@@ -36,6 +36,8 @@ export type Hud = {
   failed: boolean;
   place: 'island' | 'kitchen' | 'escape' | 'home';
   here: boolean;
+  /** My partner is here, but walks about somewhere else. */
+  elsewhere: 'island' | 'home' | null;
   direct: boolean;
   around: Around;
   /** The memory whose photo fills the picture. */
@@ -61,6 +63,7 @@ export const createHud = (): StoreApi<Hud> =>
     failed: false,
     place: 'island',
     here: false,
+    elsewhere: null,
     direct: false,
     around: NOWHERE,
     gaze: null,

@@ -36,6 +36,8 @@ export type Setup = {
 
 /** A place with a game in it, opened on top of the island. */
 export interface Room extends Level {
+  /** Has a sky of its own that follows the one outside. */
+  setAir?(air: Air): void;
   hear?(p: Packet): void;
   /** My partner came or left. */
   here?(v: boolean): void;
@@ -82,7 +84,7 @@ export class World {
       if (this.hud.getState().by !== by) this.hud.setState({ by });
     };
     this.link.on((p) => {
-      if (p.k === 'air') this.island?.setAir(p as unknown as Air, false);
+      if (p.k === 'air') this.sky(p as unknown as Air);
       else if (p.k === 'swap') {
         if (typeof p.n === 'number') this.hud.setState({ swaps: Math.max(this.hud.getState().swaps, Math.min(99, p.n)) });
       } else if (['ask', 'yes', 'no', 'ready', 'go', 'more', 'end'].includes(p.k)) this.match.hear(p);
@@ -90,7 +92,7 @@ export class World {
       else this.island?.hear(p);
     });
     this.link.onHere = (here) => {
-      this.hud.setState({ here });
+      this.hud.setState(here ? { here } : { here, elsewhere: null });
       if (here) {
         // The one who keeps the time also shares the weather.
         if (this.link.leads) this.link.send({ k: 'air', ...this.hud.getState().air });
@@ -192,6 +194,26 @@ export class World {
       this.hud.setState({ place: 'island' });
     });
   }
+  /** Through the door of our own house. */
+  async visit(load: () => Promise<Room>) {
+    if (this.room || this.hud.getState().session) return;
+    this.sound.play('lever', { gain: 0.4 });
+    await this.through(async () => {
+      const room = await load();
+      // A game may have begun meanwhile.
+      if (this.gone || this.room || this.hud.getState().session) return room.dispose();
+      this.enter(room, 'home');
+    });
+  }
+  /** Back out, in front of the house. */
+  async outside() {
+    await this.through(() => {
+      if (this.hud.getState().place !== 'home') return;
+      this.shut();
+      this.hud.setState({ place: 'island' });
+      this.island?.atDoor();
+    });
+  }
   /** Shows a room in place of the island. */
   enter(room: Room, place: Hud['place']) {
     this.shut();
@@ -234,9 +256,13 @@ export class World {
   /** Changes sky, season or weather, for both when we are together. */
   setAir(air: Partial<Air>) {
     const next = { ...this.hud.getState().air, ...air };
-    this.island?.setAir(next, false);
+    this.sky(next);
     this.link.send({ k: 'air', ...next });
     return next;
+  }
+  private sky(air: Air) {
+    this.island?.setAir(air, false);
+    this.room?.setAir?.(this.hud.getState().air);
   }
 
   dispose() {

@@ -26,7 +26,11 @@ export class Follow {
     private readonly camera: PerspectiveCamera,
     private readonly ground: (x: number, z: number) => number,
     private readonly tall: readonly Tall[],
+    /** Between walls: how many metres the view reaches backwards. */
+    private readonly reach?: (at: Vector3, dir: Vector3, far: number) => number,
   ) {}
+  /** Indoors the picture is wider, for there is less room to step back. */
+  open = 0;
 
   jump() {
     this.fresh = true;
@@ -54,7 +58,7 @@ export class Follow {
     this.pitch = clamp(this.pitch + o.drag.y * k * 0.8, -0.32, 1.25);
     this.want = clamp(this.want * (1 + o.zoom * 0.14), 2.2, 11);
     if (o.turn && this.idle > 0.7) this.yaw -= o.turn * dt * 1.25;
-    let fov = portrait ? 61 : 50;
+    let fov = (portrait ? 61 : 50) + this.open;
     let reach = this.want * (portrait ? 1.08 : 1);
     if (o.scene && this.idle > 1.5) {
       const e = 1 - Math.exp(-dt * 2.2);
@@ -80,8 +84,8 @@ export class Follow {
     const c = Math.cos(this.pitch);
     dir.set(-Math.sin(this.yaw) * c, Math.sin(this.pitch), -Math.cos(this.yaw) * c);
     // How far back one can go before a wall.
-    let free = 1;
-    const steps = 14;
+    let free = this.reach ? clamp(this.reach(this.at, dir, this.dist + 0.1) / this.dist, 0.05, 1) : 1;
+    const steps = this.reach ? 0 : 14;
     for (let i = 3; i <= steps; i++) {
       const f = i / steps;
       eye.copy(this.at).addScaledVector(dir, this.dist * f);
@@ -92,9 +96,9 @@ export class Follow {
       }
     }
     if (this.fresh) this.room = free;
-    this.room += (free - this.room) * (1 - Math.exp(-dt * (free < this.room ? 16 : 2.5)));
+    this.room += (free - this.room) * (1 - Math.exp(-dt * (free < this.room ? (this.reach ? 40 : 16) : 2.5)));
     eye.copy(this.at).addScaledVector(dir, this.dist * this.room);
-    const low = this.ground(eye.x, eye.z) + 0.38;
+    const low = this.ground(eye.x, eye.z) + (this.reach ? 0.12 : 0.38);
     if (eye.y < low) eye.y = low;
     camera.position.copy(eye);
     camera.lookAt(this.at.x, this.at.y + (o.lift ?? 0), this.at.z);

@@ -44,7 +44,14 @@ export type Body = Point & {
 };
 export const body = (x: number, z: number, yaw: number, y = 0): Body => ({ x, z, y, yaw, speed: 0, up: 0, vy: 0, act: null, since: 0, want: null, asked: 0, hand: false, seat: null });
 
-export type Land = { blocks: readonly Circle[]; seats: readonly Seat[]; floor: (x: number, z: number) => number };
+export type Land = {
+  blocks: readonly Circle[];
+  seats: readonly Seat[];
+  /** The height of the ground, for someone who is now at `y`. */
+  floor: (x: number, z: number, y: number) => number;
+  /** Where one really gets to on the way from `from` to `to`; without it, round obstacles and the rim of the island. */
+  settle?: (to: Point, from: Point, y: number) => Point;
+};
 export type News = 'jump' | 'land' | 'sit' | 'stand' | 'blow' | 'hug' | 'kiss' | 'slow' | 'apart' | 'hands' | 'handsOff';
 
 export class Walker {
@@ -70,15 +77,20 @@ export class Walker {
 
   constructor(public land: Land) {}
 
-  arrive(p: Point & { yaw: number }) {
-    this.me = body(p.x, p.z, p.yaw, this.land.floor(p.x, p.z));
+  arrive(p: Point & { yaw: number; y?: number }) {
+    const y = p.y ?? 0;
+    this.me = body(p.x, p.z, p.yaw, this.land.floor(p.x, p.z, y));
     this.target = null;
     this.pair = null;
   }
   goTo(p: Point) {
     if (this.frozen) return;
-    this.target = settle(p, this.land.blocks);
+    this.target = this.free(p);
     this.stuck = 0;
+  }
+  /** The nearest place one can stand, coming from there. */
+  private free(to: Point, from: Point = to) {
+    return this.land.settle ? this.land.settle(to, from, this.me.y) : settle(to, this.land.blocks);
   }
   get busy() {
     return !!this.me.seat || !!this.pair || !!this.me.act;
@@ -131,7 +143,7 @@ export class Walker {
     const s = this.land.seats.find((o) => o.id === me.seat);
     me.seat = null;
     me.act = null;
-    if (s) Object.assign(me, settle({ x: s.x + Math.sin(s.yaw) * 0.55, z: s.z + Math.cos(s.yaw) * 0.55 }, this.land.blocks));
+    if (s) Object.assign(me, this.free({ x: s.x + Math.sin(s.yaw) * 0.55, z: s.z + Math.cos(s.yaw) * 0.55 }));
     this.tell('stand');
   }
   private part() {
@@ -188,7 +200,7 @@ export class Walker {
       me.speed += (goal - me.speed) * Math.min(1, dt * (goal > me.speed ? 9 : 14));
       if (goal > 0.02) {
         const k = me.speed / goal;
-        const next = settle({ x: me.x + vx * k * dt, z: me.z + vz * k * dt }, land.blocks);
+        const next = this.free({ x: me.x + vx * k * dt, z: me.z + vz * k * dt }, me);
         const went = dist(me, next);
         this.stuck = went < me.speed * dt * 0.2 ? this.stuck + dt : 0;
         if (went < me.speed * dt * 0.5 && dt > 0) me.speed *= 0.86;
@@ -207,7 +219,7 @@ export class Walker {
       }
     }
     // The ground comes smoothly: no steps on the bridge or the pier.
-    const y = land.floor(me.x, me.z);
+    const y = land.floor(me.x, me.z, me.y);
     me.y += (y - me.y) * (Math.abs(y - me.y) > 1.2 ? 1 : 1 - Math.exp(-dt * 16));
   }
 
@@ -248,7 +260,7 @@ export class Walker {
     if (you && !this.pair && !this.holding && !me.seat && !you.seat && d < BODY_GAP) {
       const a = d > 0.01 ? Math.atan2(me.x - you.x, me.z - you.z) : me.yaw + Math.PI / 2;
       const out = (BODY_GAP - d) * Math.min(1, dt * 8);
-      Object.assign(me, settle({ x: me.x + Math.sin(a) * out, z: me.z + Math.cos(a) * out }, this.land.blocks));
+      Object.assign(me, this.free({ x: me.x + Math.sin(a) * out, z: me.z + Math.cos(a) * out }, me));
     }
   }
 

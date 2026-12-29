@@ -87,7 +87,8 @@ async function parse(id: string): Promise<Model> {
   return { id, size, parts };
 }
 
-function load(id: string): Promise<Model | null> {
+/** The model, from the shelf when it was read before. */
+export function loadModel(id: string): Promise<Model | null> {
   let p = loading.get(id);
   if (!p) {
     p = parse(id)
@@ -115,7 +116,7 @@ export function useModel(id: string | undefined): Model | null {
   useEffect(() => {
     if (!known) return;
     let alive = true;
-    void load(id).then((model) => {
+    void loadModel(id).then((model) => {
       if (alive) setState((s) => (s.id === id && s.model === model ? s : { id, model }));
     });
     return () => {
