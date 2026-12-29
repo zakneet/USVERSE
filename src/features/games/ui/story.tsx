@@ -14,8 +14,9 @@ import { memoryState, phaseOf, revealed } from '../logic';
 import { GAMES, type GameMove } from '../model';
 import { rememberQuestions, rememberScores, sentenceRounds, sentenceScores, type RememberQuestion, type StoryOption } from '../story';
 import type { GameApi } from '../useGame';
+import { Split, useBoardWidth } from './frame';
 import { nameOf, NextButton, Scores, TurnBanner, WaitingCard } from './kit';
-import { useBoardWidth, useEndWhen } from './team';
+import { useEndWhen } from './team';
 import { Option } from './together';
 
 /** Question and answer texts in the reader's language: months like "June 2024", days in full. */
@@ -103,8 +104,17 @@ export function RememberGame({ api }: { api: GameApi }) {
   };
   const verdict = p ? (p.mine.choice === q.answer ? (p.theirs.choice === q.answer ? 'both' : 'youOnly') : p.theirs.choice === q.answer ? 'theyOnly' : 'neither') : null;
   return (
-    <View style={{ gap: space[4] }}>
-      <StoryCard game={s.game} eyebrow={t('games.remember.eyebrow')} emoji={q.emoji} text={text.question(q)} />
+    <Split
+      top={<StoryCard game={s.game} eyebrow={t('games.remember.eyebrow')} emoji={q.emoji} text={text.question(q)} />}
+      bottom={
+        p ? (
+          <>
+            <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.remember.scoreLabel')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {q.options.map((o, k) => (
         <Option
           key={`${s.round}-${k}`}
@@ -141,17 +151,13 @@ export function RememberGame({ api }: { api: GameApi }) {
       ) : phase === 'waiting' ? (
         <WaitingCard api={api} />
       ) : p ? (
-        <>
-          <Animated.View entering={FadeIn}>
-            <Text variant="subhead" align="center" accessibilityLiveRegion="polite">
-              {t(`games.remember.${verdict}`, { name })}
-            </Text>
-          </Animated.View>
-          <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.remember.scoreLabel')} />
-          <NextButton api={api} />
-        </>
+        <Animated.View entering={FadeIn}>
+          <Text variant="subhead" align="center" accessibilityLiveRegion="polite">
+            {t(`games.remember.${verdict}`, { name })}
+          </Text>
+        </Animated.View>
       ) : null}
-    </View>
+    </Split>
   );
 }
 
@@ -232,14 +238,19 @@ export function PhotoMatchGame({ api }: { api: GameApi }) {
   useEffect(() => setPending(null), [flips.length]);
   if (photos.length < 2) return <Missing code="not_enough_photos" />;
   return (
-    <View style={{ gap: space[4], alignItems: 'center' }}>
-      {st.done ? (
-        <Text variant="headline" align="center">
-          {t('games.photos.allFound')}
-        </Text>
-      ) : (
-        <TurnBanner api={api} player={st.turn} />
-      )}
+    <Split
+      board={w}
+      top={
+        st.done ? (
+          <Text variant="headline" align="center">
+            {t('games.photos.allFound')}
+          </Text>
+        ) : (
+          <TurnBanner api={api} player={st.turn} />
+        )
+      }
+      bottom={<Scores api={api} mine={st.pairs[api.me.id] ?? 0} theirs={st.pairs[api.partner?.id ?? ''] ?? 0} label={t('games.memory.pairs')} />}
+    >
       <View style={{ width: w, flexDirection: 'row', flexWrap: 'wrap', gap }}>
         {st.faces.map((f, i) => {
           const up = st.open.includes(i) || !!st.matched[i] || pending === i;
@@ -280,10 +291,7 @@ export function PhotoMatchGame({ api }: { api: GameApi }) {
           );
         })}
       </View>
-      <View style={{ alignSelf: 'stretch' }}>
-        <Scores api={api} mine={st.pairs[api.me.id] ?? 0} theirs={st.pairs[api.partner?.id ?? ''] ?? 0} label={t('games.memory.pairs')} />
-      </View>
-    </View>
+    </Split>
   );
 }
 
@@ -309,12 +317,25 @@ export function SentenceGame({ api }: { api: GameApi }) {
   const guesser = iGuess ? api.me : api.partner;
   const right = guess ? guess.payload.choice === r.answer : false;
   return (
-    <View style={{ gap: space[4] }}>
-      <TurnBanner api={api} player={r.guesser} />
-      <StoryCard game={s.game} eyebrow={iGuess ? t('games.sentence.fromThem', { name }) : t('games.sentence.fromYou')} emoji="💌" text={text.quote(r.start, true)} />
-      <Text variant="caption" tone="muted" align="center">
-        {iGuess ? t('games.sentence.pickEnding', { name }) : t('games.sentence.theyPick', { name })}
-      </Text>
+    <Split
+      top={
+        <>
+          <TurnBanner api={api} player={r.guesser} />
+          <StoryCard game={s.game} eyebrow={iGuess ? t('games.sentence.fromThem', { name }) : t('games.sentence.fromYou')} emoji="💌" text={text.quote(r.start, true)} />
+          <Text variant="caption" tone="muted" align="center">
+            {iGuess ? t('games.sentence.pickEnding', { name }) : t('games.sentence.theyPick', { name })}
+          </Text>
+        </>
+      }
+      bottom={
+        guess ? (
+          <>
+            <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.sentence.scoreLabel')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {r.options.map((o, k) => (
         <Option
           key={`${s.round}-${k}`}
@@ -352,25 +373,21 @@ export function SentenceGame({ api }: { api: GameApi }) {
           <WaitingCard api={api} body={null} />
         )
       ) : (
-        <>
-          <Animated.View entering={FadeInDown.springify().damping(16)}>
-            <Surface tone="accent" style={{ gap: space[2] }}>
-              <Text variant="subhead" align="center" accessibilityLiveRegion="polite">
-                {right ? (iGuess ? t('games.sentence.youKnew') : t('games.sentence.theyKnew', { name })) : t('games.sentence.notQuite')}
-              </Text>
-              <Text variant="quote" align="center">
-                {text.quote(`${r.start} ${r.options[r.answer]}`)}
-              </Text>
-              <Text variant="caption" tone="muted" align="center">
-                {r.author === api.me.id ? t('games.sentence.youWrote', { date: text.day(r.at) }) : t('games.sentence.theyWrote', { name, date: text.day(r.at) })}
-              </Text>
-            </Surface>
-          </Animated.View>
-          <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.sentence.scoreLabel')} />
-          <NextButton api={api} />
-        </>
+        <Animated.View entering={FadeInDown.springify().damping(16)}>
+          <Surface tone="accent" style={{ gap: space[2] }}>
+            <Text variant="subhead" align="center" accessibilityLiveRegion="polite">
+              {right ? (iGuess ? t('games.sentence.youKnew') : t('games.sentence.theyKnew', { name })) : t('games.sentence.notQuite')}
+            </Text>
+            <Text variant="quote" align="center">
+              {text.quote(`${r.start} ${r.options[r.answer]}`)}
+            </Text>
+            <Text variant="caption" tone="muted" align="center">
+              {r.author === api.me.id ? t('games.sentence.youWrote', { date: text.day(r.at) }) : t('games.sentence.theyWrote', { name, date: text.day(r.at) })}
+            </Text>
+          </Surface>
+        </Animated.View>
       )}
-    </View>
+    </Split>
   );
 }
 

@@ -6,25 +6,30 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Tap, Text } from '@/design/components';
+import { Rail, useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { elevation, gradients, radius, space } from '@/design/tokens';
 import { useMe } from '@/features/session/store';
 
 export default function AppTabs() {
+  const lying = useLying();
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="play" />
-      <Tabs.Screen name="places" />
-      <Tabs.Screen name="house" />
-      <Tabs.Screen name="me" />
-    </Tabs>
+    <Rail.Provider value={lying ? 64 : 0}>
+      <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <FloatingTabBar {...props} />}>
+        <Tabs.Screen name="index" />
+        <Tabs.Screen name="play" />
+        <Tabs.Screen name="places" />
+        <Tabs.Screen name="house" />
+        <Tabs.Screen name="me" />
+      </Tabs>
+    </Rail.Provider>
   );
 }
 
 function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { t } = useTranslation();
-  const { colors, dark, accent } = useTheme();
+  const { colors, dark, rtl } = useTheme();
+  const lying = useLying();
   const insets = useSafeAreaInsets();
   const me = useMe();
   const items = [
@@ -35,12 +40,19 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     { name: 'me', label: t('tabs.me'), Icon: null },
   ];
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, space[3]), alignItems: 'center' }}>
+    <View
+      pointerEvents="box-none"
+      style={
+        lying
+          ? { position: 'absolute', top: 0, bottom: 0, start: Math.max(rtl ? insets.right : insets.left, space[2]), justifyContent: 'center' }
+          : { position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, space[3]), alignItems: 'center' }
+      }
+    >
       <View
         accessibilityRole="tablist"
         style={[
           {
-            flexDirection: 'row',
+            flexDirection: lying ? 'column' : 'row',
             gap: space[1],
             padding: 6,
             borderRadius: radius.pill,
@@ -67,7 +79,17 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 48, paddingHorizontal: focused ? space[4] : space[3], borderRadius: radius.pill, overflow: 'hidden' }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                justifyContent: 'center',
+                height: 48,
+                width: lying ? 48 : undefined,
+                paddingHorizontal: lying ? 0 : focused ? space[4] : space[3],
+                borderRadius: radius.pill,
+                overflow: 'hidden',
+              }}
             >
               {focused ? <LinearGradient colors={gradients.love} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
               {it.Icon ? (
@@ -78,7 +100,7 @@ function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               ) : (
                 <Avatar spec={me?.avatar} accent={me?.accent} size={26} ring={false} />
               )}
-              {focused ? (
+              {focused && !lying ? (
                 <Text variant="label" color="#FFFFFF">
                   {it.label}
                 </Text>

@@ -4,15 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Avatar, Button, Tap, Text } from '@/design/components';
+import { useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { choiceScores, phaseOf, revealed, sameAnswer, syncCount, triviaOptions, triviaScores, type ChoiceAnswer } from '../logic';
 import { card, cardText, GAMES, type GameId } from '../model';
 import type { GameApi } from '../useGame';
+import { Split } from './frame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, WaitingCard } from './kit';
 
 export function Option({ label, selected, onPress, game, testID, marks }: { label: string; selected?: boolean; onPress?: () => void; game: GameId; testID?: string; marks?: React.ReactNode }) {
   const { colors } = useTheme();
+  const lying = useLying();
   const a = accents[GAMES[game].accent];
   return (
     <Tap
@@ -25,10 +28,10 @@ export function Option({ label, selected, onPress, game, testID, marks }: { labe
       accessibilityLabel={label}
       testID={testID}
       style={{
-        minHeight: 64,
+        minHeight: lying ? 52 : 64,
         borderRadius: radius.lg,
         paddingHorizontal: space[4],
-        paddingVertical: space[3],
+        paddingVertical: lying ? space[2] : space[3],
         flexDirection: 'row',
         alignItems: 'center',
         gap: space[3],
@@ -62,13 +65,19 @@ export function ChoiceGame({ api }: { api: GameApi }) {
   const score = choiceScores(api.moves as never, s.round + 1, api.me.id);
 
   return (
-    <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} />
+    <Split
+      top={<PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={phase === 'answer' ? (mine === null ? t('games.choice.yours') : t('games.choice.guess', { name })) : undefined} />}
+      bottom={
+        p ? (
+          <>
+            <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.choice.scoreLabel')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {phase === 'answer' ? (
         <>
-          <Text variant="label" tone="muted">
-            {mine === null ? t('games.choice.yours') : t('games.choice.guess', { name })}
-          </Text>
           {opts.map((o, i) => (
             <Option
               key={i}
@@ -122,11 +131,9 @@ export function ChoiceGame({ api }: { api: GameApi }) {
           />
           <GuessLine ok={p.mine.guess === p.theirs.mine} text={p.mine.guess === p.theirs.mine ? t('games.choice.youKnew', { name }) : t('games.choice.youMissed', { name })} />
           <GuessLine ok={p.theirs.guess === p.mine.mine} text={p.theirs.guess === p.mine.mine ? t('games.choice.theyKnew', { name }) : t('games.choice.theyMissed', { name })} />
-          <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.choice.scoreLabel')} />
-          <NextButton api={api} />
         </>
       ) : null}
-    </View>
+    </Split>
   );
 }
 
@@ -153,8 +160,17 @@ export function WordsGame({ api }: { api: GameApi }) {
   const p = phase === 'reveal' ? revealed<{ text: string }>(api.moves as never, s.round, 'answer', api.me.id) : null;
   const match = p ? sameAnswer(p.mine.text, p.theirs.text) : false;
   return (
-    <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={cardText(t, s, bank, c)} />
+    <Split
+      top={<PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={cardText(t, s, bank, c)} />}
+      bottom={
+        p ? (
+          <>
+            {mind ? <Scores api={api} mine={syncCount(api.moves as never, s.round + 1, api.me.id)} label={t('games.words.syncLabel')} /> : null}
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {phase === 'answer' ? (
         <AnswerBox
           label={mind ? t('games.words.label') : t('games.future.label')}
@@ -166,13 +182,9 @@ export function WordsGame({ api }: { api: GameApi }) {
       ) : phase === 'waiting' ? (
         <WaitingCard api={api} />
       ) : p ? (
-        <>
-          <RevealPair api={api} mine={<Answer>{p.mine.text}</Answer>} theirs={<Answer>{p.theirs.text}</Answer>} match={mind ? match : undefined} note={mind ? undefined : t('games.future.kept')} />
-          {mind ? <Scores api={api} mine={syncCount(api.moves as never, s.round + 1, api.me.id)} label={t('games.words.syncLabel')} /> : null}
-          <NextButton api={api} />
-        </>
+        <RevealPair api={api} mine={<Answer>{p.mine.text}</Answer>} theirs={<Answer>{p.theirs.text}</Answer>} match={mind ? match : undefined} note={mind ? undefined : t('games.future.kept')} />
       ) : null}
-    </View>
+    </Split>
   );
 }
 
@@ -194,8 +206,17 @@ export function TriviaGame({ api }: { api: GameApi }) {
     return <Avatar key={who} spec={prof?.avatar} accent={prof?.accent} size={24} />;
   };
   return (
-    <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t('games.trivia.eyebrow')} text={cardText(t, s, 'trivia', q, 'q')} />
+    <Split
+      top={<PromptCard game={s.game} eyebrow={t('games.trivia.eyebrow')} text={cardText(t, s, 'trivia', q, 'q')} />}
+      bottom={
+        p ? (
+          <>
+            <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.trivia.scoreLabel')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {order.map((k) => (
         <Option
           key={k}
@@ -231,12 +252,7 @@ export function TriviaGame({ api }: { api: GameApi }) {
         />
       ) : phase === 'waiting' ? (
         <WaitingCard api={api} />
-      ) : p ? (
-        <>
-          <Scores api={api} mine={score.mine} theirs={score.theirs} label={t('games.trivia.scoreLabel')} />
-          <NextButton api={api} />
-        </>
       ) : null}
-    </View>
+    </Split>
   );
 }

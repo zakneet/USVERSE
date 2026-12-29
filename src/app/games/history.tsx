@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { EmptyState, ErrorState, OrbitLoader, Screen, SectionTitle, Segmented, Surface, Tap, Text } from '@/design/components';
+import { useContentWidth } from '@/design/page';
 import { accents, space } from '@/design/tokens';
 import { useDoodleGallery, useFinishedGames } from '@/features/games/history';
 import { card, cardText, GAMES, type GameSession } from '@/features/games/model';
@@ -17,7 +18,7 @@ type Tab = 'games' | 'doodles';
 
 export default function GameHistory() {
   const { t, i18n } = useTranslation();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);
   const [tab, setTab] = useState<Tab>('games');
@@ -32,7 +33,7 @@ export default function GameHistory() {
     if (last?.label === label) last.items.push(g);
     else groups.push({ label, items: [g] });
   }
-  const tile = Math.floor((Math.min(width, 760) - space[5] * 2 - space[3]) / 2) - 1;
+  const tile = Math.floor((width - space[3]) / 2) - 1;
 
   return (
     <Screen scroll back eyebrow={t('games.historyEyebrow')} title={t('games.historyTitle')} sticker="🏆">

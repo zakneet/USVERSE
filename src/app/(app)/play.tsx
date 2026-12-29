@@ -3,9 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronRight, History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, Pill, SectionTitle, Sheet, Surface, Tap, Text, Sticker } from '@/design/components';
+import { useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { accents, gradients, radius, space } from '@/design/tokens';
 import { GAME_IDS, GAMES, MOOD_GAMES, MOODS, type GameId, type GameSession, type Mood } from '@/features/games/model';
@@ -51,7 +52,7 @@ const roundChoices = (g: GameId) => {
 export default function PlayScreen() {
   const { t, i18n } = useTranslation();
   const { colors, dark, rtl } = useTheme();
-  const { width } = useWindowDimensions();
+  const contentW = useContentWidth();
   const partner = useSession((s) => s.partner);
   const list = useGameList();
   const start = useStartGame();
@@ -70,9 +71,8 @@ export default function PlayScreen() {
       router.setParams({ game: undefined });
     }
   }, [asked]);
-  const cols = width >= 700 ? 3 : 2;
-  // Screen content is at most 760 wide; round down so the last card of a row never wraps on fractional widths.
-  const contentW = Math.min(width, 760) - space[5] * 2;
+  const cols = contentW >= 640 ? 3 : 2;
+  // Rounded down so the last card of a row never wraps on fractional widths.
   const cardW = Math.floor((contentW - space[3] * (cols - 1)) / cols) - 1;
   const allActive = (list.data ?? []).filter((s) => s.status === 'active').slice(0, 12);
   const turns = useTurns(allActive);

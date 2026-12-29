@@ -3,9 +3,10 @@ import { useRouter } from 'expo-router';
 import { Info, MoreHorizontal, Plus, Star } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Button, EmptyState, ErrorState, Field, IconButton, ListRow, OrbitLoader, Screen, Sheet, Surface, Tap, Text, toast } from '@/design/components';
+import { useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { keys } from '@/features/couple/api';
@@ -55,13 +56,13 @@ export default function HouseProjects() {
   const router = useRouter();
   const qc = useQueryClient();
   const { colors, dark } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const couple = useSession((s) => s.couple);
   const projects = useHouseProjects();
   const [creating, setCreating] = useState(false);
   const [menu, setMenu] = useState<ProjectRow | null>(null);
-  const cols = width > 640 ? 2 : 1;
-  const cardW = Math.floor((Math.min(width, 760) - space[5] * 2 - space[3] * (cols - 1)) / cols) - 1;
+  const cols = width > 600 ? 2 : 1;
+  const cardW = Math.floor((width - space[3] * (cols - 1)) / cols) - 1;
 
   const toggleFav = useMutation({
     mutationFn: async (p: ProjectRow) => {

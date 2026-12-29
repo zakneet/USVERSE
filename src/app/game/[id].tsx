@@ -1,16 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Flag, RotateCcw, Volume2, VolumeX } from 'lucide-react-native';
+import { ArrowLeft, Flag, RotateCcw, Volume2, VolumeX } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Button, ErrorState, IconButton, OrbitLoader, Screen, Sheet, Surface, Text } from '@/design/components';
+import { useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { GAMES, type GameId } from '@/features/games/model';
 import { useGameSounds } from '@/features/games/sound';
 import { HeartBurst, useGameCues } from '@/features/games/ui/cues';
 import { DoodleGame } from '@/features/games/ui/doodle';
+import { GameFrame, Split, TurnIcon } from '@/features/games/ui/frame';
 import { nameOf } from '@/features/games/ui/kit';
 import { PhotoMatchGame, RememberGame, SentenceGame } from '@/features/games/ui/story';
 import { Summary } from '@/features/games/ui/Summary';
@@ -19,6 +22,7 @@ import { ChoiceGame, TriviaGame, WordsGame } from '@/features/games/ui/together'
 import { EmojiDetectiveGame, StoryGame, TruthOrDareGame, TwoTruthsGame, WhoKnowsGame } from '@/features/games/ui/turns';
 import { useGame, useStartGame, type GameApi } from '@/features/games/useGame';
 import { errorKey } from '@/lib/errors';
+import { useAutoFill } from '@/lib/fullscreen';
 
 const BODY: Record<GameId, (p: { api: GameApi }) => ReactNode> = {
   'mind-reader': WordsGame,
@@ -47,12 +51,16 @@ const KEEP_BOARD = new Set<GameId>(['story-together', 'memory-match', 'puzzle-pa
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, rtl } = useTheme();
   const api = useGame(id);
   const start = useStartGame();
   const [ending, setEnding] = useState(false);
   const sounds = useGameSounds();
   const burst = useGameCues(api);
+  const lying = useLying();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  useAutoFill();
   const s = api.session;
 
   if (api.query.isLoading || (s && !api.order)) {
@@ -94,48 +102,77 @@ export default function GameScreen() {
     router.replace(`/game/${next}`);
   };
 
-  return (
-    <Screen
-      back
-      title={t(`games.g.${s.game}.name`)}
-      eyebrow={eyebrow}
-      overlay={<HeartBurst trigger={burst} />}
-      right={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
-          <View accessibilityLabel={api.partnerHere ? t('games.hereNow', { name: nameOf(api.partner) }) : nameOf(api.partner)}>
-            <Avatar spec={api.partner?.avatar} accent={api.partner?.accent} size={34} />
-            {api.partnerHere ? (
-              <View style={{ position: 'absolute', end: 0, bottom: 0, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.success, borderWidth: 2, borderColor: colors.bg }} />
-            ) : null}
-          </View>
-          <IconButton icon={sounds.on ? Volume2 : VolumeX} label={sounds.on ? t('games.soundsOn') : t('games.soundsOff')} tone="plain" onPress={() => sounds.set(!sounds.on)} testID="game-sounds" />
-          {s.status === 'active' ? <IconButton icon={Flag} label={t('games.end')} tone="plain" onPress={() => setEnding(true)} testID="game-end" /> : null}
-        </View>
-      }
-    >
-      <View style={{ gap: space[5], paddingBottom: space[10] }}>
-        {s.status !== 'active' ? (
-          <Animated.View entering={FadeInDown}>
-            <Surface tone="accent" style={{ alignItems: 'center', gap: space[2] }}>
-              <Text variant="headline" align="center">
-                {s.status === 'finished' ? t('games.overTitle') : t('games.stoppedTitle')}
-              </Text>
-              <Text tone="muted" align="center">
-                {s.status === 'finished' ? t('games.overBody', { name: nameOf(api.partner) }) : t('games.stoppedBody')}
-              </Text>
-            </Surface>
-          </Animated.View>
-        ) : null}
-
-        {s.status === 'active' || KEEP_BOARD.has(s.game) ? <Body api={api} /> : <Summary api={api} />}
-
-        {s.status !== 'active' ? (
-          <View style={{ gap: space[2] }}>
-            <Button label={t('games.playAgain')} icon={RotateCcw} full loading={start.isPending} onPress={again} testID="play-again" />
-            <Button label={t('games.backToGames')} variant="ghost" full onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/play'))} />
-          </View>
+  const buttons = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[1] }}>
+      <View accessibilityLabel={api.partnerHere ? t('games.hereNow', { name: nameOf(api.partner) }) : nameOf(api.partner)}>
+        <Avatar spec={api.partner?.avatar} accent={api.partner?.accent} size={34} />
+        {api.partnerHere ? (
+          <View style={{ position: 'absolute', end: 0, bottom: 0, width: 11, height: 11, borderRadius: 6, backgroundColor: colors.success, borderWidth: 2, borderColor: colors.bg }} />
         ) : null}
       </View>
+      <TurnIcon />
+      <IconButton icon={sounds.on ? Volume2 : VolumeX} label={sounds.on ? t('games.soundsOn') : t('games.soundsOff')} tone="plain" onPress={() => sounds.set(!sounds.on)} testID="game-sounds" />
+      {s.status === 'active' ? <IconButton icon={Flag} label={t('games.end')} tone="plain" onPress={() => setEnding(true)} testID="game-end" /> : null}
+    </View>
+  );
+  const title = t(`games.g.${s.game}.name`);
+  const before =
+    s.status !== 'active' ? (
+      <Animated.View entering={FadeInDown}>
+        <Surface tone="accent" style={{ alignItems: 'center', gap: space[2] }}>
+          <Text variant="headline" align="center">
+            {s.status === 'finished' ? t('games.overTitle') : t('games.stoppedTitle')}
+          </Text>
+          <Text tone="muted" align="center">
+            {s.status === 'finished' ? t('games.overBody', { name: nameOf(api.partner) }) : t('games.stoppedBody')}
+          </Text>
+        </Surface>
+      </Animated.View>
+    ) : null;
+  const after =
+    s.status !== 'active' ? (
+      <View style={{ gap: space[2] }}>
+        <Button label={t('games.playAgain')} icon={RotateCcw} full loading={start.isPending} onPress={again} testID="play-again" />
+        <Button label={t('games.backToGames')} variant="ghost" full onPress={() => (router.canGoBack() ? router.back() : router.replace('/(app)/play'))} />
+      </View>
+    ) : null;
+  const header = (
+    <View style={{ gap: space[1] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <IconButton icon={ArrowLeft} mirror={rtl} label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        {buttons}
+      </View>
+      <Text variant="overline" color={colors.love}>
+        {eyebrow}
+      </Text>
+      <Text variant="headline" accessibilityRole="header" numberOfLines={1}>
+        {title}
+      </Text>
+    </View>
+  );
+
+  return (
+    <Screen
+      back={!lying}
+      title={lying ? undefined : title}
+      eyebrow={eyebrow}
+      overlay={<HeartBurst trigger={burst} />}
+      right={lying ? undefined : buttons}
+      contentStyle={lying ? { height, paddingTop: insets.top, paddingBottom: insets.bottom, gap: 0 } : undefined}
+    >
+      <GameFrame value={lying ? { header, before, after } : null}>
+        <View style={lying ? { flex: 1 } : { gap: space[5], paddingBottom: space[10] }}>
+          {lying ? null : before}
+          {s.status === 'active' || KEEP_BOARD.has(s.game) ? (
+            <Body api={api} />
+          ) : (
+            <Split>
+              <Summary api={api} />
+            </Split>
+          )}
+          {lying ? null : after}
+        </View>
+      </GameFrame>
 
       <Sheet
         open={ending}

@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, useContext } from 'react';
 import { ScrollView, View, type ScrollViewInstance, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { PAGE, Rail } from '../page';
 import { useTheme } from '../theme';
 import { space } from '../tokens';
 import { Backdrop } from './Backdrop';
@@ -47,17 +48,20 @@ export function Screen({
   /** No pastel backdrop (busy or full-bleed screens). */
   plain?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, rtl } = useTheme();
   const insets = useSafeAreaInsets();
+  const rail = useContext(Rail);
+  const edge = padded ? space[5] : 0;
   const header = title || back || right ? <ScreenHeader title={title} eyebrow={eyebrow} back={back} right={right} sticker={sticker} /> : null;
   const inner: StyleProp<ViewStyle> = [
     {
       paddingTop: insets.top + space[2],
       // Clears the floating tab bar (60 tall, at least 12 above the bottom edge) with room to spare.
-      paddingBottom: insets.bottom + space[16] * 2,
-      paddingHorizontal: padded ? space[5] : 0,
+      paddingBottom: insets.bottom + (rail ? space[8] : space[16] * 2),
+      paddingStart: edge + rail + (rtl ? insets.right : insets.left),
+      paddingEnd: edge + (rtl ? insets.left : insets.right),
       width: '100%',
-      maxWidth: 760,
+      maxWidth: PAGE + rail + insets.left + insets.right,
       alignSelf: 'center',
       gap: space[5],
     },

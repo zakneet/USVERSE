@@ -10,6 +10,7 @@ import { isolate } from '@/i18n/format';
 import { judgedPoints, latest, phaseOf, revealed, sameAnswer, storyTurn, twoTruthsPoints } from '../logic';
 import { card, cardText, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
+import { Split } from './frame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, TurnBanner, WaitingCard } from './kit';
 
 const REACTIONS = ['❤️', '😂', '🥹', '🔥', '👏'] as const;
@@ -57,8 +58,17 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
   const judge = latest<{ ok: boolean }>(api.moves as never, s.round, 'judge');
   const pts = judgedPoints(api.moves as never, order, s.round + 1, (r) => turnOf(order, r + 1));
   return (
-    <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={cardText(t, s, 'who', c)} />
+    <Split
+      top={<PromptCard game={s.game} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={cardText(t, s, 'who', c)} />}
+      bottom={
+        p && judge ? (
+          <>
+            <Scores api={api} mine={pts[api.me.id] ?? 0} theirs={pts[api.partner?.id ?? ''] ?? 0} label={t('games.who.scoreLabel')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {phase === 'answer' ? (
         <AnswerBox
           label={iAmSubject ? t('games.who.yourTruth') : t('games.who.yourGuess', { name })}
@@ -72,11 +82,7 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
         <>
           <RevealPair api={api} mine={<Answer>{p.mine.text}</Answer>} theirs={<Answer>{p.theirs.text}</Answer>} />
           {judge ? (
-            <>
-              <Verdict ok={judge.payload.ok} />
-              <Scores api={api} mine={pts[api.me.id] ?? 0} theirs={pts[api.partner?.id ?? ''] ?? 0} label={t('games.who.scoreLabel')} />
-              <NextButton api={api} />
-            </>
+            <Verdict ok={judge.payload.ok} />
           ) : iAmSubject ? (
             <View style={{ gap: space[2] }}>
               <Text variant="bodyStrong" align="center">
@@ -96,7 +102,7 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
           )}
         </>
       ) : null}
-    </View>
+    </Split>
   );
 }
 
@@ -122,8 +128,15 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
     setBusy(false);
   };
   return (
-    <View style={{ gap: space[4] }}>
-      <TurnBanner api={api} player={active} />
+    <Split
+      top={
+        <>
+          <TurnBanner api={api} player={active} />
+          {kind ? <PromptCard game={s.game} eyebrow={t(`games.tod.${kind}`)} text={cardText(t, s, kind, card(s, kind))} /> : null}
+        </>
+      }
+      bottom={done ? <NextButton api={api} /> : null}
+    >
       {!kind ? (
         mine ? (
           <View style={{ flexDirection: 'row', gap: space[3] }}>
@@ -151,7 +164,6 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
         )
       ) : (
         <>
-          <PromptCard game={s.game} eyebrow={t(`games.tod.${kind}`)} text={cardText(t, s, kind, card(s, kind))} />
           {!done ? (
             mine ? (
               <View style={{ gap: space[3] }}>
@@ -200,12 +212,11 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
                   ))}
                 </Animated.View>
               ) : null}
-              <NextButton api={api} />
             </Animated.View>
           )}
         </>
       )}
-    </View>
+    </Split>
   );
 }
 
@@ -232,45 +243,60 @@ export function TwoTruthsGame({ api }: { api: GameApi }) {
   if (!statements) {
     if (!iTell) {
       return (
-        <View style={{ gap: space[4] }}>
-          <TurnBanner api={api} player={teller} />
+        <Split top={<TurnBanner api={api} player={teller} />}>
           <WaitingCard api={api} />
-        </View>
+        </Split>
       );
     }
     return (
-      <View style={{ gap: space[3] }}>
-        <PromptCard game={s.game} eyebrow={t('games.two.yourTurn')} text={t('games.two.write')} />
+      <Split
+        top={<PromptCard game={s.game} eyebrow={t('games.two.yourTurn')} text={t('games.two.write')} />}
+        bottom={
+          <Button
+            label={t('games.lockIn')}
+            icon={Lock}
+            full
+            disabled={lie === null || items.some((x) => !x.trim())}
+            loading={busy}
+            testID="game-submit"
+            onPress={async () => {
+              setBusy(true);
+              // the lie is sealed first, so it is never visible before the statements
+              if (await api.seal('lie', { index: lie })) await api.play('statements', { items: items.map((x) => x.trim()) });
+              setBusy(false);
+            }}
+          />
+        }
+      >
         {items.map((v, i) => (
           <View key={i} style={{ gap: space[2] }}>
             <Field label={t('games.two.statement', { n: i + 1 })} value={v} maxLength={140} onChangeText={(x) => setItems(items.map((o, j) => (j === i ? x : o)))} testID={`two-${i}`} />
             <Chip label={t('games.two.thisIsTheLie')} selected={lie === i} onPress={() => setLie(i)} />
           </View>
         ))}
-        <Button
-          label={t('games.lockIn')}
-          icon={Lock}
-          full
-          disabled={lie === null || items.some((x) => !x.trim())}
-          loading={busy}
-          testID="game-submit"
-          onPress={async () => {
-            setBusy(true);
-            // the lie is sealed first, so it is never visible before the statements
-            if (await api.seal('lie', { index: lie })) await api.play('statements', { items: items.map((x) => x.trim()) });
-            setBusy(false);
-          }}
-        />
-      </View>
+      </Split>
     );
   }
 
   return (
-    <View style={{ gap: space[3] }}>
-      <TurnBanner api={api} player={teller} />
-      <Text variant="label" tone="muted">
-        {iTell ? t('games.two.yours') : t('games.two.spot', { name })}
-      </Text>
+    <Split
+      top={
+        <>
+          <TurnBanner api={api} player={teller} />
+          <Text variant="label" tone="muted">
+            {iTell ? t('games.two.yours') : t('games.two.spot', { name })}
+          </Text>
+        </>
+      }
+      bottom={
+        p ? (
+          <>
+            <Scores api={api} mine={pts[api.me.id] ?? 0} theirs={pts[api.partner?.id ?? ''] ?? 0} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {statements.payload.items.map((it, i) => {
         const chosen = phase === 'answer' && !iTell ? lie === i : false;
         const isLie = lieIndex === i;
@@ -318,14 +344,8 @@ export function TwoTruthsGame({ api }: { api: GameApi }) {
         />
       ) : null}
       {!p && (iTell || phase === 'waiting') ? <WaitingCard api={api} /> : null}
-      {p ? (
-        <>
-          <Verdict ok={lieIndex === guessIndex} />
-          <Scores api={api} mine={pts[api.me.id] ?? 0} theirs={pts[api.partner?.id ?? ''] ?? 0} />
-          <NextButton api={api} />
-        </>
-      ) : null}
-    </View>
+      {p ? <Verdict ok={lieIndex === guessIndex} /> : null}
+    </Split>
   );
 }
 
@@ -389,9 +409,22 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
   const team = (pts[order[0]] ?? 0) + (pts[order[1]] ?? 0);
 
   return (
-    <View style={{ gap: space[4] }}>
-      <TurnBanner api={api} player={giver} />
-      {iGive || judge ? <PromptCard game={s.game} eyebrow={iGive ? t('games.emoji.secret') : t('games.emoji.itWas')} text={secret} /> : null}
+    <Split
+      top={
+        <>
+          <TurnBanner api={api} player={giver} />
+          {iGive || judge ? <PromptCard game={s.game} eyebrow={iGive ? t('games.emoji.secret') : t('games.emoji.itWas')} text={secret} /> : null}
+        </>
+      }
+      bottom={
+        judge ? (
+          <>
+            <Scores api={api} mine={team} label={t('games.emoji.teamScore')} />
+            <NextButton api={api} />
+          </>
+        ) : null
+      }
+    >
       {!clue ? (
         iGive ? (
           <View style={{ gap: space[3] }}>
@@ -454,11 +487,7 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
                 “{isolate(guess.payload.text)}”
               </Text>
               {judge ? (
-                <>
-                  <Verdict ok={judge.payload.ok} />
-                  <Scores api={api} mine={team} label={t('games.emoji.teamScore')} />
-                  <NextButton api={api} />
-                </>
+                <Verdict ok={judge.payload.ok} />
               ) : iGive ? (
                 <>
                   {sameAnswer(guess.payload.text, secret) ? (
@@ -477,7 +506,7 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
           )}
         </>
       )}
-    </View>
+    </Split>
   );
 }
 
@@ -495,26 +524,29 @@ export function StoryGame({ api }: { api: GameApi }) {
   const [busy, setBusy] = useState(false);
   const color = (player: string) => accents[(player === api.me.id ? api.me.accent : api.partner?.accent) ?? 'lavender'].ink;
   return (
-    <View style={{ gap: space[4] }}>
-      <Surface tone="paper" style={{ gap: space[3] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-          <Feather size={16} color={accents.lavender.ink} />
-          <Text variant="overline" tone="muted">
-            {t('games.story.ours')}
-          </Text>
-        </View>
-        <Text variant="quote">
-          {starter}{' '}
-          {lines.map((l) => (
-            <Text key={l.id} variant="quote" color={color(l.player)}>
-              {isolate(l.payload.text)}{' '}
+    <Split
+      top={
+        <Surface tone="paper" style={{ gap: space[3] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+            <Feather size={16} color={accents.lavender.ink} />
+            <Text variant="overline" tone="muted">
+              {t('games.story.ours')}
             </Text>
-          ))}
-        </Text>
-        <Text variant="caption" tone="subtle">
-          {t('games.story.progress', { n: lines.length, total: s.rounds })}
-        </Text>
-      </Surface>
+          </View>
+          <Text variant="quote">
+            {starter}{' '}
+            {lines.map((l) => (
+              <Text key={l.id} variant="quote" color={color(l.player)}>
+                {isolate(l.payload.text)}{' '}
+              </Text>
+            ))}
+          </Text>
+          <Text variant="caption" tone="subtle">
+            {t('games.story.progress', { n: lines.length, total: s.rounds })}
+          </Text>
+        </Surface>
+      }
+    >
       {done ? (
         s.status === 'active' ? (
           <Button
@@ -540,6 +572,6 @@ export function StoryGame({ api }: { api: GameApi }) {
           {lines.length >= 4 ? <Button label={t('games.story.endHere')} variant="ghost" onPress={() => api.end(true)} /> : null}
         </>
       )}
-    </View>
+    </Split>
   );
 }

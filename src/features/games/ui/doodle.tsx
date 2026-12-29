@@ -1,15 +1,17 @@
 import { Eraser, Lock, Undo2 } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, useWindowDimensions, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Button, IconButton, Tap, Text } from '@/design/components';
+import { useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { phaseOf, revealed, simplifyStroke, strokePath, type Doodle } from '../logic';
 import { card, cardText, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
+import { Split, useBoardWidth } from './frame';
 import { NextButton, PromptCard, RevealPair, WaitingCard } from './kit';
 
 const INKS = ['#2B1A22', '#E5718F', '#7B61D9', '#3E9C7A', '#3D6FD9', '#F2A33A'];
@@ -77,66 +79,67 @@ function DrawPad({ size, value, onChange, ink }: { size: number; value: Doodle; 
 export function DoodleGame({ api }: { api: GameApi }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
   const s = api.session!;
   const c = card(s, 'doodle');
   const phase = phaseOf(s, api.answered, api.me.id, 'drawing');
   const [doodle, setDoodle] = useState<Doodle>({ strokes: [], colors: [] });
   const [ink, setInk] = useState(INKS[0]);
   const [busy, setBusy] = useState(false);
-  const size = Math.min(420, width - space[5] * 2);
+  const size = useBoardWidth();
+  const lying = useLying();
   const p = phase === 'reveal' ? revealed<Doodle>(api.moves as GameMove<Doodle>[], s.round, 'drawing', api.me.id) : null;
-  const half = (size - space[3]) / 2 - space[4] * 2;
-  return (
-    <View style={{ gap: space[4] }}>
-      <PromptCard game={s.game} eyebrow={t('games.doodle.draw')} text={cardText(t, s, 'doodle', c)} />
-      {phase === 'answer' ? (
-        <View style={{ gap: space[3], alignItems: 'center' }}>
-          <DrawPad size={size} value={doodle} onChange={setDoodle} ink={ink} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-            {INKS.map((k) => (
-              <Tap
-                key={k}
-                onPress={() => setInk(k)}
-                accessibilityLabel={t('games.doodle.color')}
-                accessibilityState={{ selected: ink === k }}
-                style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: k, borderWidth: ink === k ? 3 : 0, borderColor: colors.text }}
-              />
-            ))}
-            <IconButton
-              icon={Undo2}
-              label={t('games.doodle.undo')}
-              tone="plain"
-              disabled={!doodle.strokes.length}
-              onPress={() => setDoodle({ strokes: doodle.strokes.slice(0, -1), colors: doodle.colors.slice(0, -1) })}
+  const half = lying ? 200 : (size - space[3]) / 2 - space[4] * 2;
+  const tools =
+    phase === 'answer' ? (
+      <View style={{ gap: space[3], alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: space[2] }}>
+          {INKS.map((k) => (
+            <Tap
+              key={k}
+              onPress={() => setInk(k)}
+              accessibilityLabel={t('games.doodle.color')}
+              accessibilityState={{ selected: ink === k }}
+              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: k, borderWidth: ink === k ? 3 : 0, borderColor: colors.text }}
             />
-            <IconButton icon={Eraser} label={t('games.doodle.clear')} tone="plain" disabled={!doodle.strokes.length} onPress={() => setDoodle({ strokes: [], colors: [] })} />
-          </View>
-          <Button
-            label={t('games.lockIn')}
-            icon={Lock}
-            full
+          ))}
+          <IconButton
+            icon={Undo2}
+            label={t('games.doodle.undo')}
+            tone="plain"
             disabled={!doodle.strokes.length}
-            loading={busy}
-            testID="game-submit"
-            onPress={async () => {
-              setBusy(true);
-              await api.seal('drawing', doodle);
-              setBusy(false);
-            }}
+            onPress={() => setDoodle({ strokes: doodle.strokes.slice(0, -1), colors: doodle.colors.slice(0, -1) })}
           />
-          <Text variant="caption" tone="subtle" align="center">
-            {t('games.doodle.note')}
-          </Text>
+          <IconButton icon={Eraser} label={t('games.doodle.clear')} tone="plain" disabled={!doodle.strokes.length} onPress={() => setDoodle({ strokes: [], colors: [] })} />
         </View>
+        <Button
+          label={t('games.lockIn')}
+          icon={Lock}
+          full
+          disabled={!doodle.strokes.length}
+          loading={busy}
+          testID="game-submit"
+          onPress={async () => {
+            setBusy(true);
+            await api.seal('drawing', doodle);
+            setBusy(false);
+          }}
+        />
+        <Text variant="caption" tone="subtle" align="center">
+          {t('games.doodle.note')}
+        </Text>
+      </View>
+    ) : p ? (
+      <NextButton api={api} />
+    ) : null;
+  return (
+    <Split board={phase === 'answer' ? size : undefined} top={<PromptCard game={s.game} eyebrow={t('games.doodle.draw')} text={cardText(t, s, 'doodle', c)} />} bottom={tools}>
+      {phase === 'answer' ? (
+        <DrawPad size={size} value={doodle} onChange={setDoodle} ink={ink} />
       ) : phase === 'waiting' ? (
         <WaitingCard api={api} />
       ) : p ? (
-        <>
-          <RevealPair api={api} mine={<DoodleView doodle={p.mine} size={half} />} theirs={<DoodleView doodle={p.theirs} size={half} />} />
-          <NextButton api={api} />
-        </>
+        <RevealPair api={api} mine={<DoodleView doodle={p.mine} size={half} />} theirs={<DoodleView doodle={p.theirs} size={half} />} />
       ) : null}
-    </View>
+    </Split>
   );
 }

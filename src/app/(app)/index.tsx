@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import { Box, Palette } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Chip, IconButton, Screen, Sheet, Tap, Text, toast } from '@/design/components';
+import { useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { CloseToHeart, ComingUp, DaysTogether, LettersCard, LoveRow, ParallelDayCard, PlanTogether, PlayTogether, StoryCard, WeatherPair, YourTurn } from '@/features/home/sections';
@@ -20,7 +21,7 @@ import type { Biome } from '@/lib/types';
 export default function Home() {
   const { t, i18n } = useTranslation();
   const { colors, accent } = useTheme();
-  const { width } = useWindowDimensions();
+  const uw = useContentWidth();
   const qc = useQueryClient();
   const me = useSession((s) => s.profile)!;
   const partner = useSession((s) => s.partner);
@@ -33,7 +34,6 @@ export default function Home() {
   const today = todayIn(me.timezone);
   const progress = progressFor(world?.sparks ?? 0);
   const next = nextUnlock(progress.level);
-  const uw = Math.min(width, 760) - space[5] * 2;
 
   async function refresh() {
     setRefreshing(true);
