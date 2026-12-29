@@ -32,7 +32,7 @@ describe('the sounds', () => {
     for (let i = 1; i < b.length; i++) usual = Math.max(usual, Math.abs(b[i] - b[i - 1]));
     expect(Math.abs(b[0] - b[b.length - 1])).toBeLessThanOrEqual(usual * 1.05);
   });
-  it.each(['guitar', 'harp', 'mandolin', 'bass', 'box', 'marimba', 'piano', 'accordion', 'pizz', 'stab'] as Voice[])('%s is in tune', (v) => {
+  it.each(['guitar', 'harp', 'mandolin', 'bass', 'box', 'marimba', 'piano', 'accordion', 'pizz', 'stab', 'oud'] as Voice[])('%s is in tune', (v) => {
     const f = v === 'bass' ? 110 : 440;
     const b = note(SR, random(3), v, f);
     expect(measure(b).peak).toBeLessThanOrEqual(1);

@@ -5272,7 +5272,8 @@
       "duel": "The bandstand",
       "draw": "The easel",
       "fire": "The campfire",
-      "pet": "The little kennel"
+      "pet": "The little kennel",
+      "chkobba": "The blue café"
     },
     "air": {
       "title": "Sky and sound",
@@ -5343,6 +5344,10 @@
       "hunt": {
         "name": "Treasure hunt",
         "about": "One hides a gift with a little note, the other finds it by heartbeat: cold, warm, burning… Then you swap."
+      },
+      "chkobba": {
+        "name": "Chkobba",
+        "about": "Tunisia’s favourite card game, at a blue café above the clouds. Against each other, or against Mochi."
       }
     },
     "kitchen": {
@@ -6110,6 +6115,94 @@
     "enter": "Explore in 3D",
     "enterHint": "Walk around your island together",
     "library": "Your 3D games",
-    "libraryHint": "Live, both on your phones at the same time. Most can also be played alone."
+    "libraryHint": "Live, both on your phones at the same time. Most can also be played alone.",
+    "chkobba": {
+      "goal": {
+        "0": "One deal",
+        "11": "First to 11",
+        "21": "First to 21"
+      },
+      "target": "to {{n}}",
+      "single": "one deal",
+      "turn": "Your turn",
+      "theirs": "{{name}} is thinking…",
+      "tap": "Tap a card to lift it, tap it again to play it",
+      "take_one": "Take {{count}} card",
+      "take_other": "Take {{count}} cards",
+      "lay": "Lay it down",
+      "shout": "Chkobba!",
+      "livingShout": "7 el 7ayya!",
+      "by": {
+        "chkobba": {
+          "me": "You swept the table",
+          "you": "{{name}} swept the table"
+        },
+        "living": {
+          "me": "You have the 7 of diamonds",
+          "you": "{{name}} has the 7 of diamonds"
+        }
+      },
+      "count": "End of deal {{n}}",
+      "total": "Points",
+      "next": "Next deal",
+      "see": "See the result",
+      "has": "{{name}}: {{points}} points, {{cards}} cards taken",
+      "point": {
+        "karta": {
+          "name": "Karta",
+          "what": "most cards"
+        },
+        "dinari": {
+          "name": "Dinari",
+          "what": "diamonds"
+        },
+        "bermila": {
+          "name": "Bermila",
+          "what": "sevens"
+        },
+        "living": {
+          "name": "7 el 7ayya",
+          "what": "7♦"
+        },
+        "sweeps": {
+          "name": "Chkobba",
+          "what": "table swept"
+        }
+      },
+      "card": "{{rank}} of {{suit}}",
+      "rank": {
+        "A": "Ace",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "Q": "Queen",
+        "J": "Jack",
+        "K": "King"
+      },
+      "suit": {
+        "diamond": "diamonds",
+        "heart": "hearts",
+        "spade": "spades",
+        "club": "clubs"
+      },
+      "mood": {
+        "open": "React",
+        "laugh": "Laugh",
+        "clap": "Bravo",
+        "oops": "Oh no!",
+        "blow": "A kiss"
+      },
+      "rules": {
+        "title": "How to play",
+        "play": "Play one of your three cards. It takes a card of the same value, or several that add up to it. If it takes nothing, it stays on the table.",
+        "worth": "The ace is worth 1. The queen is worth 8, the jack 9 and the king 10: the number is written on the card.",
+        "must": "If you can take, you have to. And if one card has exactly the same value, you take that one, not a sum.",
+        "sweep": "Take everything on the table and that’s a chkobba: 1 point each time, except with the very last card of the deal.",
+        "points": "At the end of the deal, 1 point each for: most cards (karta), most diamonds (dinari), most sevens, or sixes if it’s a tie (bermila), and the 7 of diamonds (7 el 7ayya). Nobody scores a tie."
+      }
+    }
   }
 }

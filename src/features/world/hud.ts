@@ -4,8 +4,8 @@ import type { Spot } from './island/map';
 import type { Act, Want } from './island/walk';
 
 /** Games played inside the world. */
-export type Game = 'kitchen' | 'race' | 'escape' | 'duel' | 'draw' | 'stars' | 'hunt';
-export const GAMES: readonly Game[] = ['kitchen', 'race', 'escape', 'duel', 'draw', 'stars', 'hunt'];
+export type Game = 'kitchen' | 'race' | 'escape' | 'duel' | 'draw' | 'stars' | 'hunt' | 'chkobba';
+export const GAMES: readonly Game[] = ['kitchen', 'race', 'escape', 'duel', 'draw', 'stars', 'hunt', 'chkobba'];
 export type SkyChoice = 'golden' | 'real' | 'day' | 'dusk' | 'night';
 export type Air = { sky: SkyChoice; season: Season | 'auto'; weather: Weather };
 

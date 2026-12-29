@@ -238,7 +238,7 @@ export function surfaceMaterial(s: Surfaces, { outside = false, person = false, 
             roughnessFactor = mix(roughnessFactor, roughnessFactor * .35 + .04, w * (.55 + .45 * smoothstep(.2, .8, gn.y)));
           }
           if (uSnow > .01) {
-            float g = smoothstep(.0, .24, (wn.y * .5 + gn.y * .5) - .50 + (grain - .5) * .5 + (uSnow - 1.) * .62) * open;
+            float g = smoothstep(.0, .24, (wn.y * .5 + gn.y * .5) - .50 + (grain - .5) * .5 + (uSnow - 1.) * .62) * open * step(.5, abs(vMat.z * 255. - 2.)); // swept places carry a tiny glow
             if (g > .004) {
               vec3 q = vec3(vWorld.xz * .42, ${LAYER.snow.toFixed(1)});
               diffuseColor.rgb = mix(diffuseColor.rgb, textureLod(uAlb, q, .5).rgb * .92, g);

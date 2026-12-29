@@ -10,6 +10,7 @@ export const GAME_COVER: Record<Game, number> = {
   draw: require('../../../assets/world/covers/draw.webp'),
   stars: require('../../../assets/world/covers/stars.webp'),
   hunt: require('../../../assets/world/covers/hunt.webp'),
+  chkobba: require('../../../assets/world/covers/chkobba.webp'),
 };
 
 const ISLAND = {

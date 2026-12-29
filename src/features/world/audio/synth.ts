@@ -96,6 +96,10 @@ const burst = (sr: number, seconds: number, rnd: Rnd, shape: Shape, f: number | 
 const ceil = Math.ceil;
 const saw = (p: number) => 2 * ((p / TAU) % 1) - 1;
 const square = (p: number) => tanh(sin(p) * 4);
+const smoothstep = (x: number) => {
+  const t = min(1, max(0, x));
+  return t * t * (3 - 2 * t);
+};
 
 /** Many tiny random grains: gravel, snow, embers, clapping. */
 function grains(sr: number, seconds: number, rnd: Rnd, rate: (t: number) => number, one: (rnd: Rnd) => Buf, gain: (rnd: Rnd) => number = (r) => 0.3 + 0.7 * r()): Buf {
@@ -913,10 +917,103 @@ export const SOUNDS = {
       (t) => sin((t / 0.2) * PI),
       rnd,
     ),
+  // ── cards
+  /** A card leaves the hand. */
+  card: (sr, rnd) =>
+    finish(
+      add(
+        burst(
+          sr,
+          0.11,
+          rnd,
+          'band',
+          (t) => 2400 + 2600 * (t / 0.11),
+          0.9,
+          (t) => sin(min(1, t / 0.1) * PI) ** 1.4,
+        ),
+        burst(sr, 0.03, rnd, 'high', 3600, 0.8, hit(0.0005, 0.004)),
+        0.5,
+        floor(sr * 0.075),
+      ),
+      sr,
+      0.55,
+      0.01,
+    ),
+  /** A card slapped on the table, as one does to take. */
+  slap: (sr, rnd) =>
+    finish(
+      add(
+        add(burst(sr, 0.09, rnd, 'band', 1900, 0.7, hit(0.0006, 0.011)), burst(sr, 0.05, rnd, 'high', 4200, 0.7, hit(0.0004, 0.004)), 0.5),
+        tone(sr, 0.09, (t) => 150 + 90 * exp(-t / 0.01), hit(0.001, 0.026)),
+        0.85,
+      ),
+      sr,
+      0.8,
+      0.01,
+    ),
+  /** The pack is mixed: two halves run into each other. */
+  riffle: (sr, rnd) => {
+    const b = make(sr, 1.05);
+    const flick = (r: Rnd) => burst(sr, 0.02, r, 'band', 2300 + r() * 1500, 1.1, hit(0.0004, 0.0032));
+    add(
+      b,
+      grains(
+        sr,
+        0.55,
+        rnd,
+        (t) => 34 + 70 * (t / 0.55),
+        flick,
+        (r) => 0.5 + 0.4 * r(),
+      ),
+      0.9,
+    );
+    add(
+      b,
+      burst(
+        sr,
+        0.3,
+        rnd,
+        'band',
+        (t) => 1500 + 2600 * t,
+        0.8,
+        (t) => sin(min(1, t / 0.28) * PI) * 0.5,
+      ),
+      0.7,
+      floor(sr * 0.58),
+    );
+    add(b, burst(sr, 0.06, rnd, 'band', 1400, 0.8, hit(0.0008, 0.012)), 0.9, floor(sr * 0.93));
+    return finish(b, sr, 0.6, 0.03);
+  },
+  /** A "youyou", as at a Tunisian wedding: a high voice that trills between two notes. */
+  youyou: (sr, rnd) => {
+    const [len, rate] = [1.5, 9.5];
+    const wave_ = (t: number) => 0.5 + 0.5 * sin(TAU * rate * t);
+    const one = (f: number, at: number, seconds: number) => {
+      const env_ = (t: number) => min(1, t / 0.07) * min(1, max(0, seconds - t) / 0.16) * (0.5 + 0.5 * wave_(t));
+      const v = voice(
+        sr,
+        seconds,
+        (t) => f * (1 + 0.1 * smoothstep(t / 0.22) - 0.12 * smoothstep((t - seconds + 0.2) / 0.2)) * (1 + 0.14 * wave_(t)),
+        [
+          [(t) => 900 + 420 * wave_(t), 2.2, 1],
+          [(t) => 2100 + 500 * wave_(t), 4, 0.45],
+          [() => 3300, 6, 0.16],
+        ],
+        env_,
+        rnd,
+        0.05,
+      );
+      add(b, v, at ? 0.55 : 0.9, floor(sr * at));
+    };
+    const b = make(sr, len + 0.2);
+    one(830, 0, len);
+    one(990, 0.17, len - 0.2);
+    return finish(b, sr, 0.6, 0.05);
+  },
 } satisfies Record<string, Recipe>;
 export type SoundName = keyof typeof SOUNDS;
 /** Different takes of sounds one hears often. */
-export const TAKES: Partial<Record<SoundName, number>> = { grass: 4, stone: 4, wood: 4, sand: 3, snowstep: 4, chop: 3, clap: 3, crash: 2, dough: 2 };
+export const TAKES: Partial<Record<SoundName, number>> = { grass: 4, stone: 4, wood: 4, sand: 3, snowstep: 4, chop: 3, clap: 3, crash: 2, dough: 2, card: 4, slap: 3 };
 
 /** Sounds that go on and on. */
 export const LOOPS = {
@@ -1063,6 +1160,33 @@ export type LoopName = keyof typeof LOOPS;
 
 /** Drums and instruments of the music. */
 export const KIT = {
+  /** The darbuka: a deep stroke in the middle, a dry one on the rim. */
+  dum: (sr, rnd) =>
+    finish(
+      add(
+        tone(sr, 0.34, (t) => 78 + 46 * exp(-t / 0.018), hit(0.0015, 0.1)),
+        burst(sr, 0.03, rnd, 'band', 900, 0.8, hit(0.0006, 0.006)),
+        0.35,
+      ),
+      sr,
+      0.9,
+      0.03,
+    ),
+  tek: (sr, rnd) =>
+    finish(
+      add(
+        bells(sr, 0.14, 760, [
+          [1, 0.8, 0.028],
+          [1.62, 0.7, 0.02],
+          [2.37, 0.5, 0.013],
+        ]),
+        burst(sr, 0.06, rnd, 'band', 3300, 0.8, hit(0.0005, 0.007)),
+        1.1,
+      ),
+      sr,
+      0.6,
+      0.01,
+    ),
   kick: (sr) =>
     finish(
       tone(sr, 0.3, (t) => 46 + 120 * exp(-t / 0.022), hit(0.001, 0.09)),

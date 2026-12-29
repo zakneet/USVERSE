@@ -79,6 +79,12 @@ export const MAILBOX = { x: -10.4, z: -7.6, yaw: 0.9 };
 export const SWING = { x: 2.4, z: -20.6, yaw: 0.12 };
 export const PET_HOME = { x: -18.6, z: -2.9, yaw: 0.9 };
 export const GARDEN = { x: -22.4, z: -8.2, yaw: 0.92 };
+/** The blue café: its terrace looks out over the clouds, where the sun goes down. */
+export const CAFE = { x: -21.4, z: 13.6, yaw: -1.45 };
+/** Its floor, in the café's own frame. */
+export const CAFE_DECK = { x0: -4.9, x1: 3.9, z0: -1.3, z1: 4.3, h: 0.16 };
+/** Where cards are played: the middle of the table and how far the chairs are. */
+export const CARD_TABLE = { x: 0.4, z: 2.0, h: 0.72, r: 0.62, chair: 1.0 };
 
 /** How far the ground reaches in a given direction (atan2(x, z)). */
 export const edgeAt = (a: number) => 33.2 + 1.5 * Math.sin(3 * a + 1) + 1.0 * Math.sin(5 * a + 2) + 0.55 * Math.sin(9 * a + 0.4) + 0.3 * Math.sin(17 * a + 1.3);
@@ -94,6 +100,7 @@ export const PATHS: Path[] = [
   { w: 1.7, line: P(-2.6, 8.2, -4.6, 12.2, -7.4, 15.6, -9.2, 17.6) },
   { w: 1.6, line: P(1.8, 8.6, 2.6, 12.0, 4.4, 15.0) },
   { w: 1.3, line: P(-8.6, 21.8, -5.6, 23.4, -3.6, 23.2, 1.4, 21.6, 3.4, 20.2) },
+  { w: 1.5, line: P(-15.6, 6.7, -16.6, 8.6, -18.2, 9.5, -19.9, 9.55) },
 ];
 
 const curved: Path[] = PATHS.map(({ w, line }) => {
@@ -146,6 +153,8 @@ const KEEP = [
   [8.4, -18.0, 0.88],
   [-8.8, -21.0, 1.28],
 ] as const;
+/** Ground level under the café. */
+export const CAFE_BASE = 0.62;
 type Pad = Circle & { h: number; soft: number };
 const PADS: Pad[] = [
   { ...PLAZA, r: 5.6, soft: 4.5, h: 0.05 },
@@ -156,6 +165,7 @@ const PADS: Pad[] = [
   { x: CAMPFIRE.x, z: CAMPFIRE.z, r: 3.2, soft: 3, h: 0.1 },
   { x: DOCK.x - 1.5, z: DOCK.z, r: 3, soft: 5, h: 0.1 },
   { x: EASEL.x, z: EASEL.z, r: 1.6, soft: 3, h: 0.2 },
+  { x: CAFE.x - 0.3, z: CAFE.z, r: 5.9, soft: 2.4, h: CAFE_BASE },
   // The small places of our memories stand on level ground, even on the slope.
   ...KEEP.map(([x, z, h]) => ({ x, z, r: 1.05, soft: 1.4, h })),
 ];
@@ -187,6 +197,14 @@ export function groundHeight(x: number, z: number, bed = true) {
   return h - 0.05 * (1 - smooth(w, -0.35, 0.2));
 }
 
+const local = (p: Placed, q: Point) => ({ along: (q.x - p.x) * Math.sin(p.yaw) + (q.z - p.z) * Math.cos(p.yaw), side: (q.x - p.x) * Math.cos(p.yaw) - (q.z - p.z) * Math.sin(p.yaw) });
+/** Metres to the café and its terrace: negative inside. */
+export function cafeDistance(q: Point) {
+  const { along, side } = local(CAFE, q);
+  const box = (x0: number, x1: number, z0: number, z1: number) => Math.max(x0 - side, side - x1, z0 - along, along - z1);
+  return Math.min(box(CAFE_DECK.x0, CAFE_DECK.x1, CAFE_DECK.z0, CAFE_DECK.z1), box(-3, 3, -4.75, CAFE_DECK.z0), box(2.3, 4.6, -4.4, CAFE_DECK.z0));
+}
+
 /** What covers the ground at a point; each value from 0 to 1. */
 export function cover(x: number, z: number) {
   const n = fbm(x * 0.9 + 5, z * 0.9 + 2, 3);
@@ -205,6 +223,7 @@ export function cover(x: number, z: number) {
     1 - smooth(Math.hypot(x - CAMPFIRE.x, z - CAMPFIRE.z) + n * 0.7, 2.6, 3.5),
     1 - smooth(Math.hypot(x - TOWER.x, z - TOWER.z) + n * 0.6, 3.0, 4.0),
     1 - smooth(Math.hypot(x - DOCK.x + 1, z - DOCK.z) + n, 2.6, 3.8),
+    1 - smooth(cafeDistance({ x, z }) + n * 0.35, 0.05, 0.6),
     0.75 * (1 - smooth(Math.hypot(x - SWING.x, z - SWING.z) + n * 0.4, 0.5, 1.3)),
   );
   const dp = Math.hypot(x - POND.x, z - POND.z) + 0.5 * noise(x * 0.5, z * 0.5);
@@ -278,17 +297,24 @@ export const PLANTS: Plant[] = (() => {
     out.push({ kind, ...p, yaw: rnd() * Math.PI * 2, scale: 0.8 + rnd() * 0.5 });
   }
   // One sees the bandstand from the front, and from there the front of it.
-  return out.filter((p) => {
+  const kept = out.filter((p) => {
+    if (cafeDistance(p) < (p.kind === 'bush' || p.kind === 'rock' ? 0.9 : 1.7) || Math.hypot(p.x + 20.6, p.z - 9.4) < 1.9) return false;
     const [dx, dz] = [p.x - STAGE.x, p.z - STAGE.z];
     const far = dx * Math.sin(STAGE.yaw) + dz * Math.cos(STAGE.yaw);
     // And nothing grows through the photo of a memory.
     if (KEEP.some(([x, z]) => (p.x - x) ** 2 + (p.z - z) ** 2 < 2.1 ** 2)) return false;
     return !(far > 2 && far < 9 && Math.abs(dx * Math.cos(STAGE.yaw) - dz * Math.sin(STAGE.yaw)) < 2 + far * 0.3);
   });
+  return [
+    ...kept,
+    { kind: 'olive', x: -23.4, z: 19.6, yaw: 1.1, scale: 1.02 },
+    { kind: 'cypress', x: -15.4, z: 12.2, yaw: 0.4, scale: 0.86 },
+    { kind: 'cypress', x: -15.0, z: 14.0, yaw: 2.4, scale: 1.0 },
+  ];
 })();
 
 // ───────────────────────────────── things to do
-export type SpotKind = 'house' | 'stairs' | 'door' | 'letters' | 'memory' | 'seat' | 'pet' | 'tree' | 'kitchen' | 'escape' | 'race' | 'duel' | 'draw';
+export type SpotKind = 'house' | 'stairs' | 'door' | 'letters' | 'memory' | 'seat' | 'pet' | 'tree' | 'kitchen' | 'escape' | 'race' | 'duel' | 'draw' | 'chkobba';
 /** With a height, only for those who are on that floor. */
 export type Spot = Point & { id: string; kind: SpotKind; r: number; index?: number; y?: number };
 export type Seat = Placed & { id: string; h: number; /** One lies there. */ lie?: boolean };
@@ -348,8 +374,6 @@ export const LANTERNS: Placed[] = (() => {
   return out;
 })();
 
-const local = (p: Placed, q: Point) => ({ along: (q.x - p.x) * Math.sin(p.yaw) + (q.z - p.z) * Math.cos(p.yaw), side: (q.x - p.x) * Math.cos(p.yaw) - (q.z - p.z) * Math.sin(p.yaw) });
-
 /** Height of what one stands on: ground, bridge or pier. */
 export function floorHeight(x: number, z: number, bed = true) {
   const g = groundHeight(x, z, bed);
@@ -357,6 +381,8 @@ export function floorHeight(x: number, z: number, bed = true) {
   if (Math.abs(pier.side) < PIER.half && pier.along > PIER.from && pier.along < PIER.to) return Math.max(PIER.h, pier.along > 2 ? PIER.h : g);
   const b = local(BRIDGE, { x, z });
   if (Math.abs(b.side) < BRIDGE.half + 0.1 && Math.abs(b.along) < BRIDGE.reach) return Math.max(g, bridgeTop(b.along));
+  const c = local(CAFE, { x, z });
+  if (c.side > CAFE_DECK.x0 && c.side < CAFE_DECK.x1 && c.along > CAFE_DECK.z0 - 0.6 && c.along < CAFE_DECK.z1) return Math.max(g, CAFE_BASE + CAFE_DECK.h);
   return g;
 }
 export const bridgeTop = (along: number) => 0.06 + 0.5 * Math.cos((clamp(along / BRIDGE.reach, -1, 1) * Math.PI) / 2);
@@ -369,6 +395,9 @@ export function seatsFor(has: ReadonlySet<UnlockKey>): Seat[] {
   LOGS.forEach((l, i) => pair(`log${i}`, l, 0.42, 0.42));
   BENCHES.forEach((b, i) => pair(`bench${i}`, b, 0.36, 0.45));
   if (has.has('swing')) pair('swing', SWING, 0.34, 0.52);
+  // The café: the bench along its wall, and the small table by the parapet.
+  pair('cafe', { ...ahead(CAFE, -0.62, 1.55), yaw: CAFE.yaw }, 0.5, 0.42);
+  for (const s of [-1, 1]) out.push({ id: `tea${s < 0 ? 'a' : 'b'}`, ...ahead(CAFE, 2.95, -3.1 + s * 0.78), yaw: CAFE.yaw - (s * Math.PI) / 2, h: 0.46 });
   return out;
 }
 
@@ -383,6 +412,7 @@ export function spotsFor(has: ReadonlySet<UnlockKey>, places: number): Spot[] {
     { id: 'letters', kind: 'letters', x: MAILBOX.x, z: MAILBOX.z, r: 1.7 },
     { id: 'pet', kind: 'pet', ...ahead(PET_HOME, 1.5), r: 1.9 },
     { id: 'tree', kind: 'tree', ...LOVE_TREE, r: 2.4 },
+    { id: 'chkobba', kind: 'chkobba', ...ahead(CAFE, CARD_TABLE.z, CARD_TABLE.x), r: 1.75 },
   ];
   MEMORIES.slice(0, places).forEach((e, index) => spots.push({ id: `memory${index}`, kind: 'memory', x: e.x, z: e.z, r: 2.1, index }));
   for (const s of seatsFor(has)) spots.push({ id: s.id, kind: 'seat', x: s.x, z: s.z, r: 1.1 });
@@ -415,6 +445,33 @@ export function obstacles(has: ReadonlySet<UnlockKey>, places: number): Circle[]
     ...(has.has('lanterns') ? LANTERNS.map((t) => ({ x: t.x, z: t.z, r: 0.14 })) : []),
     { x: PIZZERIA.x + Math.sin(PIZZERIA.yaw) * 3.7 - Math.cos(PIZZERIA.yaw) * 4.4, z: PIZZERIA.z + Math.cos(PIZZERIA.yaw) * 3.7 + Math.sin(PIZZERIA.yaw) * 4.4, r: 0.4 },
   ];
+  // The café: its rooms, the arch, the low wall, the bench and the tables.
+  const run = (x0: number, z0: number, x1: number, z1: number, r: number) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / (r * 1.1)));
+    for (let i = 0; i <= n; i++) out.push({ ...ahead(CAFE, lerp(z0, z1, i / n), lerp(x0, x1, i / n)), r });
+  };
+  run(-2.35, -1.98, 2.35, -1.98, 0.68);
+  run(-2.35, -3.3, 2.35, -3.3, 0.68);
+  run(-1.6, -4.4, 1.85, -4.4, 0.36);
+  run(3.3, -2.8, 3.7, -3.4, 0.95);
+  run(-5.25, -0.95, -4.98, -0.95, 0.17);
+  run(-3.02, -0.95, -2.9, -0.95, 0.17);
+  run(CAFE_DECK.x0 + 0.15, 0.7, CAFE_DECK.x0 + 0.15, CAFE_DECK.z1 - 0.15, 0.2);
+  run(CAFE_DECK.x0 + 0.15, CAFE_DECK.z1 - 0.15, CAFE_DECK.x1 - 0.15, CAFE_DECK.z1 - 0.15, 0.2);
+  run(CAFE_DECK.x1 - 0.15, 1.1, CAFE_DECK.x1 - 0.15, CAFE_DECK.z1 - 0.15, 0.2);
+  run(0.4, -1.0, 2.7, -1.0, 0.3);
+  for (const [x, z, r] of [
+    [CARD_TABLE.x, CARD_TABLE.z, CARD_TABLE.r],
+    [CARD_TABLE.x - CARD_TABLE.chair, CARD_TABLE.z, 0.24],
+    [CARD_TABLE.x + CARD_TABLE.chair, CARD_TABLE.z, 0.24],
+    [-3.1, 2.95, 0.4],
+    [-3.88, 2.95, 0.22],
+    [-2.32, 2.95, 0.22],
+    [-2.5, -0.88, 0.28],
+    [3.35, 0.35, 0.32],
+    [3.3, 3.45, 0.26],
+  ])
+    out.push({ ...ahead(CAFE, z, x), r });
   for (const l of LOGS) out.push(...wall(l, -0.75, 0.75, 0, 0.26));
   for (const b of BENCHES) out.push(...wall(b, -0.6, 0.6, -0.1, 0.3));
   if (has.has('swing')) out.push(...wall(SWING, -0.75, 0.75, 0, 0.12));

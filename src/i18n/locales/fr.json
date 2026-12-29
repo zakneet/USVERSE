@@ -5318,7 +5318,8 @@
       "duel": "Le kiosque",
       "draw": "Le chevalet",
       "fire": "Le feu de camp",
-      "pet": "La niche"
+      "pet": "La niche",
+      "chkobba": "Le café bleu"
     },
     "air": {
       "title": "Ciel et son",
@@ -5389,6 +5390,10 @@
       "hunt": {
         "name": "Chasse au trésor",
         "about": "L’un cache un cadeau avec un petit mot, l’autre le cherche au battement de cœur : froid, tiède, brûlant… Puis on échange."
+      },
+      "chkobba": {
+        "name": "Chkobba",
+        "about": "Le jeu de cartes préféré des Tunisiens, dans un café bleu au-dessus des nuages. L’un contre l’autre, ou contre Mochi."
       }
     },
     "kitchen": {
@@ -6168,6 +6173,95 @@
     "enter": "Explorer en 3D",
     "enterHint": "Promenez-vous ensemble sur votre île",
     "library": "Vos jeux en 3D",
-    "libraryHint": "En direct, chacun sur son téléphone. Presque tous se jouent aussi en solo."
+    "libraryHint": "En direct, chacun sur son téléphone. Presque tous se jouent aussi en solo.",
+    "chkobba": {
+      "goal": {
+        "0": "Une seule donne",
+        "11": "Premier à 11",
+        "21": "Premier à 21"
+      },
+      "target": "en {{n}}",
+      "single": "une donne",
+      "turn": "À toi de jouer",
+      "theirs": "{{name}} réfléchit…",
+      "tap": "Touche une carte pour la lever, touche-la encore pour la jouer",
+      "take_one": "Prendre {{count}} carte",
+      "take_many": "Prendre {{count}} cartes",
+      "take_other": "Prendre {{count}} cartes",
+      "lay": "Poser",
+      "shout": "Chkobba !",
+      "livingShout": "7 el 7ayya !",
+      "by": {
+        "chkobba": {
+          "me": "Tu as vidé la table",
+          "you": "{{name}} a vidé la table"
+        },
+        "living": {
+          "me": "Tu as le 7 de carreau",
+          "you": "{{name}} a le 7 de carreau"
+        }
+      },
+      "count": "Fin de la donne {{n}}",
+      "total": "Points",
+      "next": "Donne suivante",
+      "see": "Voir le résultat",
+      "has": "{{name}} : {{points}} points, {{cards}} cartes prises",
+      "point": {
+        "karta": {
+          "name": "Karta",
+          "what": "les cartes"
+        },
+        "dinari": {
+          "name": "Dinari",
+          "what": "carreaux"
+        },
+        "bermila": {
+          "name": "Bermila",
+          "what": "les sept"
+        },
+        "living": {
+          "name": "7 el 7ayya",
+          "what": "7♦"
+        },
+        "sweeps": {
+          "name": "Chkobba",
+          "what": "table vidée"
+        }
+      },
+      "card": "{{rank}} de {{suit}}",
+      "rank": {
+        "A": "As",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "Q": "Dame",
+        "J": "Valet",
+        "K": "Roi"
+      },
+      "suit": {
+        "diamond": "carreau",
+        "heart": "cœur",
+        "spade": "pique",
+        "club": "trèfle"
+      },
+      "mood": {
+        "open": "Réagir",
+        "laugh": "Rire",
+        "clap": "Bravo",
+        "oops": "Oh non !",
+        "blow": "Un bisou"
+      },
+      "rules": {
+        "title": "Comment jouer",
+        "play": "Joue une de tes trois cartes. Elle prend une carte de même valeur, ou plusieurs dont la somme fait sa valeur. Si elle ne prend rien, elle reste sur la table.",
+        "worth": "L’as vaut 1. La dame vaut 8, le valet 9 et le roi 10 : le chiffre est écrit sur la carte.",
+        "must": "Si tu peux prendre, tu dois prendre. Et si une carte a exactement la même valeur, c’est elle que tu prends, pas une somme.",
+        "sweep": "Prends tout ce qu’il y a sur la table, c’est une chkobba : 1 point à chaque fois, sauf avec la toute dernière carte de la donne.",
+        "points": "À la fin de la donne, 1 point chacun pour : le plus de cartes (karta), le plus de carreaux (dinari), le plus de sept, ou de six en cas d’égalité (bermila), et le 7 de carreau (7 el 7ayya). En cas d’égalité, personne ne marque."
+      }
+    }
   }
 }

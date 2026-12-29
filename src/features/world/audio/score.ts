@@ -171,6 +171,28 @@ export const TRACKS = {
       { voice: 'marimba', oct: 5, notes: '. . 2 . . 3 . . 2 . . 1 . . 0 .', gain: 0.2, from: 0.5 },
     ],
   },
+  /** The blue café: an oud over a darbuka, in the mode called hijaz. */
+  cafe: {
+    bpm: 98,
+    steps: 8,
+    perBeat: 2,
+    room: 0.22,
+    chords: 'D D Gm D D Gm Cm D Gm Gm Gm D Cm D Cm D',
+    layers: [
+      { drum: 'dum', hits: 'x . . . x . . .', gain: 0.4 },
+      { drum: 'tek', hits: '. x . x . . x .', gain: 0.22 },
+      { drum: 'tek', hits: '. . . . . o . o', gain: 0.13, from: 0.4 },
+      { drum: 'tamb', hits: 'o . o . o . o .', gain: 0.1, from: 0.4 },
+      { voice: 'bass', oct: 2, notes: 'r . . . f . r .', gain: 0.36 },
+      {
+        voice: 'oud',
+        gain: 0.42,
+        tune: 'D5 - Eb5 F#5 G5 - F#5 Eb5 | D5 - - - A4 - D5 - | G5 - F#5 G5 Bb5 - A5 G5 | F#5 - Eb5 - D5 - - - | A5 - - Bb5 A5 G5 F#5 A5 | G5 - A5 G5 F#5 Eb5 D5 - | Eb5 - F#5 G5 F#5 Eb5 D5 C5 | D5 - - - - - . . | G5 - - A5 Bb5 - C6 - | Bb5 - A5 G5 A5 - - - | G5 - A5 Bb5 A5 G5 F#5 Eb5 | F#5 - - - D5 - - - | C5 - D5 Eb5 F#5 - G5 - | A5 - G5 F#5 G5 F#5 Eb5 - | Eb5 - D5 C5 Eb5 - D5 C5 | D5 - - - - - . .',
+      },
+      { voice: 'oud', every: 2, oct: 3, notes: '. . 2 . . 1 2 .', gain: 0.16 },
+      { pad: 3, gain: 0.16 },
+    ],
+  },
   /** For dancing in the square. */
   dance: {
     bpm: 112,

@@ -12,6 +12,7 @@ import {
   ahead,
   BROOK,
   brookDistance,
+  CAFE,
   CAMPFIRE,
   cover,
   DOCK,
@@ -151,7 +152,7 @@ export class Scenery {
     root.add(this.grass);
     place(root, cliffs.get('cliff'), w).traverse((o) => (o.castShadow = false));
 
-    for (const name of ['house', 'pizzeria', 'tower', 'dock', 'stage', 'camp', 'plaza', 'bridge', 'hill']) place(root, areas.get(name), w);
+    for (const name of ['house', 'pizzeria', 'tower', 'dock', 'stage', 'camp', 'plaza', 'bridge', 'hill', 'cafe']) place(root, areas.get(name), w);
     if (has.has('lanterns')) place(root, areas.get('lanterns'), w);
 
     // ── plants
@@ -346,6 +347,9 @@ export class Scenery {
     add(local(TOWER, 0, 2.3, 3.2), 1.2, 7.5);
     add(local(STAGE, 0, 2.6, -1.5), 1.6, 9.5);
     add(local(DOCK, 0, 2.2, 0), 0.7, 7);
+    // The café: over its card table, and by the door.
+    add(local(CAFE, 0.5, 2.6, 2.3), 1.35, 6.5);
+    add(local(CAFE, -1.0, 2.1, -0.8), 1.0, 6);
     root.add(
       halos(
         this.lamps.filter((l) => !l.fire).map((l) => [l.at.x, l.at.y, l.at.z, 0.75] as [number, number, number, number]),

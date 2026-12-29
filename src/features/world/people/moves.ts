@@ -316,6 +316,16 @@ const lie: Draw = (p, t) => {
   arm(p, 'R', { k: 1, x: -0.1, y: 0.13, z: -0.66, e: 1.5, p: 0 });
 };
 
+/** Cards in the left hand; the right one goes to `at` as far as `strength` says. */
+const cards: Draw = (p, t, { seat = 0.46, at, strength = 0 }) => {
+  sit(p, t, { seat });
+  const k = smooth(strength);
+  const [x, y, z] = at ?? [-0.05, seat + 0.32, 0.6];
+  put(p, { sp: 0.1 + 0.16 * k, st: 0.12 * k, np: 0.13 + 0.05 * sin(t * 0.7) - 0.05 * k, nt: 0.06 + sin(t * 0.43) * 0.1, smile: 0.5, glad: 0.2 });
+  arm(p, 'L', { k: 1, x: 0.115, y: seat + 0.43 + 0.006 * sin(t * 1.5), z: 0.33, e: 0.62, p: 1.15, w: -0.2 });
+  arm(p, 'R', { k: 1, x: -0.15 + (x + 0.15) * k, y: seat + 0.33 + (y - seat - 0.33) * k + 0.08 * sin(k * PI), z: 0.34 + (z - 0.34) * k, e: 0.6, p: 0.5 + 0.9 * k });
+};
+
 const warm: Draw = (p, t, c) => {
   sit(p, t, c);
   const r = sin(t * 7) * smooth(sin(t * 0.8), -0.2, 0.4);
@@ -477,6 +487,21 @@ const pilot: Draw = (p, t, { seat = 0.3, at }) => {
   arm(p, 'R', { k: 1, x: -0.105 * c, y: seat + 0.42 + 0.105 * s, z: 0.4 - pitch * 0.05, e: 0.6, p: 0.4 });
 };
 
+/** The same feeling, shown from a chair: hips and legs stay where they are. */
+const seated =
+  (draw: Draw): Draw =>
+  (p, t, c) => {
+    const seat = c.seat ?? 0.46;
+    draw(p, t, c);
+    const lift = Math.max(0, p[C.hy]) * 0.35;
+    const low = 0.79 - (seat + 0.105);
+    // Hands that reach for a place come down with the body.
+    for (const s of ['L', 'R'] as const) if (p[C[`${s}k`]] > 0.5) p[C[`${s}y`]] -= low;
+    put(p, { hx: 0, hy: -low + lift, hz: 0, hp: -0.06, ht: 0, hr: 0 });
+    leg(p, 'L', { x: 0.1, y: 0, z: 0.37, p: 0, o: 0.12, t: 0.1 });
+    leg(p, 'R', { x: -0.1, y: 0, z: 0.35, p: 0, o: 0.12, t: -0.1 });
+  };
+
 /** Moves that take the whole body. */
 export const MOVES = {
   idle,
@@ -492,6 +517,12 @@ export const MOVES = {
   hop,
   slow,
   sit,
+  cards,
+  sitLaugh: seated(laugh),
+  sitClap: seated(clap),
+  sitCheer: seated(cheer),
+  sitOops: seated(oops),
+  sitBlow: seated(blowKiss),
   lie,
   warm,
   guitar,

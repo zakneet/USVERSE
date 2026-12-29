@@ -99,7 +99,7 @@ export function pluck(sr: number, rnd: Rnd, f: number, seconds = 1.6, bright = 0
   return finish(b, sr, 0.85, 0.05);
 }
 
-export type Voice = 'guitar' | 'harp' | 'mandolin' | 'bass' | 'box' | 'marimba' | 'piano' | 'accordion' | 'pizz' | 'stab';
+export type Voice = 'guitar' | 'harp' | 'mandolin' | 'bass' | 'box' | 'marimba' | 'piano' | 'accordion' | 'pizz' | 'stab' | 'oud';
 /** One note of an instrument. */
 export function note(sr: number, rnd: Rnd, v: Voice, f: number): Buf {
   const make = (seconds: number) => new Float32Array(floor(sr * seconds));
@@ -116,6 +116,18 @@ export function note(sr: number, rnd: Rnd, v: Voice, f: number): Buf {
       const [a, b] = [pluck(sr, rnd, f, 0.7, 0.85, 0.992), pluck(sr, rnd, f * 1.004, 0.7, 0.85, 0.992)];
       for (let i = 0; i < a.length; i++) a[i] += b[i];
       return finish(a, sr, 0.7, 0.05);
+    }
+    case 'oud': {
+      // Two strings a hair apart, a short neck without frets, a round and dark body.
+      const [a, b] = [pluck(sr, rnd, f, 1.1, 0.36, 0.9915), pluck(sr, rnd, f * 1.0025, 1.1, 0.3, 0.9915)];
+      const low = band(a, sr, 170, 1.2);
+      for (let i = 0; i < a.length; i++) a[i] = a[i] + b[i] * 0.8 + low[i] * 0.6;
+      return finish(
+        shape(a, (t) => 0.35 + 0.65 * exp(-t / 0.3)),
+        sr,
+        0.8,
+        0.08,
+      );
     }
     case 'pizz':
       return finish(

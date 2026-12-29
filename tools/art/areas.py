@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from kit import *  # noqa: E402,F403
 from parts import *  # noqa: E402,F403
 from buildings import cottage, pizzeria, tower, barrel  # noqa: E402
+from cafe import cafe  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
 MAP = Path(ARGS[0])
@@ -475,7 +476,12 @@ def a_lanterns(m):
             lamppost(m)
 
 
-AREAS = dict(house=a_house, pizzeria=a_pizzeria, tower=a_tower, dock=a_dock, stage=a_stage, camp=a_camp, plaza=a_plaza, bridge=a_bridge, hill=a_hill, lanterns=a_lanterns)
+def a_cafe(m):
+    with on(m, M['CAFE']):
+        cafe(m)
+
+
+AREAS = dict(house=a_house, pizzeria=a_pizzeria, tower=a_tower, dock=a_dock, stage=a_stage, camp=a_camp, plaza=a_plaza, bridge=a_bridge, hill=a_hill, lanterns=a_lanterns, cafe=a_cafe)
 
 if __name__ == '__main__':
     names = [n for n in ARGS[1:] if n != 'lo']

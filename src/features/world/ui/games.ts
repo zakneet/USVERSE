@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { CardsOptions, firstGoal } from '../chkobba/Options';
 import type { Game } from '../hud';
 import { DrawOptions } from '../draw/Options';
 import { EscapeOptions, firstRank } from '../escape/Options';
@@ -20,6 +21,7 @@ export type Playable = {
 export const PLAYABLE: Playable[] = [
   { game: 'kitchen', emoji: '🍕', solo: true, opts: firstShift, Options: KitchenOptions },
   { game: 'escape', emoji: '🗝️', solo: true, opts: firstRank, Options: EscapeOptions },
+  { game: 'chkobba', emoji: '🃏', solo: true, opts: firstGoal, Options: CardsOptions, stake: true },
   { game: 'race', emoji: '✈️', solo: true, opts: firstWay, Options: RaceOptions, stake: true },
   { game: 'duel', emoji: '⚡', solo: true, stake: true },
   { game: 'draw', emoji: '🎨', solo: true, opts: () => ({ way: 'guess', level: 'easy' }), Options: DrawOptions },

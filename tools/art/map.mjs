@@ -38,6 +38,7 @@ const {
   BRIDGE,
   PIER,
   LANTERNS,
+  CAFE,
 } = m;
 writeFileSync(
   `${out}/map.json`,
@@ -71,5 +72,6 @@ writeFileSync(
     BRIDGE,
     PIER,
     LANTERNS,
+    CAFE,
   }),
 );

@@ -9,7 +9,7 @@ import { useGameSounds } from '@/features/games/sound';
 import { canFill, isTouch } from '@/lib/fullscreen';
 import { usePad } from '@/lib/pad';
 import type { Air, Game } from '../hud';
-import { CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PET_HOME, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
+import { CAFE, CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PET_HOME, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
 import type { World } from '../world';
 import { useHud } from './glass';
 import type { Opts } from '../kitchen/Options';
@@ -188,6 +188,7 @@ const TRAVEL: { id: string; emoji: string; at: Point & { yaw: number } }[] = [
   { id: 'race', emoji: '✈️', at: { x: DOCK.x - 3.4, z: DOCK.z, yaw: DOCK.yaw } },
   { id: 'duel', emoji: '🎪', at: face(STAGE, 6) },
   { id: 'draw', emoji: '🎨', at: face(EASEL, 2.4) },
+  { id: 'chkobba', emoji: '☕', at: { ...ahead(CAFE, 1.3, -3.4), yaw: CAFE.yaw } },
   { id: 'pet', emoji: '🐾', at: face(PET_HOME, 2.6) },
   { id: 'fire', emoji: '🔥', at: { x: CAMPFIRE.x + 0.3, z: CAMPFIRE.z - 3.6, yaw: 0 } },
 ];

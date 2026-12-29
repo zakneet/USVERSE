@@ -1,3 +1,4 @@
+import { ChkobbaMode } from '../chkobba/level';
 import { DrawMode } from '../draw/level';
 import { DuelMode } from '../duel/level';
 import { openEscape } from '../escape/level';
@@ -28,6 +29,12 @@ export async function startMode(island: Island, s: Session): Promise<Mode | null
     }
     case 'duel': {
       const mode = new DuelMode(island, s);
+      await world.engine.warm(island);
+      world.match.ready(3.6);
+      return mode;
+    }
+    case 'chkobba': {
+      const mode = new ChkobbaMode(island, s);
       await world.engine.warm(island);
       world.match.ready(3.6);
       return mode;
