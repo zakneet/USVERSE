@@ -3,7 +3,6 @@ import { ChevronLeft, CloudSun, Gamepad2, MapPin, PawPrint, Settings2, X } from 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
@@ -58,7 +57,6 @@ export function IslandHud({
   const elsewhere = useHud(world, (s) => s.elsewhere);
   const gaze = useHud(world, (s) => s.gaze);
   const name = partner?.nickname || partner?.display_name || '';
-  const keys = by === 'keys';
   const island = world.island!;
   const tall = height > width;
 
@@ -132,26 +130,12 @@ export function IslandHud({
         </View>
       </View>
 
-      {!moved && !act ? (
-        <Animated.View
-          entering={FadeIn.delay(1200)}
-          exiting={FadeOut}
-          pointerEvents="none"
-          style={{ position: 'absolute', bottom: insets.bottom + (tall ? 190 : 110), start: space[6], end: space[6], alignItems: 'center' }}
-        >
-          <Plate style={{ alignItems: 'center', gap: 4 }}>
-            <Text variant="body" color={CREAM} align="center">
-              {t(keys ? 'world.hintKeys' : 'world.hintTouch')}
-            </Text>
-          </Plate>
-        </Animated.View>
-      ) : null}
-
       <Gestures
         world={world}
         place={island}
         name={name}
         chances={chances}
+        hint={moved ? null : t(by === 'keys' ? 'world.hintKeys' : 'world.hintTouch')}
         pet={
           pet.isSuccess
             ? {

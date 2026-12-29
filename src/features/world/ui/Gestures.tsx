@@ -2,7 +2,7 @@ import { ArrowUp, Heart, Smile, X } from 'lucide-react-native';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic, Text, toast } from '@/design/components';
 import { space } from '@/design/tokens';
@@ -10,7 +10,7 @@ import type { Act, Want } from '../island/walk';
 import type { Walkabout } from '../levels/walkabout';
 import type { World } from '../world';
 import { Corner, CornerRow } from './corner';
-import { GOLD, Offer, Plate, Round, SHADE, useHud } from './glass';
+import { CREAM, GOLD, Offer, Plate, Round, useHud } from './glass';
 
 const FEELINGS: { act: Act; emoji: string }[] = [
   { act: 'wave', emoji: '👋' },
@@ -40,12 +40,14 @@ export function Gestures({
   place,
   name,
   chances = [],
+  hint,
   pet,
 }: {
   world: World;
   place: Walkabout;
   name: string;
   chances?: Chance[];
+  /** How to walk, for someone new here: it steps aside for anything else. */ hint?: string | null;
   /** Our animal's button, and what it opens. */ pet?: { button: (open: boolean, toggle: () => void) => ReactNode; wheel: (close: () => void) => ReactNode };
 }) {
   const { t } = useTranslation();
@@ -63,6 +65,7 @@ export function Gestures({
     if (together && w === 'hug' && a.far > 3) toast({ title: t('world.closer', { name }) });
   };
   const asked = a.theyWant ? TENDER.find((x) => x.want === a.theyWant) : null;
+  const quiet = !asked && !a.theyReach && !a.want && !a.pair && !a.seat && !chances.length && wheel === 'none';
   const paw = pet?.button(wheel === 'pet', () => setWheel(wheel === 'pet' ? 'none' : 'pet')) ?? null;
   return (
     <>
@@ -131,11 +134,33 @@ export function Gestures({
       </Corner>
 
       {a.want && !a.pair ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 76, start: 0, end: 0, alignItems: 'center' }}>
-          <Text variant="body" color={GOLD} style={SHADE} align="center">
-            {together ? t(`world.waiting.${a.want}`, { name }) : t('world.alone', { name })}
-          </Text>
-        </View>
+        <Animated.View
+          entering={FadeIn}
+          exiting={FadeOut}
+          pointerEvents="none"
+          style={{ position: 'absolute', top: insets.top + 64, start: tall ? 66 : space[6], end: tall ? 66 : space[6], alignItems: 'center' }}
+        >
+          <Plate tone="gold">
+            <Text variant="caption" weight="medium" color={GOLD} align="center">
+              {together ? t(`world.waiting.${a.want}`, { name }) : t('world.alone', { name })}
+            </Text>
+          </Plate>
+        </Animated.View>
+      ) : null}
+
+      {hint && quiet ? (
+        <Animated.View
+          entering={FadeIn.delay(1200)}
+          exiting={FadeOut}
+          pointerEvents="none"
+          style={{ position: 'absolute', bottom: insets.bottom + (tall ? 190 : 110), start: space[6], end: space[6], alignItems: 'center' }}
+        >
+          <Plate>
+            <Text variant="body" color={CREAM} align="center">
+              {hint}
+            </Text>
+          </Plate>
+        </Animated.View>
       ) : null}
     </>
   );
