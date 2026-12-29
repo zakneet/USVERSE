@@ -145,6 +145,11 @@ export function PetStudio({ world, onClose }: { world: World; onClose: () => voi
       {s}
     </Text>
   );
+  const keep = (
+    <Animated.View entering={ZoomIn.duration(160)}>
+      <Button label={ours ? t('common.save') : t('world.pet.adopt')} onPress={() => void save()} loading={busy} disabled={!name.trim()} testID="pet-save" />
+    </Animated.View>
+  );
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}>
       <Animated.View
@@ -164,39 +169,21 @@ export function PetStudio({ world, onClose }: { world: World; onClose: () => voi
               <Round icon={X} label={t('common.close')} size={40} onPress={onClose} testID="pet-close" />
             </View>
             {ours ? null : (
-              <>
-                <View style={{ flexDirection: 'row', gap: space[2] }}>
-                  {(['cat', 'dog'] as const).map((k) => (
-                    <Chip
-                      key={k}
-                      emoji={k === 'cat' ? '🐱' : '🐶'}
-                      label={t(`world.pet.${k}`)}
-                      selected={kind === k}
-                      onPress={() => {
-                        setKind(k);
-                        setCoat(k === 'cat' ? 'ginger' : 'golden');
-                      }}
-                    />
-                  ))}
-                </View>
-                <View style={{ gap: space[2] }}>
-                  {title(t('world.pet.coat'))}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
-                    {COATS[kind].map((c) => (
-                      <Dot key={c} color={css(swatch(c))} on={coat === c} label={t(`world.pet.coats.${c}`)} onPress={() => setCoat(c)} testID={`coat-${c}`} />
-                    ))}
-                  </View>
-                </View>
-              </>
-            )}
-            <View style={{ gap: space[2] }}>
-              {title(t('world.pet.collar'))}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
-                {COLLARS.map((c) => (
-                  <Dot key={c} color={COLLAR[c].hex} on={collar === c} label={t(`world.pet.collars.${c}`)} onPress={() => setCollar(c)} testID={`collar-${c}`} />
+              <View style={{ flexDirection: 'row', gap: space[2] }}>
+                {(['cat', 'dog'] as const).map((k) => (
+                  <Chip
+                    key={k}
+                    emoji={k === 'cat' ? '🐱' : '🐶'}
+                    label={t(`world.pet.${k}`)}
+                    selected={kind === k}
+                    onPress={() => {
+                      setKind(k);
+                      setCoat(k === 'cat' ? 'ginger' : 'golden');
+                    }}
+                  />
                 ))}
               </View>
-            </View>
+            )}
             <View style={{ gap: space[2] }}>
               {title(t('world.pet.name'))}
               <TextInput
@@ -221,15 +208,33 @@ export function PetStudio({ world, onClose }: { world: World; onClose: () => voi
                 }}
               />
             </View>
-            <Animated.View entering={ZoomIn.duration(160)}>
-              <Button label={ours ? t('common.save') : t('world.pet.adopt')} onPress={() => void save()} loading={busy} disabled={!name.trim()} testID="pet-save" />
-            </Animated.View>
+            {ours ? null : (
+              <View style={{ gap: space[2] }}>
+                {title(t('world.pet.coat'))}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+                  {COATS[kind].map((c) => (
+                    <Dot key={c} color={css(swatch(c))} on={coat === c} label={t(`world.pet.coats.${c}`)} onPress={() => setCoat(c)} testID={`coat-${c}`} />
+                  ))}
+                </View>
+              </View>
+            )}
+            <View style={{ gap: space[2] }}>
+              {title(t('world.pet.collar'))}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+                {COLLARS.map((c) => (
+                  <Dot key={c} color={COLLAR[c].hex} on={collar === c} label={t(`world.pet.collars.${c}`)} onPress={() => setCollar(c)} testID={`collar-${c}`} />
+                ))}
+              </View>
+            </View>
+            {tall ? keep : null}
             {ours ? null : (
               <Text variant="caption" color="rgba(255,243,224,0.7)" align="center">
                 {t('world.pet.both')}
               </Text>
             )}
           </ScrollView>
+          {/* On a lying phone the button stays in sight while the rest scrolls. */}
+          {tall ? null : <View style={{ paddingHorizontal: space[4], paddingVertical: space[3] }}>{keep}</View>}
         </Plate>
       </Animated.View>
     </View>

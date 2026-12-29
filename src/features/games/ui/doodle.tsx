@@ -92,14 +92,14 @@ export function DoodleGame({ api }: { api: GameApi }) {
   const tools =
     phase === 'answer' ? (
       <View style={{ gap: space[3], alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: space[2] }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: lying ? 4 : space[2] }}>
           {INKS.map((k) => (
             <Tap
               key={k}
               onPress={() => setInk(k)}
               accessibilityLabel={t('games.doodle.color')}
               accessibilityState={{ selected: ink === k }}
-              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: k, borderWidth: ink === k ? 3 : 0, borderColor: colors.text }}
+              style={{ width: lying ? 30 : 34, height: lying ? 30 : 34, borderRadius: 17, backgroundColor: k, borderWidth: ink === k ? 3 : 0, borderColor: colors.text }}
             />
           ))}
           <IconButton

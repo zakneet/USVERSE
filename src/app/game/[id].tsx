@@ -150,7 +150,7 @@ export default function GameScreen() {
         </Text>
         {level}
       </View>
-      <Text variant={lying ? 'headline' : 'title'} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+      <Text variant={!lying ? 'title' : title.length > 18 ? 'subhead' : 'headline'} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </Text>
     </View>

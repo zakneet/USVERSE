@@ -129,7 +129,10 @@ export function RaceView({ world, name: partner }: GameHudProps) {
       </View>
 
       {g.hint && !done ? (
-        <View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + (tall ? 172 : 18), start: tall ? space[4] : 200, end: tall ? space[4] : 200, alignItems: 'center' }}>
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', bottom: insets.bottom + (tall ? 172 : 18), start: tall ? space[4] : keys ? 200 : 254, end: tall ? space[4] : keys ? 200 : 254, alignItems: 'center' }}
+        >
           <Animated.View key={g.hint} entering={FadeInDown.duration(200)}>
             <Plate>
               <Text variant="body" color={CREAM} align="center">

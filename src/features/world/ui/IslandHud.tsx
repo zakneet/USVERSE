@@ -78,7 +78,7 @@ export function IslandHud({
       }
       case 'pet':
         if (!pet.isSuccess) return null;
-        return { emoji: '🐾', label: pet.data ? t('world.pet.dress', { name: pet.data.name }) : t('world.pet.adoptTitle'), go: () => setStudio(true) };
+        return { emoji: pet.data?.kind === 'dog' ? '🐶' : '🐱', label: pet.data ? t('world.pet.dress', { name: pet.data.name }) : t('world.pet.adoptTitle'), go: () => setStudio(true) };
       case 'seat':
         return { emoji: s.id.startsWith('swing') ? '🎠' : '🪑', label: t(s.id.startsWith('swing') ? 'world.spot.swing' : 'world.spot.sit'), go: () => island.sit(s.id) };
       default:

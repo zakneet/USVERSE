@@ -192,34 +192,39 @@ export function BingoGame({ api }: { api: GameApi }) {
       bottom={won}
     >
       <View style={{ width: w, flexDirection: 'row', flexWrap: 'wrap', gap }}>
-        {cells.map((c, i) => (
-          <Tap
-            key={i}
-            haptic="select"
-            disabled={s.status !== 'active'}
-            dimWhenDisabled={false}
-            onPress={() => void api.play('mark', { cell: i })}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: marked[i] }}
-            testID={`bingo-${i}`}
-            style={{
-              width: tile,
-              minHeight: tile,
-              ...(lying ? { height: tile, overflow: 'hidden' } : null),
-              borderRadius: radius.md,
-              padding: space[2],
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: inLine.has(i) ? accents.berry.base : marked[i] ? accents.berry.soft : colors.surface,
-              borderWidth: 1,
-              borderColor: marked[i] ? accents.berry.mid : colors.border,
-            }}
-          >
-            <Text variant="caption" align="center" color={inLine.has(i) ? '#fff' : undefined} numberOfLines={5}>
-              {cardText(t, s, 'bingo', c)}
-            </Text>
-          </Tap>
-        ))}
+        {cells.map((c, i) => {
+          const text = cardText(t, s, 'bingo', c);
+          // Small squares: a long word or a long sentence is written smaller rather than cut.
+          const size = lying ? Math.min(13, (tile - 14) / (0.6 * Math.max(...text.split(/[\s-]+/).map((x) => x.length))), text.length > 26 ? 11 : 13) : undefined;
+          return (
+            <Tap
+              key={i}
+              haptic="select"
+              disabled={s.status !== 'active'}
+              dimWhenDisabled={false}
+              onPress={() => void api.play('mark', { cell: i })}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: marked[i] }}
+              testID={`bingo-${i}`}
+              style={{
+                width: tile,
+                minHeight: tile,
+                ...(lying ? { height: tile, overflow: 'hidden' } : null),
+                borderRadius: radius.md,
+                padding: lying ? 6 : space[2],
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: inLine.has(i) ? accents.berry.base : marked[i] ? accents.berry.soft : colors.surface,
+                borderWidth: 1,
+                borderColor: marked[i] ? accents.berry.mid : colors.border,
+              }}
+            >
+              <Text variant="caption" align="center" color={inLine.has(i) ? '#fff' : undefined} numberOfLines={5} style={size ? { fontSize: size, lineHeight: size * 1.25 } : undefined}>
+                {text}
+              </Text>
+            </Tap>
+          );
+        })}
       </View>
     </Split>
   );
