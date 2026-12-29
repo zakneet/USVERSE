@@ -31,6 +31,8 @@ const KNOWN = [
   'not_enough_photos',
   'not_enough_letters',
   'not_enough_story',
+  'already_adopted',
+  'invalid_pet',
 ] as const;
 
 export function errorKey(err: unknown): string {

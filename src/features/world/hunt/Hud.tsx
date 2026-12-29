@@ -156,7 +156,7 @@ export function HuntView({ world, name }: GameHudProps) {
             <Round icon={ArrowUp} label={t('world.jump')} size={60} onHold={(d) => world.input.hold('jump', d)} hint={keys ? '␣' : undefined} testID="island-jump" />
             {hiding ? (
               <Round icon={Gift} label={t('world.treasure.hideHere')} size={78} tone="gold" onPress={g.digging ? undefined : () => setWriting(true)} testID="hunt-hide" />
-            ) : (
+            ) : seeking ? (
               <Round
                 icon={Shovel}
                 label={t('world.treasure.digHere')}
@@ -167,7 +167,7 @@ export function HuntView({ world, name }: GameHudProps) {
                 hint={keys ? 'E' : undefined}
                 testID="hunt-dig"
               />
-            )}
+            ) : null}
           </CornerRow>
         </Corner>
       ) : null}

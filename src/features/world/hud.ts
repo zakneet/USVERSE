@@ -38,6 +38,8 @@ export type Hud = {
   here: boolean;
   direct: boolean;
   around: Around;
+  /** The memory whose photo fills the picture. */
+  gaze: number | null;
   air: Air;
   night: boolean;
   invite: Invite | null;
@@ -61,6 +63,7 @@ export const createHud = (): StoreApi<Hud> =>
     here: false,
     direct: false,
     around: NOWHERE,
+    gaze: null,
     air: { sky: 'golden', season: 'auto', weather: 'clear' },
     night: false,
     invite: null,

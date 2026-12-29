@@ -7,6 +7,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useFolders, useItemCounts } from '@/features/couple/api';
 import { nameOf } from '@/features/games/ui/kit';
 import { useGameSounds } from '@/features/games/sound';
+import { usePet } from '@/features/pet/api';
+import { COLLAR, grown } from '@/features/pet/model';
 import { useSession } from '@/features/session/store';
 import { levelFor, unlocked } from '@/features/universe/progress';
 import { useAutoFill } from '@/lib/fullscreen';
@@ -51,7 +53,16 @@ export function WorldScreen() {
       (folders.data ?? [])
         .filter((f) => !f.is_private)
         .slice(0, MEMORIES.length)
-        .map((f) => ({ id: f.id, title: f.title, emoji: f.emoji ?? '📍', tint: f.tint ?? '#C2416F', cover: counts.data?.get(f.id)?.cover ?? null })),
+        .map((f) => ({
+          id: f.id,
+          title: f.title,
+          emoji: f.emoji ?? '📍',
+          tint: f.tint ?? '#C2416F',
+          cover: counts.data?.get(f.id)?.cover ?? null,
+          day: f.visited_on,
+          where: f.place_name,
+          photos: counts.data?.get(f.id)?.photos ?? 0,
+        })),
     [folders.data, counts.data],
   );
   const latest = useRef({ me, partner, has, places, still });
@@ -118,6 +129,10 @@ function Over({ world, me, partner, onBack, onAir, startGames }: { world: World;
   const ready = useHud(world, (h) => h.loading === null && !h.failed);
   const session = useHud(world, (h) => h.session);
   const name = nameOf(partner);
+  const pet = usePet().data;
+  useEffect(() => {
+    if (ready) world.island?.setPet(pet ? { kind: pet.kind, coat: pet.coat, collar: COLLAR[pet.collar].rgb } : null, pet ? grown(pet) : 1);
+  }, [ready, world, pet]);
   // Back from a game one is on the island, not in the list again.
   const [played, setPlayed] = useState(false);
   if (session && !played) setPlayed(true);

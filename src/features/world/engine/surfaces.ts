@@ -360,7 +360,12 @@ export function leafMaterial(s: Surfaces, { map, relief }: LeafOptions) {
         `#include <common>
         ${COMMON}${FOG}${LIGHTS}${SAMPLE}
         uniform sampler2D uLeaf, uLeafN; uniform vec3 uSeason; uniform float uBare, uTurn;
-        varying vec2 vCard; varying vec3 vWorld; varying vec4 vLeaf; varying vec3 vTint;`,
+        varying vec2 vCard; varying vec3 vWorld; varying vec4 vLeaf; varying vec3 vTint;
+        float seen(vec3 p) {
+          vec3 b = uSee.xyz - cameraPosition, q = p - cameraPosition;
+          float l = length(b), t = dot(q, b / l);
+          return mix(1., smoothstep(.5, 1.15, length(q - b / l * t)), uSee.w * (1. - smoothstep(l - 1., l - .35, t)));
+        }`,
       )
       .replace(
         '#include <map_fragment>',
@@ -379,7 +384,10 @@ export function leafMaterial(s: Surfaces, { map, relief }: LeafOptions) {
         diffuseColor.rgb = mix(diffuseColor.rgb, lum * uSeason * mix(vec3(1.25, 1.05, .8), vec3(1., .72, .6), hash12(vec2(vLeaf.y * 41., 3.))), turn);
         diffuseColor.a = al;`,
       )
-      .replace('#include <alphatest_fragment>', 'diffuseColor.a = saturate((diffuseColor.a - .5) / max(fwidth(diffuseColor.a), 1e-4) + .5); if (diffuseColor.a < .05) discard;')
+      .replace(
+        '#include <alphatest_fragment>',
+        'diffuseColor.a = saturate((diffuseColor.a - .5) / max(fwidth(diffuseColor.a), 1e-4) + .5); if (diffuseColor.a < .05 || (uSee.w > 0. && seen(vWorld) <= hash12(gl_FragCoord.xy))) discard;',
+      )
       .replace(
         '#include <normal_fragment_maps>',
         `

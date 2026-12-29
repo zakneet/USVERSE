@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3 } from 'three';
 import { Ambience } from '../audio/ambience';
 import { Bits } from '../engine/bits';
 import type { Level } from '../engine/engine';
@@ -16,7 +16,9 @@ import {
   groundHeight,
   HOUSE,
   LOVE_TREE,
+  MEMORIES,
   obstacles,
+  PET_HOME,
   PIER,
   PIZZERIA,
   PLAZA,
@@ -37,11 +39,16 @@ import { Motion } from '../net/motion';
 import type { MoveName } from '../people/moves';
 import type { Person } from '../people/person';
 import { Easel } from '../draw/easel';
+import { Keepsakes } from '../memories/keepsakes';
+import { Companion } from '../pet/companion';
+import type { Pet, PetLook } from '../people/pet';
 import type { World } from '../world';
 import { Follow, type Tall } from './follow';
 
 const v = new Vector3();
 const v2 = new Vector3();
+const look = new Matrix4();
+const turn = new Quaternion();
 const hands = new Vector3();
 const focus = new Vector3();
 const ROPE = 4.15;
@@ -85,7 +92,17 @@ export class Island implements Level {
   walker!: Walker;
   follow!: Follow;
   mode: Mode | null = null;
+  /** The animal we raise together, once there is one. */
+  pet: Companion | null = null;
+  /** One that is being looked at before it moves in. */
+  private guest: Pet | null = null;
   spots: Spot[] = [];
+  /** Our places, each with its photo in a frame. */
+  keep: Keepsakes | null = null;
+  /** The photo we are looking at, and how close we already are. */
+  private gaze: number | null = null;
+  private gazed = 0;
+  private near = 0;
   /** Where the partner's name floats, in the world; null when it should not be drawn. */
   readonly tag = { on: false, at: new Vector3() };
   private seats: Seat[] = [];
@@ -109,7 +126,9 @@ export class Island implements Level {
     const sky = world.engine.sky(scene, SUNSET);
     const air = world.hud.getState().air;
     const [land] = await Promise.all([Scenery.load(world.engine, scene, world.setup.has, step), sky.set(moodFor(air), true)]);
-    return new Island(world, scene, sky, land);
+    const island = new Island(world, scene, sky, land);
+    island.keep = await Keepsakes.load(island, world.setup.places);
+    return island;
   }
 
   private constructor(
@@ -134,7 +153,8 @@ export class Island implements Level {
     this.spots = spotsFor(has, places.length);
     this.walker = new Walker({ blocks: obstacles(has, places.length), seats: this.seats, floor: floorHeight });
     this.walker.tell = (n) => this.news(n);
-    this.follow = new Follow(this.camera, floorHeight, TALL);
+    const kept = MEMORIES.slice(0, places.length).map((p) => ({ x: p.x, z: p.z, r: 0.8, top: floorHeight(p.x, p.z) + 2.5 }));
+    this.follow = new Follow(this.camera, floorHeight, [...TALL, ...kept]);
     this.me = world.person(world.looks.me, 0);
     this.scene.add(this.me.root);
     this.me.onStep = (_s, f) => this.step(this.walker.me, f);
@@ -184,6 +204,7 @@ export class Island implements Level {
   // ─────────── the two of us
   partner(here: boolean) {
     this.mode?.here?.(here);
+    this.pet?.partner(here);
     if (here) return;
     this.walker.you = null;
     this.motion.clear();
@@ -203,7 +224,52 @@ export class Island implements Level {
       this.love(this.walker.me, 5);
       return;
     }
+    if (p.k === 'pet' || p.k === 'petdo' || p.k === 'petn') return this.pet?.hear(p);
     this.mode?.hear?.(p);
+  }
+
+  /** Steps up to a photo, or back again. */
+  gazeAt(index: number | null) {
+    if (index !== null && !this.keep?.frames[index]) return;
+    if (index !== null) {
+      this.near = index;
+      this.walker.act(null);
+      this.world.sound.play('sparkle', { gain: 0.3 });
+    }
+    this.gaze = index;
+    this.world.hud.setState({ gaze: index });
+  }
+
+  /** Our animal as it is now; nothing until we have chosen one. */
+  setPet(look: PetLook | null, age = 1) {
+    const now = this.pet?.pet.look;
+    if (look && now && now.kind === look.kind && now.coat === look.coat && now.collar.join() === look.collar.join()) {
+      if (this.pet!.age !== age) this.pet!.pet.grow((this.pet!.age = age));
+      return;
+    }
+    const old = this.pet;
+    this.pet = look ? new Companion(this, look, age) : null;
+    if (old && this.pet) this.pet.brain.put(old.at, old.pet.root.rotation.y);
+    old?.dispose();
+  }
+  /** Shows one in front of the little house while we choose; null when done. */
+  tryPet(look: PetLook | null) {
+    if (this.guest) {
+      this.scene.remove(this.guest.root);
+      this.guest.dispose();
+      this.guest = null;
+    }
+    if (!look) {
+      this.me.root.visible = true;
+      this.follow.jump();
+      return;
+    }
+    const g = (this.guest = this.world.pet(look, 3));
+    g.grow(0.12);
+    const p = ahead(PET_HOME, 1.75);
+    g.root.position.set(p.x, floorHeight(p.x, p.z), p.z);
+    g.root.rotation.y = PET_HOME.yaw;
+    this.scene.add(g.root);
   }
   private news(n: Parameters<Walker['tell']>[0]) {
     const { sound } = this.world;
@@ -345,6 +411,8 @@ export class Island implements Level {
     walker.update(dt);
     if (walks) this.place(dt, time);
     this.mode?.update(dt, time);
+    this.keep?.light(this.world.engine.post.exposure);
+    this.pet?.update(dt, time, walks);
 
     // What the other phone needs to know.
     this.sentAt += dt;
@@ -503,7 +571,9 @@ export class Island implements Level {
   private look(dt: number, time: number) {
     const { walker, follow, world, me } = this;
     const { input } = world;
+    shared.uSee.value.w = 0;
     if (this.mode?.camera?.(dt)) return;
+    if (this.guest) return this.show(this.guest, dt, time);
     const b = me.root.position;
     focus.set(b.x, b.y + (walker.me.seat ? 1.0 : 1.22), b.z);
     let scene: { yaw: number; pitch: number; dist: number; fov: number } | null = null;
@@ -520,7 +590,50 @@ export class Island implements Level {
         scene = { yaw: axis + Math.PI / 2 + flip + Math.sin(time * 0.22) * 0.35, pitch: 0.07, dist: walker.pair === 'kiss' ? 1.75 : 2.5, fov: 36 };
       }
     }
+    if (this.gaze !== null && (Math.hypot(input.way.x, input.way.y) > 0.3 || walker.me.speed > 0.8 || this.mode)) this.gazeAt(null);
     follow.update(dt, { focus, drag: input.drag, zoom: input.zoom, turn: input.way.x * Math.min(1, walker.me.speed / 3), scene });
+    shared.uSee.value.set(focus.x, focus.y, focus.z, 1);
+    this.gazed = clamp(this.gazed + (this.gaze === null ? -dt / 0.7 : dt / 1.1), 0, 1);
+    const f = this.keep?.frames[this.near];
+    me.root.visible = this.gazed < 0.5 || !f;
+    if (this.gazed <= 0 || !f) return;
+    const { camera } = this;
+    const half = Math.tan((camera.fov * Math.PI) / 360);
+    // Room for the card underneath, which is taller for the picture of a lying phone.
+    const low = camera.aspect > 1 ? 0.34 : 0.24;
+    const d = Math.max((f.size * 0.5) / half / 0.56, (f.size * 0.5) / (half * camera.aspect) / 0.86);
+    v.copy(f.at).addScaledVector(f.out, d);
+    v.y += Math.sin(time * 0.6) * 0.012;
+    v2.copy(f.at);
+    v2.y -= d * half * low;
+    v.y -= d * half * low;
+    look.lookAt(v, v2, camera.up);
+    turn.setFromRotationMatrix(look);
+    const k = this.gazed * this.gazed * (3 - 2 * this.gazed);
+    camera.position.lerp(v, k);
+    camera.quaternion.slerp(turn, k);
+    camera.updateMatrixWorld();
+    shared.uSee.value.set(f.at.x, f.at.y, f.at.z, k);
+  }
+
+  /** The one we are choosing, close up; the panel covers the lower half, or the side. */
+  private show(g: Pet, dt: number, time: number) {
+    const { camera } = this;
+    // Nobody stands in the way.
+    this.me.root.visible = false;
+    const upright = camera.aspect < 0.85;
+    const cat = g.look.kind === 'cat';
+    g.act(time % 11 < 5 ? 'sit' : time % 11 < 7.5 ? 'shake' : null);
+    v.copy(camera.position);
+    g.update(dt, { speed: 0, ground: floorHeight, look: v });
+    const { x, y, z } = g.root.position;
+    const a = PET_HOME.yaw + Math.sin(time * 0.35) * 0.45;
+    const d = (cat ? 1.35 : 1.75) * (upright ? 1.5 : 1);
+    camera.position.set(x + Math.sin(a) * d, y + 0.46, z + Math.cos(a) * d);
+    camera.fov = upright ? 48 : 36;
+    const side = upright ? 0 : 0.36 * d * camera.aspect * 0.42;
+    camera.lookAt(x + Math.cos(a) * side, y + (upright ? -0.17 * d : 0.2), z - Math.sin(a) * side);
+    camera.updateProjectionMatrix();
   }
 
   /** A touch on the ground is a place to go to; on my partner, a wink. */
@@ -574,7 +687,7 @@ export class Island implements Level {
     const far = you ? Math.min(99, Math.round(dist(me, you))) : 99;
     const next: Around = {
       spot,
-      pet: false,
+      pet: !!this.pet && !this.mode && dist(this.pet.at, me) < 4,
       seat: me.seat,
       act: me.act,
       hand: me.hand,
@@ -586,6 +699,11 @@ export class Island implements Level {
       far,
     };
     const l = this.around;
+    if (spot?.kind === 'memory' && l.spot?.id !== spot.id) {
+      const f = this.keep?.frames[spot.index ?? -1];
+      if (f) this.bits.burst({ kind: 'heart', at: f.at, n: 5, spread: 0.3, size: 0.07 });
+      world.sound.play('heart', { gain: 0.2 });
+    }
     if ((Object.keys(next) as (keyof Around)[]).some((k) => next[k] !== l[k])) {
       this.around = next;
       world.hud.setState({ around: next });
@@ -602,11 +720,14 @@ export class Island implements Level {
 
   dispose() {
     this.mode?.dispose();
+    this.pet?.dispose();
+    if (this.guest) this.tryPet(null);
     this.ambience.dispose();
     this.me?.dispose();
     this.you?.dispose();
     this.bits.dispose();
     this.easel.dispose();
+    this.keep?.dispose();
     this.sky.dispose();
     this.scene.traverse((o) => {
       const m = o as unknown as { geometry?: { dispose(): void }; material?: { dispose(): void } };

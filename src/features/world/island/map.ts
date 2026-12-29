@@ -135,6 +135,17 @@ export function pathDistance(p: Point) {
 export const brookDistance = (p: Point) => toLine(p, BROOK);
 
 // ───────────────────────────────── relief
+/** Where memories stand, and how high. */
+const KEEP = [
+  [5.4, -4.4, 0.28],
+  [-2.2, -5.4, 0.48],
+  [5.2, -9.2, 0.43],
+  [-4.2, -9.6, 0.62],
+  [3.4, -14.0, 1.09],
+  [-5.0, -14.2, 1.24],
+  [8.4, -18.0, 0.88],
+  [-8.8, -21.0, 1.28],
+] as const;
 type Pad = Circle & { h: number; soft: number };
 const PADS: Pad[] = [
   { ...PLAZA, r: 5.6, soft: 4.5, h: 0.05 },
@@ -145,6 +156,8 @@ const PADS: Pad[] = [
   { x: CAMPFIRE.x, z: CAMPFIRE.z, r: 3.2, soft: 3, h: 0.1 },
   { x: DOCK.x - 1.5, z: DOCK.z, r: 3, soft: 5, h: 0.1 },
   { x: EASEL.x, z: EASEL.z, r: 1.6, soft: 3, h: 0.2 },
+  // The small places of our memories stand on level ground, even on the slope.
+  ...KEEP.map(([x, z, h]) => ({ x, z, r: 1.05, soft: 1.4, h })),
 ];
 
 export const POND_LEVEL = -0.32;
@@ -268,6 +281,8 @@ export const PLANTS: Plant[] = (() => {
   return out.filter((p) => {
     const [dx, dz] = [p.x - STAGE.x, p.z - STAGE.z];
     const far = dx * Math.sin(STAGE.yaw) + dz * Math.cos(STAGE.yaw);
+    // And nothing grows through the photo of a memory.
+    if (KEEP.some(([x, z]) => (p.x - x) ** 2 + (p.z - z) ** 2 < 2.1 ** 2)) return false;
     return !(far > 2 && far < 9 && Math.abs(dx * Math.cos(STAGE.yaw) - dz * Math.sin(STAGE.yaw)) < 2 + far * 0.3);
   });
 })();
@@ -280,7 +295,7 @@ export type Seat = Placed & { id: string; h: number };
 export const ahead = (p: Placed, d: number, side = 0) => ({ x: p.x + Math.sin(p.yaw) * d + Math.cos(p.yaw) * side, z: p.z + Math.cos(p.yaw) * d - Math.sin(p.yaw) * side });
 
 /** Eight small places for memories, on both sides of the way up to the tree. */
-export const MEMORIES: Placed[] = P(5.4, -4.4, -2.2, -5.4, 5.2, -9.2, -4.2, -9.6, 3.4, -14.0, -5.0, -14.2, 8.4, -18.0, -8.8, -21.0).map((p) => {
+export const MEMORIES: Placed[] = KEEP.map(([x, z]) => ({ x, z })).map((p) => {
   const near = curved[0].line.reduce((a, b) => (dist(b, p) < dist(a, p) ? b : a));
   return { ...p, yaw: facing(p, near) };
 });
@@ -365,6 +380,7 @@ export function spotsFor(has: ReadonlySet<UnlockKey>, places: number): Spot[] {
     { id: 'duel', kind: 'duel', x: STAGE.x, z: STAGE.z, r: 3.4 },
     { id: 'draw', kind: 'draw', ...ahead(EASEL, 1.1), r: 1.7 },
     { id: 'letters', kind: 'letters', x: MAILBOX.x, z: MAILBOX.z, r: 1.7 },
+    { id: 'pet', kind: 'pet', ...ahead(PET_HOME, 1.5), r: 1.9 },
     { id: 'tree', kind: 'tree', ...LOVE_TREE, r: 2.4 },
   ];
   MEMORIES.slice(0, places).forEach((e, index) => spots.push({ id: `memory${index}`, kind: 'memory', x: e.x, z: e.z, r: 2.1, index }));

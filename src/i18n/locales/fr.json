@@ -297,7 +297,9 @@
     "invalid_photos": "Certaines photos ne peuvent pas aller dans cette surprise. Choisis-les à nouveau.",
     "not_enough_photos": "Ce jeu demande au moins 4 photos dans vos lieux partagés. Ajoutez d’abord quelques souvenirs.",
     "not_enough_letters": "Ce jeu demande un peu plus de lettres ou de mots entre vous. Écrivez-vous d’abord.",
-    "not_enough_story": "Ce jeu demande un peu plus de souvenirs datés : lieux, événements, sorties ou chansons."
+    "not_enough_story": "Ce jeu demande un peu plus de souvenirs datés : lieux, événements, sorties ou chansons.",
+    "already_adopted": "Vous avez déjà un compagnon.",
+    "invalid_pet": "Donne-lui un nom (24 lettres au plus)."
   },
   "events": {
     "anniversary": "Anniversaire de couple",
@@ -5420,7 +5422,8 @@
       "race": "Le ponton du ciel",
       "duel": "Le kiosque",
       "draw": "Le chevalet",
-      "fire": "Le feu de camp"
+      "fire": "Le feu de camp",
+      "pet": "La niche"
     },
     "air": {
       "title": "Ciel et son",
@@ -6195,6 +6198,62 @@
       "inFlight": "En plein vol",
       "hearts": "Cœurs à deux",
       "chain": "Plus longue série"
+    },
+    "pet": {
+      "adoptTitle": "Adopter un compagnon",
+      "adopt": "L’adopter",
+      "both": "Un seul compagnon, pour vous deux. Il grandit avec les jours et avec vos câlins.",
+      "welcome": "Bienvenue, {{name}} !",
+      "dress": "{{name}} : nom et collier",
+      "cat": "Un chaton",
+      "dog": "Un chiot",
+      "coat": "Son pelage",
+      "collar": "Son collier",
+      "name": "Son nom",
+      "nameHint": "Loukoum, Harissa, Mimi…",
+      "stage": {
+        "baby": "tout petit",
+        "young": "en pleine croissance",
+        "grown": "adulte"
+      },
+      "do": {
+        "call": "Appeler {{name}}",
+        "stroke": "Caresser {{name}}",
+        "play": "Lancer la balle",
+        "feed": "Donner à manger",
+        "wash": "Donner un bain",
+        "trick": "Demander un tour"
+      },
+      "coats": {
+        "calico": "Écaille de tortue",
+        "ginger": "Roux",
+        "grey": "Gris tigré",
+        "tuxedo": "Noir et blanc",
+        "siamese": "Siamois",
+        "black": "Noir",
+        "golden": "Doré",
+        "corgi": "Corgi",
+        "husky": "Husky",
+        "spots": "Tacheté",
+        "choco": "Chocolat",
+        "cream": "Crème"
+      },
+      "collars": {
+        "red": "Rouge",
+        "pink": "Rose",
+        "gold": "Doré",
+        "green": "Vert",
+        "blue": "Bleu",
+        "violet": "Violet",
+        "white": "Blanc",
+        "black": "Noir"
+      }
+    },
+    "memory": {
+      "open_one": "Voir la photo",
+      "open_many": "Voir les {{count}} photos",
+      "open_other": "Voir les {{count}} photos",
+      "add": "Ouvrir ce souvenir"
     }
   }
 }

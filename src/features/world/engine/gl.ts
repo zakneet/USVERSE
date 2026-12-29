@@ -24,13 +24,15 @@ export const shared = {
   uLampColor: { value: Array.from({ length: LAMPS }, () => new Vector3()) },
   /** Where the two of us stand (x, y, z, radius), so that grass bends away. */
   uFeet: { value: [new Vector4(0, -999, 0, 0.5), new Vector4(0, -999, 0, 0.5), new Vector4(0, -999, 0, 0.4)] },
+  /** Whom the camera follows (x, y, z, 1): leaves in between step aside. */
+  uSee: { value: new Vector4(0, 0, 0, 0) },
 };
 export type Shared = typeof shared;
 
 export const COMMON = /* glsl */ `
 uniform float uTime, uSnow, uWet, uMoss, uGlow;
 uniform vec3 uSunDir, uSunColor, uSkyUp, uSkyDown, uFogColor, uFogSun;
-uniform vec4 uFog, uWind;
+uniform vec4 uFog, uWind, uSee;
 float hash12(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float noise2(vec2 p) {

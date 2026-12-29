@@ -9,6 +9,7 @@ import { futureKeys } from '@/features/future/api';
 import type { FutureItem } from '@/features/future/model';
 import { commentKeys, type HouseComment } from '@/features/house/comments';
 import { loveKeys } from '@/features/love/api';
+import { petKeys } from '@/features/pet/api';
 import { songKeys } from '@/features/songs/api';
 import { storyKeys } from '@/features/story/api';
 import type { GameSession } from '@/features/games/model';
@@ -72,6 +73,7 @@ export function CoupleLive() {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mood_checkins', filter }, () => void qc.invalidateQueries({ queryKey: keys.checkins }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_events', filter }, () => void qc.invalidateQueries({ queryKey: keys.events }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pets', filter }, () => void qc.invalidateQueries({ queryKey: petKeys.ours }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'house_projects', filter }, () => void qc.invalidateQueries({ queryKey: keys.projects }))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'game_sessions', filter }, (p) => {
         void qc.invalidateQueries({ queryKey: gameKeys.list });

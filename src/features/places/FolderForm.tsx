@@ -8,8 +8,7 @@ import { DateInput } from '@/design/components/DateInput';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { FOLDER_TINTS } from './FolderCard';
-
-export const FOLDER_EMOJI = ['📍', '🏖️', '🌅', '🏔️', '🌲', '🏙️', '☕', '🍝', '🎡', '🎶', '🛶', '✈️', '🏡', '🌸', '🎂', '💍', '🐚', '🌙'];
+import { FOLDER_EMOJI } from './stickers';
 
 export type FolderDraft = {
   title: string;

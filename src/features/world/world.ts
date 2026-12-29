@@ -18,7 +18,7 @@ import { Pet, type PetLook } from './people/pet';
 import type { Material } from 'three';
 
 /** A shared place of ours, standing on the island. */
-export type Place = { id: string; title: string; emoji: string; tint: string; cover: string | null };
+export type Place = { id: string; title: string; emoji: string; tint: string; cover: string | null; day?: string | null; where?: string | null; photos?: number };
 export type Setup = {
   canvas: HTMLCanvasElement;
   /** Where fingers land. */

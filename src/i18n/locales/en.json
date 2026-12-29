@@ -294,7 +294,9 @@
     "invalid_photos": "Some photos can’t go in this surprise. Choose them again.",
     "not_enough_photos": "This game needs at least 4 photos in your shared places. Add a few memories first.",
     "not_enough_letters": "This game needs a few more letters or notes between you. Write each other first.",
-    "not_enough_story": "This game needs a few more dated memories: places, events, dates or songs."
+    "not_enough_story": "This game needs a few more dated memories: places, events, dates or songs.",
+    "already_adopted": "You already have a companion.",
+    "invalid_pet": "Give it a name (24 letters at most)."
   },
   "events": {
     "anniversary": "Anniversary",
@@ -5371,7 +5373,8 @@
       "race": "The sky pier",
       "duel": "The bandstand",
       "draw": "The easel",
-      "fire": "The campfire"
+      "fire": "The campfire",
+      "pet": "The little kennel"
     },
     "air": {
       "title": "Sky and sound",
@@ -6135,6 +6138,61 @@
       "inFlight": "In flight",
       "hearts": "Hearts together",
       "chain": "Longest chain"
+    },
+    "pet": {
+      "adoptTitle": "Adopt a companion",
+      "adopt": "Adopt",
+      "both": "One companion, for the two of you. It grows with the days and with your care.",
+      "welcome": "Welcome, {{name}}!",
+      "dress": "{{name}}: name and collar",
+      "cat": "A kitten",
+      "dog": "A puppy",
+      "coat": "Its coat",
+      "collar": "Its collar",
+      "name": "Its name",
+      "nameHint": "Loukoum, Harissa, Mimi…",
+      "stage": {
+        "baby": "tiny",
+        "young": "growing up",
+        "grown": "grown up"
+      },
+      "do": {
+        "call": "Call {{name}}",
+        "stroke": "Stroke {{name}}",
+        "play": "Throw the ball",
+        "feed": "Feed",
+        "wash": "Give a bath",
+        "trick": "Ask for a trick"
+      },
+      "coats": {
+        "calico": "Calico",
+        "ginger": "Ginger",
+        "grey": "Grey tabby",
+        "tuxedo": "Black and white",
+        "siamese": "Siamese",
+        "black": "Black",
+        "golden": "Golden",
+        "corgi": "Corgi",
+        "husky": "Husky",
+        "spots": "Spotted",
+        "choco": "Chocolate",
+        "cream": "Cream"
+      },
+      "collars": {
+        "red": "Red",
+        "pink": "Pink",
+        "gold": "Gold",
+        "green": "Green",
+        "blue": "Blue",
+        "violet": "Violet",
+        "white": "White",
+        "black": "Black"
+      }
+    },
+    "memory": {
+      "open_one": "See the photo",
+      "open_other": "See the {{count}} photos",
+      "add": "Open this memory"
     }
   }
 }

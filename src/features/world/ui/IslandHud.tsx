@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowUp, ChevronLeft, CloudSun, Gamepad2, Heart, MapPin, Settings2, Smile, X } from 'lucide-react-native';
+import { ArrowUp, ChevronLeft, CloudSun, Gamepad2, Heart, MapPin, PawPrint, Settings2, Smile, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, haptic, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
+import { usePet } from '@/features/pet/api';
 import type { Profile } from '@/lib/types';
 import type { Air, Game } from '../hud';
-import type { Spot } from '../island/map';
+import { ahead, PET_HOME, type Spot } from '../island/map';
 import type { Act, Want } from '../island/walk';
 import type { World } from '../world';
 import { Corner, CornerRow } from './corner';
@@ -18,6 +19,8 @@ import { PLAYABLE } from './games';
 import { CREAM, GOLD, Offer, Plate, Round, SHADE, useHud } from './glass';
 import { NameTag, StickView } from './live';
 import { AirSheet, GamesSheet, PadSheet, TravelSheet } from './menus';
+import { MemoryCard } from './MemoryCard';
+import { PetStudio, PetThought, PetWheel } from './PetMenu';
 import { TurnButton } from './play';
 
 const FEELINGS: { act: Act; emoji: string }[] = [
@@ -51,7 +54,10 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
   const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel' | 'pad'>(startGames ? 'games' : 'none');
   /** The door I came through: only its game is shown. */
   const [only, setOnly] = useState<Game | null>(null);
-  const [wheel, setWheel] = useState<'none' | 'feel' | 'love'>('none');
+  const [wheel, setWheel] = useState<'none' | 'feel' | 'love' | 'pet'>('none');
+  const [studio, setStudio] = useState(false);
+  const pet = usePet();
+  const gaze = useHud(world, (s) => s.gaze);
   const name = partner?.nickname || partner?.display_name || '';
   const keys = by === 'keys';
   const island = world.island!;
@@ -69,8 +75,11 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         return { emoji: '🌸', label: t('world.spot.tree'), go: () => router.push('/story') };
       case 'memory': {
         const p = world.setup.places[s.index ?? -1];
-        return p ? { emoji: p.emoji || '📍', label: p.title, go: () => router.push(`/folder/${p.id}`) } : null;
+        return p ? { emoji: p.emoji || '📍', label: p.title, go: () => island.gazeAt(s.index ?? null) } : null;
       }
+      case 'pet':
+        if (!pet.isSuccess) return null;
+        return { emoji: '🐾', label: pet.data ? t('world.pet.dress', { name: pet.data.name }) : t('world.pet.adoptTitle'), go: () => setStudio(true) };
       case 'seat':
         return { emoji: s.id.startsWith('swing') ? '🎠' : '🪑', label: t(s.id.startsWith('swing') ? 'world.spot.swing' : 'world.spot.sit'), go: () => island.sit(s.id) };
       default:
@@ -84,10 +93,20 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
     island.ask(w);
     if (here && w === 'hug' && a.far > 3) toast({ title: t('world.closer', { name }) });
   };
+  /** To ours, or to the little house where one can be chosen. */
+  const petting = () => {
+    if (pet.data) return setWheel(wheel === 'pet' ? 'none' : 'pet');
+    island.go({ ...ahead(PET_HOME, 2.6), yaw: PET_HOME.yaw + Math.PI });
+    setStudio(true);
+  };
+  const paw = pet.isSuccess ? <Round icon={wheel === 'pet' ? X : PawPrint} label={pet.data?.name ?? t('world.pet.adoptTitle')} onPress={petting} testID="island-pet" /> : null;
   const asked = a.theyWant ? TENDER.find((x) => x.want === a.theyWant) : null;
 
+  if (gaze !== null) return <MemoryCard world={world} index={gaze} />;
+  if (studio) return <PetStudio world={world} onClose={() => setStudio(false)} />;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}>
+      <PetThought world={world} />
       <NameTag world={world} name={name} />
       <StickView world={world} />
 
@@ -146,7 +165,11 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
             <Offer emoji={act.emoji} label={act.label} hint={keys ? 'E' : undefined} onPress={act.go} testID="island-action" />
           </Animated.View>
         ) : null}
-        {wheel !== 'none' ? (
+        {wheel === 'pet' ? (
+          <Animated.View entering={ZoomIn.duration(160)} exiting={FadeOut.duration(100)}>
+            <PetWheel world={world} onClose={() => setWheel('none')} />
+          </Animated.View>
+        ) : wheel !== 'none' ? (
           <Animated.View entering={ZoomIn.duration(160)} exiting={FadeOut.duration(100)}>
             <Plate style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2], maxWidth: 212, padding: space[3], borderRadius: 26 }}>
               {wheel === 'feel'
@@ -180,7 +203,9 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
             </Plate>
           </Animated.View>
         ) : null}
+        {tall ? paw : null}
         <CornerRow world={world}>
+          {tall ? null : paw}
           <Round icon={wheel === 'feel' ? X : Smile} label={t('world.feelings')} onPress={() => setWheel(wheel === 'feel' ? 'none' : 'feel')} testID="island-feel" />
           <Round icon={wheel === 'love' ? X : Heart} label={t('world.tender')} tone={here ? 'rose' : undefined} onPress={() => setWheel(wheel === 'love' ? 'none' : 'love')} testID="island-love" />
           <Round icon={ArrowUp} label={t('world.jump')} size={66} onHold={(d) => world.input.hold('jump', d)} hint={keys ? '␣' : undefined} testID="island-jump" />
