@@ -3772,8 +3772,6 @@
     "allUnlocked": "Everything unlocked — your world is complete",
     "anniversaryIn": "{{years}} years · {{when}}",
     "anniversaryToday": "Happy {{years}}-year anniversary!",
-    "changeWorld": "Change your world",
-    "changeWorldBody": "Pick the landscape your universe lives in. You both see the same one.",
     "checkInCta": "Share how you feel",
     "comingUp": "Coming up",
     "daysEdit": "Edit the date we started",
@@ -3799,7 +3797,6 @@
     "startBody": "Choose the day you count from. You can change it anytime.",
     "startLabel": "We started on",
     "startTitle": "Our beginning",
-    "universeLabel": "Your shared universe, level {{level}}",
     "weather": "Mood weather",
     "years_one": "{{count}} year",
     "years_other": "{{count}} years",
@@ -5176,13 +5173,6 @@
     "us": "Us"
   },
   "universe": {
-    "biome": {
-      "beach": "Beach",
-      "dream-garden": "Dream garden",
-      "floating-island": "Floating island",
-      "magic-forest": "Magic forest",
-      "space-planet": "Little planet"
-    },
     "level": "Level {{n}}",
     "sparks_one": "{{count}} spark",
     "sparks_other": "{{count}} sparks",
@@ -5197,98 +5187,6 @@
       "swing": "a swing for two",
       "tree": "your tree"
     }
-  },
-  "island": {
-    "title": "Our island in 3D",
-    "enter": "Explore in 3D",
-    "enterHint": "Walk around your island together",
-    "view": "Your island in 3D. Tap the ground to walk, drag to look around.",
-    "loading": "Your island is coming closer…",
-    "hint": "Tap the ground to walk · drag to look around",
-    "walk": "Walk",
-    "alone": "{{name}} isn’t here yet",
-    "together": "{{name}} is here with you",
-    "games": "Island games",
-    "stopGame": "Stop the game",
-    "start": "Play",
-    "again": "Play again",
-    "act": {
-      "wave": "Wave",
-      "dance": "Dance",
-      "kiss": "Blow a kiss",
-      "hug": "Open your arms",
-      "hand": "Hold hands"
-    },
-    "hugBack": "Hug {{name}}",
-    "hugCloser": "Go closer to {{name}}: hugs need both of you",
-    "hugAlone": "Your arms are open for when {{name}} comes",
-    "takeHand": "Take their hand",
-    "stand": "Stand up",
-    "spot": {
-      "house": "Our Dream House",
-      "letters": "Our letters",
-      "tree": "Our Story",
-      "sit": "Sit down",
-      "cat": "Stroke Mochi"
-    },
-    "sky": {
-      "title": "Sky",
-      "auto": "Real time",
-      "day": "Day",
-      "sunset": "Sunset",
-      "night": "Night"
-    },
-    "stars": {
-      "name": "Star Shower",
-      "duo": "Catch as many falling stars as you can together. Pink hearts are worth 5, and need you both standing next to them.",
-      "solo": "Catch as many falling stars as you can. Open the island together with {{name}} to catch hearts too."
-    },
-    "starsHowDuo": "Run to the circles! Hearts need both of you.",
-    "starsHowSolo": "Run to the circles before the stars go out!",
-    "points_one": "{{count}} point!",
-    "points_other": "{{count}} points!",
-    "newRecord": "A new record!",
-    "record": "Record on this phone: {{score}}",
-    "hunt": {
-      "name": "Treasure Hunt",
-      "duo": "One of you hides a gift, with a little note if you like. The other looks for it: cold, warm, burning…",
-      "solo": "The island hides a gift for you. Follow the warmth to find it. With {{name}} here, you can hide it for each other."
-    },
-    "iHide": "I hide it",
-    "theyHideIt": "{{name}} hides it",
-    "hideNow": "Find a good hiding place",
-    "hideHere": "Hide it here",
-    "theySeek": "{{name}} is looking…",
-    "closeEyes": "Close your eyes!",
-    "theyHide": "{{name}} is hiding a gift for you",
-    "digHere": "Look here",
-    "warm": {
-      "0": "Freezing",
-      "1": "Cold",
-      "2": "Warm",
-      "3": "Hot!",
-      "4": "Burning!"
-    },
-    "dig": {
-      "0": "Nothing here… it’s freezing",
-      "1": "Nothing here… still cold",
-      "2": "Nothing here, but it’s getting warmer",
-      "3": "So close!",
-      "4": "Almost! One more step"
-    },
-    "noteTitle": "Hide the gift here",
-    "noteLabel": "A little note for {{name}} (optional)",
-    "noteHint": "It appears when the gift is found, and isn’t kept afterwards.",
-    "youFound_one": "Found in {{count}} second!",
-    "youFound_other": "Found in {{count}} seconds!",
-    "theyFound_one": "{{name}} found it in {{count}} second!",
-    "theyFound_other": "{{name}} found it in {{count}} seconds!",
-    "youMissed": "Time’s up! It was hidden right here",
-    "theyMissed": "Time’s up! {{name}} didn’t find it",
-    "islandHid": "The island had hidden it well.",
-    "nowIHide": "My turn to hide",
-    "nowTheyHide": "{{name}} hides now",
-    "huntLeft": "{{name}} left the island, so the hunt is over"
   },
   "welcome": {
     "haveAccount": "I already have an account",
@@ -6207,6 +6105,11 @@
       "lie": "Lie down",
       "up": "Go upstairs",
       "down": "Go downstairs"
-    }
+    },
+    "ours": "Our island",
+    "enter": "Explore in 3D",
+    "enterHint": "Walk around your island together",
+    "library": "Your 3D games",
+    "libraryHint": "Live, both on your phones at the same time. Most can also be played alone."
   }
 }

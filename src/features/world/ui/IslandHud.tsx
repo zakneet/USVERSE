@@ -12,7 +12,7 @@ import { usePet } from '@/features/pet/api';
 import { errorKey } from '@/lib/errors';
 import type { Profile } from '@/lib/types';
 import { openHome, useHomes } from '../home/api';
-import type { Air, Game } from '../hud';
+import { type Air, type Game, GAMES } from '../hud';
 import { ahead, PET_HOME, type Spot } from '../island/map';
 import type { World } from '../world';
 import { type Chance, Gestures } from './Gestures';
@@ -25,7 +25,19 @@ import { PetStudio, PetThought, PetWheel } from './PetMenu';
 import { TurnButton } from './play';
 
 /** The buttons of the island. What can be done here and now is said in words, at the thumb. */
-export function IslandHud({ world, partner, onBack, onAir, startGames }: { world: World; partner: Profile | null; onBack: () => void; onAir: (a: Air) => void; startGames: boolean }) {
+export function IslandHud({
+  world,
+  partner,
+  onBack,
+  onAir,
+  play,
+}: {
+  world: World;
+  partner: Profile | null;
+  onBack: () => void;
+  onAir: (a: Air) => void;
+  /** What to open with: a game, or all of them. */ play?: string;
+}) {
   const { t } = useTranslation();
   const { rtl } = useTheme();
   const router = useRouter();
@@ -35,9 +47,9 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
   const here = useHud(world, (h) => h.here);
   const moved = useHud(world, (h) => h.moved);
   const by = useHud(world, (h) => h.by);
-  const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel' | 'pad'>(startGames ? 'games' : 'none');
+  const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel' | 'pad'>(play ? 'games' : 'none');
   /** The door I came through: only its game is shown. */
-  const [only, setOnly] = useState<Game | null>(null);
+  const [only, setOnly] = useState<Game | null>(() => GAMES.find((g) => g === play) ?? null);
   const [studio, setStudio] = useState(false);
   const pet = usePet();
   const homes = useHomes();

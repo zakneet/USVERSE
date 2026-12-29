@@ -14,7 +14,7 @@ import type { Air } from '../hud';
 import { angleDelta, clamp, type Point, random } from '../island/map';
 import { type Body, Walker } from '../island/walk';
 import { Follow } from '../levels/follow';
-import { moodFor, seasonNow } from '../levels/island';
+import { moodFor, seasonNow } from '../clock';
 import { Walkabout } from '../levels/walkabout';
 import type { Packet } from '../net/flow';
 import type { BeastMove } from '../people/prowl';

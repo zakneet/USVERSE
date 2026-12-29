@@ -120,13 +120,13 @@ export function WorldScreen() {
       {/* A canvas that lost its picture cannot be used again: another try gets a new one. */}
       <canvas key={attempt} ref={canvas} style={FILL} aria-hidden />
       <div ref={touch} style={FILL} role="application" aria-label={t('world.view')} tabIndex={-1} />
-      {world && me ? <Over world={world} me={me} partner={partner} onBack={back} onAir={onAir} startGames={params.play === '1'} /> : null}
+      {world && me ? <Over world={world} me={me} partner={partner} onBack={back} onAir={onAir} play={params.play} /> : null}
       <Loading world={world} onRetry={() => setAttempt((n) => n + 1)} />
     </View>
   );
 }
 
-function Over({ world, me, partner, onBack, onAir, startGames }: { world: World; me: Profile; partner: Profile | null; onBack: () => void; onAir: (a: Air) => void; startGames: boolean }) {
+function Over({ world, me, partner, onBack, onAir, play }: { world: World; me: Profile; partner: Profile | null; onBack: () => void; onAir: (a: Air) => void; play?: string }) {
   const ready = useHud(world, (h) => h.loading === null && !h.failed);
   const session = useHud(world, (h) => h.session);
   const place = useHud(world, (h) => h.place);
@@ -149,7 +149,7 @@ function Over({ world, me, partner, onBack, onAir, startGames }: { world: World;
       ) : place === 'home' ? (
         <HomeHud world={world} partner={partner} onAir={onAir} />
       ) : (
-        <IslandHud world={world} partner={partner} onBack={onBack} onAir={onAir} startGames={startGames && !played} />
+        <IslandHud world={world} partner={partner} onBack={onBack} onAir={onAir} play={played ? undefined : play} />
       )}
       <InviteCard world={world} name={name} />
     </>

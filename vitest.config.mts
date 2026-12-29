@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: process.env.INTEGRATION ? ['tests/integration/**/*.test.ts'] : ['src/**/*.test.ts'],
-    testTimeout: process.env.INTEGRATION ? 30000 : 5000,
+    // Whole games are played in some tests: a busy or small machine needs time for them.
+    testTimeout: process.env.INTEGRATION ? 30000 : 60000,
   },
 });

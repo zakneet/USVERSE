@@ -1,7 +1,8 @@
 import { Matrix4, Quaternion, Scene, Vector3 } from 'three';
 import { Ambience } from '../audio/ambience';
 import { shared } from '../engine/gl';
-import type { MoodName, Sky } from '../engine/sky';
+import { moodFor, seasonNow } from '../clock';
+import type { Sky } from '../engine/sky';
 import type { Air, Session } from '../hud';
 import {
   ahead,
@@ -28,7 +29,7 @@ import {
   SWING,
   TOWER,
 } from '../island/map';
-import { Scenery, type Season } from '../island/scenery';
+import { Scenery } from '../island/scenery';
 import { type Body, Walker } from '../island/walk';
 import type { Packet } from '../net/flow';
 import { Easel } from '../draw/easel';
@@ -55,16 +56,6 @@ export interface Mode {
   /** Whether one may walk around meanwhile. */
   walks: boolean;
   dispose(): void;
-}
-
-/** The season outside the window. */
-export const seasonNow = (d = new Date()): Season => (['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'] as const)[d.getMonth()];
-export function moodFor(air: Air, d = new Date()): MoodName {
-  const h = d.getHours() + d.getMinutes() / 60;
-  const real: MoodName = h < 5.5 || h >= 20.5 ? 'night' : h < 8 ? 'golden' : h < 16.5 ? 'day' : h < 19 ? 'golden' : 'dusk';
-  const m = air.sky === 'real' ? real : air.sky;
-  // Clouds take the sun away, but not the night.
-  return air.weather !== 'clear' && m !== 'night' && m !== 'dusk' ? 'grey' : m;
 }
 
 const TALL: Tall[] = [
