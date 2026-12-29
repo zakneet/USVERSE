@@ -3938,7 +3938,7 @@
     "emptyBody": "Create a project and design it together in real time — walls, rooms, furniture, garden and light.",
     "emptyTitle": "Your dream house starts here",
     "photo": {
-      "failed": "This device couldn't develop the photo. Try the quick render instead.",
+      "failed": "This device couldn’t develop the photo. Try the quick render instead.",
       "hint": "Light bounces like in a real room: soft shadows, reflections, glass. Takes up to a minute.",
       "keepOpen": "Keep this screen open while the light settles. Touching the view would start over.",
       "rendering": "Developing your photo… {{percent}}%",
@@ -5371,7 +5371,7 @@
     "kitchen": {
       "shift": "Shift {{n}}",
       "locked": "Opens with one star in shift {{n}}",
-      "daily": "Today's special",
+      "daily": "Today’s special",
       "dailyAbout": "A different kitchen every day. It ends when three guests have left.",
       "left": "Time left",
       "score": "Coins",
@@ -5414,7 +5414,7 @@
         "put": "Put the dough on a free counter",
         "roll": "Now roll it out with the second button",
         "fill": "Add sauce, chopped cheese and basil",
-        "bake": "It's ready for the oven",
+        "bake": "It’s ready for the oven",
         "wait": "It bakes for a few seconds. Start the next one!",
         "out": "Take it out before it burns",
         "serve": "Serve it at the hatch on the right"
@@ -5509,7 +5509,7 @@
       "lever": "Hold the lever",
       "next": "Harder tower",
       "me": "Me",
-      "solved": "It's open!",
+      "solved": "It’s open!",
       "thing": {
         "maze": {
           "machine": "Marble table",
@@ -5542,12 +5542,12 @@
       },
       "how": {
         "maze": {
-          "machine": "Bring the marble to the heart. The walls can't be seen here, only on the secret map.",
-          "clue": "The marble must reach the heart. Whoever moves it can't see these walls."
+          "machine": "Bring the marble to the heart. The walls can’t be seen here, only on the secret map.",
+          "clue": "The marble must reach the heart. Whoever moves it can’t see these walls."
         },
         "valves": {
           "machine": "Open and close the valves until every needle on the gauges is in the green.",
-          "clue": "These needles follow the boiler's valves. All three must be in the green."
+          "clue": "These needles follow the boiler’s valves. All three must be in the green."
         },
         "safe": {
           "machine": "For each sign, in order: turn the dial to its number, then turn the handle.",
@@ -5648,7 +5648,7 @@
       "lie": "Turn to landscape, full screen",
       "fill": "Full screen",
       "leave": "Leave full screen",
-      "how": "Turn your phone: the game fills the whole screen. If it stays upright, switch off your phone's rotation lock."
+      "how": "Turn your phone: the game fills the whole screen. If it stays upright, switch off your phone’s rotation lock."
     },
     "pad": {
       "title": "Controls",

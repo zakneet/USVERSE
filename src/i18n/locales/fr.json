@@ -3956,7 +3956,7 @@
     "emptyTitle": "Votre maison de rêve commence ici",
     "photo": {
       "failed": "Cet appareil n’a pas pu développer la photo. Essaie plutôt le rendu rapide.",
-      "hint": "La lumière rebondit comme dans une vraie pièce : ombres douces, reflets, verre. Jusqu'à une minute.",
+      "hint": "La lumière rebondit comme dans une vraie pièce : ombres douces, reflets, verre. Jusqu’à une minute.",
       "keepOpen": "Garde cet écran ouvert pendant que la lumière se pose. Toucher la vue recommencerait.",
       "rendering": "Développement de votre photo… {{percent}} %",
       "result": "Photo réaliste de votre maison",
@@ -5372,7 +5372,7 @@
     "webBody": "Ouvre USVERSE dans le navigateur de ton téléphone pour vous y promener ensemble en 3D.",
     "stop": "Arrêter la partie ?",
     "goOn": "Continuer",
-    "island": "Retour à l'île",
+    "island": "Retour à l’île",
     "getReady": "Prêt ?",
     "waitFor": "On attend {{name}}…",
     "again": "Encore",
@@ -5391,7 +5391,7 @@
       },
       "escape": {
         "name": "La vieille tour",
-        "about": "Enfermés, chacun de son côté du mur. L'un voit les machines, l'autre les indices. Parlez-vous, ou restez-y !"
+        "about": "Enfermés, chacun de son côté du mur. L’un voit les machines, l’autre les indices. Parlez-vous, ou restez-y !"
       },
       "duel": {
         "name": "Duel éclair",
@@ -5416,9 +5416,9 @@
     },
     "kitchen": {
       "shift": "Service {{n}}",
-      "locked": "S'ouvre avec une étoile au service {{n}}",
+      "locked": "S’ouvre avec une étoile au service {{n}}",
       "daily": "Le plat du jour",
-      "dailyAbout": "Une cuisine différente chaque jour. C'est fini quand trois clients sont partis.",
+      "dailyAbout": "Une cuisine différente chaque jour. C’est fini quand trois clients sont partis.",
       "left": "Temps restant",
       "score": "Pièces",
       "served": "Pizzas servies",
@@ -5462,7 +5462,7 @@
         "fill": "Ajoute la sauce, le fromage coupé et le basilic",
         "bake": "Elle est prête pour le four",
         "wait": "Ça cuit quelques secondes. Commence la suivante !",
-        "out": "Sors-la avant qu'elle brûle",
+        "out": "Sors-la avant qu’elle brûle",
         "serve": "Sers-la au passe-plat, à droite"
       },
       "recipe": {
@@ -5560,7 +5560,7 @@
       "lever": "Tenir le levier",
       "next": "Tour plus difficile",
       "me": "Moi",
-      "solved": "C'est ouvert !",
+      "solved": "C’est ouvert !",
       "thing": {
         "maze": {
           "machine": "Table à bille",
@@ -5580,7 +5580,7 @@
         },
         "clock": {
           "machine": "Grande horloge",
-          "clue": "Mur d'horloges"
+          "clue": "Mur d’horloges"
         },
         "stars": {
           "machine": "Table des étoiles",
@@ -5593,23 +5593,23 @@
       },
       "how": {
         "maze": {
-          "machine": "Amène la bille jusqu'au cœur. Ici, les murs sont invisibles : seul le plan secret les montre.",
+          "machine": "Amène la bille jusqu’au cœur. Ici, les murs sont invisibles : seul le plan secret les montre.",
           "clue": "La bille doit atteindre le cœur. Celui qui la déplace ne voit pas ces murs."
         },
         "valves": {
-          "machine": "Ouvre et ferme les robinets jusqu'à ce que toutes les aiguilles des cadrans soient dans le vert.",
+          "machine": "Ouvre et ferme les robinets jusqu’à ce que toutes les aiguilles des cadrans soient dans le vert.",
           "clue": "Ces aiguilles suivent les robinets de la chaudière. Les trois doivent être dans le vert."
         },
         "safe": {
-          "machine": "Pour chaque signe, dans l'ordre : tourne la molette sur son chiffre, puis tourne la poignée.",
+          "machine": "Pour chaque signe, dans l’ordre : tourne la molette sur son chiffre, puis tourne la poignée.",
           "clue": "Chaque signe a son chiffre. Le coffre montre quels signes comptent, et dans quel ordre."
         },
         "runes": {
-          "machine": "Appuie sur les pierres dans l'ordre du parchemin.",
-          "clue": "Voici l'ordre dans lequel il faut appuyer sur les pierres."
+          "machine": "Appuie sur les pierres dans l’ordre du parchemin.",
+          "clue": "Voici l’ordre dans lequel il faut appuyer sur les pierres."
         },
         "clock": {
-          "machine": "Regarde le signe tout en haut. Mets l'heure de l'horloge qui porte le même signe, puis tire la chaîne.",
+          "machine": "Regarde le signe tout en haut. Mets l’heure de l’horloge qui porte le même signe, puis tire la chaîne.",
           "clue": "Chaque horloge a son signe. Une seule donne la bonne heure."
         },
         "stars": {
@@ -5617,8 +5617,8 @@
           "clue": "Ces étoiles doivent être allumées sur la table, chacune à sa place."
         },
         "bells": {
-          "machine": "Sonne les cloches dans l'ordre de la boîte à musique.",
-          "clue": "Lance la mélodie et regarde les signes s'allumer. Les cloches doivent sonner dans cet ordre."
+          "machine": "Sonne les cloches dans l’ordre de la boîte à musique.",
+          "clue": "Lance la mélodie et regarde les signes s’allumer. Les cloches doivent sonner dans cet ordre."
         }
       },
       "part": {
@@ -5677,18 +5677,18 @@
         "wait": "Attends",
         "stop": "Stop",
         "lol": "Haha",
-        "love": "Je t'aime"
+        "love": "Je t’aime"
       },
       "story": {
-        "duo": "La porte de la vieille tour s'est refermée. {{name}} est de l'autre côté du mur, et chacun voit la moitié des indices. Dites-vous tout !",
-        "solo": "La porte de la vieille tour s'est refermée. Les machines sont d'un côté, les indices de l'autre. Cours, regarde, retiens !"
+        "duo": "La porte de la vieille tour s’est refermée. {{name}} est de l’autre côté du mur, et chacun voit la moitié des indices. Dites-vous tout !",
+        "solo": "La porte de la vieille tour s’est refermée. Les machines sont d’un côté, les indices de l’autre. Cours, regarde, retiens !"
       },
       "pair": "{{a}} et {{b}} vont ensemble.",
       "ready": {
         "duo": "Toutes les pierres sont dans la porte. Tenez les deux leviers en même temps !",
-        "solo": "Toutes les pierres sont dans la porte. Tire un levier, puis cours vers l'autre !"
+        "solo": "Toutes les pierres sont dans la porte. Tire un levier, puis cours vers l’autre !"
       },
-      "rush": "Cours vers l'autre levier ! {{s}}",
+      "rush": "Cours vers l’autre levier ! {{s}}",
       "done": {
         "1": "Enfin dehors !",
         "2": "Quelle équipe !",
@@ -5699,16 +5699,16 @@
       "lie": "Passer en paysage, plein écran",
       "fill": "Plein écran",
       "leave": "Quitter le plein écran",
-      "how": "Tourne ton téléphone : le jeu remplit tout l'écran. S'il reste droit, désactive le verrouillage de la rotation."
+      "how": "Tourne ton téléphone : le jeu remplit tout l’écran. S’il reste droit, désactive le verrouillage de la rotation."
     },
     "pad": {
       "title": "Commandes",
       "stick": "Le joystick est sous ton",
       "left": "Pouce gauche",
       "right": "Pouce droit",
-      "how": "Les boutons passent de l'autre côté. Le joystick suit ton pouce : pose-le où c'est agréable.",
+      "how": "Les boutons passent de l’autre côté. Le joystick suit ton pouce : pose-le où c’est agréable.",
       "fill": "Plein écran quand le téléphone est couché",
-      "home": "Sur iPhone, ajoute USVERSE à l'écran d'accueil depuis le menu Partager : les jeux remplissent alors tout l'écran.",
+      "home": "Sur iPhone, ajoute USVERSE à l’écran d’accueil depuis le menu Partager : les jeux remplissent alors tout l’écran.",
       "keys": {
         "go": "Flèches ou ZQSD : marcher, voler, choisir",
         "jump": "Espace : sauter, turbo",

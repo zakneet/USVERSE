@@ -127,6 +127,10 @@ describe('translations', () => {
     expect(known.has(`dates.idea.${IDEAS.length}`)).toBe(false);
   });
 
+  it('writes one kind of apostrophe', () => {
+    for (const l of [L.en, L.fr]) expect([...l].filter(([, v]) => /\p{L}'\p{L}/u.test(v)).map(([k]) => k)).toEqual([]);
+  });
+
   it('names every milestone', () => {
     const known = base(L.en.keys());
     const ids = milestones(
