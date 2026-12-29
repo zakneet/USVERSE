@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 import { useStore } from 'zustand';
 import { Sticker, Tap, Text } from '@/design/components';
@@ -63,26 +63,104 @@ export function Round({
   mirror?: boolean;
   testID?: string;
 }) {
-  const bg = tone === 'gold' ? 'rgba(214,138,44,0.92)' : tone === 'rose' ? 'rgba(214,72,108,0.92)' : on ? 'rgba(255,203,116,0.9)' : GLASS;
-  return (
-    <Tap
-      accessibilityLabel={label}
-      accessibilityState={on === undefined ? undefined : { selected: on }}
-      testID={testID}
-      onPress={onPress}
-      onPressIn={onHold ? () => onHold(true) : undefined}
-      onPressOut={onHold ? () => onHold(false) : undefined}
-      pressScale={0.9}
-      hitSlop={size < 44 ? { top: (44 - size) / 2, bottom: (44 - size) / 2, left: (44 - size) / 2, right: (44 - size) / 2 } : undefined}
-      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: bg, borderWidth: 1, borderColor: RIM }}
-    >
+  const inside = (
+    <>
       {Icon ? (
         <Icon size={Math.round(size * 0.44)} color={on ? '#3A2210' : CREAM} strokeWidth={2.1} style={mirror ? { transform: [{ scaleX: -1 }] } : undefined} />
       ) : emoji ? (
         <Sticker emoji={emoji} size={Math.round(size * 0.56)} />
       ) : null}
       {hint ? <KeyHint text={hint} style={{ position: 'absolute', bottom: -6, end: -4 }} /> : null}
+    </>
+  );
+  const bg = tone === 'gold' ? 'rgba(214,138,44,0.92)' : tone === 'rose' ? 'rgba(214,72,108,0.92)' : on ? 'rgba(255,203,116,0.9)' : GLASS;
+  const look = { width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: bg, borderWidth: 1, borderColor: RIM } as const;
+  if (onHold)
+    return (
+      <Hold onHold={onHold} label={label} testID={testID} style={look}>
+        {inside}
+      </Hold>
+    );
+  return (
+    <Tap
+      accessibilityLabel={label}
+      accessibilityState={on === undefined ? undefined : { selected: on }}
+      testID={testID}
+      onPress={onPress}
+      pressScale={0.9}
+      hitSlop={size < 44 ? { top: (44 - size) / 2, bottom: (44 - size) / 2, left: (44 - size) / 2, right: (44 - size) / 2 } : undefined}
+      style={look}
+    >
+      {inside}
     </Tap>
+  );
+}
+
+/** Down for as long as the finger stays. Several can be held at once, while the other thumb steers. */
+function Hold({ onHold, label, testID, style, children }: { onHold: (down: boolean) => void; label: string; testID?: string; style: ViewStyle; children: ReactNode }) {
+  const box = useRef<ComponentRef<typeof View>>(null);
+  const latest = useRef(onHold);
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    latest.current = onHold;
+  });
+  useEffect(() => {
+    const el = box.current as unknown as HTMLElement | null;
+    if (!el?.addEventListener) return;
+    let finger: number | null = null;
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    const press = (e: PointerEvent) => {
+      if (finger !== null) return;
+      finger = e.pointerId;
+      try {
+        el.setPointerCapture(finger);
+      } catch {
+        // The finger is already gone.
+      }
+      setDown(true);
+      latest.current(true);
+    };
+    const lift = (e: PointerEvent) => {
+      if (e.pointerId !== finger) return;
+      finger = null;
+      setDown(false);
+      latest.current(false);
+    };
+    // A short press for keyboards and screen readers, which have no finger to leave there.
+    const pulse = () => {
+      latest.current(true);
+      soon = setTimeout(() => latest.current(false), 140);
+    };
+    const click = (e: MouseEvent) => e.detail === 0 && pulse();
+    const key = (e: KeyboardEvent) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return;
+      e.preventDefault();
+      pulse();
+    };
+    const no = (e: Event) => e.preventDefault();
+    const on = { pointerdown: press, pointerup: lift, pointercancel: lift, lostpointercapture: lift, click, keydown: key, contextmenu: no };
+    for (const [k, f] of Object.entries(on)) el.addEventListener(k, f as EventListener);
+    return () => {
+      for (const [k, f] of Object.entries(on)) el.removeEventListener(k, f as EventListener);
+      clearTimeout(soon);
+      if (finger !== null) latest.current(false);
+    };
+  }, []);
+  return (
+    <View
+      ref={box}
+      role="button"
+      aria-label={label}
+      tabIndex={0}
+      testID={testID}
+      style={[
+        style,
+        { transform: [{ scale: down ? 0.9 : 1 }] },
+        { touchAction: 'none', userSelect: 'none', cursor: 'pointer', transitionProperty: 'transform', transitionDuration: '90ms' } as unknown as ViewStyle,
+      ]}
+    >
+      {children}
+    </View>
   );
 }
 

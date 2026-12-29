@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowUp, ChevronLeft, CloudSun, Gamepad2, Heart, MapPin, Smile, X } from 'lucide-react-native';
+import { ArrowUp, ChevronLeft, CloudSun, Gamepad2, Heart, MapPin, Settings2, Smile, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
@@ -13,10 +13,12 @@ import type { Air, Game } from '../hud';
 import type { Spot } from '../island/map';
 import type { Act, Want } from '../island/walk';
 import type { World } from '../world';
+import { Corner, CornerRow } from './corner';
 import { PLAYABLE } from './games';
 import { CREAM, GOLD, Offer, Plate, Round, SHADE, useHud } from './glass';
 import { NameTag, StickView } from './live';
-import { AirSheet, GamesSheet, TravelSheet } from './menus';
+import { AirSheet, GamesSheet, PadSheet, TravelSheet } from './menus';
+import { TurnButton } from './play';
 
 const FEELINGS: { act: Act; emoji: string }[] = [
   { act: 'wave', emoji: '👋' },
@@ -46,7 +48,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
   const here = useHud(world, (h) => h.here);
   const moved = useHud(world, (h) => h.moved);
   const by = useHud(world, (h) => h.by);
-  const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel'>(startGames ? 'games' : 'none');
+  const [menu, setMenu] = useState<'none' | 'games' | 'air' | 'travel' | 'pad'>(startGames ? 'games' : 'none');
   /** The door I came through: only its game is shown. */
   const [only, setOnly] = useState<Game | null>(null);
   const [wheel, setWheel] = useState<'none' | 'feel' | 'love'>('none');
@@ -91,7 +93,10 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
 
       {/* top */}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + space[3], start: space[3], end: space[3], flexDirection: 'row', alignItems: 'flex-start', gap: space[2] }}>
-        <Round icon={ChevronLeft} mirror={rtl} label={t('common.back')} onPress={onBack} size={46} testID="island-back" />
+        <View style={{ flexDirection: tall ? 'column' : 'row', gap: space[2] }}>
+          <Round icon={ChevronLeft} mirror={rtl} label={t('common.back')} onPress={onBack} size={46} testID="island-back" />
+          <TurnButton size={46} />
+        </View>
         <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center' }}>
           <Plate testID="island-status" style={{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 6 }}>
             {here ? <Avatar spec={partner?.avatar} accent={partner?.accent} size={24} seed={3} ring={false} /> : null}
@@ -104,6 +109,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
           <Round icon={Gamepad2} label={t('world.games')} onPress={() => (setOnly(null), setMenu('games'))} size={46} testID="island-games" />
           <Round icon={MapPin} label={t('world.travel')} onPress={() => setMenu('travel')} size={46} testID="island-travel" />
           <Round icon={CloudSun} label={t('world.air.title')} onPress={() => setMenu('air')} size={46} testID="island-air" />
+          <Round icon={Settings2} label={t('world.pad.title')} onPress={() => setMenu('pad')} size={46} testID="island-pad" />
         </View>
       </View>
 
@@ -122,8 +128,8 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
         </Animated.View>
       ) : null}
 
-      {/* right thumb */}
-      <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[5], end: space[4], alignItems: 'flex-end', gap: space[3] }}>
+      {/* the thumb that does not steer */}
+      <Corner world={world}>
         {asked ? (
           <Animated.View key={asked.want} entering={ZoomIn.springify().damping(14)}>
             <Offer tone="rose" emoji={asked.emoji} label={t(`world.they.${asked.want}`, { name })} onPress={() => ask(asked.want)} testID="island-answer" />
@@ -174,12 +180,12 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
             </Plate>
           </Animated.View>
         ) : null}
-        <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-end' }}>
+        <CornerRow world={world}>
           <Round icon={wheel === 'feel' ? X : Smile} label={t('world.feelings')} onPress={() => setWheel(wheel === 'feel' ? 'none' : 'feel')} testID="island-feel" />
           <Round icon={wheel === 'love' ? X : Heart} label={t('world.tender')} tone={here ? 'rose' : undefined} onPress={() => setWheel(wheel === 'love' ? 'none' : 'love')} testID="island-love" />
           <Round icon={ArrowUp} label={t('world.jump')} size={66} onHold={(d) => world.input.hold('jump', d)} hint={keys ? '␣' : undefined} testID="island-jump" />
-        </View>
-      </View>
+        </CornerRow>
+      </Corner>
 
       {a.want && !a.pair ? (
         <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 76, start: 0, end: 0, alignItems: 'center' }}>
@@ -191,6 +197,7 @@ export function IslandHud({ world, partner, onBack, onAir, startGames }: { world
 
       <GamesSheet key={only ?? 'all'} world={world} only={only} open={menu === 'games'} onClose={() => setMenu('none')} partner={name} />
       <AirSheet world={world} open={menu === 'air'} onClose={() => setMenu('none')} onAir={onAir} />
+      <PadSheet open={menu === 'pad'} onClose={() => setMenu('none')} />
       <TravelSheet world={world} open={menu === 'travel'} onClose={() => setMenu('none')} />
     </View>
   );

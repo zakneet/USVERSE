@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeInDown, FadeInUp, FadeOut, LinearTransition, Zoom
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sticker, Tap, Text } from '@/design/components';
 import { space } from '@/design/tokens';
+import { Corner } from '../ui/corner';
 import { CREAM, GLASS, GOLD, KeyHint, Offer, Plate, RIM, Round, useHud } from '../ui/glass';
 import type { GameHudProps } from '../ui/GameHud';
 import { StickView, useFrames } from '../ui/live';
@@ -252,31 +253,22 @@ export function EscapeView({ world, name }: GameHudProps) {
       </Plate>
     </Tap>
   ) : null;
-  const open = !!look || talks;
   const chip = tall ? 40 : 38;
-  const tube =
-    g.duo && playing ? (
-      <View style={{ gap: 6, alignItems: tall ? 'center' : 'flex-end' }} pointerEvents="box-none">
-        {open ? (
-          <Animated.View entering={FadeInDown.duration(180)} exiting={FadeOut.duration(120)}>
-            <Plate style={{ borderRadius: 18, paddingHorizontal: 8, paddingVertical: 8, maxWidth: tall ? width - 20 : 214, gap: 6 }} testID="escape-tube">
-              {look?.say.length ? (
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
-                  {look.say.map((s) => (
-                    <Chip key={s} sign={s} world={world} size={chip} />
-                  ))}
-                </View>
-              ) : null}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
-                {TALK.map((s) => (
-                  <Chip key={s} sign={s} world={world} size={chip} />
-                ))}
-              </View>
-            </Plate>
-          </Animated.View>
-        ) : null}
-      </View>
-    ) : null;
+  const chips = (all: Sign[]) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
+      {all.map((x) => (
+        <Chip key={x} sign={x} world={world} size={chip} />
+      ))}
+    </View>
+  );
+  const tube = g.duo ? (
+    <Animated.View entering={FadeInDown.duration(180)} exiting={FadeOut.duration(120)}>
+      <Plate style={{ borderRadius: 18, paddingHorizontal: 8, paddingVertical: 8, maxWidth: tall && look ? width - 20 : 214, gap: 6 }} testID="escape-tube">
+        {look?.say.length ? chips(look.say) : null}
+        {chips(TALK)}
+      </Plate>
+    </Animated.View>
+  ) : null;
 
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 }}>
@@ -332,26 +324,25 @@ export function EscapeView({ world, name }: GameHudProps) {
         </View>
       ) : null}
 
-      {tall ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[3], start: 8, end: 8, gap: space[2], alignItems: 'center' }}>
-          {back}
-          {look || talks ? tube : null}
-        </View>
-      ) : (
-        <>
-          <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[4], start: space[4] }}>
+      {look && playing ? (
+        tall ? (
+          <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[3], start: 8, end: 8, gap: space[2], alignItems: 'center' }}>
             {back}
+            {tube}
           </View>
-          {look || talks ? (
-            <View pointerEvents="box-none" style={{ position: 'absolute', end: space[3], bottom: insets.bottom + (look ? space[3] : 108) }}>
+        ) : (
+          <>
+            <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[4], start: space[4] }}>
+              {back}
+            </View>
+            <View pointerEvents="box-none" style={{ position: 'absolute', end: space[3], bottom: insets.bottom + space[3] }}>
               {tube}
             </View>
-          ) : null}
-        </>
-      )}
-
-      {playing && !look ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + (talks && tall ? 76 : space[5]), end: space[4], alignItems: 'flex-end', gap: space[3] }}>
+          </>
+        )
+      ) : playing ? (
+        <Corner world={world}>
+          {talks ? tube : null}
           {near && near !== 'lever' ? (
             <Animated.View key={`${near.kind}${near.clue}`} entering={ZoomIn.duration(140)}>
               <Offer
@@ -369,7 +360,7 @@ export function EscapeView({ world, name }: GameHudProps) {
             </Animated.View>
           ) : null}
           {g.duo ? <Round emoji="💬" size={50} label={t('world.escape.tube')} on={talks} onPress={() => setTalks(!talks)} testID="escape-talk" /> : null}
-        </View>
+        </Corner>
       ) : null}
 
       <Count world={world} n={g.count} name={name} />

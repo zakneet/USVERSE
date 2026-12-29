@@ -1,9 +1,12 @@
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react-native';
 import { type ComponentRef, useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Vector3 } from 'three';
 import { Text } from '@/design/components';
 import type { World } from '../world';
-import { CREAM, GLASS, RIM } from './glass';
+import { usePad } from '@/lib/pad';
+import { CREAM, GLASS, RIM, useHud } from './glass';
 
 const p = new Vector3();
 const ORIGIN = { position: 'absolute', left: 0, top: 0 } as const; // rtl: physical (moved in screen pixels)
@@ -25,38 +28,69 @@ export function useFrames(f: () => void) {
   }, []);
 }
 
-/** The ring under the thumb. */
+const web = (o: object) => o as ViewStyle;
+const WELL = web({
+  backgroundImage: 'radial-gradient(circle at 50% 44%, rgba(14,7,13,0.62) 0%, rgba(24,13,22,0.5) 54%, rgba(58,38,52,0.62) 74%, rgba(255,228,192,0.16) 95%, rgba(255,228,192,0.34) 100%)',
+  boxShadow: 'inset 0 3px 12px rgba(0,0,0,0.5), 0 5px 18px rgba(0,0,0,0.28)',
+});
+const CAP = web({
+  backgroundImage: 'radial-gradient(circle at 36% 26%, #FFFDF6 0%, #F7E2C6 34%, #DDB88F 68%, #A8794F 100%)',
+  boxShadow: '0 9px 16px rgba(0,0,0,0.45), inset 0 -4px 9px rgba(96,54,28,0.5), inset 0 3px 5px rgba(255,255,255,0.8)',
+});
+const DISH = web({
+  backgroundImage: 'radial-gradient(circle at 60% 72%, #FFF6E6 0%, #E7C7A0 55%, #CFA57A 100%)',
+  boxShadow: 'inset 0 3px 6px rgba(96,54,28,0.42), inset 0 -2px 3px rgba(255,255,255,0.65)',
+});
+const ARROWS = [ChevronUp, ChevronRight, ChevronDown, ChevronLeft];
+
+/** The thumb stick: always there on a touch screen, and it comes to the thumb. */
 export function StickView({ world }: { world: World }) {
+  const by = useHud(world, (h) => h.by);
+  const hand = usePad((p) => p.hand);
+  const insets = useSafeAreaInsets();
   const base = useRef<ComponentRef<typeof View>>(null);
   const knob = useRef<ComponentRef<typeof View>>(null);
+  const at = useRef({ x: 0, y: 0, kx: 0, ky: 0, o: 0 });
+  useEffect(() => {
+    world.input.hand = hand;
+    world.input.safe = { left: insets.left, right: insets.right, bottom: insets.bottom };
+  }, [world, hand, insets.left, insets.right, insets.bottom]);
   useFrames(() => {
-    const { stick } = world.input;
+    const { stick, steers } = world.input;
     const b = base.current as unknown as Dom;
     const k = knob.current as unknown as Dom;
     if (!b || !k) return;
-    b.style.opacity = stick.on ? '1' : '0';
-    if (!stick.on) return;
-    b.style.transform = `translate(${stick.cx - 58}px, ${stick.cy - 58}px)`;
-    k.style.transform = `translate(${stick.x * 36}px, ${-stick.y * 36}px)`;
+    const p = at.current;
+    const rest = world.input.home();
+    const first = !p.x;
+    const ease = (from: number, to: number, e: number) => (first ? to : from + (to - from) * e);
+    // Under the thumb at once, home again gently.
+    p.x = stick.on ? stick.cx : ease(p.x, rest.x, 0.2);
+    p.y = stick.on ? stick.cy : ease(p.y, rest.y, 0.2);
+    p.kx = ease(p.kx, stick.on ? stick.x : 0, 0.5);
+    p.ky = ease(p.ky, stick.on ? stick.y : 0, 0.5);
+    p.o = ease(p.o, !steers ? 0 : stick.on ? 1 : 0.72, 0.2);
+    b.style.opacity = p.o.toFixed(2);
+    const s = stick.r / 60;
+    b.style.transform = `translate(${(p.x - 60).toFixed(1)}px, ${(p.y - 60).toFixed(1)}px) scale(${s.toFixed(3)})`;
+    k.style.transform = `translate(${(p.kx * 31).toFixed(1)}px, ${(-p.ky * 31).toFixed(1)}px) perspective(260px) rotateX(${(p.ky * 26).toFixed(1)}deg) rotateY(${(p.kx * 26).toFixed(1)}deg)`;
   });
+  if (by !== 'touch') return null;
   return (
     <View
       ref={base}
       pointerEvents="none"
-      style={{
-        ...ORIGIN,
-        width: 116,
-        height: 116,
-        borderRadius: 58,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: 0,
-        backgroundColor: 'rgba(28,16,26,0.28)',
-        borderWidth: 1.5,
-        borderColor: RIM,
-      }}
+      testID="stick"
+      style={[{ ...ORIGIN, width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center', opacity: 0, borderWidth: 1.5, borderColor: 'rgba(255,224,184,0.42)' }, WELL]}
     >
-      <View ref={knob} style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,243,224,0.85)' }} />
+      {ARROWS.map((Icon, i) => (
+        <View key={i} style={{ position: 'absolute', transform: [{ rotate: '0deg' }, { translateX: [0, 47, 0, -47][i] }, { translateY: [-47, 0, 47, 0][i] }] }}>
+          <Icon size={17} color="rgba(255,236,208,0.62)" strokeWidth={2.6} />
+        </View>
+      ))}
+      <View ref={knob} style={[{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center' }, CAP]}>
+        <View style={[{ width: 40, height: 40, borderRadius: 20 }, DISH]} />
+      </View>
     </View>
   );
 }

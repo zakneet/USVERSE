@@ -1,3 +1,5 @@
+import type { Hand } from '@/lib/pad';
+
 export type Key = 'jump' | 'use' | 'work' | 'throw' | 'back';
 const KEYS: Record<string, Key> = { Space: 'jump', KeyE: 'use', Enter: 'use', KeyF: 'work', KeyQ: 'throw', KeyR: 'throw', Escape: 'back' };
 const DIRS: Record<string, [number, number]> = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -13,8 +15,12 @@ export class Input {
   zoom = 0;
   /** A short touch, as a place on the screen from -1 to 1. */
   tap: { x: number; y: number } | null = null;
-  /** The thumb stick, wherever the thumb landed. */
-  stick = { on: false, x: 0, y: 0, cx: 0, cy: 0 };
+  /** The thumb stick: how far it is pushed, where its middle is, and its radius in pixels. */
+  stick = { on: false, x: 0, y: 0, cx: 0, cy: 0, r: 60 };
+  /** The thumb that steers. */
+  hand: Hand = 'right';
+  /** What the phone's rounded corners and bars take away. */
+  safe = { left: 0, right: 0, bottom: 0 };
   /** Off where a game wants taps only. */
   steers = true;
   /** Any sign of life: sounds may start. */
@@ -39,6 +45,18 @@ export class Input {
     window.addEventListener('keydown', this.keyDown);
     window.addEventListener('keyup', this.keyUp);
     window.addEventListener('blur', this.clear);
+  }
+
+  /** Where the stick rests: under the thumb that steers. */
+  home() {
+    const { width: w, height: h } = this.size();
+    const r = (this.stick.r = Math.round(Math.max(54, Math.min(76, Math.min(w, h) * 0.16))));
+    const { left, right, bottom } = this.safe;
+    const x = this.hand === 'right' ? w - right - r - 24 : left + r + 24;
+    return { x, y: h - bottom - r - (h > w ? 34 : 22) };
+  }
+  private size() {
+    return { width: this.el.clientWidth, height: this.el.clientHeight };
   }
 
   /** Where to go: x to the right, y ahead, at most 1 long. */
@@ -126,9 +144,17 @@ export class Input {
     const y = e.clientY - r.top;
     const touch = e.pointerType !== 'mouse';
     this.by = touch ? 'touch' : 'keys';
-    const stick = touch && this.steers && !this.stick.on && x < r.width * 0.48 && y > r.height * 0.38;
+    const near = this.hand === 'right' ? x > r.width * 0.5 : x < r.width * 0.5;
+    const stick = touch && this.steers && !this.stick.on && near && y > r.height * (r.height > r.width ? 0.42 : 0.3);
     this.touches.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), stick, moved: false });
-    if (stick) Object.assign(this.stick, { on: true, x: 0, y: 0, cx: x, cy: y });
+    if (stick) {
+      const s = this.stick;
+      const rest = this.home();
+      // On the stick itself it tips at once; anywhere else it comes to the thumb.
+      const on = Math.hypot(x - rest.x, y - rest.y) < s.r * 0.95;
+      Object.assign(s, { on: true, cx: on ? rest.x : x, cy: on ? rest.y : y });
+      this.tip(x, y);
+    }
     try {
       this.el.setPointerCapture(e.pointerId);
     } catch {
@@ -143,23 +169,7 @@ export class Input {
     const y = e.clientY - r.top;
     if (Math.hypot(x - p.x0, y - p.y0) > 9) p.moved = true;
     if (p.stick) {
-      const s = this.stick;
-      const R = 58;
-      let dx = x - s.cx;
-      let dy = y - s.cy;
-      const l = Math.hypot(dx, dy);
-      // The base follows a thumb that wanders off.
-      if (l > R) {
-        s.cx += (dx / l) * (l - R);
-        s.cy += (dy / l) * (l - R);
-        dx = x - s.cx;
-        dy = y - s.cy;
-      }
-      const k = Math.min(1, Math.hypot(dx, dy) / R);
-      const soft = k < 0.12 ? 0 : (k - 0.12) / 0.88;
-      const n = Math.max(1e-3, Math.hypot(dx, dy));
-      s.x = (dx / n) * soft;
-      s.y = (-dy / n) * soft;
+      this.tip(x, y);
     } else if (this.touches.size > 1 && [...this.touches.values()].filter((t) => !t.stick).length > 1) {
       // Two fingers: closer or farther.
       const [a, b] = [...this.touches.values()].filter((t) => !t.stick);
@@ -175,6 +185,24 @@ export class Input {
     p.x = x;
     p.y = y;
   };
+  /** Tips the stick towards the thumb; the base follows a thumb that wanders off. */
+  private tip(x: number, y: number) {
+    const s = this.stick;
+    let dx = x - s.cx;
+    let dy = y - s.cy;
+    const l = Math.hypot(dx, dy);
+    if (l > s.r) {
+      s.cx += (dx / l) * (l - s.r);
+      s.cy += (dy / l) * (l - s.r);
+      dx = x - s.cx;
+      dy = y - s.cy;
+    }
+    const n = Math.max(1e-3, Math.hypot(dx, dy));
+    // Fine near the middle, full at four fifths of the way.
+    const k = Math.max(0, Math.min(1, (n / s.r - 0.1) / 0.7)) ** 1.25;
+    s.x = (dx / n) * k;
+    s.y = (-dy / n) * k;
+  }
   private lift = (e: PointerEvent) => {
     const p = this.touches.get(e.pointerId);
     if (!p) return;

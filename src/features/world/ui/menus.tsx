@@ -6,6 +6,8 @@ import { Button, Chip, Sheet, Sticker, Surface, Tap, Text } from '@/design/compo
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { useGameSounds } from '@/features/games/sound';
+import { canFill, isTouch } from '@/lib/fullscreen';
+import { usePad } from '@/lib/pad';
 import type { Air, Game } from '../hud';
 import { CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
 import type { World } from '../world';
@@ -117,6 +119,53 @@ export function AirSheet({ world, open, onClose, onAir }: { world: World; open: 
         </Text>
         <Switch value={sounds.music && sounds.on} disabled={!sounds.on} onValueChange={sounds.setMusic} accessibilityLabel={t('world.music')} />
       </View>
+    </Sheet>
+  );
+}
+
+const KEYS = ['go', 'jump', 'use', 'work'] as const;
+/** Which thumb steers, and whether the picture fills the phone. */
+export function PadSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const pad = usePad();
+  const touch = isTouch();
+  return (
+    <Sheet open={open} onClose={onClose} title={t('world.pad.title')}>
+      {touch ? (
+        <View style={{ gap: space[2] }}>
+          <Text variant="label" tone="muted">
+            {t('world.pad.stick')}
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+            {(['left', 'right'] as const).map((h) => (
+              <Chip key={h} label={t(`world.pad.${h}`)} selected={pad.hand === h} onPress={() => pad.set({ hand: h })} />
+            ))}
+          </View>
+          <Text variant="caption" tone="muted">
+            {t('world.pad.how')}
+          </Text>
+        </View>
+      ) : (
+        <View style={{ gap: space[1] }}>
+          {KEYS.map((k) => (
+            <Text key={k} variant="body">
+              {t(`world.pad.keys.${k}`)}
+            </Text>
+          ))}
+        </View>
+      )}
+      {touch && canFill() ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+          <Text variant="body" style={{ flex: 1 }}>
+            {t('world.pad.fill')}
+          </Text>
+          <Switch value={pad.fill} onValueChange={(v) => pad.set({ fill: v })} accessibilityLabel={t('world.pad.fill')} />
+        </View>
+      ) : touch ? (
+        <Text variant="caption" tone="muted">
+          {t('world.pad.home')}
+        </Text>
+      ) : null}
     </Sheet>
   );
 }

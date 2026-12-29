@@ -1,14 +1,30 @@
-import { ChevronLeft, Star } from 'lucide-react-native';
+import { ChevronLeft, Maximize, Minimize, RotateCwSquare, Star } from 'lucide-react-native';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Text } from '@/design/components';
+import { Button, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
+import { canFill, fill, isTouch, useFull } from '@/lib/fullscreen';
 import type { World } from '../world';
 import { CREAM, GOLD, Plate, Round, SHADE, useHud } from './glass';
+
+/** Lies the phone down and fills it, or says how. Only where there is something to gain. */
+export function TurnButton({ size = 44 }: { size?: number }) {
+  const { t } = useTranslation();
+  const { width, height } = useWindowDimensions();
+  const full = useFull();
+  const tall = height > width;
+  if (!isTouch() || (!canFill() && !tall)) return null;
+  const go = () => {
+    if (full) return void fill(false);
+    if (canFill()) return void fill(true, tall);
+    toast({ title: t('world.turn.how') });
+  };
+  return <Round icon={full ? Minimize : tall ? RotateCwSquare : Maximize} label={t(full ? 'world.turn.leave' : tall ? 'world.turn.lie' : 'world.turn.fill')} onPress={go} size={size} testID="turn" />;
+}
 
 /** Leaving a game takes two touches: for two, it ends for both. */
 export function Leave({ world }: { world: World }) {
@@ -22,7 +38,10 @@ export function Leave({ world }: { world: World }) {
   }, [ask]);
   return (
     <View style={{ gap: space[2], alignItems: 'flex-start' }}>
-      <Round icon={ChevronLeft} mirror={rtl} label={t('world.stop')} onPress={() => setAsk(!ask)} size={44} testID="game-leave" />
+      <View style={{ flexDirection: 'row', gap: space[2] }}>
+        <Round icon={ChevronLeft} mirror={rtl} label={t('world.stop')} onPress={() => setAsk(!ask)} size={44} testID="game-leave" />
+        <TurnButton />
+      </View>
       {ask ? (
         <Animated.View entering={ZoomIn.duration(140)} style={{ position: 'absolute', top: 52, start: 0, zIndex: 5 }}>
           <Plate style={{ gap: space[2], width: 190, borderRadius: 20, padding: space[3], backgroundColor: 'rgba(28,16,26,0.9)' }}>

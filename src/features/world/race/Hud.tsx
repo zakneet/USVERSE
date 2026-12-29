@@ -1,3 +1,4 @@
+import { RefreshCw } from 'lucide-react-native';
 import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWindowDimensions, View } from 'react-native';
@@ -5,6 +6,7 @@ import Animated, { FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sticker, Text } from '@/design/components';
 import { space } from '@/design/tokens';
+import { Corner, CornerRow } from '../ui/corner';
 import { CREAM, GOLD, Plate, Round, SHADE, useHud } from '../ui/glass';
 import type { GameHudProps } from '../ui/GameHud';
 import { StickView, useFrames } from '../ui/live';
@@ -74,6 +76,7 @@ export function RaceView({ world, name: partner }: GameHudProps) {
   const session = useHud(world, (h) => h.session);
   const tall = height > width;
   const keys = by === 'keys';
+  const touch = by === 'touch';
   if (!g) return <Count world={world} n={4} name={partner} />;
   const name = g.rival === 'mochi' ? t('world.race.mochi') : partner;
   const { done } = g;
@@ -137,41 +140,44 @@ export function RaceView({ world, name: partner }: GameHudProps) {
       ) : null}
 
       {done || g.time !== null ? null : (
-        <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[5], end: space[4], flexDirection: 'row', alignItems: 'flex-end', gap: space[3] }}>
-          <View style={{ opacity: g.item ? 1 : 0.5 }}>
-            <Animated.View key={g.item ?? 'none'} entering={ZoomIn.springify().damping(11)}>
-              <Round
-                emoji={g.item ? EMOJI[g.item] : '🎁'}
-                size={66}
-                tone={g.item ? 'rose' : undefined}
-                label={t(`world.race.item.${g.item ?? 'none'}`)}
-                onHold={(d) => world.input.hold('use', d)}
-                hint={keys ? 'E' : undefined}
-                testID="race-item"
-              />
-            </Animated.View>
-          </View>
-          <View style={{ alignItems: 'center', gap: 7 }}>
-            <View accessible accessibilityLabel={t('world.race.hearts', { count: g.hearts })} style={{ flexDirection: 'row', gap: 4 }}>
-              {[0, 1, 2].map((i) => (
-                <View key={i} style={{ width: 26, height: 9, borderRadius: 5, overflow: 'hidden', backgroundColor: 'rgba(28,16,26,0.55)', borderWidth: 1, borderColor: 'rgba(255,214,160,0.5)' }}>
-                  <View style={{ width: `${Math.max(0, Math.min(1, g.hearts / CHARGE - i)) * 100}%`, height: 9, backgroundColor: full > i ? '#FF5C82' : '#F2A0B4' }} />
-                </View>
-              ))}
+        <Corner world={world}>
+          <CornerRow world={world}>
+            {touch ? <Round icon={RefreshCw} size={50} label={t('world.race.roll')} onHold={(d) => world.input.hold('work', d)} testID="race-roll" /> : null}
+            <View style={{ opacity: g.item ? 1 : 0.5 }}>
+              <Animated.View key={g.item ?? 'none'} entering={ZoomIn.springify().damping(11)}>
+                <Round
+                  emoji={g.item ? EMOJI[g.item] : '🎁'}
+                  size={66}
+                  tone={g.item ? 'rose' : undefined}
+                  label={t(`world.race.item.${g.item ?? 'none'}`)}
+                  onHold={(d) => world.input.hold('use', d)}
+                  hint={keys ? 'E' : undefined}
+                  testID="race-item"
+                />
+              </Animated.View>
             </View>
-            <View style={{ opacity: full ? 1 : 0.6 }}>
-              <Round
-                emoji="🚀"
-                size={84}
-                tone={full ? 'gold' : undefined}
-                label={t('world.race.turbo')}
-                onHold={(d) => world.input.hold('jump', d)}
-                hint={keys ? '␣' : undefined}
-                testID="race-turbo"
-              />
+            <View style={{ alignItems: 'center', gap: 7 }}>
+              <View accessible accessibilityLabel={t('world.race.hearts', { count: g.hearts })} style={{ flexDirection: 'row', gap: 4 }}>
+                {[0, 1, 2].map((i) => (
+                  <View key={i} style={{ width: 26, height: 9, borderRadius: 5, overflow: 'hidden', backgroundColor: 'rgba(28,16,26,0.55)', borderWidth: 1, borderColor: 'rgba(255,214,160,0.5)' }}>
+                    <View style={{ width: `${Math.max(0, Math.min(1, g.hearts / CHARGE - i)) * 100}%`, height: 9, backgroundColor: full > i ? '#FF5C82' : '#F2A0B4' }} />
+                  </View>
+                ))}
+              </View>
+              <View style={{ opacity: full ? 1 : 0.6 }}>
+                <Round
+                  emoji="🚀"
+                  size={84}
+                  tone={full ? 'gold' : undefined}
+                  label={t('world.race.turbo')}
+                  onHold={(d) => world.input.hold('jump', d)}
+                  hint={keys ? '␣' : undefined}
+                  testID="race-turbo"
+                />
+              </View>
             </View>
-          </View>
-        </View>
+          </CornerRow>
+        </Corner>
       )}
 
       <Count world={world} n={g.count} name={partner} />

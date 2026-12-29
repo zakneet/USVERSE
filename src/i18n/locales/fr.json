@@ -4712,10 +4712,10 @@
   },
   "world": {
     "title": "Notre monde en 3D",
-    "view": "Votre île en 3D. Glisse à gauche pour marcher, ailleurs pour regarder autour de toi, touche le sol pour y aller.",
+    "view": "Votre île en 3D. Le joystick te fait marcher ; glisse ailleurs pour regarder autour de toi, touche le sol pour y aller.",
     "loading": "Votre île approche…",
     "failed": "Le monde en 3D n’a pas pu démarrer ici. Vérifie ta connexion et réessaie.",
-    "hintTouch": "Pouce gauche pour marcher · pouce droit pour regarder",
+    "hintTouch": "Pousse le joystick pour marcher · glisse ailleurs pour regarder",
     "hintKeys": "Flèches ou ZQSD pour marcher · Espace pour sauter · glisse pour regarder",
     "here": "{{name}} est là avec toi",
     "notHere": "{{name}} n’est pas encore là",
@@ -4939,11 +4939,11 @@
         "home": "{{name}} est à l’arrivée !"
       },
       "hint": {
-        "steer": "Glisse le pouce gauche pour voler : haut, bas, gauche, droite",
+        "steer": "Pilote avec le joystick : haut, bas, gauche, droite",
         "steerKeys": "Vole avec les flèches ou ZQSD",
         "turbo": "Cinq cœurs : appuie sur la fusée !",
         "item": "Tu as une surprise : utilise-la !",
-        "roll": "Glisse à droite de l’écran pour esquiver en tonneau",
+        "roll": "Appuie sur les flèches rondes pour esquiver en tonneau",
         "rollKeys": "Appuie sur F pour esquiver en tonneau"
       },
       "won": "Tu as gagné !",
@@ -4951,7 +4951,8 @@
       "flown": "Quel vol !",
       "mine": "Ton temps",
       "stillFlying": "Encore en vol",
-      "next": "Parcours suivant"
+      "next": "Parcours suivant",
+      "roll": "Tonneau"
     },
     "escape": {
       "rank": {
@@ -5106,6 +5107,27 @@
         "1": "Enfin dehors !",
         "2": "Quelle équipe !",
         "3": "Maîtres de la tour !"
+      }
+    },
+    "turn": {
+      "lie": "Passer en paysage, plein écran",
+      "fill": "Plein écran",
+      "leave": "Quitter le plein écran",
+      "how": "Tourne ton téléphone : le jeu remplit tout l'écran. S'il reste droit, désactive le verrouillage de la rotation."
+    },
+    "pad": {
+      "title": "Commandes",
+      "stick": "Le joystick est sous ton",
+      "left": "Pouce gauche",
+      "right": "Pouce droit",
+      "how": "Les boutons passent de l'autre côté. Le joystick suit ton pouce : pose-le où c'est agréable.",
+      "fill": "Plein écran quand le téléphone est couché",
+      "home": "Sur iPhone, ajoute USVERSE à l'écran d'accueil depuis le menu Partager : les jeux remplissent alors tout l'écran.",
+      "keys": {
+        "go": "Flèches ou ZQSD : marcher, voler, choisir",
+        "jump": "Espace : sauter, turbo",
+        "use": "E ou Entrée : le bouton principal",
+        "work": "F : le deuxième bouton"
       }
     }
   }

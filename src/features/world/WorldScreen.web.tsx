@@ -9,6 +9,7 @@ import { nameOf } from '@/features/games/ui/kit';
 import { useGameSounds } from '@/features/games/sound';
 import { useSession } from '@/features/session/store';
 import { levelFor, unlocked } from '@/features/universe/progress';
+import { useAutoFill } from '@/lib/fullscreen';
 import type { Profile } from '@/lib/types';
 import type { Air } from './hud';
 import { MEMORIES } from './island/map';
@@ -29,6 +30,7 @@ export function WorldScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const still = useReducedMotion();
+  useAutoFill();
   const params = useLocalSearchParams<{ play?: string }>();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);

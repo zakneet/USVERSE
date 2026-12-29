@@ -15,7 +15,8 @@ const manifest = {
   start_url: `${base}/`,
   scope: `${base}/`,
   display: 'standalone',
-  orientation: 'portrait',
+  // Games lie down: the phone turns the app like any other.
+  orientation: 'any',
   background_color: '#FFFBF6',
   theme_color: '#FFF6EC',
   icons: [
@@ -28,8 +29,16 @@ writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify(manifest, null,
 
 // iPhone launch screens (tools/splash.py): device size in points and pixel ratio.
 const SPLASH = [
-  [750, 1334, 2], [828, 1792, 2], [1125, 2436, 3], [1170, 2532, 3], [1080, 2340, 3],
-  [1179, 2556, 3], [1284, 2778, 3], [1290, 2796, 3], [1206, 2622, 3], [1320, 2868, 3],
+  [750, 1334, 2],
+  [828, 1792, 2],
+  [1125, 2436, 3],
+  [1170, 2532, 3],
+  [1080, 2340, 3],
+  [1179, 2556, 3],
+  [1284, 2778, 3],
+  [1290, 2796, 3],
+  [1206, 2622, 3],
+  [1320, 2868, 3],
 ];
 const splash = SPLASH.map(
   ([w, h, r]) =>

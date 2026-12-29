@@ -4663,10 +4663,10 @@
   },
   "world": {
     "title": "Our world in 3D",
-    "view": "Your island in 3D. Drag on the left to walk, drag elsewhere to look around, tap the ground to go there.",
+    "view": "Your island in 3D. The stick makes you walk; slide anywhere else to look around, touch the ground to go there.",
     "loading": "Your island is coming into view…",
     "failed": "The 3D world could not start here. Check your connection and try again.",
-    "hintTouch": "Left thumb to walk · right thumb to look around",
+    "hintTouch": "Push the stick to walk · slide anywhere else to look around",
     "hintKeys": "Arrows or WASD to walk · Space to jump · drag to look around",
     "here": "{{name}} is here with you",
     "notHere": "{{name}} isn’t here yet",
@@ -4886,11 +4886,11 @@
         "home": "{{name}} is home!"
       },
       "hint": {
-        "steer": "Slide your left thumb to fly: up, down, left, right",
+        "steer": "Steer with the stick: up, down, left, right",
         "steerKeys": "Fly with the arrows or WASD",
         "turbo": "Five hearts: press the rocket!",
         "item": "You caught a surprise: use it!",
-        "roll": "Swipe on the right to roll out of the way",
+        "roll": "Press the round arrows to dodge with a barrel roll",
         "rollKeys": "Press F to roll out of the way"
       },
       "won": "You win!",
@@ -4898,7 +4898,8 @@
       "flown": "What a flight!",
       "mine": "Your time",
       "stillFlying": "Still flying",
-      "next": "Next course"
+      "next": "Next course",
+      "roll": "Barrel roll"
     },
     "escape": {
       "rank": {
@@ -5052,6 +5053,27 @@
         "1": "Out at last!",
         "2": "What a team!",
         "3": "Masters of the tower!"
+      }
+    },
+    "turn": {
+      "lie": "Turn to landscape, full screen",
+      "fill": "Full screen",
+      "leave": "Leave full screen",
+      "how": "Turn your phone: the game fills the whole screen. If it stays upright, switch off your phone's rotation lock."
+    },
+    "pad": {
+      "title": "Controls",
+      "stick": "The stick is under your",
+      "left": "Left thumb",
+      "right": "Right thumb",
+      "how": "The buttons go to the other side. The stick follows your thumb: put it down where it feels right.",
+      "fill": "Full screen when the phone lies down",
+      "home": "On iPhone, add USVERSE to your home screen from the Share menu: games then fill the whole screen.",
+      "keys": {
+        "go": "Arrows or WASD: walk, fly, choose",
+        "jump": "Space: jump, turbo",
+        "use": "E or Enter: the main button",
+        "work": "F: the second button"
       }
     }
   }

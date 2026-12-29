@@ -5,6 +5,7 @@ import Animated, { FadeInDown, FadeInUp, FadeOut, FadeOutUp, LinearTransition, Z
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sticker, Text } from '@/design/components';
 import { space } from '@/design/tokens';
+import { Corner, CornerRow } from '../ui/corner';
 import { CREAM, GOLD, Plate, Round, SHADE, useHud } from '../ui/glass';
 import type { GameHudProps } from '../ui/GameHud';
 import { StickView, useFrames } from '../ui/live';
@@ -157,28 +158,30 @@ export function KitchenView({ world, name }: GameHudProps) {
       ) : null}
 
       {g.done ? null : (
-        <View pointerEvents="box-none" style={{ position: 'absolute', bottom: insets.bottom + space[5], end: space[4], flexDirection: 'row', alignItems: 'flex-end', gap: space[3] }}>
-          <Round
-            emoji={JOB[g.job ?? 'dash']}
-            size={66}
-            tone={g.job === 'chop' || g.job === 'roll' || g.job === 'douse' ? 'rose' : undefined}
-            label={t(`world.kitchen.job.${g.job ?? 'dash'}`)}
-            onHold={(d) => world.input.hold('work', d)}
-            hint={keys ? 'F' : undefined}
-            testID="kitchen-work"
-          />
-          <View style={{ opacity: g.use ? 1 : 0.55, marginBottom: 34 }}>
+        <Corner world={world}>
+          <CornerRow world={world}>
             <Round
-              emoji={USE[g.use ?? 'take']}
-              size={80}
-              tone={g.use ? 'gold' : undefined}
-              label={t(`world.kitchen.use.${g.use ?? 'none'}`)}
-              onHold={(d) => world.input.hold('use', d)}
-              hint={keys ? 'E' : undefined}
-              testID="kitchen-use"
+              emoji={JOB[g.job ?? 'dash']}
+              size={66}
+              tone={g.job === 'chop' || g.job === 'roll' || g.job === 'douse' ? 'rose' : undefined}
+              label={t(`world.kitchen.job.${g.job ?? 'dash'}`)}
+              onHold={(d) => world.input.hold('work', d)}
+              hint={keys ? 'F' : undefined}
+              testID="kitchen-work"
             />
-          </View>
-        </View>
+            <View style={{ opacity: g.use ? 1 : 0.55, marginBottom: 34 }}>
+              <Round
+                emoji={USE[g.use ?? 'take']}
+                size={80}
+                tone={g.use ? 'gold' : undefined}
+                label={t(`world.kitchen.use.${g.use ?? 'none'}`)}
+                onHold={(d) => world.input.hold('use', d)}
+                hint={keys ? 'E' : undefined}
+                testID="kitchen-use"
+              />
+            </View>
+          </CornerRow>
+        </Corner>
       )}
 
       <Count world={world} n={g.count} name={name} />
