@@ -4774,6 +4774,10 @@
       "race": {
         "name": "Sky race",
         "about": "Three laps between the islands in two little planes. Hearts feed the turbo, and a blown kiss makes the other one swoon."
+      },
+      "escape": {
+        "name": "The old tower",
+        "about": "Locked in, one on each side of the wall. You see the machines, your love sees the clues. Talk, or stay in there."
       }
     },
     "kitchen": {
@@ -4895,6 +4899,160 @@
       "mine": "Your time",
       "stillFlying": "Still flying",
       "next": "Next course"
+    },
+    "escape": {
+      "rank": {
+        "novice": "Novice",
+        "adventurer": "Adventurer",
+        "master": "Master"
+      },
+      "locks_one": "{{count}} lock",
+      "locks_other": "{{count}} locks",
+      "daily": "Tower of the day",
+      "dailyAbout": "New locks every day, the same for both of you.",
+      "time": "Time",
+      "gems": "{{n}} of {{of}} locks open",
+      "hint": "Ask for a hint (+20 s)",
+      "hints": "Hints",
+      "tube": "Speaking tube",
+      "back": "Step back",
+      "lever": "Hold the lever",
+      "next": "Harder tower",
+      "me": "Me",
+      "solved": "It's open!",
+      "thing": {
+        "maze": {
+          "machine": "Marble table",
+          "clue": "Secret map"
+        },
+        "valves": {
+          "machine": "Old boiler",
+          "clue": "Pressure gauges"
+        },
+        "safe": {
+          "machine": "Safe",
+          "clue": "Library banners"
+        },
+        "runes": {
+          "machine": "Stone tablet",
+          "clue": "Old scroll"
+        },
+        "clock": {
+          "machine": "Grandfather clock",
+          "clue": "Wall of clocks"
+        },
+        "stars": {
+          "machine": "Star desk",
+          "clue": "Map of the sky"
+        },
+        "bells": {
+          "machine": "Row of bells",
+          "clue": "Music box"
+        }
+      },
+      "how": {
+        "maze": {
+          "machine": "Bring the marble to the heart. The walls can't be seen here, only on the secret map.",
+          "clue": "The marble must reach the heart. Whoever moves it can't see these walls."
+        },
+        "valves": {
+          "machine": "Open and close the valves until every needle on the gauges is in the green.",
+          "clue": "These needles follow the boiler's valves. All three must be in the green."
+        },
+        "safe": {
+          "machine": "For each sign, in order: turn the dial to its number, then turn the handle.",
+          "clue": "Every sign has its number. The safe shows which signs count, and in what order."
+        },
+        "runes": {
+          "machine": "Press the stones in the order shown on the scroll.",
+          "clue": "This is the order in which the stones must be pressed."
+        },
+        "clock": {
+          "machine": "Look at the sign on top. Set the time of the clock with the same sign, then pull the chain.",
+          "clue": "Each clock has its sign. Only one of them shows the right time."
+        },
+        "stars": {
+          "machine": "Light the same stars as on the map of the sky.",
+          "clue": "These stars must be lit on the desk, each in its place."
+        },
+        "bells": {
+          "machine": "Ring the bells in the order of the music box.",
+          "clue": "Play the tune and watch the signs light up. The bells must ring in that order."
+        }
+      },
+      "part": {
+        "open": "Open the valve: {{sign}}",
+        "shut": "Close the valve: {{sign}}",
+        "star": "Star, row {{row}}, column {{col}}",
+        "left": "Dial to the left",
+        "right": "Dial to the right",
+        "ok": "Confirm",
+        "hMore": "Hour forward",
+        "hLess": "Hour back",
+        "mMore": "Minutes forward",
+        "mLess": "Minutes back",
+        "play": "Play the tune",
+        "n": "Up",
+        "s": "Down",
+        "e": "Right",
+        "w": "Left"
+      },
+      "sign": {
+        "up": "Up",
+        "down": "Down",
+        "left": "Left",
+        "right": "Right",
+        "heart": "Heart",
+        "star": "Star",
+        "clover": "Clover",
+        "drop": "Drop",
+        "ring": "Ring",
+        "gem": "Diamond",
+        "sun": "Sun",
+        "moon": "Moon",
+        "key": "Key",
+        "crown": "Crown",
+        "anchor": "Anchor",
+        "cat": "Cat",
+        "fish": "Fish",
+        "bell": "Bell",
+        "tree": "Tree",
+        "umbrella": "Umbrella",
+        "mushroom": "Mushroom",
+        "boat": "Boat",
+        "n0": "Zero",
+        "n1": "One",
+        "n2": "Two",
+        "n3": "Three",
+        "n4": "Four",
+        "n5": "Five",
+        "n6": "Six",
+        "n7": "Seven",
+        "n8": "Eight",
+        "n9": "Nine",
+        "yes": "Yes",
+        "no": "No",
+        "what": "What?",
+        "wait": "Wait",
+        "stop": "Stop",
+        "lol": "Haha",
+        "love": "I love you"
+      },
+      "story": {
+        "duo": "The door of the old tower fell shut. {{name}} is on the other side of the wall, and each of you sees half of the clues. Tell each other everything!",
+        "solo": "The door of the old tower fell shut. The machines are on one side, the clues on the other. Run, look, remember!"
+      },
+      "pair": "{{a}} and {{b}} belong together.",
+      "ready": {
+        "duo": "All the stones are in the door. Hold both levers at the same time!",
+        "solo": "All the stones are in the door. Pull one lever, then run to the other!"
+      },
+      "rush": "Run to the other lever! {{s}}",
+      "done": {
+        "1": "Out at last!",
+        "2": "What a team!",
+        "3": "Masters of the tower!"
+      }
     }
   }
 }

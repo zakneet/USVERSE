@@ -4823,6 +4823,10 @@
       "race": {
         "name": "Course dans le ciel",
         "about": "Trois tours entre les îles dans deux petits avions. Les cœurs chargent le turbo, et un bisou envoyé fait tourner la tête à l’autre."
+      },
+      "escape": {
+        "name": "La vieille tour",
+        "about": "Enfermés, chacun de son côté du mur. L'un voit les machines, l'autre les indices. Parlez-vous, ou restez-y !"
       }
     },
     "kitchen": {
@@ -4948,6 +4952,161 @@
       "mine": "Ton temps",
       "stillFlying": "Encore en vol",
       "next": "Parcours suivant"
+    },
+    "escape": {
+      "rank": {
+        "novice": "Novice",
+        "adventurer": "Aventurier",
+        "master": "Maître"
+      },
+      "locks_one": "{{count}} serrure",
+      "locks_many": "{{count}} serrures",
+      "locks_other": "{{count}} serrures",
+      "daily": "La tour du jour",
+      "dailyAbout": "De nouvelles serrures chaque jour, les mêmes pour vous deux.",
+      "time": "Temps",
+      "gems": "{{n}} serrures ouvertes sur {{of}}",
+      "hint": "Demander un indice (+20 s)",
+      "hints": "Indices",
+      "tube": "Tuyau acoustique",
+      "back": "Reculer",
+      "lever": "Tenir le levier",
+      "next": "Tour plus difficile",
+      "me": "Moi",
+      "solved": "C'est ouvert !",
+      "thing": {
+        "maze": {
+          "machine": "Table à bille",
+          "clue": "Plan secret"
+        },
+        "valves": {
+          "machine": "Vieille chaudière",
+          "clue": "Cadrans de pression"
+        },
+        "safe": {
+          "machine": "Coffre-fort",
+          "clue": "Fanions de la bibliothèque"
+        },
+        "runes": {
+          "machine": "Tablette de pierre",
+          "clue": "Vieux parchemin"
+        },
+        "clock": {
+          "machine": "Grande horloge",
+          "clue": "Mur d'horloges"
+        },
+        "stars": {
+          "machine": "Table des étoiles",
+          "clue": "Carte du ciel"
+        },
+        "bells": {
+          "machine": "Rangée de cloches",
+          "clue": "Boîte à musique"
+        }
+      },
+      "how": {
+        "maze": {
+          "machine": "Amène la bille jusqu'au cœur. Ici, les murs sont invisibles : seul le plan secret les montre.",
+          "clue": "La bille doit atteindre le cœur. Celui qui la déplace ne voit pas ces murs."
+        },
+        "valves": {
+          "machine": "Ouvre et ferme les robinets jusqu'à ce que toutes les aiguilles des cadrans soient dans le vert.",
+          "clue": "Ces aiguilles suivent les robinets de la chaudière. Les trois doivent être dans le vert."
+        },
+        "safe": {
+          "machine": "Pour chaque signe, dans l'ordre : tourne la molette sur son chiffre, puis tourne la poignée.",
+          "clue": "Chaque signe a son chiffre. Le coffre montre quels signes comptent, et dans quel ordre."
+        },
+        "runes": {
+          "machine": "Appuie sur les pierres dans l'ordre du parchemin.",
+          "clue": "Voici l'ordre dans lequel il faut appuyer sur les pierres."
+        },
+        "clock": {
+          "machine": "Regarde le signe tout en haut. Mets l'heure de l'horloge qui porte le même signe, puis tire la chaîne.",
+          "clue": "Chaque horloge a son signe. Une seule donne la bonne heure."
+        },
+        "stars": {
+          "machine": "Allume les mêmes étoiles que sur la carte du ciel.",
+          "clue": "Ces étoiles doivent être allumées sur la table, chacune à sa place."
+        },
+        "bells": {
+          "machine": "Sonne les cloches dans l'ordre de la boîte à musique.",
+          "clue": "Lance la mélodie et regarde les signes s'allumer. Les cloches doivent sonner dans cet ordre."
+        }
+      },
+      "part": {
+        "open": "Ouvrir le robinet : {{sign}}",
+        "shut": "Fermer le robinet : {{sign}}",
+        "star": "Étoile, ligne {{row}}, colonne {{col}}",
+        "left": "Molette à gauche",
+        "right": "Molette à droite",
+        "ok": "Valider",
+        "hMore": "Heure suivante",
+        "hLess": "Heure précédente",
+        "mMore": "Avancer les minutes",
+        "mLess": "Reculer les minutes",
+        "play": "Lancer la mélodie",
+        "n": "Haut",
+        "s": "Bas",
+        "e": "Droite",
+        "w": "Gauche"
+      },
+      "sign": {
+        "up": "Haut",
+        "down": "Bas",
+        "left": "Gauche",
+        "right": "Droite",
+        "heart": "Cœur",
+        "star": "Étoile",
+        "clover": "Trèfle",
+        "drop": "Goutte",
+        "ring": "Anneau",
+        "gem": "Losange",
+        "sun": "Soleil",
+        "moon": "Lune",
+        "key": "Clé",
+        "crown": "Couronne",
+        "anchor": "Ancre",
+        "cat": "Chat",
+        "fish": "Poisson",
+        "bell": "Cloche",
+        "tree": "Sapin",
+        "umbrella": "Parapluie",
+        "mushroom": "Champignon",
+        "boat": "Bateau",
+        "n0": "Zéro",
+        "n1": "Un",
+        "n2": "Deux",
+        "n3": "Trois",
+        "n4": "Quatre",
+        "n5": "Cinq",
+        "n6": "Six",
+        "n7": "Sept",
+        "n8": "Huit",
+        "n9": "Neuf",
+        "yes": "Oui",
+        "no": "Non",
+        "what": "Quoi ?",
+        "wait": "Attends",
+        "stop": "Stop",
+        "lol": "Haha",
+        "love": "Je t'aime"
+      },
+      "story": {
+        "duo": "La porte de la vieille tour s'est refermée. {{name}} est de l'autre côté du mur, et chacun voit la moitié des indices. Dites-vous tout !",
+        "solo": "La porte de la vieille tour s'est refermée. Les machines sont d'un côté, les indices de l'autre. Cours, regarde, retiens !"
+      },
+      "pair": "{{a}} et {{b}} vont ensemble.",
+      "ready": {
+        "duo": "Toutes les pierres sont dans la porte. Tenez les deux leviers en même temps !",
+        "solo": "Toutes les pierres sont dans la porte. Tire un levier, puis cours vers l'autre !"
+      },
+      "rush": "Cours vers l'autre levier ! {{s}}",
+      "done": {
+        "1": "Enfin dehors !",
+        "2": "Quelle équipe !",
+        "3": "Maîtres de la tour !"
+      }
     }
   }
 }
