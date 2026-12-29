@@ -51,7 +51,24 @@ describe('games — our own cards, moods and decks that never repeat', () => {
     expect(ok.error).toBeNull();
     const s = (await b.client.from('game_sessions').select('mood, spicy').eq('id', ok.data).single()).data!;
     expect(s).toEqual({ mood: 'spicy', spicy: true });
+    // hard is locked and opened the same way; medium never is
+    const hard = await b.client.rpc('start_game', { p_game: 'truth-or-dare', p_rounds: 3, p_mood: 'hard', p_deck: 3 });
+    expect((await a.client.from('game_sessions').select('mood, spicy, deck_v').eq('id', hard.data).single()).data).toEqual({ mood: 'hard', spicy: true, deck_v: 3 });
+    await a.client.from('profiles').update({ games_spicy: false }).eq('id', a.id);
+    expect((await b.client.rpc('start_game', { p_game: 'truth-or-dare', p_rounds: 3, p_mood: 'hard', p_deck: 3 })).error?.message).toContain('spicy_off');
+    expect((await b.client.rpc('start_game', { p_game: 'truth-or-dare', p_rounds: 3, p_mood: 'medium', p_deck: 3 })).error).toBeNull();
     expect((await a.client.rpc('start_game', { p_game: 'truth-or-dare', p_rounds: 3, p_mood: 'sultry' })).error?.message).toContain('invalid_mood');
+  });
+
+  it('keeps the level of our own cards, and drops anything else', async () => {
+    const { a } = await pairedCouple();
+    await a.client.rpc('add_game_card', { p_bank: 'dare', p_body: { text: 'Our own dare', level: 'hard', extra: 'x' } });
+    await a.client.rpc('add_game_card', { p_bank: 'mind', p_body: { text: 'A word', level: 'hard' } });
+    const bodies = (await a.client.from('game_cards').select('bank, body').order('bank')).data!;
+    expect(bodies).toEqual([
+      { bank: 'dare', body: { text: 'Our own dare', level: 'hard' } },
+      { bank: 'mind', body: { text: 'A word' } },
+    ]);
   });
 
   it('continues the deck from game to game and snapshots our cards', async () => {

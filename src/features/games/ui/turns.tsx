@@ -1,17 +1,19 @@
-import { Check, Feather, Lock, ThumbsDown, ThumbsUp } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Check, Feather, Lock, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { Button, Chip, Field, Surface, Tap, Text, Sticker } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import { isolate } from '@/i18n/format';
 import { judgedPoints, latest, phaseOf, revealed, sameAnswer, storyTurn, twoTruthsPoints } from '../logic';
-import { card, cardText, turnOf, type GameMove } from '../model';
+import { card, cardText, DARE_SECONDS, turnOf, type GameMove } from '../model';
 import type { GameApi } from '../useGame';
 import { Split } from './frame';
 import { Answer, AnswerBox, nameOf, NextButton, PromptCard, RevealPair, Scores, TurnBanner, WaitingCard } from './kit';
+import { DareTimer } from './timer';
 
 const REACTIONS = ['❤️', '😂', '🥹', '🔥', '👏'] as const;
 
@@ -59,7 +61,7 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
   const pts = judgedPoints(api.moves as never, order, s.round + 1, (r) => turnOf(order, r + 1));
   return (
     <Split
-      top={<PromptCard game={s.game} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={cardText(t, s, 'who', c)} />}
+      top={<PromptCard game={s.game} mood={s.mood} eyebrow={iAmSubject ? t('games.who.aboutYou') : t('games.who.aboutThem', { name })} text={cardText(t, s, 'who', c)} />}
       bottom={
         p && judge ? (
           <>
@@ -108,6 +110,10 @@ export function WhoKnowsGame({ api }: { api: GameApi }) {
 
 // ───────────────────────────────── truth or dare
 
+/** Cards one may put back in a round: not every dare suits every moment. */
+const SWAPS = 2;
+const SIDES = { truth: { sticker: '💭', colors: ['#6FA8F5', '#7B61D9'] }, dare: { sticker: '🔥', colors: ['#F2875C', '#D1477A'] } } as const;
+
 export function TruthOrDareGame({ api }: { api: GameApi }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -119,7 +125,10 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
   const choice = latest<{ kind: 'truth' | 'dare' }>(api.moves as never, s.round, 'choice', active);
   const done = latest<{ passed?: boolean; text?: string }>(api.moves as never, s.round, 'done', active);
   const reactions = (api.moves as GameMove<{ emoji: string }>[]).filter((m) => m.round === s.round && m.slot === 'react');
+  const swaps = Math.min(SWAPS, api.moves.filter((m) => m.round === s.round && m.slot === 'swap' && m.player === active).length);
   const kind = choice?.payload.kind;
+  const c = kind ? card(s, kind, s.round, swaps) : 0;
+  const seconds = kind === 'dare' ? DARE_SECONDS[c] : undefined;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const act = async (fn: () => Promise<unknown>) => {
@@ -132,7 +141,7 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
       top={
         <>
           <TurnBanner api={api} player={active} />
-          {kind ? <PromptCard game={s.game} eyebrow={t(`games.tod.${kind}`)} text={cardText(t, s, kind, card(s, kind))} /> : null}
+          {kind ? <PromptCard game={s.game} mood={s.mood} eyebrow={t(`games.tod.${kind}`)} text={cardText(t, s, kind, c)} /> : null}
         </>
       }
       bottom={done ? <NextButton api={api} /> : null}
@@ -147,9 +156,12 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
                 disabled={busy}
                 accessibilityLabel={t(`games.tod.${k}`)}
                 testID={`tod-${k}`}
-                style={{ flex: 1, height: 150, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: k === 'truth' ? accents.sky.soft : accents.berry.soft }}
+                pressScale={0.96}
+                style={{ flex: 1, height: 190, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', gap: space[2], overflow: 'hidden' }}
               >
-                <Text variant="headline" color={k === 'truth' ? accents.sky.ink : accents.berry.ink}>
+                <LinearGradient colors={SIDES[k].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                <Sticker emoji={SIDES[k].sticker} size={84} />
+                <Text variant="headline" color="#FFFFFF">
                   {t(`games.tod.${k}`)}
                 </Text>
               </Tap>
@@ -162,59 +174,63 @@ export function TruthOrDareGame({ api }: { api: GameApi }) {
             </Text>
           </Surface>
         )
-      ) : (
-        <>
-          {!done ? (
-            mine ? (
-              <View style={{ gap: space[3] }}>
-                {kind === 'truth' ? <Field label={t('games.tod.answerLabel')} value={text} onChangeText={setText} placeholder={t('games.tod.answerPlaceholder')} maxLength={240} multiline /> : null}
-                <Button
-                  label={kind === 'truth' ? t('games.tod.answered') : t('games.tod.didIt')}
-                  icon={Check}
-                  full
-                  loading={busy}
-                  onPress={() => act(() => api.play('done', text.trim() ? { text: text.trim() } : {}))}
-                  testID="tod-done"
-                />
-                <Button label={t('games.tod.pass')} variant="ghost" full disabled={busy} onPress={() => act(() => api.play('done', { passed: true }))} />
-                <Text variant="caption" tone="subtle" align="center">
-                  {t('games.tod.passNote')}
-                </Text>
+      ) : !done ? (
+        <View style={{ gap: space[3] }}>
+          {seconds ? <DareTimer key={c} api={api} seconds={seconds} /> : null}
+          {mine ? (
+            <>
+              {kind === 'truth' ? <Field label={t('games.tod.answerLabel')} value={text} onChangeText={setText} placeholder={t('games.tod.answerPlaceholder')} maxLength={240} multiline /> : null}
+              <Button
+                label={kind === 'truth' ? t('games.tod.answered') : t('games.tod.didIt')}
+                icon={Check}
+                full
+                loading={busy}
+                onPress={() => act(() => api.play('done', text.trim() ? { text: text.trim() } : {}))}
+                testID="tod-done"
+              />
+              <View style={{ flexDirection: 'row', gap: space[2] }}>
+                {swaps < SWAPS ? (
+                  <Button label={t('games.tod.swap')} icon={RefreshCw} variant="secondary" style={{ flex: 1 }} disabled={busy} onPress={() => act(() => api.play('swap', {}))} testID="tod-swap" />
+                ) : null}
+                <Button label={t('games.tod.pass')} variant="ghost" style={{ flex: 1 }} disabled={busy} onPress={() => act(() => api.play('done', { passed: true }))} testID="tod-pass" />
               </View>
-            ) : (
-              <Text tone="muted" align="center">
-                {kind === 'truth' ? t('games.tod.answering', { name }) : t('games.tod.daring', { name })}
+              <Text variant="caption" tone="subtle" align="center">
+                {t('games.tod.passNote')}
               </Text>
-            )
+            </>
           ) : (
-            <Animated.View entering={FadeInDown} style={{ gap: space[3] }}>
-              {done.payload.text ? (
-                <Surface>
-                  <Text variant="quote">{isolate(done.payload.text)}</Text>
-                </Surface>
-              ) : null}
-              <Text variant="bodyStrong" align="center" color={done.payload.passed ? colors.textMuted : colors.love}>
-                {done.payload.passed ? t('games.tod.passed', { name: mine ? t('games.you') : name }) : t('games.tod.doneNote')}
-              </Text>
-              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[2] }}>
-                {REACTIONS.map((e) => (
-                  <Tap key={e} onPress={() => api.play('react', { emoji: e })} accessibilityLabel={e} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                    <Sticker emoji={e} size={34} />
-                  </Tap>
-                ))}
-              </View>
-              {reactions.length ? (
-                <Animated.View entering={FadeIn} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
-                  {reactions.slice(-12).map((r) => (
-                    <Animated.View key={r.id} entering={ZoomIn.springify()}>
-                      <Sticker emoji={r.payload.emoji} size={30} />
-                    </Animated.View>
-                  ))}
-                </Animated.View>
-              ) : null}
-            </Animated.View>
+            <Text tone="muted" align="center">
+              {kind === 'truth' ? t('games.tod.answering', { name }) : t('games.tod.daring', { name })}
+            </Text>
           )}
-        </>
+        </View>
+      ) : (
+        <Animated.View entering={FadeInDown} style={{ gap: space[3] }}>
+          {done.payload.text ? (
+            <Surface>
+              <Text variant="quote">{isolate(done.payload.text)}</Text>
+            </Surface>
+          ) : null}
+          <Text variant="bodyStrong" align="center" color={done.payload.passed ? colors.textMuted : colors.love}>
+            {done.payload.passed ? t('games.tod.passed', { name: mine ? t('games.you') : name }) : t('games.tod.doneNote')}
+          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[2] }}>
+            {REACTIONS.map((e) => (
+              <Tap key={e} onPress={() => api.play('react', { emoji: e })} accessibilityLabel={e} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Sticker emoji={e} size={34} />
+              </Tap>
+            ))}
+          </View>
+          {reactions.length ? (
+            <Animated.View entering={FadeIn} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
+              {reactions.slice(-12).map((r) => (
+                <Animated.View key={r.id} entering={ZoomIn.springify()}>
+                  <Sticker emoji={r.payload.emoji} size={30} />
+                </Animated.View>
+              ))}
+            </Animated.View>
+          ) : null}
+        </Animated.View>
       )}
     </Split>
   );
@@ -250,7 +266,7 @@ export function TwoTruthsGame({ api }: { api: GameApi }) {
     }
     return (
       <Split
-        top={<PromptCard game={s.game} eyebrow={t('games.two.yourTurn')} text={t('games.two.write')} />}
+        top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.two.yourTurn')} text={t('games.two.write')} />}
         bottom={
           <Button
             label={t('games.lockIn')}
@@ -413,7 +429,7 @@ export function EmojiDetectiveGame({ api }: { api: GameApi }) {
       top={
         <>
           <TurnBanner api={api} player={giver} />
-          {iGive || judge ? <PromptCard game={s.game} eyebrow={iGive ? t('games.emoji.secret') : t('games.emoji.itWas')} text={secret} /> : null}
+          {iGive || judge ? <PromptCard game={s.game} mood={s.mood} eyebrow={iGive ? t('games.emoji.secret') : t('games.emoji.itWas')} text={secret} /> : null}
         </>
       }
       bottom={

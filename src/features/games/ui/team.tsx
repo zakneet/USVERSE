@@ -271,7 +271,7 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
     if (!iDrew) {
       return (
         <Split
-          top={<PromptCard game={s.game} eyebrow={t('games.mission.pick')} text={t('games.mission.pickBody', { name })} />}
+          top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.mission.pick')} text={t('games.mission.pickBody', { name })} />}
           bottom={<Button label={t('games.mission.others')} icon={Shuffle} variant="ghost" onPress={() => setOffer(drawThree(s))} />}
         >
           {offer.map((c) => (
@@ -295,7 +295,7 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
       );
     }
     return (
-      <Split top={<PromptCard game={s.game} eyebrow={t('games.mission.yours')} text={myMission ? cardText(t, s, 'mission', myMission.payload.card) : ''} />}>
+      <Split top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.mission.yours')} text={myMission ? cardText(t, s, 'mission', myMission.payload.card) : ''} />}>
         <Text variant="caption" tone="muted" align="center">
           {t('games.mission.secretNote', { name })}
         </Text>
@@ -320,7 +320,7 @@ export function SecretMissionGame({ api }: { api: GameApi }) {
 
   const phase = phaseOf(s, api.answered, me, 'guess');
   return (
-    <Split top={<PromptCard game={s.game} eyebrow={t('games.mission.guessEyebrow')} text={t('games.mission.guessAsk', { name })} />}>
+    <Split top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.mission.guessEyebrow')} text={t('games.mission.guessAsk', { name })} />}>
       {phase === 'answer' ? (
         <AnswerBox label={t('games.mission.guessLabel')} placeholder={t('games.mission.guessPlaceholder')} maxLength={140} onSubmit={(text) => api.seal('guess', { text })} />
       ) : phase === 'waiting' ? (

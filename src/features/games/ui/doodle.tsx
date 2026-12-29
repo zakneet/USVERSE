@@ -132,7 +132,7 @@ export function DoodleGame({ api }: { api: GameApi }) {
       <NextButton api={api} />
     ) : null;
   return (
-    <Split board={phase === 'answer' ? size : undefined} top={<PromptCard game={s.game} eyebrow={t('games.doodle.draw')} text={cardText(t, s, 'doodle', c)} />} bottom={tools}>
+    <Split board={phase === 'answer' ? size : undefined} top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.doodle.draw')} text={cardText(t, s, 'doodle', c)} />} bottom={tools}>
       {phase === 'answer' ? (
         <DrawPad size={size} value={doodle} onChange={setDoodle} ink={ink} />
       ) : phase === 'waiting' ? (

@@ -17,13 +17,13 @@ import {
   triviaScores,
   twoTruthsPoints,
 } from './logic';
-import { BANKS, card, cardText, deck, LEGACY_BANKS, players, pool, TAGS, type GameMove, type GameSession } from './model';
+import { BANKS, card, cardText, DARE_SECONDS, deck, LEGACY_BANKS, players, pool, TAGS, type ExtraCard, type GameMove, type GameSession } from './model';
 
 let seq = 0;
 const mv = <P>(player: string, round: number, slot: string, payload: P): GameMove<P> => ({ id: `m${++seq}`, seq, session_id: 's', round, slot, player, sealed: true, payload, created_at: '' });
 
 describe('decks', () => {
-  const base = { seed: 42, round: 0, couple_id: 'c1', mood: 'mix', spicy: false, deck_start: 0, extra: [], deck_v: 2 } satisfies Partial<GameSession>;
+  const base = { seed: 42, round: 0, couple_id: 'c1', mood: 'mix', spicy: false, deck_start: 0, extra: [], deck_v: 3 } satisfies Partial<GameSession>;
   it('draws the same prompts on both phones and never repeats inside a bank', () => {
     expect(deck(42, 20, 'mind')).toEqual(deck(42, 20, 'mind'));
     expect(deck(42, 20, 'mind')).not.toEqual(deck(43, 20, 'mind'));
@@ -52,6 +52,44 @@ describe('decks', () => {
     expect(pool(base, 'truth').some((i) => tags[i] === 's')).toBe(false);
     expect(pool({ ...base, spicy: true }, 'truth').some((i) => tags[i] === 's')).toBe(true);
     expect(pool({ ...base, mood: 'spicy' }, 'truth')).toEqual([]);
+  });
+  it('keeps kisses for medium, and hard cards for couples who both said yes', () => {
+    for (const bank of ['truth', 'dare', 'who', 'tot', 'wyr', 'future', 'mission'] as const) {
+      const tags = TAGS[bank]!;
+      expect(tags.length, bank).toBe(BANKS[bank]);
+      const of = (mood: GameSession['mood'], spicy = false) => new Set(pool({ ...base, mood, spicy }, bank).map((i) => tags[i]));
+      expect([...of('easy', true)].every((x) => 'fdr'.includes(x))).toBe(true);
+      expect([...of('medium')]).toEqual(['k']);
+      expect(of('medium', true).has('h')).toBe(false);
+      expect(of('hard').size).toBe(0);
+      expect([...of('hard', true)]).toEqual(['h']);
+      expect(pool({ ...base, mood: 'hard', spicy: true }, bank).length).toBeGreaterThanOrEqual(12);
+      // Games without a level never meet them.
+      expect(of('mix', true).has('h') || of('mix', true).has('k')).toBe(false);
+    }
+  });
+  it('leaves games in progress on the decks they started with', () => {
+    const before = { ...base, deck_v: 2 };
+    expect(Math.max(...pool({ ...before, spicy: true }, 'truth'))).toBe(119);
+    expect(pool({ ...before, extra: [{ id: 'x', bank: 'truth', body: { text: 'Ours' } }] }, 'truth')).toContain(120);
+  });
+  it('plays our own cards at the level they were written for', () => {
+    const extra: ExtraCard[] = [
+      { id: 'a', bank: 'dare', body: { text: 'soft' } },
+      { id: 'b', bank: 'dare', body: { text: 'hot', level: 'hard' } },
+    ];
+    const n = BANKS.dare;
+    expect(pool({ ...base, mood: 'easy', extra }, 'dare').filter((i) => i >= n)).toEqual([n]);
+    expect(pool({ ...base, mood: 'medium', extra }, 'dare').filter((i) => i >= n)).toEqual([]);
+    expect(pool({ ...base, mood: 'hard', spicy: true, extra }, 'dare').filter((i) => i >= n)).toEqual([n + 1]);
+  });
+  it('gives another card when one is put back', () => {
+    const s = { ...base, mood: 'hard' as const, spicy: true };
+    for (let r = 0; r < 20; r++) expect(new Set([0, 1, 2].map((k) => card(s, 'dare', r, k))).size).toBe(3);
+  });
+  it('only times dares that say how long they last', () => {
+    for (const i of Object.keys(DARE_SECONDS)) expect(Number(i)).toBeLessThan(BANKS.dare);
+    expect(Object.values(DARE_SECONDS).every((x) => x >= 10 && x <= 60)).toBe(true);
   });
   it('mixes in the couple’s own cards and shows their words', () => {
     const s = { ...base, extra: [{ id: 'x', bank: 'truth' as const, body: { text: 'Our own question?' } }] };

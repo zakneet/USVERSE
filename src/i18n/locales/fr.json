@@ -574,7 +574,95 @@
         "116": "Danse un slow avec moi le temps d’une chanson, ou seul·e devant la caméra.",
         "117": "Masse-moi pendant une minute, ou décris un massage en détail.",
         "118": "Dis-moi ce que tu préfères quand tu m’embrasses.",
-        "119": "Regarde-moi comme lors de notre premier rendez-vous pendant dix secondes."
+        "119": "Regarde-moi comme lors de notre premier rendez-vous pendant dix secondes.",
+        "120": "Serre-moi dans tes bras 30 secondes sans dire un mot.",
+        "121": "Fais-moi trois bisous à trois endroits différents du visage.",
+        "122": "Embrasse-moi comme la toute première fois.",
+        "123": "Prends-moi les mains et dis-moi trois choses que tu aimes chez moi, les yeux dans les yeux.",
+        "124": "Danse un slow avec moi pendant une minute entière, avec ou sans musique.",
+        "125": "Écris un mot dans mon dos avec ton doigt. Je dois le deviner.",
+        "126": "Masse-moi les mains pendant une minute.",
+        "127": "Front contre front, les yeux fermés, pendant 20 secondes.",
+        "128": "Chuchote-moi la pensée la plus douce que tu as eue pour moi cette semaine.",
+        "129": "Fais-moi un baisemain comme dans un vieux film.",
+        "130": "Imite-moi quand je fonds d’amour.",
+        "131": "Montre-moi ta photo préférée de nous et dis-moi pourquoi celle-là.",
+        "132": "Porte-moi, ou laisse-moi te porter, pendant dix secondes.",
+        "133": "Bisou esquimau pendant 15 secondes. Qui rit en premier doit un baiser.",
+        "134": "Regarde-moi dans les yeux 45 secondes sans rire.",
+        "135": "Jusqu’à ton prochain tour, embrasse-moi sur la joue chaque fois que je dis ton prénom.",
+        "136": "Reste blotti·e contre moi jusqu’à la fin de cette manche.",
+        "137": "Passe tes doigts dans mes cheveux pendant 30 secondes.",
+        "138": "Donne-moi un baiser qui dure exactement 10 secondes.",
+        "139": "Dis « je t’aime » en trois langues, avec un bisou après chacune.",
+        "140": "Prends-moi dans tes bras par derrière et reste là jusqu’à la prochaine carte.",
+        "141": "Fais-moi une déclaration d’amour comme un commentateur de foot après un but.",
+        "142": "Les yeux fermés, je goûte ce que tu choisis. Je dois deviner.",
+        "143": "Cache-moi les yeux et embrasse-moi là où je ne m’y attends pas.",
+        "144": "Invente notre poignée de main secrète. Elle doit finir par un baiser.",
+        "145": "Relis-moi à voix haute, avec émotion, ton dernier message tendre.",
+        "146": "Mets notre chanson et chante-moi le refrain.",
+        "147": "Fais-moi un bisou papillon avec tes cils.",
+        "148": "Prends une photo de nous en train de nous embrasser, rien que pour nous deux.",
+        "149": "Respire au même rythme que moi, la main sur mon cœur, pendant 30 secondes.",
+        "150": "Embrasse mon front, puis mon nez, puis mes lèvres. Lentement.",
+        "151": "Approche-toi tout près et dis-moi ce que tu aimes dans mes lèvres.",
+        "152": "Masse-moi les épaules pendant une minute.",
+        "153": "Si on est loin : envoie-moi un vocal qui me donnerait envie de sauter dans un avion.",
+        "154": "Embrasse-moi lentement dans le cou pendant 20 secondes.",
+        "155": "Bande-moi les yeux et embrasse-moi à trois endroits. Je dois dire où.",
+        "156": "Enlève un vêtement : le tien ou le mien, à toi de choisir.",
+        "157": "Chuchote-moi à l’oreille exactement ce dont tu as envie.",
+        "158": "Masse-moi le dos sous mon haut pendant une minute.",
+        "159": "Embrasse-moi pendant 30 secondes sans t’arrêter.",
+        "160": "Fais glisser un glaçon sur ma nuque, puis réchauffe-la avec tes lèvres.",
+        "161": "Danse pour moi pendant 30 secondes, le plus lentement et sensuellement possible.",
+        "162": "Dessine le contour de mes lèvres avec ton doigt, puis avec les tiennes.",
+        "163": "Je t’embrasse où je veux pendant 20 secondes. Interdiction de bouger.",
+        "164": "Mordille-moi l’oreille et dis mon prénom.",
+        "165": "Assieds-toi face à moi, sur mes genoux, et ne détourne pas les yeux pendant 30 secondes.",
+        "166": "Embrasse-moi du poignet jusqu’à l’épaule, en prenant ton temps.",
+        "167": "Échange un vêtement avec moi et garde-le jusqu’à la fin de la partie.",
+        "168": "Pose mes mains là où tu les préfères.",
+        "169": "Embrasse-moi le ventre.",
+        "170": "J’ai les yeux fermés : rien que ton souffle sur ma peau, pendant 20 secondes.",
+        "171": "Montre-moi sur ma main comment tu aimes qu’on t’embrasse.",
+        "172": "Défais un bouton, le tien ou le mien, d’une seule main.",
+        "173": "Allonge-toi contre moi pendant une minute, le plus près possible, sans m’embrasser.",
+        "174": "Raconte-moi notre prochaine soirée seuls, et arrête-toi au meilleur moment.",
+        "175": "Embrasse-moi partout sur le visage sauf les lèvres, pendant 20 secondes.",
+        "176": "Laisse-moi une trace de tes lèvres, là où personne ne la verra.",
+        "177": "Partage avec moi un fruit ou un chocolat, de lèvres à lèvres.",
+        "178": "Choisis une partie de mon corps et complimente-la pendant 20 secondes.",
+        "179": "Caresse-moi le dos du bout des doigts pendant 45 secondes.",
+        "180": "Attire-moi contre toi et embrasse-moi comme si je partais pour un mois.",
+        "181": "Une minute, au choix : tes lèvres dans mon cou, ou tes mains dans mes cheveux.",
+        "182": "Mets une chanson lente et déshabille-moi du regard jusqu’au refrain.",
+        "183": "Embrasse l’intérieur de mon poignet, puis de mon coude, puis mon cou.",
+        "184": "Fais la statue : j’ai 30 secondes pour te faire craquer à coups de baisers.",
+        "185": "Dis-moi un désir secret, tes lèvres contre mon oreille.",
+        "186": "Un long baiser langoureux : 15 secondes au chrono.",
+        "187": "Éteins la lumière pendant une minute. Tu peux m’embrasser comme tu veux.",
+        "188": "Écris du doigt dans mon dos ce dont tu as envie ce soir. Je dois deviner.",
+        "189": "Dépose une goutte de miel dans mon cou et fais-la disparaître en m’embrassant.",
+        "190": "Assieds-toi derrière moi, enlace-moi et embrasse mon épaule jusqu’à la prochaine carte.",
+        "191": "Fais-moi le regard que tu as quand tu as vraiment envie de moi.",
+        "192": "Masse-moi les cuisses pendant 30 secondes.",
+        "193": "Refais notre baiser le plus intense, exactement comme il était.",
+        "194": "Provoque-moi jusqu’à ce que je te demande un baiser.",
+        "195": "Si on est loin : un vocal de dix secondes, avec ta voix de fin de soirée.",
+        "196": "Si on est loin : dis-moi où seraient tes mains si j’étais là.",
+        "197": "Si on est loin : écris-moi les trois premières lignes d’une histoire très chaude sur nous.",
+        "198": "Dis-moi que tu m’aimes en derja, le plus tendrement possible.",
+        "199": "Fais un youyou aussi fort qu’à un mariage.",
+        "200": "Danse le mezoued pendant 20 secondes, avec ou sans musique.",
+        "201": "Sers-moi un verre de thé, vrai ou imaginaire, en versant du plus haut possible.",
+        "202": "Vends-moi ton téléphone comme si tu tenais une boutique au souk de Tunis.",
+        "203": "Glisse un machmoum de jasmin imaginaire derrière mon oreille et dis-moi un mot doux.",
+        "204": "Joue la tata qui demande, à un mariage, quand viendra notre tour.",
+        "205": "Tu as 30 secondes pour organiser notre prochaine journée en Tunisie : où, ce qu’on mange, où on s’embrasse.",
+        "206": "Fredonne une chanson tunisienne. Je dois deviner laquelle.",
+        "207": "Fais-moi trois compliments en derja que personne ne saurait traduire."
       },
       "doodle": {
         "0": "Un chat amoureux",
@@ -676,7 +764,12 @@
         "96": "Un croissant souriant",
         "97": "La carte des étoiles de notre première nuit",
         "98": "Une bouteille à la mer",
-        "99": "Un mouton tout doux"
+        "99": "Un mouton tout doux",
+        "100": "Un dromadaire avec des lunettes de soleil",
+        "101": "La porte bleue de Sidi Bou Saïd",
+        "102": "Une brik à l’œuf coulant",
+        "103": "L’amphithéâtre d’El Jem",
+        "104": "Un flamant rose sur un lac salé"
       },
       "emoji": {
         "0": "Un pique-nique sous la pluie",
@@ -778,7 +871,11 @@
         "96": "Notre premier voyage à l’étranger",
         "97": "Une soirée jeux avec des amis",
         "98": "Partager un milkshake",
-        "99": "Dire « je t’aime » à l’aéroport"
+        "99": "Dire « je t’aime » à l’aéroport",
+        "100": "Un coucher de soleil à Sidi Bou Saïd",
+        "101": "Une nuit dans le Sahara",
+        "102": "Un grand iftar en famille",
+        "103": "Un mariage tunisien"
       },
       "future": {
         "0": "Où passerons-nous nos prochaines vacances ?",
@@ -880,7 +977,29 @@
         "96": "Qui volera un baiser à l’autre en premier demain ?",
         "97": "Où passerons-nous notre nuit en amoureux la plus romantique ?",
         "98": "Qu’est-ce qui te fera rougir lors de notre prochaine soirée à deux ?",
-        "99": "Quelle chanson créera l’ambiance lors de notre prochaine soirée douce ?"
+        "99": "Quelle chanson créera l’ambiance lors de notre prochaine soirée douce ?",
+        "100": "Où aura lieu notre prochain baiser surprise ?",
+        "101": "Qui dira « je t’aime » en premier demain, et comment ?",
+        "102": "À quoi ressemblera notre prochain slow ?",
+        "103": "Combien de câlins se fera-t-on cette semaine ?",
+        "104": "Qu’est-ce qui te fera craquer pour moi à nouveau cette année ?",
+        "105": "À quoi ressemblera notre prochain week-end seuls ?",
+        "106": "Quel petit nom utilisera-t-on encore dans dix ans ?",
+        "107": "Quel petit rituel sera rien qu’à nous d’ici l’été prochain ?",
+        "108": "Comment commencera notre prochaine nuit seuls ?",
+        "109": "Qui craquera en premier ce soir ?",
+        "110": "Que me chuchoteras-tu la prochaine fois que la lumière s’éteindra ?",
+        "111": "Quelle nouveauté osera-t-on ensemble cette année ?",
+        "112": "D’où rentrera-t-on en courant parce qu’on ne peut plus attendre ?",
+        "113": "Que porteras-tu pour me laisser sans voix ?",
+        "114": "Quelle sera notre soirée la plus folle de l’année ?",
+        "115": "Combien de temps me résisteras-tu ce soir ?",
+        "116": "Que ferons-nous la première nuit de notre prochain voyage ?",
+        "117": "Quel désir secret m’auras-tu avoué d’ici la fin de l’année ?",
+        "118": "À quoi ressemblera notre lune de miel, une fois la porte fermée ?",
+        "119": "Que ferai-je pour te faire oublier jusqu’à ton prénom ?",
+        "120": "À quoi ressemblera notre prochain séjour en Tunisie ?",
+        "121": "Qui pleurera en premier à notre mariage : nous ou nos mères ?"
       },
       "mind": {
         "0": "Un fruit",
@@ -1084,7 +1203,38 @@
         "96": "Place le mot « pour toujours » dans une phrase aujourd’hui.",
         "97": "Fais-le ou la t’écrire en premier.",
         "98": "Dis-lui qu’il ou elle rend les jours ordinaires spéciaux.",
-        "99": "Découvre ce qu’il ou elle te cuisinerait pour une occasion spéciale."
+        "99": "Découvre ce qu’il ou elle te cuisinerait pour une occasion spéciale.",
+        "100": "Embrasse sa main sans aucune raison.",
+        "101": "Fais-lui un câlin par derrière, par surprise.",
+        "102": "Glisse un petit mot d’amour dans ses affaires.",
+        "103": "Caresse-lui la joue au milieu d’une phrase.",
+        "104": "Dis-lui « je t’aime » trois fois aujourd’hui, de trois façons différentes.",
+        "105": "Garde ta main dans la sienne dix minutes sans trahir ta mission.",
+        "106": "Mets votre chanson à un moment inattendu.",
+        "107": "Regarde ton amour longuement, jusqu’à entendre « quoi ? ».",
+        "108": "Complimente chez ton amour un détail que personne ne remarque.",
+        "109": "Entraîne ton amour dans une danse, sans musique.",
+        "110": "Vole-lui un baiser au beau milieu d’une occupation.",
+        "111": "Sois la dernière voix que ton amour entende ce soir.",
+        "112": "Dépose un baiser dans son cou par surprise, puis continue comme si de rien n’était.",
+        "113": "Envoie-lui un message très osé au pire moment.",
+        "114": "Chuchote-lui une envie dans un lieu public.",
+        "115": "Pose ta main sur sa cuisse sous la table.",
+        "116": "Fais rougir ton amour devant du monde sans que personne ne remarque rien.",
+        "117": "Porte ce qui te rend irrésistible à ses yeux.",
+        "118": "Fais-lui un massage, et arrête-toi pile au meilleur moment.",
+        "119": "Donne-lui un baiser de plus de vingt secondes.",
+        "120": "Défais un de ses boutons sans un mot.",
+        "121": "Débrouille-toi pour que le premier baiser de ce soir vienne de ton amour.",
+        "122": "Laisse sur son oreiller quelque chose qui sent toi.",
+        "123": "Dis « ce soir… » et ne finis jamais la phrase.",
+        "124": "Vole-lui un baiser entre deux portes.",
+        "125": "Cache dans sa poche un mot avec trois mots très chauds.",
+        "126": "Dépose un baiser là où tu ne l’as encore jamais fait.",
+        "127": "Raconte-lui en détail, par message, ce que tu feras quand vous serez seuls.",
+        "128": "Prépare-lui un vrai petit-déjeuner tunisien.",
+        "129": "Glisse cinq mots de derja dans la conversation, l’air de rien.",
+        "130": "Offre-lui du jasmin, ou une photo de jasmin."
       },
       "story": {
         "0": "Le jour où notre chat a appris à parler, il n’avait qu’une chose à nous dire…",
@@ -1618,6 +1768,182 @@
         "119": {
           "a": "Tournesols",
           "b": "Lavande"
+        },
+        "120": {
+          "a": "Câlin par derrière",
+          "b": "Câlin face à face"
+        },
+        "121": {
+          "a": "Baiser sur le front",
+          "b": "Baiser sur la main"
+        },
+        "122": {
+          "a": "Baiser du matin",
+          "b": "Baiser du soir"
+        },
+        "123": {
+          "a": "Câlins sur le canapé",
+          "b": "Une couverture pour deux à la plage"
+        },
+        "124": {
+          "a": "Sur mes genoux",
+          "b": "La tête sur mon épaule"
+        },
+        "125": {
+          "a": "Un très long regard",
+          "b": "Un très long câlin"
+        },
+        "126": {
+          "a": "Lettre d’amour",
+          "b": "Vocal à minuit"
+        },
+        "127": {
+          "a": "Petit surnom",
+          "b": "Mon prénom, dit tout bas"
+        },
+        "128": {
+          "a": "Baiser sous la pluie",
+          "b": "Baiser au coucher du soleil"
+        },
+        "129": {
+          "a": "Danser dans la cuisine",
+          "b": "Danser sur la plage"
+        },
+        "130": {
+          "a": "Revivre notre premier baiser",
+          "b": "Revivre notre premier rendez-vous"
+        },
+        "131": {
+          "a": "Main sur la joue",
+          "b": "Main dans les cheveux"
+        },
+        "132": {
+          "a": "Clin d’œil secret",
+          "b": "Petit mot secret"
+        },
+        "133": {
+          "a": "Dix petits baisers",
+          "b": "Un baiser sans fin"
+        },
+        "134": {
+          "a": "Lent et tendre",
+          "b": "Sauvage et impatient"
+        },
+        "135": {
+          "a": "Lumière allumée",
+          "b": "Lumière éteinte"
+        },
+        "136": {
+          "a": "Mener",
+          "b": "Se laisser faire"
+        },
+        "137": {
+          "a": "Le cou",
+          "b": "Le creux des reins"
+        },
+        "138": {
+          "a": "Tôt le matin",
+          "b": "En pleine nuit"
+        },
+        "139": {
+          "a": "Douche à deux",
+          "b": "Bain à deux"
+        },
+        "140": {
+          "a": "De la soie",
+          "b": "Rien du tout"
+        },
+        "141": {
+          "a": "Des mots chuchotés",
+          "b": "Le silence"
+        },
+        "142": {
+          "a": "Massage à l’huile",
+          "b": "Baisers partout"
+        },
+        "143": {
+          "a": "Le lit",
+          "b": "Partout sauf le lit"
+        },
+        "144": {
+          "a": "Yeux bandés",
+          "b": "Mains retenues"
+        },
+        "145": {
+          "a": "Faire durer le jeu",
+          "b": "Aller droit au but"
+        },
+        "146": {
+          "a": "Me déshabiller lentement",
+          "b": "Me déshabiller dans la précipitation"
+        },
+        "147": {
+          "a": "Glaçon",
+          "b": "Souffle chaud"
+        },
+        "148": {
+          "a": "Les ongles",
+          "b": "Les lèvres"
+        },
+        "149": {
+          "a": "Un week-end sans sortir de la chambre",
+          "b": "Une nuit dans un lieu mystère"
+        },
+        "150": {
+          "a": "De la dentelle",
+          "b": "Ma chemise, bien trop grande"
+        },
+        "151": {
+          "a": "Lèvre mordillée",
+          "b": "Oreille mordillée"
+        },
+        "152": {
+          "a": "Le dire",
+          "b": "Le montrer"
+        },
+        "153": {
+          "a": "Tu fais le premier pas",
+          "b": "Je fais le premier pas"
+        },
+        "154": {
+          "a": "Couscous",
+          "b": "Mloukhia"
+        },
+        "155": {
+          "a": "Bambalouni",
+          "b": "Makroudh"
+        },
+        "156": {
+          "a": "Sidi Bou Saïd",
+          "b": "Djerba"
+        },
+        "157": {
+          "a": "Thé à la menthe aux pignons",
+          "b": "Café turc"
+        },
+        "158": {
+          "a": "Brik",
+          "b": "Fricassé"
+        },
+        "159": {
+          "a": "Soirée à La Marsa",
+          "b": "Soirée à Hammamet"
+        },
+        "160": {
+          "a": "De la harissa partout",
+          "b": "Pas du tout de harissa"
+        },
+        "161": {
+          "a": "Jasmin",
+          "b": "Fleur d’oranger"
+        },
+        "162": {
+          "a": "Le souk de Tunis",
+          "b": "La plage de Kélibia"
+        },
+        "163": {
+          "a": "Une nuit sous la tente au Sahara",
+          "b": "Une nuit dans un dar de la médina"
         }
       },
       "trivia": {
@@ -2040,6 +2366,55 @@
           "a2": "Bleu",
           "a3": "Vert",
           "q": "De quelle couleur sont les cœurs sur les cartes à jouer ?"
+        },
+        "60": {
+          "q": "Quel village tunisien est célèbre pour ses murs blancs et ses portes bleues ?",
+          "a0": "Sidi Bou Saïd",
+          "a1": "Douz",
+          "a2": "Tabarka",
+          "a3": "El Jem"
+        },
+        "61": {
+          "q": "Où se trouve le plus grand amphithéâtre romain de Tunisie ?",
+          "a0": "El Jem",
+          "a1": "Dougga",
+          "a2": "Bizerte",
+          "a3": "Nabeul"
+        },
+        "62": {
+          "q": "Quelle fleur glisse-t-on derrière l’oreille, les soirs d’été en Tunisie ?",
+          "a0": "Le jasmin",
+          "a1": "La lavande",
+          "a2": "La tulipe",
+          "a3": "Le tournesol"
+        },
+        "63": {
+          "q": "Quel général de Carthage a franchi les Alpes avec des éléphants ?",
+          "a0": "Hannibal",
+          "a1": "Hamilcar",
+          "a2": "Scipion",
+          "a3": "Hasdrubal"
+        },
+        "64": {
+          "q": "Quelle saga a été tournée en partie dans le sud de la Tunisie ?",
+          "a0": "Star Wars",
+          "a1": "Harry Potter",
+          "a2": "Le Seigneur des anneaux",
+          "a3": "Jurassic Park"
+        },
+        "65": {
+          "q": "Comment s’appelle le grand lac salé près de Tozeur ?",
+          "a0": "Le Chott el-Jérid",
+          "a1": "Le lac Ichkeul",
+          "a2": "Le lac de Bizerte",
+          "a3": "Le lac de Tunis"
+        },
+        "66": {
+          "q": "Dans quel jeu de cartes tunisien marque-t-on en vidant la table ?",
+          "a0": "La chkobba",
+          "a1": "Le rami",
+          "a2": "La belote",
+          "a3": "Le poker"
         }
       },
       "truth": {
@@ -2162,7 +2537,94 @@
         "116": "Où aimerais-tu le plus être seul·e avec moi en ce moment ?",
         "117": "Quel est le message le plus coquin que tu aies eu envie de m’envoyer ?",
         "118": "Quel moment d’une soirée tranquille à deux attends-tu le plus ?",
-        "119": "Quelle odeur sur moi te rend un peu fou ou folle ?"
+        "119": "Quelle odeur sur moi te rend un peu fou ou folle ?",
+        "120": "Quand as-tu eu envie de m’embrasser pour la première fois ?",
+        "121": "À quoi pensais-tu vraiment la première fois qu’on s’est tenu la main ?",
+        "122": "Quelle partie de mon visage regardes-tu le plus ?",
+        "123": "Décris mes câlins en trois mots.",
+        "124": "Quelle photo de moi ouvres-tu quand je te manque ?",
+        "125": "Qu’est-ce que je porte qui te fait sourire tout de suite ?",
+        "126": "Quel petit nom aimerais-tu que je te donne quand on est seuls ?",
+        "127": "Que ressens-tu quand je te prends la main devant les gens ?",
+        "128": "Si on pouvait revivre une de nos soirées ce soir, laquelle ?",
+        "129": "Quand t’ai-je donné des papillons pour la dernière fois ?",
+        "130": "Quelle petite jalousie ne m’as-tu jamais avouée ?",
+        "131": "Laquelle de mes habitudes trouves-tu irrésistible ?",
+        "132": "Préfères-tu mes baisers par surprise, ou quand tu les vois venir ?",
+        "133": "Quelle chanson te donne envie de danser tout contre moi ?",
+        "134": "Qu’aurais-tu fait si aucun de nous n’avait osé faire le premier pas ?",
+        "135": "Quelle est la chose la plus romantique que tu aies imaginée pour nous sans me le dire ?",
+        "136": "Que racontes-tu de moi à tes amis ?",
+        "137": "Où dans le monde aimerais-tu le plus m’embrasser ?",
+        "138": "Quel petit geste de ma part t’apaise tout de suite ?",
+        "139": "Qu’est-ce qui t’a fait rougir la dernière fois qu’on s’est parlé ?",
+        "140": "Où aimes-tu que soit ma main quand on marche ensemble ?",
+        "141": "Que ferais-tu d’une journée entière au lit avec moi, sans téléphone ?",
+        "142": "Quelle première impression de moi s’est révélée complètement fausse ?",
+        "143": "Quelle tendresse aimerais-tu recevoir plus souvent de moi ?",
+        "144": "Lequel de mes messages as-tu relu plus de dix fois ?",
+        "145": "Qu’est-ce qui te manque en premier quand on est loin l’un de l’autre ?",
+        "146": "À quel moment me trouves-tu irrésistible sans que je le sache ?",
+        "147": "À quoi ressemblerait notre soirée parfaite à la maison, heure par heure ?",
+        "148": "Quel compliment de ma part t’est resté ?",
+        "149": "Que fais-tu quand tu veux mon attention ?",
+        "150": "Comment aimes-tu que je te console : mes bras, mes mots, ou mon silence à côté de toi ?",
+        "151": "Lequel de nos baisers encadrerais-tu, si c’était possible ?",
+        "152": "Qu’as-tu changé chez toi depuis notre rencontre ?",
+        "153": "Qu’est-ce qui te ferait tomber amoureusement dans mes bras une deuxième fois ?",
+        "154": "Où, sur ton corps, as-tu le plus envie que je t’embrasse ce soir ?",
+        "155": "Raconte-moi le rêve sur moi que tu n’as jamais osé me raconter.",
+        "156": "Qu’est-ce que je fais qui te fait perdre la tête ?",
+        "157": "Qu’aimerais-tu que je te chuchote une fois la lumière éteinte ?",
+        "158": "Où, à part dans la chambre, as-tu déjà eu envie de moi ?",
+        "159": "Quelle tenue aimerais-tu voir sur moi… puis m’enlever ?",
+        "160": "Lent et tendre, ou sauvage et impatient ?",
+        "161": "Qu’as-tu imaginé sur nous la dernière fois que tu n’arrivais pas à dormir ?",
+        "162": "Quel est ton point le plus sensible, celui que je devrais embrasser plus souvent ?",
+        "163": "Qu’aimerais-tu essayer avec moi sans avoir jamais osé le demander ?",
+        "164": "Quand as-tu eu le plus envie de moi alors qu’il y avait du monde autour ?",
+        "165": "Quel est ton souvenir le plus brûlant de nous deux ?",
+        "166": "Lumière allumée, aux bougies, ou dans le noir ? Et pourquoi ?",
+        "167": "Lequel de mes regards te dit exactement à quoi je pense ?",
+        "168": "Que pourrais-je faire, là, maintenant, pour te donner des frissons ?",
+        "169": "Qu’est-ce qui te passe par la tête quand je me mords la lèvre ?",
+        "170": "Quel est le message le plus osé que tu m’aies écrit puis effacé ?",
+        "171": "Si je disais oui à tout ce soir, que demanderais-tu en premier ?",
+        "172": "Préfères-tu mener la danse, ou me laisser faire ?",
+        "173": "Sur ta peau, que préfères-tu : mes ongles, mes lèvres ou mon souffle ?",
+        "174": "Quelle est la chose la plus sensuelle chez moi, que j’ignore ?",
+        "175": "Quel baiser a tout allumé ? Raconte-moi.",
+        "176": "Combien de temps tiendrais-tu si je te provoquais sans te laisser me toucher ?",
+        "177": "Quel est ton fantasme secret sur nous, en une phrase ?",
+        "178": "À quoi ressemblerait notre nuit idéale, du premier regard jusqu’au matin ?",
+        "179": "Quel mot de moi te fait fondre sur-le-champ ?",
+        "180": "Quel vêtement trouves-tu toujours de trop sur moi ?",
+        "181": "Quel est ton meilleur souvenir de mes mains ?",
+        "182": "Qu’aimerais-tu davantage dans notre intimité, et quoi un peu moins ?",
+        "183": "Qu’est-ce qui te donne le plus l’impression d’être désirable ?",
+        "184": "Quelle limite veux-tu que je respecte, toujours ?",
+        "185": "Quand je t’embrasse dans le cou, de quoi as-tu envie ensuite ?",
+        "186": "Le matin, l’après-midi ou à minuit : quand as-tu le plus envie de moi ?",
+        "187": "On est coincés une heure dans un ascenseur, seuls. Que se passe-t-il ?",
+        "188": "Qu’as-tu regardé chez moi aujourd’hui sans rien dire ?",
+        "189": "Quel parfum, quel tissu ou quelle musique te met dans l’ambiance ?",
+        "190": "Raconte-moi une fois où tu as dû te retenir.",
+        "191": "Quelle caresse adores-tu que je ne te fais pas assez ?",
+        "192": "Tu as une minute pour me séduire à nouveau. Que fais-tu ?",
+        "193": "Qu’aimerais-tu que mes mains fassent, là, tout de suite ?",
+        "194": "Quelle a été ta pensée la plus coquine à mon sujet cette semaine ?",
+        "195": "Quelle est la chose la plus folle que tu ferais pour passer cette nuit avec moi ?",
+        "196": "Qu’aimes-tu qu’on te dise au milieu d’un baiser ?",
+        "197": "Après un moment intense, de quoi as-tu le plus besoin de ma part ?",
+        "198": "Couscous, lablabi ou brik : lequel pourrais-tu manger tous les jours de ta vie ?",
+        "199": "Quelle chanson tunisienne chantes-tu à tue-tête quand personne n’écoute ?",
+        "200": "Dans quel endroit de Tunisie aimerais-tu retourner avec moi ?",
+        "201": "Quel est le mot de derja le plus drôle, selon toi ?",
+        "202": "Quel été de ton enfance aurais-tu adoré partager avec moi ?",
+        "203": "Quelle tradition de famille veux-tu qu’on garde ?",
+        "204": "Qui de nous deux marchande le plus mal au souk ?",
+        "205": "Coucher de soleil à Sidi Bou Saïd ou nuit dans le désert près de Tozeur : où m’emmènes-tu en premier ?",
+        "206": "Sur une échelle de 1 à harissa, à quel point ton caractère est-il piquant ?"
       },
       "who": {
         "0": "Plat réconfortant préféré",
@@ -2284,7 +2746,39 @@
         "116": "Mon moment préféré de la journée pour être proches",
         "117": "Le message charmeur que j’adorerais recevoir",
         "118": "La chanson parfaite pour un slow selon moi",
-        "119": "Ce que je porterais pour te faire rougir"
+        "119": "Ce que je porterais pour te faire rougir",
+        "120": "Ma façon préférée d’être dans tes bras",
+        "121": "Le petit truc que tu fais et qui me fait fondre",
+        "122": "Le petit nom de toi que je préfère",
+        "123": "Le moment où j’ai su que je t’aimais",
+        "124": "Ce que je regarde en premier quand tu arrives",
+        "125": "L’endroit du monde où j’aimerais le plus t’embrasser",
+        "126": "La dernière fois que tu m’as donné des papillons",
+        "127": "Ce que je fais quand tu me manques",
+        "128": "Le compliment que j’aimerais entendre ce soir",
+        "129": "Ce qui me rend jaloux ou jalouse, même un tout petit peu",
+        "130": "Ma soirée parfaite dans tes bras",
+        "131": "Le nombre de baisers que je voudrais par jour",
+        "132": "Mon point le plus sensible",
+        "133": "Ce que j’aimerais que tu fasses ce soir",
+        "134": "L’endroit où j’ai eu le plus envie de toi",
+        "135": "Ce que j’aimerais te voir porter… ou ne pas porter",
+        "136": "L’heure où j’ai le plus envie de toi",
+        "137": "Ce que j’adore que tu me chuchotes",
+        "138": "Mon fantasme secret, en trois mots",
+        "139": "Ce qui me fait perdre la tête",
+        "140": "Tout doux ou sauvage : mon humeur ce soir",
+        "141": "La partie de ton corps que je préfère",
+        "142": "Ce que j’aime que tu regardes chez moi",
+        "143": "Mon souvenir le plus osé de nous",
+        "144": "Ce que j’aimerais qu’on essaie",
+        "145": "Ce qui me coupe toute envie",
+        "146": "La musique que je mettrais, rien que pour nous deux",
+        "147": "La caresse que je réclame sans un mot",
+        "148": "Ce que je commande toujours dans un fast-food de Tunis",
+        "149": "Mon niveau de harissa, de 0 à 10",
+        "150": "L’endroit de Tunisie où je t’emmènerais en premier",
+        "151": "Le plat que ma famille fait mieux que tout le monde"
       },
       "wyr": {
         "0": {
@@ -2726,6 +3220,150 @@
         "109": {
           "a": "S’embrasser sous la pluie",
           "b": "S’embrasser sous la neige"
+        },
+        "110": {
+          "a": "Recevoir dix petits baisers",
+          "b": "Recevoir un très long baiser"
+        },
+        "111": {
+          "a": "T’endormir dans mes bras",
+          "b": "Te réveiller dans mes bras"
+        },
+        "112": {
+          "a": "Passer un jour sans m’embrasser",
+          "b": "Passer un jour sans me parler"
+        },
+        "113": {
+          "a": "T’embrasser devant tout le monde",
+          "b": "T’embrasser en cachette"
+        },
+        "114": {
+          "a": "Danser avec moi dans la rue",
+          "b": "Chanter pour moi dans la rue"
+        },
+        "115": {
+          "a": "Revivre notre premier baiser",
+          "b": "Voir notre cinquantième anniversaire"
+        },
+        "116": {
+          "a": "Un massage tous les dimanches",
+          "b": "Le petit-déjeuner au lit tous les dimanches"
+        },
+        "117": {
+          "a": "Une lettre d’amour par mois",
+          "b": "Un baiser surprise par jour"
+        },
+        "118": {
+          "a": "Me tenir la main une heure",
+          "b": "Me serrer contre toi dix minutes"
+        },
+        "119": {
+          "a": "Me voler un pull",
+          "b": "Me voler un baiser"
+        },
+        "120": {
+          "a": "T’embrasser au sommet d’une montagne",
+          "b": "T’embrasser sous l’eau"
+        },
+        "121": {
+          "a": "Savoir tout ce que je pense de toi",
+          "b": "Garder le mystère"
+        },
+        "122": {
+          "a": "Ne pas pouvoir me toucher de la soirée",
+          "b": "Ne pas te laisser toucher de la soirée"
+        },
+        "123": {
+          "a": "M’obéir pendant une heure",
+          "b": "Me donner des ordres pendant une heure"
+        },
+        "124": {
+          "a": "Des baisers partout sauf sur les lèvres",
+          "b": "Des baisers seulement sur les lèvres"
+        },
+        "125": {
+          "a": "Recevoir un massage d’une heure",
+          "b": "M’en faire un, avec le droit de déborder"
+        },
+        "126": {
+          "a": "Me laisser te déshabiller",
+          "b": "Me regarder me déshabiller"
+        },
+        "127": {
+          "a": "Une nuit dans un palace",
+          "b": "Une nuit à la belle étoile, rien que nous"
+        },
+        "128": {
+          "a": "Un message très osé en pleine réunion",
+          "b": "Un murmure très osé pendant un dîner de famille"
+        },
+        "129": {
+          "a": "Avoir les yeux bandés",
+          "b": "Me bander les yeux"
+        },
+        "130": {
+          "a": "Que mes baisers te réveillent",
+          "b": "Que mes baisers t’empêchent de dormir"
+        },
+        "131": {
+          "a": "Garder ton fantasme secret",
+          "b": "Me le dire ce soir"
+        },
+        "132": {
+          "a": "Me faire attendre",
+          "b": "Me faire supplier un peu"
+        },
+        "133": {
+          "a": "Deux heures en prenant notre temps",
+          "b": "Dix minutes qui ne peuvent pas attendre"
+        },
+        "134": {
+          "a": "Jouer au strip-poker",
+          "b": "Jouer à action ou vérité toute la nuit"
+        },
+        "135": {
+          "a": "Que je danse pour toi",
+          "b": "Danser pour moi"
+        },
+        "136": {
+          "a": "Se faire surprendre par les voisins",
+          "b": "Se faire surprendre par mon meilleur ami"
+        },
+        "137": {
+          "a": "Garder la lumière",
+          "b": "Laisser nos mains regarder"
+        },
+        "138": {
+          "a": "Cinq minutes de baisers dans le cou",
+          "b": "Dix minutes de baisers dans le dos"
+        },
+        "139": {
+          "a": "Entendre ce que je veux",
+          "b": "Deviner ce que je veux"
+        },
+        "140": {
+          "a": "Renoncer à la harissa à vie",
+          "b": "Renoncer au sucre à vie"
+        },
+        "141": {
+          "a": "Une nuit dans le désert près de Douz",
+          "b": "Une nuit en bateau au large de Kélibia"
+        },
+        "142": {
+          "a": "Un mariage avec 500 invités",
+          "b": "S’enfuir à Djerba, rien que nous"
+        },
+        "143": {
+          "a": "Manger du couscous tous les jours",
+          "b": "Ne plus jamais en manger"
+        },
+        "144": {
+          "a": "Marchander une heure au souk",
+          "b": "Payer le double sans rien dire"
+        },
+        "145": {
+          "a": "Vivre dans une maison blanche face à la mer à Sidi Bou Saïd",
+          "b": "Vivre dans une maison avec jardin à Nabeul"
         }
       }
     },
@@ -2971,7 +3609,10 @@
       "passNote": "On peut toujours passer. Pas de points, pas de pression, pas besoin d’expliquer.",
       "passed": "{{name}} : passé, et c’est très bien",
       "passedShort": "Passé",
-      "truth": "Vérité"
+      "truth": "Vérité",
+      "swap": "Une autre carte",
+      "timer": "Lancer le chrono · {{n}} s",
+      "timerAgain": "Encore une fois · {{n}} s"
     },
     "trivia": {
       "eyebrow": "Quiz de l’amour",
@@ -3009,14 +3650,12 @@
     "you": "Toi",
     "yourTurn": "À toi de jouer",
     "mood": {
-      "label": "Ambiance",
       "mix": "Un peu de tout",
       "fun": "Fun",
       "deep": "Profond",
       "romantic": "Romantique",
       "spicy": "Épicé",
-      "spicyLocked": "Les cartes épicées apparaissent quand vous dites oui tous les deux dans Nos cartes.",
-      "spicyOn": "Les cartes épicées sont activées pour vous deux."
+      "easy": "Un peu de tout"
     },
     "own": {
       "inDeck_one": "Votre carte perso est aussi dans ce paquet.",
@@ -3071,11 +3710,11 @@
       }
     },
     "spicy": {
-      "title": "Cartes épicées",
-      "body": "Coquines, jamais explicites. Elles n’apparaissent que si vous dites oui tous les deux, et chacun peut revenir sur sa réponse à tout moment.",
-      "mine": "Je suis partant·e",
-      "partnerYes": "{{name}} a dit oui",
-      "partnerNo": "{{name}} n’a pas dit oui"
+      "title": "Cartes Hard · 18+",
+      "body": "Des questions et des défis intimes, pour adultes. Elles ne s’ouvrent que si vous dites oui tous les deux, et chacun peut revenir en arrière à tout moment.",
+      "mine": "Je dis oui aux cartes Hard (18+)",
+      "partnerYes": "{{name}} a dit oui aussi",
+      "partnerNo": "{{name}} n’a pas encore dit oui : c’est le même bouton, sur son téléphone"
     },
     "historyTitle": "Notre historique de jeux",
     "historyEyebrow": "Tout ce qu’on a joué",
@@ -3126,6 +3765,15 @@
       "youWrote": "Tu l’as écrit le {{date}}",
       "theyWrote": "De {{name}}, le {{date}}",
       "scoreLabel": "Phrases bien finies"
+    },
+    "level": {
+      "label": "Niveau",
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Hard",
+      "easyText": "Des rires et des questions tendres.",
+      "mediumText": "Câlins, baisers et séduction.",
+      "hardText": "Chaud et intime, rien que pour vous deux. 18+"
     }
   },
   "home": {

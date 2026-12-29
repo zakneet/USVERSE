@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronRight, History, Lock, Play as PlayIcon, Sparkles, SquarePen } from 'lucide-react-native';
+import { ChevronRight, History, Play as PlayIcon, SquarePen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, View } from 'react-native';
@@ -9,11 +9,12 @@ import { Avatar, Button, Chip, ErrorState, OrbitLoader, Screen, Pill, SectionTit
 import { useContentWidth } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { accents, gradients, radius, space } from '@/design/tokens';
-import { GAME_IDS, GAMES, MOOD_GAMES, MOODS, type GameId, type GameSession, type Mood } from '@/features/games/model';
+import { GAME_IDS, GAMES, LEVEL_GAMES, levelOf, type GameId, type GameSession, type Mood } from '@/features/games/model';
 import { useGameCards } from '@/features/games/cards';
 import { STORY_GAMES } from '@/features/games/story';
 import { GAME_STICKER } from '@/features/games/ui/icons';
 import { nameOf } from '@/features/games/ui/kit';
+import { LevelPicker, useBothYes } from '@/features/games/ui/levels';
 import { isMyTurn } from '@/features/games/turn';
 import { useGameList, useStartGame, useTurns } from '@/features/games/useGame';
 import { useSession } from '@/features/session/store';
@@ -58,10 +59,9 @@ export default function PlayScreen() {
   const start = useStartGame();
   const [pick, setPick] = useState<GameId | null>(null);
   const [rounds, setRounds] = useState(0);
-  const [mood, setMood] = useState<Mood>('mix');
-  const me = useSession((s) => s.profile);
+  const [mood, setMood] = useState<Mood>('easy');
   const cards = useGameCards();
-  const spicyOk = !!me?.games_spicy && !!partner?.games_spicy;
+  const both = useBothYes();
   // Home shortcuts open a game's start sheet directly.
   const { game: asked } = useLocalSearchParams<{ game?: string }>();
   useEffect(() => {
@@ -84,12 +84,12 @@ export default function PlayScreen() {
   const open = (g: GameId) => {
     setPick(g);
     setRounds(GAMES[g].rounds);
-    setMood('mix');
+    setMood('easy');
   };
-  const ownCount = (g: GameId) => (cards.data ?? []).filter((c) => (OWN_BANKS_OF[g] ?? []).includes(c.bank)).length;
+  const ownCount = (g: GameId) => (cards.data ?? []).filter((c) => (OWN_BANKS_OF[g] ?? []).includes(c.bank) && (!LEVEL_GAMES.includes(g) || (c.body.level ?? 'easy') === levelOf(mood))).length;
   const begin = async () => {
     if (!pick) return;
-    const id = await start.mutateAsync({ game: pick, rounds: roundChoices(pick) ? rounds : GAMES[pick].rounds, mood: MOOD_GAMES.includes(pick) ? mood : 'mix' });
+    const id = await start.mutateAsync({ game: pick, rounds: roundChoices(pick) ? rounds : GAMES[pick].rounds, mood: LEVEL_GAMES.includes(pick) ? mood : 'mix' });
     setPick(null);
     router.push(`/game/${id}`);
   };
@@ -258,7 +258,18 @@ export default function PlayScreen() {
         open={!!pick}
         onClose={() => setPick(null)}
         title={pick ? t(`games.g.${pick}.name`) : ''}
-        footer={<Button label={t('games.start')} icon={PlayIcon} full size="lg" loading={start.isPending} onPress={begin} testID="start-game" />}
+        footer={
+          <Button
+            label={t('games.start')}
+            icon={PlayIcon}
+            full
+            size="lg"
+            loading={start.isPending}
+            disabled={!!pick && LEVEL_GAMES.includes(pick) && mood === 'hard' && !both}
+            onPress={begin}
+            testID="start-game"
+          />
+        }
       >
         {pick ? (
           <View style={{ gap: space[4] }}>
@@ -275,24 +286,7 @@ export default function PlayScreen() {
                 </View>
               </View>
             ) : null}
-            {MOOD_GAMES.includes(pick) ? (
-              <View style={{ gap: space[2] }}>
-                <Text variant="label" tone="muted">
-                  {t('games.mood.label')}
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
-                  {MOODS.filter((m) => m !== 'spicy' || spicyOk).map((m) => (
-                    <Chip key={m} label={t(`games.mood.${m}`)} selected={mood === m} onPress={() => setMood(m)} />
-                  ))}
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-                  {spicyOk ? <Sparkles size={14} color={colors.textMuted} /> : <Lock size={14} color={colors.textMuted} />}
-                  <Text variant="caption" tone="muted" style={{ flex: 1 }}>
-                    {spicyOk ? t('games.mood.spicyOn') : t('games.mood.spicyLocked')}
-                  </Text>
-                </View>
-              </View>
-            ) : null}
+            {LEVEL_GAMES.includes(pick) ? <LevelPicker mood={mood} onMood={setMood} /> : null}
             {ownCount(pick) ? (
               <Text variant="caption" tone="muted">
                 {t('games.own.inDeck', { count: ownCount(pick) })}

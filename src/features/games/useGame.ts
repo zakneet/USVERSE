@@ -5,7 +5,7 @@ import { useSession } from '@/features/session/store';
 import i18n from '@/i18n';
 import { errorKey } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
-import { players, type Answered, type GameId, type GameMove, type GameSession, type Mood } from './model';
+import { DECK, players, type Answered, type GameId, type GameMove, type GameSession, type Mood } from './model';
 import { waitingFor, type Waiting } from './turn';
 import { announce } from '@/features/notifications/push';
 
@@ -57,7 +57,7 @@ export function useStartGame() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ game, rounds, mood = 'mix' }: { game: GameId; rounds: number; mood?: Mood }) => {
-      const { data, error } = await supabase.rpc('start_game', { p_game: game, p_rounds: rounds, p_mood: mood });
+      const { data, error } = await supabase.rpc('start_game', { p_game: game, p_rounds: rounds, p_mood: mood, p_deck: DECK });
       if (error) throw error;
       announce('game', data as string);
       return data as string;

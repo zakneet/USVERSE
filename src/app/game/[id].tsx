@@ -9,12 +9,13 @@ import { Avatar, Button, ErrorState, IconButton, OrbitLoader, Screen, Sheet, Sur
 import { useLying } from '@/design/page';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
-import { GAMES, type GameId } from '@/features/games/model';
+import { GAMES, LEVEL_GAMES, type GameId } from '@/features/games/model';
 import { useGameSounds } from '@/features/games/sound';
 import { HeartBurst, useGameCues } from '@/features/games/ui/cues';
 import { DoodleGame } from '@/features/games/ui/doodle';
 import { GameFrame, Split, TurnIcon } from '@/features/games/ui/frame';
 import { nameOf } from '@/features/games/ui/kit';
+import { LevelPill } from '@/features/games/ui/levels';
 import { PhotoMatchGame, RememberGame, SentenceGame } from '@/features/games/ui/story';
 import { Summary } from '@/features/games/ui/Summary';
 import { BingoGame, MemoryMatchGame, PuzzleGame, SecretMissionGame } from '@/features/games/ui/team';
@@ -96,7 +97,7 @@ export default function GameScreen() {
   const again = async () => {
     // Same mood again; if one of us has since turned spicy off, start a gentle mix instead.
     const next = await start.mutateAsync({ game: s.game, rounds: s.rounds, mood: s.mood }).catch((e: unknown) => {
-      if (errorKey(e) === 'errors.spicy_off') return start.mutateAsync({ game: s.game, rounds: s.rounds });
+      if (errorKey(e) === 'errors.spicy_off') return start.mutateAsync({ game: s.game, rounds: s.rounds, mood: LEVEL_GAMES.includes(s.game) ? 'easy' : 'mix' });
       throw e;
     });
     router.replace(`/game/${next}`);
@@ -116,6 +117,7 @@ export default function GameScreen() {
     </View>
   );
   const title = t(`games.g.${s.game}.name`);
+  const level = LEVEL_GAMES.includes(s.game) && s.mood !== 'mix' ? <LevelPill mood={s.mood} /> : null;
   const before =
     s.status !== 'active' ? (
       <Animated.View entering={FadeInDown}>
@@ -142,26 +144,23 @@ export default function GameScreen() {
         <IconButton icon={ArrowLeft} mirror={rtl} label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         {buttons}
       </View>
-      <Text variant="overline" color={colors.love}>
-        {eyebrow}
-      </Text>
-      <Text variant="headline" accessibilityRole="header" numberOfLines={1}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
+        <Text variant="overline" color={colors.love}>
+          {eyebrow}
+        </Text>
+        {level}
+      </View>
+      <Text variant={lying ? 'headline' : 'title'} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </Text>
     </View>
   );
 
   return (
-    <Screen
-      back={!lying}
-      title={lying ? undefined : title}
-      eyebrow={eyebrow}
-      overlay={<HeartBurst trigger={burst} />}
-      right={lying ? undefined : buttons}
-      contentStyle={lying ? { height, paddingTop: insets.top, paddingBottom: insets.bottom, gap: 0 } : undefined}
-    >
+    <Screen overlay={<HeartBurst trigger={burst} />} contentStyle={lying ? { height, paddingTop: insets.top, paddingBottom: insets.bottom, gap: 0 } : undefined}>
       <GameFrame value={lying ? { header, before, after } : null}>
         <View style={lying ? { flex: 1 } : { gap: space[5], paddingBottom: space[10] }}>
+          {lying ? null : header}
           {lying ? null : before}
           {s.status === 'active' || KEEP_BOARD.has(s.game) ? (
             <Body api={api} />

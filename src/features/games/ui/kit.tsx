@@ -1,32 +1,45 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Lock, Send } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated';
-import { Avatar, Button, Field, OrbitLoader, Surface, Text } from '@/design/components';
+import { Avatar, Button, Field, OrbitLoader, Sticker, Surface, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
 import type { Profile } from '@/lib/types';
 import { isolate } from '@/i18n/format';
-import { GAMES } from '../model';
+import { GAMES, LEVEL_GAMES, levelOf, type Mood } from '../model';
 import type { GameApi } from '../useGame';
 
 export const nameOf = (p: Profile | null | undefined) => p?.nickname || p?.display_name || '';
 
+/** A card at a level looks the part: soft for easy, rosy for medium, glowing in the dark for hard. */
+const HEAT = { easy: null, medium: ['#FFE3EA', '#FBC4D3'], hard: ['#4A0F2C', '#A3224A'] } as const;
+
 /** The card a round is about: a question, a pair of choices, a dare… */
-export function PromptCard({ eyebrow, text, children, game }: { eyebrow?: string; text?: string; children?: ReactNode; game: keyof typeof GAMES }) {
+export function PromptCard({ eyebrow, text, children, game, mood }: { eyebrow?: string; text?: string; children?: ReactNode; game: keyof typeof GAMES; mood?: Mood }) {
   const { dark } = useTheme();
   const a = accents[GAMES[game].accent];
+  const level = mood && LEVEL_GAMES.includes(game) ? levelOf(mood) : 'easy';
+  const heat = HEAT[level];
+  const ink = level === 'hard' ? '#FFE9EE' : level === 'medium' ? accents.rose.ink : dark ? '#fff' : a.ink;
   return (
     <Animated.View entering={FadeInDown.springify().damping(16)} key={text}>
-      <View style={{ borderRadius: radius.xl, padding: space[5], gap: space[3], backgroundColor: dark ? a.ink : a.soft, borderWidth: 1, borderColor: a.mid }}>
+      <View style={{ borderRadius: radius.xl, padding: space[5], gap: space[3], overflow: 'hidden', backgroundColor: dark ? a.ink : a.soft, borderWidth: 1, borderColor: heat ? heat[1] : a.mid }}>
+        {heat ? <LinearGradient colors={heat} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+        {heat ? (
+          <View style={{ position: 'absolute', end: -10, bottom: -14, opacity: 0.22 }}>
+            <Sticker emoji={level === 'hard' ? '🔥' : '💋'} size={104} />
+          </View>
+        ) : null}
         {eyebrow ? (
-          <Text variant="overline" color={dark ? a.soft : a.ink}>
+          <Text variant="overline" color={level === 'easy' ? (dark ? a.soft : a.ink) : ink}>
             {eyebrow}
           </Text>
         ) : null}
         {text ? (
-          <Text variant="headline" color={dark ? '#fff' : a.ink}>
+          <Text variant="headline" color={ink}>
             {text}
           </Text>
         ) : null}

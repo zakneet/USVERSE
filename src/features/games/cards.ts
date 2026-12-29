@@ -21,6 +21,8 @@ export const FIELDS: Record<OwnBank, readonly string[]> = {
   tot: ['a', 'b'],
   trivia: ['q', 'a0', 'a1', 'a2', 'a3'],
 };
+/** Banks whose cards are written for a level. */
+export const LEVEL_BANKS: readonly OwnBank[] = ['truth', 'dare', 'who', 'wyr', 'tot', 'future', 'mission'];
 export const fieldMax = (field: string) => (field === 'text' || field === 'q' ? 200 : 80);
 
 export type GameCard = { id: string; couple_id: string; author: string | null; bank: OwnBank; body: Record<string, string>; created_at: string };

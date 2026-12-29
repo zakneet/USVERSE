@@ -60,29 +60,74 @@ export type Bank = 'mind' | 'who' | 'tot' | 'wyr' | 'truth' | 'dare' | 'future' 
  * Prompt banks live in the locale files (games.c.<bank>.<n>…). Sizes are fixed
  * here so a deck can be drawn the same way on both phones from the session seed.
  */
-export const BANKS = { mind: 100, who: 120, tot: 120, wyr: 110, truth: 120, dare: 120, future: 100, doodle: 100, emoji: 100, story: 50, bingo: 60, mission: 100, trivia: 60 } as const;
-/** Bank sizes before the decks grew: sessions started then (deck_v 1) keep drawing from these. */
+export const BANKS = { mind: 100, who: 152, tot: 164, wyr: 146, truth: 207, dare: 208, future: 122, doodle: 105, emoji: 104, story: 50, bingo: 60, mission: 131, trivia: 67 } as const;
+/** Bank sizes before the decks grew, twice: a game keeps drawing from the decks it was started with. */
 export const LEGACY_BANKS: Record<Bank, number> = { mind: 20, who: 20, tot: 24, wyr: 20, truth: 16, dare: 16, future: 14, doodle: 20, emoji: 20, story: 10, bingo: 24, mission: 16, trivia: 16 };
-export const bankSize = (s: Pick<GameSession, 'deck_v'>, bank: Bank) => (s.deck_v === 1 ? LEGACY_BANKS[bank] : BANKS[bank]);
+const SECOND_BANKS: Record<Bank, number> = { mind: 100, who: 120, tot: 120, wyr: 110, truth: 120, dare: 120, future: 100, doodle: 100, emoji: 100, story: 50, bingo: 60, mission: 100, trivia: 60 };
+/** The decks this app knows, sent when a game starts. */
+export const DECK = 3;
+export const bankSize = (s: Pick<GameSession, 'deck_v'>, bank: Bank) => (s.deck_v === 1 ? LEGACY_BANKS : s.deck_v === 2 ? SECOND_BANKS : BANKS)[bank];
 
-export const MOODS = ['mix', 'fun', 'deep', 'romantic', 'spicy'] as const;
-export type Mood = (typeof MOODS)[number];
-/** Games whose start sheet offers a mood. Every other game plays the whole deck. */
-export const MOOD_GAMES: readonly GameId[] = ['who-knows', 'this-or-that', 'would-you-rather', 'truth-or-dare', 'future-predictions'];
+/** Hard cards need a yes from both of you: the server checks it when the game starts. */
+export const LEVELS = ['easy', 'medium', 'hard'] as const;
+export type Level = (typeof LEVELS)[number];
+/** What an easy game can be about. */
+export const THEMES = ['easy', 'fun', 'deep', 'romantic'] as const;
+/** `mix` is the whole deck of a game without levels; `spicy` only lives on in games started before the levels. */
+export type Mood = 'mix' | 'spicy' | Level | (typeof THEMES)[number];
+export const levelOf = (m: Mood): Level => (m === 'hard' ? 'hard' : m === 'medium' || m === 'spicy' ? 'medium' : 'easy');
+/** Games whose start sheet offers a level. Every other game plays the whole deck. */
+export const LEVEL_GAMES: readonly GameId[] = ['truth-or-dare', 'who-knows', 'this-or-that', 'would-you-rather', 'future-predictions', 'secret-mission'];
 /**
- * One letter per card, in deck order: f fun · d deep · r romantic · s spicy.
- * Spicy cards are only drawn in sessions where both partners switched them on.
+ * One letter per card, in deck order: f fun · d deep · r romantic · k kisses and hugs · s flirty · h hard.
+ * Flirty and hard cards are only drawn in games where both partners said yes.
  * Append only, like the cards: a card keeps its index forever.
  */
 export const TAGS: Partial<Record<Bank, string>> = {
-  who: 'ffffffffffffrddffffrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddssssssssss',
-  tot: 'frfffrffffrffdfrrfffrfrrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrdddddddddddddddssssssssssssf',
-  wyr: 'rrffffrfrfffffrfrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffffffffffffdddddddddddddddssssssssss',
-  truth: 'rrrdrrffrdrdrfdfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddddddddddddfffffffffffffffffffffffffssssssssssssss',
-  dare: 'ffrfffffffrrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrffffffffffffffffffffffffffffffffffffffffdddddddddddddddssssssssssssss',
-  future: 'rfrrrfrfrffrrdrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffdddddddddddddddddddddddddssssss',
+  who: 'ffffffffffffrddffffrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddsssssssssskkkkkkkkkkkkhhhhhhhhhhhhhhhhffrf',
+  tot: 'frfffrffffrffdfrrfffrfrrffffffffffffffffffffffffffffffffffffffffrrrrrrrrrrrrrrrrrrrrrrrrrrrrdddddddddddddddssssssssssssfkkkkkkkkkkkkkkhhhhhhhhhhhhhhhhhhhhffrffrfrfr',
+  wyr: 'rrffffrfrfffffrfrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffffffffffffdddddddddddddddsssssssssskkkkkkkkkkkkhhhhhhhhhhhhhhhhhhfrfffr',
+  truth:
+    'rrrdrrffrdrdrfdfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrddddddddddddddddddddddddddddddfffffffffffffffffffffffffsssssssssssssskkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhffrfrdfrf',
+  dare: 'ffrfffffffrrfrfrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrffffffffffffffffffffffffffffffffffffffffdddddddddddddddsssssssssssssskkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfffffrfrff',
+  future: 'rfrrrfrfrffrrdrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrfffffffffffffffffffffffffdddddddddddddddddddddddddsssssskkkkkkkkhhhhhhhhhhhhrf',
+  mission: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffkkkkkkkkkkkkhhhhhhhhhhhhhhhhfff',
 };
-const MOOD_LETTER: Record<Exclude<Mood, 'mix'>, string> = { fun: 'f', deep: 'd', romantic: 'r', spicy: 's' };
+const MOOD_LETTERS: Record<Mood, string> = { mix: 'fdrs', fun: 'f', deep: 'd', romantic: 'r', spicy: 's', easy: 'fdr', medium: 'ks', hard: 'h' };
+const NEEDS_BOTH = 'sh';
+
+/** Dares played against the clock. */
+export const DARE_SECONDS: Readonly<Record<number, number>> = {
+  120: 30,
+  124: 60,
+  126: 60,
+  127: 20,
+  132: 10,
+  133: 15,
+  134: 45,
+  137: 30,
+  138: 10,
+  149: 30,
+  152: 60,
+  154: 20,
+  158: 60,
+  159: 30,
+  161: 30,
+  163: 20,
+  165: 30,
+  170: 20,
+  173: 60,
+  175: 20,
+  178: 20,
+  179: 45,
+  181: 60,
+  184: 30,
+  186: 15,
+  187: 60,
+  192: 30,
+  200: 20,
+  205: 30,
+};
 
 export type GameDef = {
   id: GameId;
@@ -155,12 +200,13 @@ export function pool(s: Pick<GameSession, 'mood' | 'spicy' | 'extra' | 'deck_v'>
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
     const tag = tags?.[i] ?? 'f';
-    if (tag === 's' && !s.spicy) continue;
-    if (tags && s.mood !== 'mix' && tag !== MOOD_LETTER[s.mood]) continue;
+    if (NEEDS_BOTH.includes(tag) && !s.spicy) continue;
+    if (tags && !MOOD_LETTERS[s.mood].includes(tag)) continue;
     out.push(i);
   }
-  const own = s.extra.filter((c) => c.bank === bank).length;
-  for (let k = 0; k < own; k++) out.push(n + k);
+  // Our own cards come at the level they were written for.
+  const level = levelOf(s.mood);
+  s.extra.filter((c) => c.bank === bank).forEach((c, k) => (c.body.level ?? 'easy') === level && out.push(n + k));
   return out;
 }
 
@@ -168,15 +214,16 @@ export function pool(s: Pick<GameSession, 'mood' | 'spicy' | 'extra' | 'deck_v'>
  * The card of a round. New sessions walk one shuffled deck per couple, bank and mood,
  * starting where the couple's previous games stopped: no card comes back before the
  * whole deck has been played, and every new pass is shuffled again.
+ * `swap` counts the cards put back in this round: each takes one from the other half of the deck.
  */
-export function card(session: Pick<GameSession, 'seed' | 'round' | 'couple_id' | 'mood' | 'spicy' | 'deck_start' | 'extra' | 'deck_v'>, bank: Bank, round = session.round): number {
+export function card(session: Pick<GameSession, 'seed' | 'round' | 'couple_id' | 'mood' | 'spicy' | 'deck_start' | 'extra' | 'deck_v'>, bank: Bank, round = session.round, swap = 0): number {
   if (session.deck_v === 1) {
     const d = deck(session.seed, LEGACY_BANKS[bank], bank);
     return d[round % d.length];
   }
   const p = pool(session, bank);
   if (!p.length) return 0;
-  const pos = session.deck_start + round;
+  const pos = session.deck_start + round + swap * (Math.floor(p.length / 2) + 1);
   const pass = Math.floor(pos / p.length);
   const d = deck((hashSalt(session.couple_id) + pass * 7919) >>> 0, p.length, `${bank}:${session.mood}`);
   return p[d[pos % p.length]];

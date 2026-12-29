@@ -66,7 +66,14 @@ export function ChoiceGame({ api }: { api: GameApi }) {
 
   return (
     <Split
-      top={<PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={phase === 'answer' ? (mine === null ? t('games.choice.yours') : t('games.choice.guess', { name })) : undefined} />}
+      top={
+        <PromptCard
+          game={s.game}
+          mood={s.mood}
+          eyebrow={t(`games.g.${s.game}.ask`)}
+          text={phase === 'answer' ? (mine === null ? t('games.choice.yours') : t('games.choice.guess', { name })) : undefined}
+        />
+      }
       bottom={
         p ? (
           <>
@@ -161,7 +168,7 @@ export function WordsGame({ api }: { api: GameApi }) {
   const match = p ? sameAnswer(p.mine.text, p.theirs.text) : false;
   return (
     <Split
-      top={<PromptCard game={s.game} eyebrow={t(`games.g.${s.game}.ask`)} text={cardText(t, s, bank, c)} />}
+      top={<PromptCard game={s.game} mood={s.mood} eyebrow={t(`games.g.${s.game}.ask`)} text={cardText(t, s, bank, c)} />}
       bottom={
         p ? (
           <>
@@ -207,7 +214,7 @@ export function TriviaGame({ api }: { api: GameApi }) {
   };
   return (
     <Split
-      top={<PromptCard game={s.game} eyebrow={t('games.trivia.eyebrow')} text={cardText(t, s, 'trivia', q, 'q')} />}
+      top={<PromptCard game={s.game} mood={s.mood} eyebrow={t('games.trivia.eyebrow')} text={cardText(t, s, 'trivia', q, 'q')} />}
       bottom={
         p ? (
           <>

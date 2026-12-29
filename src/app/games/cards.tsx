@@ -2,11 +2,13 @@ import { Flame, Plus, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, Chip, EmptyState, ErrorState, Field, OrbitLoader, Screen, SectionTitle, Sheet, Surface, SwitchRow, Tap, Text, toast } from '@/design/components';
+import { Button, Chip, EmptyState, ErrorState, Field, OrbitLoader, Screen, SectionTitle, Sheet, Surface, Tap, Text, toast } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { accents, radius, space } from '@/design/tokens';
-import { fieldMax, FIELDS, OWN_BANKS, useDeleteCard, useGameCards, useSaveCard, type GameCard, type OwnBank } from '@/features/games/cards';
+import { fieldMax, FIELDS, LEVEL_BANKS, OWN_BANKS, useDeleteCard, useGameCards, useSaveCard, type GameCard, type OwnBank } from '@/features/games/cards';
+import { LEVELS, type Level } from '@/features/games/model';
 import { nameOf } from '@/features/games/ui/kit';
+import { LEVEL_STICKER, YesToHard } from '@/features/games/ui/levels';
 import { useSession } from '@/features/session/store';
 import { errorKey } from '@/lib/errors';
 import { isolate } from '@/i18n/format';
@@ -18,7 +20,6 @@ export default function OurCards() {
   const { colors } = useTheme();
   const me = useSession((s) => s.profile);
   const partner = useSession((s) => s.partner);
-  const patchProfile = useSession((s) => s.patchProfile);
   const name = nameOf(partner);
   const cards = useGameCards();
   const save = useSaveCard();
@@ -33,6 +34,7 @@ export default function OurCards() {
   const submit = async () => {
     if (!draft) return;
     const body = Object.fromEntries(FIELDS[draft.bank].map((f) => [f, (draft.body[f] ?? '').trim()]));
+    if (LEVEL_BANKS.includes(draft.bank) && draft.body.level && draft.body.level !== 'easy') body.level = draft.body.level;
     await save.mutateAsync({ id: draft.id, bank: draft.bank, body });
     if (!draft.id) toast({ title: t('games.cards.saved'), tone: 'love' });
     setDraft(null);
@@ -50,12 +52,7 @@ export default function OurCards() {
         <Text variant="caption" tone="muted">
           {t('games.spicy.body')}
         </Text>
-        {me ? (
-          <SwitchRow title={t('games.spicy.mine')} value={me.games_spicy} onChange={(v) => void patchProfile({ games_spicy: v }).catch((e) => toast({ title: t(errorKey(e)), tone: 'danger' }))} />
-        ) : null}
-        <Text variant="caption" tone={partner?.games_spicy ? 'success' : 'subtle'}>
-          {partner?.games_spicy ? t('games.spicy.partnerYes', { name }) : t('games.spicy.partnerNo', { name })}
-        </Text>
+        <YesToHard />
       </Surface>
 
       <Button label={t('games.cards.add')} icon={Plus} full onPress={() => setDraft({ id: null, bank: 'truth', body: {} })} testID="card-add" />
@@ -84,7 +81,9 @@ export default function OurCards() {
                     {isolate(preview(c))}
                   </Text>
                   <Text variant="caption" tone="subtle">
-                    {mine ? t('games.cards.byYou') : t('games.cards.byPartner', { name })}
+                    {[mine ? t('games.cards.byYou') : t('games.cards.byPartner', { name }), LEVEL_BANKS.includes(c.bank) ? t(`games.level.${(c.body.level as Level) ?? 'easy'}`) : null]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </Text>
                 </Tap>
               );
@@ -124,6 +123,24 @@ export default function OurCards() {
                 {t(`games.cards.bank.${draft.bank}`)}
               </Text>
             )}
+            {LEVEL_BANKS.includes(draft.bank) ? (
+              <View style={{ gap: space[2] }}>
+                <Text variant="label" tone="muted">
+                  {t('games.level.label')}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: space[2] }}>
+                  {LEVELS.map((l) => (
+                    <Chip
+                      key={l}
+                      label={t(`games.level.${l}`)}
+                      emoji={LEVEL_STICKER[l]}
+                      selected={(draft.body.level ?? 'easy') === l}
+                      onPress={() => setDraft({ ...draft, body: { ...draft.body, level: l } })}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
             {FIELDS[draft.bank].map((f) => (
               <Field
                 key={f}
