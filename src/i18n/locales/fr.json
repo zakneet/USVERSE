@@ -4819,6 +4819,10 @@
       "kitchen": {
         "name": "La pizzeria",
         "about": "Étalez, coupez, enfournez et servez avant que les clients perdent patience. Chaque service est plus fou que le précédent."
+      },
+      "race": {
+        "name": "Course dans le ciel",
+        "about": "Trois tours entre les îles dans deux petits avions. Les cœurs chargent le turbo, et un bisou envoyé fait tourner la tête à l’autre."
       }
     },
     "kitchen": {
@@ -4892,6 +4896,58 @@
       },
       "late_many": "{{count}} clients partis"
     },
-    "stars_many": "{{count}} étoiles"
+    "stars_many": "{{count}} étoiles",
+    "race": {
+      "mochi": "Mochi",
+      "course": {
+        "tour": "Le grand tour",
+        "roofs": "Au-dessus des toits",
+        "needles": "Les aiguilles"
+      },
+      "back": "Dans l’autre sens",
+      "daily": "La course du jour",
+      "dailyAbout": "Un parcours différent chaque jour, le même pour vous deux",
+      "place": {
+        "1": "Tu es en tête",
+        "2": "{{name}} est en tête"
+      },
+      "lap": "Tour {{n}} sur {{all}}",
+      "turbo": "Turbo",
+      "hearts_one": "{{count}} cœur pour le turbo",
+      "hearts_many": "{{count}} cœurs pour le turbo",
+      "hearts_other": "{{count}} cœurs pour le turbo",
+      "item": {
+        "turbo": "Turbo",
+        "puff": "Lâcher un nuage",
+        "kiss": "Envoyer un bisou",
+        "bubble": "Bulle",
+        "none": "Traverse un cadeau pour avoir une surprise"
+      },
+      "chased": "Un bisou arrive ! Esquive",
+      "flash": {
+        "launch": "Départ parfait !",
+        "saved": "La bulle t’a protégé !",
+        "rings_one": "{{count}} anneau !",
+        "rings_many": "{{count}} anneaux d’affilée !",
+        "rings_other": "{{count}} anneaux d’affilée !",
+        "last": "Dernier tour !",
+        "kissed": "{{name}} a reçu ton bisou !",
+        "home": "{{name}} est à l’arrivée !"
+      },
+      "hint": {
+        "steer": "Glisse le pouce gauche pour voler : haut, bas, gauche, droite",
+        "steerKeys": "Vole avec les flèches ou ZQSD",
+        "turbo": "Cinq cœurs : appuie sur la fusée !",
+        "item": "Tu as une surprise : utilise-la !",
+        "roll": "Glisse à droite de l’écran pour esquiver en tonneau",
+        "rollKeys": "Appuie sur F pour esquiver en tonneau"
+      },
+      "won": "Tu as gagné !",
+      "lost": "{{name}} a gagné !",
+      "flown": "Quel vol !",
+      "mine": "Ton temps",
+      "stillFlying": "Encore en vol",
+      "next": "Parcours suivant"
+    }
   }
 }

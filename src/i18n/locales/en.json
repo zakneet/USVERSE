@@ -4770,6 +4770,10 @@
       "kitchen": {
         "name": "Pizza kitchen",
         "about": "Roll, chop, bake and serve before the guests lose patience. Every shift gets wilder."
+      },
+      "race": {
+        "name": "Sky race",
+        "about": "Three laps between the islands in two little planes. Hearts feed the turbo, and a blown kiss makes the other one swoon."
       }
     },
     "kitchen": {
@@ -4841,6 +4845,56 @@
         "olive": "olives",
         "shrimp": "shrimps"
       }
+    },
+    "race": {
+      "mochi": "Mochi",
+      "course": {
+        "tour": "Grand tour",
+        "roofs": "Over the roofs",
+        "needles": "The needles"
+      },
+      "back": "The other way round",
+      "daily": "Race of the day",
+      "dailyAbout": "A different way every day, the same for both of you",
+      "place": {
+        "1": "You are in front",
+        "2": "{{name}} is in front"
+      },
+      "lap": "Lap {{n}} of {{all}}",
+      "turbo": "Turbo",
+      "hearts_one": "{{count}} heart for the turbo",
+      "hearts_other": "{{count}} hearts for the turbo",
+      "item": {
+        "turbo": "Turbo",
+        "puff": "Drop a cloud",
+        "kiss": "Blow a kiss",
+        "bubble": "Bubble",
+        "none": "Fly through a gift for a surprise"
+      },
+      "chased": "A kiss is coming! Dodge it",
+      "flash": {
+        "launch": "Perfect start!",
+        "saved": "Saved by the bubble!",
+        "rings_one": "{{count}} ring!",
+        "rings_other": "{{count}} rings in a row!",
+        "last": "Last lap!",
+        "kissed": "{{name}} got your kiss!",
+        "home": "{{name}} is home!"
+      },
+      "hint": {
+        "steer": "Slide your left thumb to fly: up, down, left, right",
+        "steerKeys": "Fly with the arrows or WASD",
+        "turbo": "Five hearts: press the rocket!",
+        "item": "You caught a surprise: use it!",
+        "roll": "Swipe on the right to roll out of the way",
+        "rollKeys": "Press F to roll out of the way"
+      },
+      "won": "You win!",
+      "lost": "{{name}} wins!",
+      "flown": "What a flight!",
+      "mine": "Your time",
+      "stillFlying": "Still flying",
+      "next": "Next course"
     }
   }
 }

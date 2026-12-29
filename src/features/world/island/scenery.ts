@@ -68,7 +68,8 @@ export function place(root: Object3D, m: Mesh3, w: Wardrobe, at?: { x?: number; 
 }
 
 const UP = new Vector3(0, 1, 0);
-function many(root: Object3D, m: Mesh3, w: Wardrobe, at: { x: number; y: number; z: number; yaw: number; scale: number }[], shadow = true) {
+/** The same model in many places. */
+export function many(root: Object3D, m: Mesh3, w: Wardrobe, at: { x: number; y: number; z: number; yaw: number; scale: number }[], shadow = true) {
   if (!at.length) return;
   const put = (geo: BufferGeometry, mat: Material) => {
     const o = new InstancedMesh(geo, mat, at.length);
@@ -429,6 +430,11 @@ export class Scenery {
       p.set(lamp.at.x, lamp.at.y, lamp.at.z, lamp.reach);
       c.set(lamp.color[0] * k, lamp.color[1] * k, lamp.color[2] * k);
     }
+  }
+  /** What drifts around the island makes way for a race; null puts everything back. */
+  makeWay(free: ((at: Vector3, r: number) => boolean) | null) {
+    for (const d of this.drift) d.o.visible = !free || free(d.o.position, 5);
+    for (const b of this.balloons) b.o.visible = !free;
   }
   /** Lights that come and go: a held lantern, a firework. */
   readonly extra: Lamp[] = [];

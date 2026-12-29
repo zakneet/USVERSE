@@ -268,7 +268,9 @@ void main() {
   p.y += sin(uTime * .05 + aSeed.y * 20.) * .8;
   vWorld = p; vP = position.xy; vS = aSeed.z * 50.;
   vec4 mv = viewMatrix * vec4(p, 1.);
-  mv.xy += position.xy * aAt.w * vec2(1., .52 + .16 * aSeed.w);
+  // Level with the horizon, however the camera leans.
+  vec2 u = normalize(vec2(viewMatrix[1][0], viewMatrix[1][1]) + vec2(0., 1e-3)), k = position.xy * aAt.w * vec2(1., .52 + .16 * aSeed.w);
+  mv.xy += vec2(u.y, -u.x) * k.x + u * k.y;
   vD = smoothstep(6., 26., -mv.z);
   vWorld += (inverse(viewMatrix) * vec4(position.xy * aAt.w * .5, 0., 0.)).xyz;
   gl_Position = projectionMatrix * mv;
@@ -279,18 +281,19 @@ varying vec2 vP; varying float vS, vD; varying vec3 vWorld;
 float puff(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise2(p); p = p * 2.1 + 9.3; a *= .5; } return s; }
 void main() {
   vec2 q = vP * 1.5 + vS; float t = uTime * .02;
-  float n = puff(q * 1.3 + t);
+  float n = puff(q * 1.3 + t) * .84 + puff(q * 3.7 - t) * .16;
   float r = length(vP * vec2(1., 1.12 + .35 * step(vP.y, 0.)));
   float d = smoothstep(.95, .05, r) * 1.25 + (n - .5) * 1.25 - .32;
   float a = smoothstep(.02, .42, d) * vD;
   if (a < .004) discard;
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   vec2 l = vec2(dot(uSunDir, right), dot(uSunDir, up));
-  float n2 = puff((q + l * .16) * 1.3 + t);
-  float lit = clamp(.55 + (n - n2) * 2.6 + dot(vP, l) * .5, 0., 1.);
+  float n2 = puff((q + l * .20) * 1.3 + t) * .84 + puff((q + l * .10) * 3.7 - t) * .16;
+  float lit = clamp(.42 + (n - n2) * 3.4 + dot(vP, l) * .55 + vP.y * .3, 0., 1.);
   vec3 view = normalize(vWorld - cameraPosition);
   float back = pow(clamp(dot(view, uSunDir), 0., 1.), 4.);
-  vec3 c = uSkyUp * 1.5 + uFogColor * .30 + uSunColor * (lit * .085 + back * (1. - a * .8) * .14);
+  // Shade from the sky above and the bright sea of clouds below, sun on the side that faces it.
+  vec3 c = mix(uSkyUp * .62 + uFogColor * .42, uSkyUp * .72 + uFogColor * .70, lit) + uSunColor * (lit * lit * .10 + back * (1. - a * .8) * .16);
   gl_FragColor = vec4(worldFog(c, vWorld) * a, a);
 }`;
 /** Soft clouds one can float past. `at` holds position and size. */

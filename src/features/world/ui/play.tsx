@@ -71,9 +71,12 @@ export function Result({
   stars,
   lines = [],
   deeds,
+  aside,
   children,
 }: {
   title: string;
+  /** Leaves room for what is to be seen behind it: above on an upright screen, on the left on a wide one. */
+  aside?: boolean;
   stars?: number;
   lines?: { label: string; value: string; gold?: boolean }[];
   deeds: Deed[];
@@ -86,14 +89,25 @@ export function Result({
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top, paddingBottom: insets.bottom }}
+      style={{
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        start: 0,
+        end: 0,
+        alignItems: 'center',
+        justifyContent: aside && height > width ? 'flex-end' : 'center',
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom + (aside && height > width ? space[5] : 0),
+        paddingLeft: aside && width > height ? width * 0.42 : 0, // rtl: physical (the camera leaves the left side free)
+      }}
     >
       <Animated.View entering={FadeInDown.duration(320)}>
         <Plate
           tone="gold"
           testID="game-result"
           style={{
-            width: Math.min(width - 32, flat ? 520 : 340),
+            width: Math.min((aside && width > height ? width * 0.56 : width) - 32, flat ? 520 : 340),
             paddingHorizontal: flat ? space[4] : space[5],
             paddingVertical: flat ? space[3] : space[5],
             gap: flat ? space[2] : space[3],

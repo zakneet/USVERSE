@@ -131,7 +131,7 @@ def cliff(m):
         m.tube(curve([r - o * 0.4, r + o * 0.25 - [0, 0.3, 0], r + o * (0.15 + 0.2 * m.rng.random()) + w * L * 0.6 - [0, L * 0.55, 0], r + o * 0.3 + w * L - [0, L, 0]], 14), np.linspace(0.06, 0.008, 13), 'bark', 6, tint=rgb(190, 160, 134))
 
 
-def chunk(m, s=1.0, trees=0, seed=0):
+def chunk(m, s=1.0, trees=0, seed=0, tall=1.0):
     """A small island of its own."""
     S, R = (30, 11) if LO else (64, 24)
     a = np.linspace(0, TAU, S + 1)[:-1]
@@ -140,7 +140,7 @@ def chunk(m, s=1.0, trees=0, seed=0):
     A, T = np.meshgrid(a, t, indexing='ij')
     W = wob[:, None]
     f = np.interp(T, [0, 0.05, 0.3, 0.65, 0.9, 1], [1, 1.03, 0.86, 0.45, 0.14, 0.0])
-    p = np.stack([np.sin(A) * f * W, -T * 1.55 - 0.02, np.cos(A) * f * W], -1).reshape(-1, 3)
+    p = np.stack([np.sin(A) * f * W, -T * 1.55 * tall - 0.02, np.cos(A) * f * W], -1).reshape(-1, 3)
     o = np.stack([np.sin(A), 0 * A - 0.2, np.cos(A)], -1).reshape(-1, 3)
     d = 0.22 * fbm3(p * 1.6 + seed * 3, 3) + 0.10 * np.clip(blocks(p * 3 + 0.3 * seed, 1.0, m.rng, 60), -1, 1)
     p = ((p + o * (d * np.clip(T.ravel() * 9, 0, 1))[:, None]) * s).astype(F)

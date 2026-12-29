@@ -8,6 +8,11 @@ export async function startMode(island: Island, s: Session): Promise<Mode | null
     case 'kitchen':
       await (await import('../kitchen/level')).openKitchen(world, s);
       return null;
+    case 'race': {
+      const mode = await (await import('../race/level')).RaceMode.load(island, s);
+      world.match.ready(3.6);
+      return mode;
+    }
     default:
       return null;
   }

@@ -136,6 +136,7 @@ const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
       people: require('../../../../assets/world/model/hi/people.bin'),
       pets: require('../../../../assets/world/model/hi/pets.bin'),
       plants: require('../../../../assets/world/model/hi/plants.bin'),
+      race: require('../../../../assets/world/model/hi/race.bin'),
     },
     lo: {
       areas: require('../../../../assets/world/model/lo/areas.bin'),
@@ -144,6 +145,7 @@ const FILES: Record<Kind, Record<Detail, Record<string, number>>> = {
       people: require('../../../../assets/world/model/lo/people.bin'),
       pets: require('../../../../assets/world/model/lo/pets.bin'),
       plants: require('../../../../assets/world/model/lo/plants.bin'),
+      race: require('../../../../assets/world/model/lo/race.bin'),
     },
   },
 };

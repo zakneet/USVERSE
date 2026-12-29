@@ -136,7 +136,16 @@ uniform sampler2D uSkyA, uSkyB; uniform float uMix, uTurn, uNight, uEnv, uRainbo
 varying vec3 vDir;
 vec3 pano(sampler2D t, vec3 d) {
   float az = atan(d.z, d.x) - uTurn;
-  vec3 e = min(textureLod(t, vec2(fract(az / 6.2831853 + .5), clamp(.5 - asin(clamp(d.y, -1., 1.)) / 3.14159265, .002, .998)), 0.).rgb, vec3(.962));
+  vec2 uv = vec2(fract(az / 6.2831853 + .5), clamp(.5 - asin(clamp(d.y, -1., 1.)) / 3.14159265, .002, .998));
+  vec3 e = textureLod(t, uv, 0.).rgb;
+  if (uEnv < .5) {
+    // The picture was squeezed into small squares: in soft places they are dissolved again.
+    float a = hash12(gl_FragCoord.xy) * 6.2832; vec2 o = vec2(cos(a), sin(a)) * vec2(.0036, .0072), q = vec2(-o.y * .5, o.x * 2.) * .55;
+    vec3 b = .25 * (textureLod(t, uv + o, 0.).rgb + textureLod(t, uv - o, 0.).rgb + textureLod(t, uv + q, 0.).rgb + textureLod(t, uv - q, 0.).rgb);
+    vec3 k = smoothstep(vec3(.022), vec3(.006), abs(e - b));
+    e = mix(e, b, min(k.r, min(k.g, k.b)) * .9);
+  }
+  e = min(e, vec3(.962));
   return e / (1. - e);
 }
 float star(vec2 p, float size) {
@@ -156,6 +165,10 @@ void main() {
     c = mix(g, c, smoothstep(-.12, .06, d.y));
     c = min(c, vec3(6.));
   } else {
+    // The sea of clouds far below: its gaps are hazy valleys, not dark holes.
+    float deep = smoothstep(.0, -.12, d.y);
+    vec3 valley = uFogColor * vec3(.80, .72, .82);
+    c = mix(c, valley, deep * .72 * smoothstep(.75, .05, dot(c, vec3(.33)) / max(dot(uFogColor, vec3(.33)), .02)));
     float m = dot(d, uDisc);
     float night = smoothstep(.55, 1., uNight);
     float clear = 1. - smoothstep(.12, .5, dot(c, vec3(.33)) * (night > 0. ? 9. : 0.));
