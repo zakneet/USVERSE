@@ -3,6 +3,7 @@
  * only through `lazy.tsx`: a second way in would move three.js into the code
  * every page downloads.
  */
+export { AvatarStand } from '@/features/world/AvatarStand';
 export { HouseEditor } from '@/features/house/HouseEditor';
 export { StartSheet } from '@/features/world/ui/StartSheet';
 export { WorldBackdrop } from '@/features/world/WorldBackdrop';

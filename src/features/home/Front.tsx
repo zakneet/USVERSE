@@ -19,6 +19,7 @@ import { useLetters } from '@/features/letters/api';
 import { unread } from '@/features/letters/model';
 import { useParallelDays } from '@/features/parallel/api';
 import { stateOf } from '@/features/parallel/model';
+import { AvatarQuestion } from '@/features/profile/AvatarQuestion';
 import { useSession } from '@/features/session/store';
 import { WorldBehind } from '@/features/stage/lazy';
 import { islandCover } from '@/features/world/covers';
@@ -138,6 +139,7 @@ export function Front({ width: w, height: h, focused, inSight, onMore }: { width
 
   return (
     <View style={{ width: w, height: h, overflow: 'hidden', backgroundColor: '#20233F' }}>
+      <AvatarQuestion ready={focused && inSight && !gift && (state === 'there' || state === 'off')} />
       <Image source={still ?? islandCover(hourIn(me.timezone))} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={still ? 'center' : 'bottom'} />
       <View
         pointerEvents="none"

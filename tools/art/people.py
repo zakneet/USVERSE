@@ -13,11 +13,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import *  # noqa: E402,F403
 
-SKIN, HAIR, MAIN, DARK, LIGHT, LIPS, BROW, IRIS, DOTS, STRIPES = range(1, 11)
+SKIN, HAIR, MAIN, DARK, LIGHT, LIPS, BROW, IRIS, DOTS, STRIPES, BEARD = range(1, 12)
 ARM = math.radians(42)
 UPPER, FORE = 0.245, 0.225
 EYE = np.array([0.0495, 1.531, 0.087], F)
 ER = 0.0385
+# The line between the lips: its height in the middle and how much it curves up.
+MOUTH, CURVE = 1.4418, 5.5
 # Final proportions: large heads, short legs, like good toys.
 HEAD, LEG, NECK = 1.30, 0.86, np.array([0, 1.385, -0.010], F)
 
@@ -314,6 +316,22 @@ def face_z(x, y):
     return float(z[i])
 
 
+def moods(v):
+    """How the points of the face move for a smile, a kiss and a laugh."""
+    a = np.abs(v[:, 0])
+    # Smile: the corners go out and up, the cheeks rise.
+    cx = np.exp(-(((a - 0.029) / 0.017) ** 2 + ((v[:, 1] - 1.446) / 0.015) ** 2)) * (v[:, 2] > 0.06)
+    ck = np.exp(-(((a - 0.055) / 0.028) ** 2 + ((v[:, 1] - 1.476) / 0.022) ** 2)) * (v[:, 2] > 0.04)
+    sg = np.sign(v[:, 0])
+    smile = np.stack([sg * (cx * 0.0065 + ck * 0.002), cx * 0.0075 + ck * 0.0055, -cx * 0.004 + ck * 0.003], 1)
+    # An "o" for kisses: lips gather and come forward.
+    pk = np.exp(-((a / 0.036) ** 4 + ((v[:, 1] - 1.442) / 0.018) ** 4)) * (v[:, 2] > 0.07)
+    kiss = np.stack([-v[:, 0] * 0.52 * pk, -(v[:, 1] - 1.442) * -0.12 * pk, 0.0085 * pk * (1 - (a / 0.04) ** 2)], 1)
+    ch = np.exp(-((a / 0.05) ** 2 + ((v[:, 1] - 1.40) / 0.032) ** 2)) * (v[:, 2] > 0.0)
+    laugh = np.stack([v[:, 0] * 0, -0.012 * ch, -0.002 * ch], 1) + smile * 0.8
+    return dict(smile=smile, kiss=kiss, open=laugh)
+
+
 def head(m, sex=0):
     global SEX
     SEX = sex
@@ -325,17 +343,7 @@ def head(m, sex=0):
     tint = np.ones((len(v), 3), F)
     tint *= 1 - 0.10 * np.exp(-(((a - 0.05) / 0.03) ** 2 + ((v[:, 1] - 1.533) / 0.02) ** 2))[:, None] * [0.6, 1, 0.9]
     tint = tint * (1 - lips[:, None]) + tint * (np.array([0.90, 0.46, 0.47]) if sex < 1 else np.array([0.90, 0.60, 0.58])) * lips[:, None]
-    # Smile: the corners go out and up, the cheeks rise.
-    cx = np.exp(-(((a - 0.029) / 0.017) ** 2 + ((v[:, 1] - 1.446) / 0.015) ** 2)) * (v[:, 2] > 0.06)
-    ck = np.exp(-(((a - 0.055) / 0.028) ** 2 + ((v[:, 1] - 1.476) / 0.022) ** 2)) * (v[:, 2] > 0.04)
-    sg = np.sign(v[:, 0])
-    smile = np.stack([sg * (cx * 0.0065 + ck * 0.002), cx * 0.0075 + ck * 0.0055, -cx * 0.004 + ck * 0.003], 1)
-    # An "o" for kisses: lips gather and come forward.
-    pk = np.exp(-((a / 0.036) ** 4 + ((v[:, 1] - 1.442) / 0.018) ** 4)) * (v[:, 2] > 0.07)
-    kiss = np.stack([-v[:, 0] * 0.52 * pk, -(v[:, 1] - 1.442) * -0.12 * pk, 0.0085 * pk * (1 - (a / 0.04) ** 2)], 1)
-    ch = np.exp(-((a / 0.05) ** 2 + ((v[:, 1] - 1.40) / 0.032) ** 2)) * (v[:, 2] > 0.0)
-    laugh = np.stack([v[:, 0] * 0, -0.012 * ch, -0.002 * ch], 1) + smile * 0.8
-    m.add(v, f, 'skin', SKIN, rig_neck, tint, n=n, rough=1.0, mask=np.clip(blush, 0, 1), morphs=dict(smile=smile, kiss=kiss, open=laugh))
+    m.add(v, f, 'skin', SKIN, rig_neck, tint, n=n, rough=1.0, mask=np.clip(blush, 0, 1), morphs=moods(v))
     face(m, sex)
 
 
@@ -673,6 +681,121 @@ def hair_curly(m):
         fall = -Y * (0.030 * t * t)[:, None]
         p = c + np.outer(np.cos(turn) * r, e1) + np.outer(np.sin(turn) * r, e2) + np.outer(0.052 * t - 0.006, d) + fall
         lock(m, p, 0.017, 0.015, out=d, rig=HEADW, k=6, whole=True)
+
+
+def fluff(m, tufts, k=0.016, lo=(-0.21, 1.40, -0.21), hi=(0.21, 1.80, 0.20), faces=(6500, 15000), rig=None):
+    """Soft tapering tufts melted into one head of hair: (path, thickness at the root and in the middle, seed)."""
+    segs = []
+    for path, r0, r1, seed in tufts:
+        p = np.asarray(path, F)
+        t = np.linspace(0, 1, len(p))
+        w = np.interp(t, [0, 0.45, 0.8, 1], [r0, r1, r1 * 0.80, r1 * 0.36])
+        segs += [(p[i], p[i + 1], w[i], w[i + 1], seed) for i in range(len(p) - 1)]
+
+    def hair(P):
+        d = np.full(P.shape[:-1], 1.0, F)
+        # On a grid only the box around each piece is worked out; loose points are sieved by distance.
+        grid = P.ndim == 4 and min(P.shape[:3]) > 1
+        ax = [P[:, 0, 0, 0], P[0, :, 0, 1], P[0, 0, :, 2]] if grid else None
+        for a, b, ra, rb, seed in segs:
+            r_ = max(ra, rb) + 0.022
+            lo_, hi_ = np.minimum(a, b) - r_, np.maximum(a, b) + r_
+            if grid:
+                w = tuple(slice(int(np.searchsorted(ax[i], lo_[i])), int(np.searchsorted(ax[i], hi_[i], 'right'))) for i in range(3))
+                if any(q.start >= q.stop for q in w):
+                    continue
+                d[w] = smin(d[w], cap(P[w], a, b, ra, rb), k)
+            else:
+                near = ((P > lo_) & (P < hi_)).all(-1)
+                if near.any():
+                    d[near] = smin(d[near], cap(P[near], a, b, ra, rb), k)
+        return d
+
+    v, f, nn = surface(hair, lo, hi, 0.0034, faces[0] if LO else faces[1])
+    o = (v - C) / CR
+    az = np.arctan2(o[:, 0], o[:, 2])
+    deep = ss(np.linalg.norm(o, axis=1), 1.02, 1.30)
+    # Light rolls over the whole head of hair rather than over every tuft.
+    ball_ = o / np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-9)
+    nn = nn * 0.62 + ball_ * 0.45
+    nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+    down = np.arccos(np.clip(ball_[:, 1], -1, 1)) * 0.14
+    m.add(v, f, 'felt', HAIR, rig or rig_hair, np.repeat((0.66 + 0.40 * deep)[:, None], 3, 1), uv=np.stack([az * 0.12, down], 1), n=nn, rough=1.0)
+
+
+def ropes(m, starts, turns, coil, thick, fall, k, lo, hi, faces):
+    """Long spirals that hang from the head, thick enough to be read from afar."""
+    r = m.rng
+    out = []
+    for a, s0, s1 in starts:
+        n = 30
+        t = np.linspace(0, 1, n)
+        ph, way = r.random() * TAU, 1 if r.random() > 0.5 else -1
+        grow = ss(t, 0.0, 0.25)
+        w = turns * TAU * t * way + ph
+        p = scalp(a + np.sin(w) * coil / 0.15 * grow, s0 + (s1 - s0) * t, 0.010 + fall * np.sin(np.clip(t * 1.2, 0, 1) * math.pi * 0.7) + np.cos(w) * coil * grow)
+        out.append((p, thick * 0.9, thick, 0))
+    fluff(m, out, k=k, lo=lo, hi=hi, faces=faces)
+
+
+def hair_curls(m):
+    """Long curls, full at the sides."""
+    cap_shell(m, 0.012, tint=0.55)
+    r = m.rng
+    S = []
+    for row, (cnt, s0, s1) in enumerate(((17, 0.10, 0.47), (15, 0.05, 0.40), (11, 0.02, 0.30))):
+        for i in range(cnt):
+            a = -math.pi + TAU * (i + 0.5 * (row % 2)) / cnt
+            if abs(a) < 0.86:
+                continue
+            S.append((a, s0, s1 + 0.03 * r.random()))
+    for k in (-1, 1):
+        S += [(k * 0.80, 0.03, 0.36), (k * 0.60, 0.02, 0.22), (k * 0.36, 0.02, 0.150)]
+    ropes(m, S, 3.0, 0.0165, 0.0150, 0.026, 0.0045, (-0.24, 1.10, -0.24), (0.24, 1.80, 0.22), (8000, 19000))
+
+
+def beard(m, chin, cheeks, lip, thick):
+    """Follows the jaw, grows out of the skin and moves with the mouth."""
+    global SEX
+    SEX = 1
+
+    def fn(P):
+        d = head_shape(P)
+        a = np.abs(P[..., 0])
+        y, z = P[..., 1], P[..., 2]
+        q = y - CURVE * a * a - MOUTH
+        # Where it grows: under a line from the ear to the corner of the mouth, around the lips, down to the throat.
+        top = 1.452 + 0.050 * ss(a, 0.045, 0.115) + 0.004 * np.sin(a * 160)
+        grow = np.minimum(np.minimum((top - y) / 0.012, (y - 1.372) / 0.014), (z + 0.020) / 0.020)
+        if not cheeks:
+            # Narrower and round towards the chin.
+            grow = np.minimum(grow, (0.036 - 0.016 * ss(1.434 - y, 0, 0.05) - a) / 0.012)
+            grow = np.minimum(grow, (y - 1.380 - 14 * a * a) / 0.014)
+        mouth = 1 - np.exp(-(((a / 0.0300) ** 4) + ((q + 0.0015) / 0.0125) ** 4))
+        grow = np.minimum(grow, 3 * mouth - 1.2)
+        if not chin:
+            grow = np.full_like(grow, -1)
+        if lip:
+            # Parted under the nose, thinning out past the corners of the mouth.
+            half = 0.0082 * (1 - ss(a, 0.010, 0.047)) + 0.0010 - 0.0008 * np.exp(-((a / 0.0035) ** 2))
+            g = (half - np.abs(y - (MOUTH + 0.0196 - 0.27 * a))) / 0.0045
+            grow = np.maximum(grow, np.minimum(np.minimum(g, (0.047 - a) / 0.004), (z - 0.05) / 0.02))
+        h = np.clip(grow, 0, 1) ** 0.7
+        strands = 0.75 + 0.25 * np.abs(np.sin(P[..., 0] * 260 + np.sin(y * 90) * 1.5))
+        low = 1 + 0.9 * np.exp(-((a / 0.05) ** 2 + ((y - 1.392) / 0.03) ** 2))
+        return d - thick * h * strands * low + 0.0022 * (h <= 0.02)
+
+    v, f, nn = surface(fn, (-0.16, 1.345, -0.05), (0.16, 1.52, 0.17), 0.0024, 14000 if LO else 30000)
+    # Only what stands above the skin.
+    on = head_shape(v) > 0.0007
+    f = f[on[f].all(1)]
+    used, inv = np.unique(f, return_inverse=True)
+    v, nn, f = v[used], nn[used], inv.reshape(-1, 3)
+    crest = np.abs(np.sin(v[:, 0] * 260 + np.sin(v[:, 1] * 90) * 1.5))
+    m.add(v, f, 'felt', BEARD, rig_neck, np.repeat((0.62 + 0.30 * crest)[:, None], 3, 1), uv=np.stack([v[:, 0], v[:, 1]], 1), n=nn, rough=1.0, morphs=moods(v))
+
+
+BEARDS = dict(full=lambda m: beard(m, True, True, True, 0.0075), goatee=lambda m: beard(m, True, False, True, 0.0062), moustache=lambda m: beard(m, False, False, True, 0.0062))
 
 
 def hair_bun(m):
@@ -1194,6 +1317,10 @@ if __name__ == '__main__':
         jobs['hair_' + n] = fn
     for n, fn in ACCS.items():
         jobs['acc_' + n] = fn
+    # Last, so that the pieces above keep their own chance.
+    jobs['hair_curls'] = hair_curls
+    for n, fn in BEARDS.items():
+        jobs['beard_' + n] = fn
     ms = {}
     for i, (n, fn) in enumerate(jobs.items()):
         if want and n not in want:
@@ -1202,4 +1329,4 @@ if __name__ == '__main__':
         ms[n].headed = n.startswith(('hair', 'acc'))
         fn(ms[n])
     rig = {t: [[n, p, [round(float(q), 5) for q in x]] for n, p, x in skeleton(k, False)] for t, k in (('m', 1), ('n', 0), ('f', -1))}
-    pack(OUT / 'people.bin', build(ms, {**{n: 0.16 for n in ms}, **{n: 0.05 for n in ms if n.startswith(('hair', 'acc', 'head'))}}, None), dict(rig=rig, arm=ARM))
+    pack(OUT / 'people.bin', build(ms, {**{n: 0.16 for n in ms}, **{n: 0.05 for n in ms if n.startswith(('hair', 'acc', 'head', 'beard'))}}, None), dict(rig=rig, arm=ARM, head=dict(scale=HEAD, neck=[float(q) for q in NECK], drop=0.78 * (1 - LEG), eye=[float(q) for q in EYE], mouth=MOUTH, curve=CURVE)))

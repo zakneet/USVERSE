@@ -8,7 +8,7 @@ import { useSession } from '@/features/session/store';
 import { deviceTimeZone, LANG_CODES, LANGUAGES, setLanguage, type Lang } from '@/i18n';
 import { errorKey } from '@/lib/errors';
 import type { Presentation } from '@/lib/types';
-import { AvatarBuilder } from './AvatarBuilder';
+import { AvatarMaker } from './AvatarMaker';
 
 /** Shared by onboarding and "Edit profile": two independent identities. */
 export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDone?: () => void }) {
@@ -36,7 +36,8 @@ export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDo
         pronouns: pronouns.trim() || null,
         presentation,
         accent,
-        avatar,
+        // Whoever saves this page has seen both ways to make an avatar.
+        avatar: { ...avatar, made: avatar.made ?? 'kept' },
         locale: i18n.language,
         timezone: profile.timezone === 'UTC' ? deviceTimeZone() : profile.timezone,
         onboarded: true,
@@ -50,35 +51,21 @@ export function ProfileForm({ submitLabel, onDone }: { submitLabel: string; onDo
     }
   }
 
-  const presentations: { v: Presentation; label: string }[] = [
-    { v: 'girl', label: t('profile.presentation.girl') },
-    { v: 'boy', label: t('profile.presentation.boy') },
-    { v: 'neutral', label: t('profile.presentation.neutral') },
-    { v: null, label: t('profile.presentation.none') },
-  ];
-
   return (
     <View style={{ gap: space[5] }}>
-      <Surface style={{ gap: space[4] }}>
-        <AvatarBuilder spec={avatar} onChange={setAvatar} accent={accent} onAccent={setAccent} />
-      </Surface>
+      <AvatarMaker
+        first={profile.onboarded ? 'face' : 'style'}
+        draft={{ avatar, accent, presentation }}
+        onChange={(d) => {
+          if (d.avatar) setAvatar(d.avatar);
+          if (d.accent) setAccent(d.accent);
+          if (d.presentation !== undefined) setPresentation(d.presentation);
+        }}
+      />
       <Surface style={{ gap: space[4] }}>
         <Field label={t('profile.name')} value={name} onChangeText={setName} maxLength={60} testID="profile-name" />
         <Field label={t('profile.nickname')} value={nickname} onChangeText={setNickname} maxLength={40} hint={t('profile.nicknameHint')} />
         <Field label={t('profile.pronouns')} value={pronouns} onChangeText={setPronouns} maxLength={30} placeholder={t('profile.pronounsPlaceholder')} />
-        <View style={{ gap: space[2] }}>
-          <Text variant="label" tone="muted">
-            {t('profile.presentationLabel')}
-          </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
-            {presentations.map((p) => (
-              <Chip key={String(p.v)} label={p.label} selected={presentation === p.v} onPress={() => setPresentation(p.v)} />
-            ))}
-          </View>
-          <Text variant="caption" tone="subtle">
-            {t('profile.presentationHint')}
-          </Text>
-        </View>
         <View style={{ gap: space[2] }}>
           <Text variant="label" tone="muted">
             {t('settings.language')}

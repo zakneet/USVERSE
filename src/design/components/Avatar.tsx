@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { accentOf } from '../theme';
-import { HAIR_COLORS, normalizeAvatar, SKINS, type AvatarSpec } from './avatar-spec';
+import { type AvatarSpec, hairOf, normalizeAvatar, skinOf } from './avatar-spec';
 
 type Props = { spec?: Partial<AvatarSpec> | null; accent?: string | null; size?: number; ring?: boolean; seed?: number; label?: string };
 
@@ -19,15 +19,16 @@ function shade(hex: string, amt: number) {
 export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = true, seed = 0, label }: Props) {
   const a = normalizeAvatar(spec, seed);
   const ac = accentOf(accent);
-  const skin = SKINS[a.skin];
-  const hair = HAIR_COLORS[a.hairColor];
+  const skin = skinOf(a);
+  const hair = hairOf(a);
   const hairDark = shade(hair, -0.08);
-  const id = `av${a.skin}${a.hairColor}${a.hair}${ac.base.slice(1)}`;
+  const id = `av${skin.slice(1)}${hair.slice(1)}${a.hair}${ac.base.slice(1)}`;
   const ink = '#2B1A22';
 
   const back = {
     long: 'M23 47C23 24 35 17 50 17C65 17 77 24 77 47L79 86C71 91 62 89 60 82L60 46L40 46L40 82C38 89 29 91 21 86Z',
     bob: 'M25 47C25 26 36 18 50 18C64 18 75 26 75 47L75 63C71 68 66 67 64 62L64 42L36 42L36 62C34 67 29 68 25 63Z',
+    curls: 'M21 46C20 24 35 16 50 16C65 16 80 24 79 46C84 54 78 60 82 67C80 76 72 78 66 74C62 70 63 62 62 46L38 46C37 62 38 70 34 74C28 78 20 76 18 67C22 60 16 54 21 46Z',
     wavy: 'M24 47C24 25 36 18 50 18C64 18 76 25 76 47C78 58 74 66 78 74C72 80 64 77 62 70L62 46L38 46L38 70C36 77 28 80 22 74C26 66 22 58 24 47Z',
   } as Record<string, string>;
   const front = {
@@ -68,7 +69,7 @@ export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = tru
           <Circle cx={50} cy={45} r={23} fill={skin} />
           <Ellipse cx={27.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
           <Ellipse cx={72.5} cy={48} rx={3.2} ry={4.2} fill={shade(skin, -0.05)} />
-          {a.hair === 'curly'
+          {a.hair === 'curly' || a.hair === 'curls'
             ? [
                 [32, 34, 8],
                 [40, 26, 8.5],
@@ -98,6 +99,13 @@ export const Avatar = memo(function Avatar({ spec, accent, size = 56, ring = tru
                 [62, 51],
               ].map(([cx, cy], i) => <Circle key={i} cx={cx} cy={cy} r={0.9} fill={shade(skin, -0.3)} />)
             : null}
+          {a.beard === 'full' || a.beard === 'stubble' ? (
+            <Path d="M28 50C30 53 36 53 41 52.6C46 50.4 54 50.4 59 52.6C64 53 70 53 72 50C72 62 62 69.5 50 69.5C38 69.5 28 62 28 50Z" fill={hair} opacity={a.beard === 'full' ? 0.92 : 0.3} />
+          ) : null}
+          {a.beard === 'goatee' ? <Path d="M43 59C46 61.4 54 61.4 57 59C57.6 65 54 69 50 69C46 69 42.4 65 43 59Z" fill={hair} opacity={0.92} /> : null}
+          {a.beard === 'goatee' || a.beard === 'moustache' ? (
+            <Path d="M42 54.6C45 51.4 48.6 51.8 50 52.8C51.4 51.8 55 51.4 58 54.6C54.6 54.2 52 54.6 50 54.4C48 54.6 45.4 54.2 42 54.6Z" fill={hair} opacity={0.92} />
+          ) : null}
           <Path d="M46 55.5q4 3.6 8 0" stroke={ink} strokeWidth={1.9} strokeLinecap="round" fill="none" />
           {a.accessory === 'glasses' ? (
             <G stroke={ink} strokeWidth={1.6} fill="none">

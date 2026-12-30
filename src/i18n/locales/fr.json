@@ -66,7 +66,20 @@
       "long": "Longs",
       "none": "Aucun",
       "short": "Courts",
-      "wavy": "Ondulés"
+      "wavy": "Ondulés",
+      "curls": "Longs bouclés"
+    },
+    "beard": {
+      "none": "Aucune",
+      "stubble": "Barbe de 3 jours",
+      "moustache": "Moustache",
+      "goatee": "Bouc",
+      "full": "Barbe pleine"
+    },
+    "outfit": {
+      "hoodie": "Sweat à capuche",
+      "sweater": "Pull",
+      "dress": "Robe"
     }
   },
   "brand": {
@@ -5058,8 +5071,7 @@
     "presentation": {
       "boy": "Garçon",
       "girl": "Fille",
-      "neutral": "Neutre",
-      "none": "Passer"
+      "neutral": "Neutre"
     },
     "presentationHint": "Change seulement l’apparence de l’avatar. Toutes les fonctions sont les mêmes pour tout le monde.",
     "presentationLabel": "Style d’avatar",
@@ -6319,5 +6331,70 @@
     },
     "wish": "{{game}} commence dès que {{name}} arrive",
     "play": "Jouer"
+  },
+  "avatarMaker": {
+    "title": "Mon avatar",
+    "selfie": "Prendre un selfie",
+    "photo": "Choisir une photo",
+    "tip": "Regarde l’appareil bien en face, avec de la lumière et sans lunettes de soleil.",
+    "privacy": "Ta photo est lue sur ton appareil. Elle n’est ni envoyée ni enregistrée.",
+    "reading": "Je regarde ta photo…",
+    "first": "La première fois, cela télécharge environ 8 Mo.",
+    "done": "Te voilà ! Change ce que tu veux juste en dessous.",
+    "fromPhoto": "{{what}} : d’après ta photo",
+    "less": "{{what}} : moins",
+    "more": "{{what}} : plus",
+    "beard": "Barbe",
+    "iris": "Couleur des yeux",
+    "outfit": "Tenue",
+    "save": "Enregistrer mon avatar",
+    "saved": "Ton avatar est prêt",
+    "change": "Changer mon avatar",
+    "tabs": {
+      "face": "Visage",
+      "hair": "Cheveux",
+      "eyes": "Yeux",
+      "style": "Style"
+    },
+    "traits": {
+      "wide": "Largeur du visage",
+      "long": "Longueur du visage",
+      "jaw": "Mâchoire",
+      "eyes": "Taille des yeux",
+      "gap": "Écart entre les yeux",
+      "nose": "Largeur du nez",
+      "noseLong": "Longueur du nez",
+      "mouth": "Largeur de la bouche",
+      "lips": "Lèvres",
+      "brow": "Sourcils"
+    },
+    "trouble": {
+      "none": "Je ne vois pas de visage net sur cette photo. Choisis-en une où tu regardes l’appareil.",
+      "small": "Ton visage est trop petit sur cette photo. Choisis-en une prise de plus près.",
+      "turned": "Ton visage est tourné sur le côté. Choisis une photo de face.",
+      "dark": "Cette photo est trop sombre. Réessaie avec plus de lumière.",
+      "failed": "La photo n’a pas pu être lue. Vérifie ta connexion, puis réessaie.",
+      "denied": "L’appareil photo ou tes photos sont bloqués. Autorise l’accès dans les réglages du téléphone, ou essaie l’autre bouton.",
+      "absent": "L’appareil photo n’a pas démarré. Ferme les autres applis qui l’utilisent, ou choisis une photo."
+    },
+    "ask": {
+      "title": "Un avatar qui te ressemble",
+      "body": "Tu veux un avatar à ton image ? Prends un selfie ou choisis une photo, l’appli s’occupe du reste.",
+      "photo": "Utiliser ma photo",
+      "keep": "Garder mon avatar actuel",
+      "later": "Tu pourras le changer quand tu veux dans Moi.",
+      "picture": "Exemples d’avatars"
+    },
+    "camera": {
+      "wait": "Je me prépare…",
+      "none": "Mets ton visage dans l’ovale",
+      "far": "Rapproche-toi",
+      "near": "Recule un peu",
+      "aside": "Centre ton visage dans l’ovale",
+      "turned": "Regarde bien en face",
+      "dark": "Trouve plus de lumière",
+      "hold": "Parfait, ne bouge plus",
+      "shoot": "Prendre la photo"
+    }
   }
 }

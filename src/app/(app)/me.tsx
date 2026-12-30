@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BellRing, Images, Languages, LogOut, Moon, NotebookPen, PencilLine, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { BellRing, Camera, Images, Languages, LogOut, Moon, NotebookPen, PencilLine, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -60,7 +60,10 @@ export default function Me() {
             {[me.nickname, me.pronouns].filter(Boolean).join(' · ')}
           </Text>
         ) : null}
-        <Button label={t('settings.editProfile')} icon={PencilLine} variant="soft" size="sm" onPress={() => router.push('/settings/profile')} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space[2] }}>
+          <Button label={t('avatarMaker.change')} icon={Camera} size="sm" onPress={() => router.push('/avatar')} testID="me-avatar" />
+          <Button label={t('settings.editProfile')} icon={PencilLine} variant="soft" size="sm" onPress={() => router.push('/settings/profile')} />
+        </View>
       </View>
 
       {couple ? (

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { OrbitLoader } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import type { BackdropProps } from '@/features/world/front/backdrop';
+import type { StandProps } from '@/features/world/front/stand';
 import type { Game } from '@/features/world/hud';
 
 function Waiting() {
@@ -19,6 +20,14 @@ const Behind = lazy(async () => ({ default: (await import('./screens')).WorldBac
 export const WorldBehind = (props: BackdropProps) => (
   <Suspense fallback={null}>
     <Behind {...props} />
+  </Suspense>
+);
+
+/** An avatar as it stands in our world. */
+const Stand = lazy(async () => ({ default: (await import('./screens')).AvatarStand }));
+export const AvatarIn3D = (props: StandProps) => (
+  <Suspense fallback={null}>
+    <Stand {...props} />
   </Suspense>
 );
 

@@ -66,7 +66,20 @@
       "long": "Long",
       "none": "None",
       "short": "Short",
-      "wavy": "Wavy"
+      "wavy": "Wavy",
+      "curls": "Long curls"
+    },
+    "beard": {
+      "none": "None",
+      "stubble": "Stubble",
+      "moustache": "Moustache",
+      "goatee": "Goatee",
+      "full": "Full beard"
+    },
+    "outfit": {
+      "hoodie": "Hoodie",
+      "sweater": "Jumper",
+      "dress": "Dress"
     }
   },
   "brand": {
@@ -5016,8 +5029,7 @@
     "presentation": {
       "boy": "Boy",
       "girl": "Girl",
-      "neutral": "Neutral",
-      "none": "Skip"
+      "neutral": "Neutral"
     },
     "presentationHint": "Only changes the look of your avatar. Every feature is the same for everyone.",
     "presentationLabel": "Avatar style",
@@ -6257,5 +6269,70 @@
     },
     "wish": "{{game}} starts as soon as {{name}} is here",
     "play": "Play"
+  },
+  "avatarMaker": {
+    "title": "My avatar",
+    "selfie": "Take a selfie",
+    "photo": "Choose a photo",
+    "tip": "Face the camera, in good light, without sunglasses.",
+    "privacy": "Your photo is read on your device. It is never sent or saved.",
+    "reading": "Looking at your photo…",
+    "first": "The first time, this downloads about 8 MB.",
+    "done": "Here you are! Change anything you like below.",
+    "fromPhoto": "{{what}}: from your photo",
+    "less": "{{what}}: less",
+    "more": "{{what}}: more",
+    "beard": "Beard",
+    "iris": "Eye colour",
+    "outfit": "Outfit",
+    "save": "Save my avatar",
+    "saved": "Your avatar is ready",
+    "change": "Change my avatar",
+    "tabs": {
+      "face": "Face",
+      "hair": "Hair",
+      "eyes": "Eyes",
+      "style": "Style"
+    },
+    "traits": {
+      "wide": "Face width",
+      "long": "Face length",
+      "jaw": "Jaw",
+      "eyes": "Eye size",
+      "gap": "Space between the eyes",
+      "nose": "Nose width",
+      "noseLong": "Nose length",
+      "mouth": "Mouth width",
+      "lips": "Lips",
+      "brow": "Eyebrows"
+    },
+    "trouble": {
+      "none": "There is no clear face in this photo. Choose one where you face the camera.",
+      "small": "Your face is too small in this photo. Choose one taken from closer.",
+      "turned": "Your face is turned to the side. Choose a photo where you face the camera.",
+      "dark": "This photo is too dark. Try again with more light.",
+      "failed": "The photo could not be read. Check your connection, then try again.",
+      "denied": "The camera or your photos are blocked. Allow access in your phone’s settings, or choose the other button.",
+      "absent": "The camera did not start. Close other apps that use it, or choose a photo."
+    },
+    "ask": {
+      "title": "An avatar that looks like you",
+      "body": "Do you want to turn your avatar into you? Take a selfie or choose a photo, and the app does the rest.",
+      "photo": "Use a photo of me",
+      "keep": "Keep my current avatar",
+      "later": "You can change it any time in Me.",
+      "picture": "Examples of avatars"
+    },
+    "camera": {
+      "wait": "Getting ready…",
+      "none": "Put your face in the oval",
+      "far": "Come closer",
+      "near": "Move back a little",
+      "aside": "Centre your face in the oval",
+      "turned": "Look straight at the camera",
+      "dark": "Find more light",
+      "hold": "Perfect, don’t move",
+      "shoot": "Take the photo"
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { ACCESSORIES, HAIR_COLORS, normalizeAvatar, type AvatarSpec } from '@/design/components/avatar-spec';
+import { ACCESSORIES, type AvatarSpec, type Face, hairOf, IRISES, normalizeAvatar } from '@/design/components/avatar-spec';
 import { accents, type AccentName } from '@/design/tokens';
 
 /** How an avatar becomes a person of the world: which pieces, which colours. */
@@ -7,7 +7,20 @@ export type Outfit = 'sweater' | 'hoodie' | 'dress';
 export type Who = { avatar: Partial<AvatarSpec> | null | undefined; accent: AccentName | null | undefined; presentation?: 'girl' | 'boy' | 'neutral' | null; seed: number };
 
 type Rgb = [number, number, number];
-export type Look = { outfit: string; hair: string | null; accessory: string | null; head: string; figure: Figure; eyes: AvatarSpec['eyes']; blush: number; slots: Rgb[]; key: string };
+export type Look = {
+  outfit: string;
+  hair: string | null;
+  accessory: string | null;
+  head: string;
+  figure: Figure;
+  eyes: AvatarSpec['eyes'];
+  blush: number;
+  face: Face;
+  beard: string | null;
+  stubble: number;
+  slots: Rgb[];
+  key: string;
+};
 
 /** Skin as light finds it (linear); the avatar's flat colours are lighter than any real skin. */
 const SKIN: readonly Rgb[] = [
@@ -18,7 +31,8 @@ const SKIN: readonly Rgb[] = [
   [0.145, 0.07, 0.041],
   [0.075, 0.036, 0.022],
 ];
-const IRIS: readonly string[] = ['#5B87A8', '#6E8F5E', '#7A5230', '#5F3E24', '#4A2E1C', '#3A2418'];
+/** The eyes that go with a skin when nobody chose any. */
+const IRIS_OF: readonly string[] = ['#5B87A8', '#6E8F5E', '#7A5230', '#5F3E24', '#4A2E1C', '#3A2418'];
 
 export const linear = (hex: string): Rgb => {
   const n = parseInt(hex.slice(1), 16);
@@ -34,12 +48,14 @@ export function lookOf({ avatar, accent, presentation, seed }: Who): Look {
   const a = normalizeAvatar(avatar, seed);
   const c = accents[accent ?? 'lavender'] ?? accents.lavender;
   const figure: Figure = presentation === 'girl' ? 'f' : presentation === 'boy' ? 'm' : 'n';
-  const outfit: Outfit = presentation === 'girl' ? 'dress' : presentation === 'boy' ? 'hoodie' : 'sweater';
+  const outfit: Outfit = a.outfit ?? (presentation === 'girl' ? 'dress' : presentation === 'boy' ? 'hoodie' : 'sweater');
   // Under a beanie, tall hair would poke through.
-  const hair = a.accessory === 'beanie' && (a.hair === 'bun' || a.hair === 'curly' || a.hair === 'short') ? 'buzz' : a.hair;
-  const skin = SKIN[a.skin];
+  const hair = a.accessory === 'beanie' && (a.hair === 'bun' || a.hair === 'curly' || a.hair === 'curls' || a.hair === 'short') ? 'buzz' : a.hair;
+  const tone = a.tone ?? a.skin;
+  const low = Math.min(SKIN.length - 2, Math.floor(tone));
+  const skin = mix(SKIN[low], SKIN[low + 1], tone - low);
   const main = linear(c.base);
-  const strands = linear(HAIR_COLORS[a.hairColor]);
+  const strands = linear(hairOf(a));
   const slots: Rgb[] = [
     [1, 1, 1],
     skin,
@@ -48,11 +64,13 @@ export function lookOf({ avatar, accent, presentation, seed }: Who): Look {
     mul(main, 0.62),
     mix([0.86, 0.78, 0.68], main, 0.08),
     mix(skin, [0.55, 0.14, 0.14], 0.5),
-    mul(strands, a.hairColor === 4 ? 0.5 : 0.7),
-    linear(IRIS[a.skin]),
+    mul(strands, !a.dye && a.hairColor === 4 ? 0.5 : 0.7),
+    linear(a.iris === null ? IRIS_OF[a.skin] : IRISES[a.iris]),
   ];
   // Printed cloth: the same colour, with dots or stripes drawn by the shader.
   slots.push(slots[3], slots[3]);
+  // A beard: the hair's colour without its shine.
+  slots.push(mul(strands, 0.62));
   return {
     outfit: `${outfit}_${figure}`,
     hair: hair === 'none' ? null : `hair_${hair}`,
@@ -61,7 +79,10 @@ export function lookOf({ avatar, accent, presentation, seed }: Who): Look {
     figure,
     eyes: a.eyes,
     blush: a.blush ? 1 : 0.3,
+    face: a.face,
+    beard: a.beard === 'none' || a.beard === 'stubble' ? null : `beard_${a.beard}`,
+    stubble: a.beard === 'none' ? 0 : a.beard === 'stubble' ? 0.5 : a.beard === 'full' ? 0.35 : 0.22,
     slots,
-    key: JSON.stringify([a, accent, figure, outfit]),
+    key: JSON.stringify([{ ...a, made: null }, accent, figure, outfit]),
   };
 }

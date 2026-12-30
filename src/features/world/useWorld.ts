@@ -22,7 +22,7 @@ const AIR_KEY = 'usverse.world.air';
 const AIR: Air = { sky: 'real', season: 'auto', weather: 'clear' };
 export const keepAir = (a: Air) => void AsyncStorage.setItem(AIR_KEY, JSON.stringify(a)).catch(() => undefined);
 
-const whoOf = (p: Profile, seed: number) => ({ id: p.id, name: nameOf(p), who: { avatar: p.avatar, accent: p.accent, presentation: p.presentation, seed } });
+const whoOf = (p: Profile, seed: number) => ({ id: p.id, name: nameOf(p), who: { avatar: { ...p.avatar, made: null }, accent: p.accent, presentation: p.presentation, seed } });
 
 /**
  * Our world in this box, as long as its screen is the one in front.
