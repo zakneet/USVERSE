@@ -7,6 +7,10 @@ export type Screen = { side: number; dpr: number; phone: boolean; cap: number };
 const MOVING: Record<Picture, readonly number[]> = { smooth: [540, 540, 540, 540, 540], balanced: [720, 720, 720, 630, 540], full: [1080, 1080, 1080, 1080, 1080] };
 /** Lines drawn while nobody walks. A device too slow for them gathers the sharp picture from several ordinary ones. */
 const RESTING: Record<Picture, readonly number[]> = { smooth: [], balanced: [1080], full: [] };
+/** The first thing one sees, from the swing: every pixel of the screen, thirty times a second; less only if that is too much. */
+const POSED = [1080, 900, 720];
+export const posed = (step: number, s: Screen) => (s.phone ? Math.min(s.dpr, POSED[Math.min(step, POSED.length - 1)] / s.side) : Math.min(2, s.dpr));
+
 /** Computers have pixels to spare: a share of what they are given. */
 const SHARE: Record<Picture, readonly number[]> = { smooth: [0.8, 0.8, 0.8, 0.73, 0.66], balanced: [1, 1, 0.9, 0.81, 0.7], full: [1, 1, 1, 1, 1] };
 
@@ -39,6 +43,12 @@ export class Rest {
   private mean = 1 / 30;
   private slow = 0;
 
+  /** `last`: the step that is never judged; `patience`: seconds of slowness before giving up. */
+  constructor(
+    private readonly last = 1,
+    private readonly patience = 0.8,
+  ) {}
+
   /** One picture later. Returns whether anything has changed. */
   tick(dt: number, still: boolean): boolean {
     if (!still) {
@@ -57,11 +67,13 @@ export class Rest {
       this.slow = -0.6;
       return true;
     }
-    if (this.step) return false;
+    if (this.step >= this.last) return false;
     this.mean += (Math.min(dt, 0.2) - this.mean) * 0.1;
     this.slow = this.slow < 0 ? this.slow + dt : this.mean > 1 / 23 ? this.slow + dt : 0;
-    if (this.slow < 0.8) return false;
-    this.step = 1;
+    if (this.slow < this.patience) return false;
+    this.step++;
+    this.mean = 1 / 30;
+    this.slow = -0.6;
     return true;
   }
   again(step = 0) {

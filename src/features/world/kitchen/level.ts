@@ -922,7 +922,7 @@ export class KitchenRoom implements Room {
     const { hud, match } = this.world;
     const hand = k.hands[this.who];
     const s = this.target;
-    const what: Job = k.over || t < 0 ? null : j && s ? (s.fire ? 'douse' : s.item!.kind === 'ball' ? 'roll' : 'chop') : hand && hand.kind !== 'pizza' && hand.kind !== 'spray' ? 'throw' : 'dash';
+    const what: Job = k.over || t < 0 ? null : j && s ? (s.fire ? 'douse' : s.item?.kind === 'ball' ? 'roll' : 'chop') : hand && hand.kind !== 'pizza' && hand.kind !== 'spray' ? 'throw' : 'dash';
     this.hint = this.shift.id === '1' && t >= 0 && !k.over && k.served < 2 ? this.teach(k, hand, t) : null;
     const next: KitchenHud = {
       shift: this.shift.id,

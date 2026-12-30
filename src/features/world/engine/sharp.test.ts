@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gathers, moving, Rest, resting, type Screen } from './sharp';
+import { gathers, moving, posed, Rest, resting, type Screen } from './sharp';
 
 const phone: Screen = { side: 392, dpr: 2.75, phone: true, cap: 1.35 };
 const lines = (k: number | null) => (k === null ? null : Math.round(k * phone.side));
@@ -21,6 +21,9 @@ describe('sharpness', () => {
   it('never draws more than the screen has', () => {
     expect(moving('full', 0, { ...phone, dpr: 1.5 })).toBe(1.5);
     expect(resting('balanced', 0, 0, { ...phone, dpr: 1.5 })).toBeNull();
+  });
+  it('opens with every pixel of the screen, and never under 720 lines', () => {
+    expect([0, 1, 2, 3].map((s) => lines(posed(s, phone)))).toEqual([1078, 900, 720, 720]);
   });
   it('gathers the sharp picture on a device too slow to draw it', () => {
     expect(resting('balanced', 1, 0, phone)).toBeNull();

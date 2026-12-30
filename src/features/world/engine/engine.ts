@@ -4,7 +4,7 @@ import { shared } from './gl';
 import { Post } from './post';
 import { Pace } from './pace';
 import { guessTier, type Quality, qualityFor, type Tier } from './quality';
-import { gathers, moving, Rest, resting, type Screen } from './sharp';
+import { gathers, moving, posed, Rest, resting, type Screen } from './sharp';
 import { Sky } from './sky';
 import { Surfaces } from './surfaces';
 
@@ -21,6 +21,8 @@ export interface Level {
   thin?(part: number): void;
   /** Nobody is moving much: there is time for a sharper picture. */
   restful?(dt: number): boolean;
+  /** Looked at, not walked in: how it is shown behind the pages of the app. */
+  posed?(): boolean;
   dispose(): void;
 }
 
@@ -50,6 +52,8 @@ export class Engine {
   pace: Pace;
   /** Sharper while nobody walks. */
   readonly rest = new Rest();
+  /** The same for the opening picture. Tried anew each time: the first seconds of a start say little. */
+  private readonly pose = new Rest(2, 2.5);
   private readonly phone = matchMedia('(pointer: coarse)').matches;
   private w = 2;
   private h = 2;
@@ -97,17 +101,18 @@ export class Engine {
     const s: Screen = { side: Math.min(this.w, this.h), dpr: window.devicePixelRatio || 1, phone: this.phone, cap: quality.dpr };
     const px = (k: number) => [Math.round(this.w * k), Math.round(this.h * k)] as const;
     const go = moving(picture, pace.step, s);
-    const calm = resting(picture, rest.step, pace.step, s);
+    this.front = !!this.level?.posed?.();
+    const calm = this.front ? posed(this.pose.step, s) : resting(picture, rest.step, pace.step, s);
     // The canvas is as fine as the sharpest picture and stays so: changing it would be felt.
     const [cw, ch] = px(Math.max(go, calm ?? 0, this.phone ? Math.min(s.dpr, 1080 / s.side) : 0));
     gl.setPixelRatio(1);
     if (gl.domElement.width !== cw || gl.domElement.height !== ch) gl.setSize(cw, ch, false);
     post.size(...px(go), Math.min(quality.msaa, picture === 'full' ? 2 : pace.now.smooth));
-    this.sharper = calm !== null;
-    this.gathers = gathers(picture, rest.step, s);
+    this.sharper = calm !== null && calm > 0;
+    this.gathers = !this.front && gathers(picture, rest.step, s);
     post.scatter();
     post.calmSize(...(calm ? px(calm) : ([0, 0] as const)));
-    post.resting = rest.on && this.sharper;
+    post.resting = (this.front || rest.on) && this.sharper;
     this.tell();
     this.fit();
   }
@@ -118,6 +123,7 @@ export class Engine {
   }
   private sharper = false;
   private gathers = false;
+  private front = false;
 
   private learnt = () => (localStorage.getItem(REST_KEY) ? 1 : 0);
 
@@ -177,9 +183,17 @@ export class Engine {
       this.last = now;
       if (this.paused || document.hidden) return;
       const was = this.post.resting;
-      // Home breathes quietly by itself and stays as it is; the phone stays cool.
       const gone = this.post.gathering;
-      if (this.sharper || this.gathers || this.rest.on) {
+      if (this.front !== !!this.level?.posed?.()) {
+        this.rest.again(this.learnt());
+        this.post.gathering = false;
+        this.resize(this.w, this.h);
+      }
+      if (this.front) {
+        const { step } = this.pose;
+        this.pose.tick(real, true);
+        if (this.pose.step !== step) this.resize(this.w, this.h);
+      } else if (this.sharper || this.gathers || this.rest.on) {
         const { step } = this.rest;
         this.rest.tick(real, !this.calm && !!this.level?.restful?.(real));
         if (this.rest.step !== step) {

@@ -280,6 +280,9 @@ export class Island extends Walkabout {
     g.root.rotation.y = PET_HOME.yaw;
     this.scene.add(g.root);
   }
+  posed() {
+    return this.mode instanceof Perch;
+  }
   restful(dt: number) {
     if (this.mode?.restful) return true;
     return !this.mode && super.restful(dt);
