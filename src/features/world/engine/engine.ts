@@ -1,8 +1,10 @@
 import { LinearSRGBColorSpace, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { Picture } from '@/lib/picture';
 import { shared } from './gl';
 import { Post } from './post';
 import { Pace } from './pace';
 import { guessTier, type Quality, qualityFor, type Tier } from './quality';
+import { gathers, moving, Rest, resting, type Screen } from './sharp';
 import { Sky } from './sky';
 import { Surfaces } from './surfaces';
 
@@ -17,11 +19,15 @@ export interface Level {
   resize?(aspect: number): void;
   /** Shows only a part of the grass, from 0 to 1, when the device has too much to do. */
   thin?(part: number): void;
+  /** Nobody is moving much: there is time for a sharper picture. */
+  restful?(dt: number): boolean;
   dispose(): void;
 }
 
 const TIER_KEY = 'usverse.world.tier';
-const PACE_KEY = 'usverse.world.pace';
+/** Set once this device was too slow to draw a resting picture in full. */
+const REST_KEY = 'usverse.world.rest';
+const PACE_KEY = 'usverse.world.pace.';
 
 /**
  * Owns the canvas and the graphics card: draws whichever place is open, and
@@ -41,13 +47,17 @@ export class Engine {
   private raf = 0;
   private last = 0;
   /** What this device has turned out to manage; it starts from there next time. */
-  readonly pace: Pace;
+  pace: Pace;
+  /** Sharper while nobody walks. */
+  readonly rest = new Rest();
+  private readonly phone = matchMedia('(pointer: coarse)').matches;
   private w = 2;
   private h = 2;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
     tier?: Tier,
+    private picture: Picture = 'balanced',
   ) {
     const gl = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false });
     this.gl = gl;
@@ -61,9 +71,10 @@ export class Engine {
     const gpu = String(ext ? c.getParameter(ext.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER));
     const nav = navigator as Navigator & { deviceMemory?: number };
     const stored = Number(localStorage.getItem(TIER_KEY) ?? NaN);
-    const guess = guessTier(gpu, matchMedia('(pointer: coarse)').matches, nav.deviceMemory);
+    const guess = guessTier(gpu, this.phone, nav.deviceMemory);
     this.quality = qualityFor(tier ?? (Number.isInteger(stored) && stored >= 0 && stored <= 3 ? (Math.min(stored, guess) as Tier) : guess));
-    this.pace = new Pace(Number(localStorage.getItem(PACE_KEY)));
+    this.pace = new Pace(Number(localStorage.getItem(PACE_KEY + picture)), picture === 'balanced' && this.phone ? 40 : 50);
+    this.rest.step = localStorage.getItem(REST_KEY) ? 1 : 0;
     this.surfaces = new Surfaces(gl, this.quality.detail);
     this.post = new Post(gl, this.quality);
   }
@@ -82,12 +93,43 @@ export class Engine {
   resize(width: number, height: number) {
     this.w = Math.max(2, width);
     this.h = Math.max(2, height);
-    const { scale, smooth } = this.pace.now;
-    const dpr = Math.min(window.devicePixelRatio || 1, this.quality.dpr) * scale;
-    this.gl.setPixelRatio(1);
-    this.gl.setSize(Math.round(this.w * dpr), Math.round(this.h * dpr), false);
-    this.post.size(Math.round(this.w * dpr), Math.round(this.h * dpr), Math.min(this.quality.msaa, smooth));
+    const { picture, pace, rest, quality, gl, post } = this;
+    const s: Screen = { side: Math.min(this.w, this.h), dpr: window.devicePixelRatio || 1, phone: this.phone, cap: quality.dpr };
+    const px = (k: number) => [Math.round(this.w * k), Math.round(this.h * k)] as const;
+    const go = moving(picture, pace.step, s);
+    const calm = resting(picture, rest.step, pace.step, s);
+    // The canvas is as fine as the sharpest picture and stays so: changing it would be felt.
+    const [cw, ch] = px(Math.max(go, calm ?? 0, this.phone ? Math.min(s.dpr, 1080 / s.side) : 0));
+    gl.setPixelRatio(1);
+    if (gl.domElement.width !== cw || gl.domElement.height !== ch) gl.setSize(cw, ch, false);
+    post.size(...px(go), Math.min(quality.msaa, picture === 'full' ? 2 : pace.now.smooth));
+    this.sharper = calm !== null;
+    this.gathers = gathers(picture, rest.step, s);
+    post.scatter();
+    post.calmSize(...(calm ? px(calm) : ([0, 0] as const)));
+    post.resting = rest.on && this.sharper;
+    this.tell();
     this.fit();
+  }
+  /** How fine the picture is right now, for whoever looks into it. */
+  private tell() {
+    const { w, h } = this.post.drawn;
+    this.canvas.dataset.drawn = `${w}x${h}${this.post.resting ? ' rest' : this.post.gathering ? ' gather' : ''} step ${this.pace.step}`;
+  }
+  private sharper = false;
+  private gathers = false;
+
+  private learnt = () => (localStorage.getItem(REST_KEY) ? 1 : 0);
+
+  /** Another wish: smooth, balanced, or as sharp as the screen. */
+  look(picture: Picture) {
+    if (picture === this.picture) return;
+    this.picture = picture;
+    this.pace = new Pace(Number(localStorage.getItem(PACE_KEY + picture)), picture === 'balanced' && this.phone ? 40 : 50);
+    this.rest.again(this.learnt());
+    this.post.gathering = false;
+    this.level?.thin?.(this.pace.now.grass);
+    this.resize(this.w, this.h);
   }
 
   /** The picture in pixels of the page. */
@@ -131,11 +173,26 @@ export class Engine {
       this.raf = requestAnimationFrame(loop);
       const real = (now - this.last) / 1000;
       // Sixty pictures a second are plenty for a phone whose screen could show twice as many.
-      if (real < (this.calm ? 0.03 : this.quality.tier < 2 ? 0.0095 : 0)) return;
+      if (real < (this.calm || this.post.resting ? 0.03 : this.quality.tier < 2 ? 0.0095 : 0)) return;
       this.last = now;
       if (this.paused || document.hidden) return;
-      if (this.pace.tick(real, this.calm)) this.adapt();
-      else if (this.pace.spent && this.quality.tier > 0) localStorage.setItem(TIER_KEY, String(this.quality.tier - 1));
+      const was = this.post.resting;
+      // Home breathes quietly by itself and stays as it is; the phone stays cool.
+      const gone = this.post.gathering;
+      if (this.sharper || this.gathers || this.rest.on) {
+        const { step } = this.rest;
+        this.rest.tick(real, !this.calm && !!this.level?.restful?.(real));
+        if (this.rest.step !== step) {
+          localStorage.setItem(REST_KEY, '1');
+          this.resize(this.w, this.h);
+        }
+        this.post.resting = this.rest.on && this.sharper;
+        this.post.gathering = this.rest.on && this.gathers;
+        if (was !== this.post.resting || gone !== this.post.gathering) this.tell();
+      }
+      if (was || this.post.resting) this.pace.hold();
+      else if (this.pace.tick(real, this.calm)) this.adapt();
+      else if (this.pace.spent && this.quality.tier > 0 && this.picture !== 'full') localStorage.setItem(TIER_KEY, String(this.quality.tier - 1));
       this.frame(Math.min(real, 0.1));
     };
     this.raf = requestAnimationFrame(loop);
@@ -153,9 +210,9 @@ export class Engine {
     this.onDrawn?.();
   }
 
-  /** A slightly smaller picture and less grass, or a little more again. */
+  /** Less grass, then a slightly smaller picture, or a little more again. */
   private adapt() {
-    localStorage.setItem(PACE_KEY, String(this.pace.step));
+    localStorage.setItem(PACE_KEY + this.picture, String(this.pace.step));
     this.level?.thin?.(this.pace.now.grass);
     this.resize(this.w, this.h);
   }

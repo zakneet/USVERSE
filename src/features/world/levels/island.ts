@@ -63,6 +63,8 @@ export interface Mode {
   walks: boolean;
   /** Nobody walks, but we are in the picture where the mode has put us. */
   sits?: boolean;
+  /** Slow enough for the sharpest picture. */
+  restful?: boolean;
   dispose(): void;
 }
 
@@ -277,6 +279,10 @@ export class Island extends Walkabout {
     g.root.position.set(p.x, floorHeight(p.x, p.z), p.z);
     g.root.rotation.y = PET_HOME.yaw;
     this.scene.add(g.root);
+  }
+  restful(dt: number) {
+    if (this.mode?.restful) return true;
+    return !this.mode && super.restful(dt);
   }
   floor(x: number, z: number) {
     return floorHeight(x, z);

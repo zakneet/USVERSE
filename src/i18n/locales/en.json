@@ -5680,7 +5680,7 @@
       "how": "Turn your phone: the game fills the whole screen. If it stays upright, switch off your phone’s rotation lock."
     },
     "pad": {
-      "title": "Controls",
+      "title": "Picture and controls",
       "stick": "The stick is under your",
       "left": "Left thumb",
       "right": "Right thumb",
@@ -6268,7 +6268,18 @@
       }
     },
     "wish": "{{game}} starts as soon as {{name}} is here",
-    "play": "Play"
+    "play": "Play",
+    "picture": {
+      "title": "Picture quality",
+      "smooth": "Smooth",
+      "balanced": "Balanced",
+      "full": "Full HD",
+      "about": {
+        "smooth": "The smoothest movement, with a slightly softer picture.",
+        "balanced": "Sharp while you move, Full HD when you stand still.",
+        "full": "Full HD all the time. It may lag and use more battery."
+      }
+    }
   },
   "avatarMaker": {
     "title": "My avatar",

@@ -1,11 +1,11 @@
-/** What is given up, step by step, when a device cannot keep up: sharpness and grass. */
-export type Step = { scale: number; grass: number; smooth: number };
+/** What is given up, step by step, when a device cannot keep up; the sharpness of each step is in `sharp.ts`. */
+export type Step = { grass: number; smooth: number };
 export const STEPS: readonly Step[] = [
-  { scale: 1, grass: 1, smooth: 4 },
-  { scale: 0.9, grass: 0.75, smooth: 4 },
-  { scale: 0.81, grass: 0.55, smooth: 2 },
-  { scale: 0.73, grass: 0.4, smooth: 2 },
-  { scale: 0.66, grass: 0.28, smooth: 2 },
+  { grass: 1, smooth: 4 },
+  { grass: 0.7, smooth: 2 },
+  { grass: 0.4, smooth: 2 },
+  { grass: 0.35, smooth: 2 },
+  { grass: 0.28, smooth: 2 },
 ];
 const LAST = STEPS.length - 1;
 /** Seconds of ease before something is given back. */
@@ -27,7 +27,11 @@ export class Pace {
   /** Cannot do more: even the lightest picture is slow. */
   spent = false;
 
-  constructor(public step = 0) {
+  /** `least`: how many pictures a second are enough before anything is given up. */
+  constructor(
+    public step = 0,
+    private readonly least = 50,
+  ) {
     this.step = Math.max(0, Math.min(LAST, Math.round(step) || 0));
   }
   get now(): Step {
@@ -49,11 +53,12 @@ export class Pace {
       this.rest -= dt;
       return false;
     }
-    this.slow = this.mean > 1 / 50 ? this.slow + dt : 0;
+    this.slow = this.mean > 1 / this.least ? this.slow + dt : 0;
     this.quick = this.mean < 1 / 57 ? this.quick + dt : 0;
     if (this.slow > 0.9) {
       if (this.step === LAST) {
-        this.spent = true;
+        // Now and then a little under fifty is no reason for a poorer world.
+        this.spent = this.mean > 1 / 28;
         return false;
       }
       // What was just given back was too much: wait longer before the next try.
@@ -68,6 +73,13 @@ export class Pace {
       return true;
     }
     return false;
+  }
+
+  /** Starts judging afresh, after something else has filled the time. */
+  hold() {
+    this.slow = this.quick = 0;
+    this.rest = 0.6;
+    this.mean = 1 / 57;
   }
 
   private go(step: number) {

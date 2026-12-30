@@ -92,7 +92,7 @@ void main() {
   o = vec4(s / w, c.y, 0., 1.);
 }`;
 const FINAL = `${HEAD}
-uniform sampler2D t, bloom, rays, shade; uniform float exposure, kBloom, kRays, kShade, sat, vig, time, fade, warmth; uniform vec3 lift, gam, gain, flash; uniform vec2 size;
+uniform sampler2D t, bloom, rays, shade; uniform float exposure, kBloom, kRays, kShade, sat, vig, time, fade, warmth, lens; uniform vec3 lift, gam, gain, flash;
 vec3 film(vec3 x) {
   // Filmic curve with rich middle tones; bright colours ease towards white.
   const mat3 A = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
@@ -102,8 +102,8 @@ vec3 film(vec3 x) {
 void main() {
   vec2 c = v - .5;
   float r2 = dot(c, c);
-  vec2 ca = c * r2 * .006;
-  vec3 col = vec3(texture(t, v - ca).r, texture(t, v).g, texture(t, v + ca).b);
+  vec3 col = texture(t, v).rgb;
+  if (lens > 0.) { vec2 ca = c * r2 * lens; col = vec3(texture(t, v - ca).r, col.g, texture(t, v + ca).b); }
   if (kShade > 0.) { float a = texture(shade, v).r; col *= mix(1., a, kShade * (1. - smoothstep(1., 4., max(col.r, col.g)))); }
   col += texture(bloom, v).rgb * kBloom;
   if (kRays > 0.) col += texture(rays, v).rgb * kRays;
@@ -118,6 +118,50 @@ void main() {
   o = vec4(col + n * (.012 - .006 * l), 1.);
 }`;
 
+/** Lays one more picture, a hair beside the last, onto what has been gathered; what has moved since gives way. */
+const GATHER = `${HEAD}
+uniform sampler2D t, was; uniform vec2 px, off; uniform float part;
+void main() {
+  vec2 at = (v + off) / px, mid = floor(at) + .5;
+  vec3 near = texture(t, mid * px).rgb, lo = near, hi = near, soft = vec3(0.); float w = 0.;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) {
+    vec2 q = mid + vec2(x, y), d = q - at; vec3 c = texture(t, q * px).rgb; float k = exp(-dot(d, d) * 2.2);
+    lo = min(lo, c); hi = max(hi, c); soft += c * k; w += k;
+  }
+  soft /= w;
+  if (part >= 1.) { o = vec4(soft, 1.); return; }
+  vec3 old = texture(was, v).rgb, kept = clamp(old, lo - .03, hi + .03);
+  vec2 d = mid - at; float k = exp(-dot(d, d) * 5.);
+  float moved = smoothstep(.0, .12, length(old - kept));
+  o = vec4(mix(kept, mix(near, soft, moved), clamp(max(part * k, moved * .5), 0., 1.)), 1.);
+}`;
+/** Enlarges the finished picture along smooth curves instead of blocks, with firm edges and no halos. */
+const LARGER = `${HEAD}
+uniform sampler2D t; uniform vec2 px;
+void main() {
+  vec2 at = v / px, mid = floor(at - .5) + .5, f = at - mid;
+  vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f);
+  vec2 w12 = w1 + w2, p0 = (mid - 1.) * px, p3 = (mid + 2.) * px, p12 = (mid + w2 / w12) * px;
+  vec3 c = texture(t, p12).rgb, l = texture(t, vec2(p0.x, p12.y)).rgb, r = texture(t, vec2(p3.x, p12.y)).rgb, d = texture(t, vec2(p12.x, p0.y)).rgb, u = texture(t, vec2(p12.x, p3.y)).rgb;
+  float kc = w12.x * w12.y, kl = w0.x * w12.y, kr = w3.x * w12.y, kd = w12.x * w0.y, ku = w12.x * w3.y;
+  vec3 s = (c * kc + l * kl + r * kr + d * kd + u * ku) / (kc + kl + kr + kd + ku);
+  s += (s - (l + r + d + u) * .25) * .12;
+  o = vec4(clamp(s, min(c, min(min(l, r), min(d, u))), max(c, max(max(l, r), max(d, u)))), 1.);
+}`;
+const SHOW = `${HEAD}
+uniform sampler2D t; uniform vec2 px;
+void main() {
+  vec3 c = texture(t, v).rgb, a = texture(t, v + vec2(px.x, 0)).rgb, b = texture(t, v - vec2(px.x, 0)).rgb, d = texture(t, v + vec2(0, px.y)).rgb, e = texture(t, v - vec2(0, px.y)).rgb;
+  o = vec4(clamp(c + (c - (a + b + d + e) * .25) * .35, min(c, min(min(a, b), min(d, e))), max(c, max(max(a, b), max(d, e)))), 1.);
+}`;
+/** Where each of sixteen pictures looks within a pixel, evenly spread. */
+const radical = (n: number, base: number) => {
+  let [r, f] = [0, 1];
+  for (let i = n; i > 0; i = Math.floor(i / base)) r += (f /= base) * (i % base);
+  return r;
+};
+const SPOTS = Array.from({ length: 16 }, (_, i) => [radical(i + 1, 2) - 0.5, radical(i + 1, 3) - 0.5] as const);
+
 type U = Record<string, { value: unknown }>;
 const quad = new PlaneGeometry(2, 2);
 const flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -130,7 +174,18 @@ function pass(fragmentShader: string, uniforms: U) {
 }
 
 export class Post {
-  private main: WebGLRenderTarget;
+  /** What the world is drawn on while we move, and a sharper one for when we rest. */
+  private readonly walk: WebGLRenderTarget;
+  private calm: WebGLRenderTarget | null = null;
+  /** Which of the two is drawn on. */
+  resting = false;
+  /** Gathers a sharp picture from several, while nothing much moves. */
+  gathering = false;
+  private pile: { a: WebGLRenderTarget; b: WebGLRenderTarget } | null = null;
+  private count = 0;
+  private lay = pass(GATHER, { t: { value: null }, was: { value: null }, px: { value: new Vector2() }, off: { value: new Vector2() }, part: { value: 1 } });
+  private larger = pass(LARGER, { t: { value: null }, px: { value: new Vector2() } });
+  private show = pass(SHOW, { t: { value: null }, px: { value: new Vector2() } });
   private levels: WebGLRenderTarget[] = [];
   private rayA: WebGLRenderTarget;
   private rayB: WebGLRenderTarget;
@@ -160,7 +215,7 @@ export class Post {
     gam: { value: new Vector3(1, 1, 1) },
     gain: { value: new Vector3(1, 1, 1) },
     flash: { value: new Vector3() },
-    size: { value: new Vector2() },
+    lens: { value: 0.006 },
   });
   private at = new Vector3();
   /** 0 shows the picture, 1 a plain colour: for doors and changes of place. */
@@ -173,11 +228,9 @@ export class Post {
     private gl: WebGLRenderer,
     private q: Quality,
   ) {
-    // Distances are only kept for those who look at them: a phone saves itself the copy.
-    const deep = q.rays || q.shade;
-    const depthTexture = deep ? new DepthTexture(4, 4, UnsignedIntType) : null;
-    if (depthTexture) depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
-    this.main = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: q.msaa, depthTexture, resolveDepthBuffer: deep, minFilter: LinearFilter, magFilter: LinearFilter });
+    this.walk = this.sheet(q.msaa);
+    // Nothing blurs the edges of a phone's picture; it is small enough.
+    if (q.tier < 2) this.last.u.lens.value = 0;
     const small = () => new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
     for (let i = 0; i < 6; i++) this.levels.push(small());
     this.rayA = small();
@@ -186,12 +239,58 @@ export class Post {
     this.aoB = small();
   }
 
-  size(w: number, h: number, smooth = this.q.msaa) {
-    if (this.main.samples !== smooth) {
-      this.main.dispose();
-      this.main.samples = smooth;
+  private sheet(samples: number) {
+    // Distances are only kept for those who look at them: a phone saves itself the copy.
+    const deep = this.q.rays || this.q.shade;
+    const depthTexture = deep ? new DepthTexture(4, 4, UnsignedIntType) : null;
+    if (depthTexture) depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
+    return new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples, depthTexture, resolveDepthBuffer: deep, minFilter: LinearFilter, magFilter: LinearFilter });
+  }
+  private get main() {
+    return (this.resting && this.calm) || this.walk;
+  }
+  /** Forgets what was gathered. */
+  scatter() {
+    this.count = 0;
+  }
+  /** The finished picture before it is enlarged. */
+  private now: WebGLRenderTarget | null = null;
+  private finished(w: number, h: number) {
+    this.now ??= new WebGLRenderTarget(4, 4, { depthBuffer: false });
+    this.now.setSize(w, h);
+    return this.now;
+  }
+  private heap(w: number, h: number, cw: number, ch: number) {
+    // Half floats: small steps would be lost in bytes, and the picture would never settle.
+    const fine = () => new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
+    const p = (this.pile ??= { a: fine(), b: fine() });
+    p.a.setSize(cw, ch);
+    p.b.setSize(cw, ch);
+    return Object.assign(p, { now: this.finished(w, h) });
+  }
+
+  /** The size of the picture being drawn, before it is laid on the screen. */
+  get drawn() {
+    return { w: this.main.width, h: this.main.height };
+  }
+
+  /** The sharper sheet for resting; none gives its memory back. Kept between rests, so that changing costs nothing. */
+  calmSize(w: number, h: number) {
+    if (!w) {
+      this.calm?.dispose();
+      this.calm = null;
+      return;
     }
-    this.main.setSize(w, h);
+    this.calm ??= this.sheet(Math.min(2, this.q.msaa));
+    this.calm.setSize(w, h);
+  }
+
+  size(w: number, h: number, smooth = this.q.msaa) {
+    if (this.walk.samples !== smooth) {
+      this.walk.dispose();
+      this.walk.samples = smooth;
+    }
+    this.walk.setSize(w, h);
     this.levels.forEach((l, i) => l.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     this.rayA.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
     this.rayB.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
@@ -207,8 +306,20 @@ export class Post {
   render(scene: Scene, camera: Camera, mood: Mood) {
     const { gl } = this;
     const cam = camera as PerspectiveCamera;
+    const { width: cw, height: ch } = gl.domElement;
+    const pile = this.gathering ? this.heap(this.walk.width, this.walk.height, cw, ch) : null;
+    const small = !pile && cw > this.main.width * 1.02 ? this.finished(this.main.width, this.main.height) : null;
+    if (!pile) this.count = 0;
+    const [jx, jy] = pile ? SPOTS[this.count % SPOTS.length] : [0, 0];
+    const { elements: lens } = cam.projectionMatrix;
+    const [ax, ay] = [lens[8], lens[9]];
+    // The whole picture shifts by a part of a pixel.
+    lens[8] += (jx * 2) / this.main.width;
+    lens[9] += (jy * 2) / this.main.height;
     gl.setRenderTarget(this.main);
     gl.render(scene, camera);
+    lens[8] = ax;
+    lens[9] = ay;
     const auto = gl.autoClear;
     gl.autoClear = false;
     const depth = this.main.depthTexture;
@@ -282,12 +393,33 @@ export class Post {
     (f.lift.value as Vector3).fromArray(mood.lift);
     (f.gam.value as Vector3).fromArray(mood.gamma);
     (f.gain.value as Vector3).fromArray(mood.gain);
-    this.run(this.last, null);
+    this.run(this.last, pile?.now ?? small);
+    if (small) {
+      this.larger.u.t.value = small.texture;
+      (this.larger.u.px.value as Vector2).set(1 / small.width, 1 / small.height);
+      this.run(this.larger, null);
+    }
+    if (pile) {
+      const g = this.lay.u;
+      g.t.value = pile.now.texture;
+      g.was.value = pile.a.texture;
+      (g.px.value as Vector2).set(1 / pile.now.width, 1 / pile.now.height);
+      (g.off.value as Vector2).set(-jx / pile.now.width, -jy / pile.now.height);
+      g.part.value = this.fade > 0 ? 1 : Math.max(1 / (this.count + 1), 0.08);
+      this.run(this.lay, pile.b);
+      [pile.a, pile.b] = [pile.b, pile.a];
+      this.show.u.t.value = pile.a.texture;
+      (this.show.u.px.value as Vector2).set(1 / pile.a.width, 1 / pile.a.height);
+      this.run(this.show, null);
+      this.count++;
+    }
     gl.autoClear = auto;
   }
 
   dispose() {
-    [this.main, ...this.levels, this.rayA, this.rayB, this.aoA, this.aoB].forEach((t) => t.dispose());
-    [this.down, this.up, this.mask, this.ray, this.ao, this.soft, this.last].forEach((p) => (p.mesh.material as Material).dispose());
+    this.calm?.dispose();
+    [this.now, this.pile?.a, this.pile?.b].forEach((t) => t?.dispose());
+    [this.walk, ...this.levels, this.rayA, this.rayB, this.aoA, this.aoB].forEach((t) => t.dispose());
+    [this.down, this.up, this.mask, this.ray, this.ao, this.soft, this.last, this.lay, this.larger, this.show].forEach((p) => (p.mesh.material as Material).dispose());
   }
 }

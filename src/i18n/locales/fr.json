@@ -5733,7 +5733,7 @@
       "how": "Tourne ton téléphone : le jeu remplit tout l’écran. S’il reste droit, désactive le verrouillage de la rotation."
     },
     "pad": {
-      "title": "Commandes",
+      "title": "Image et commandes",
       "stick": "Le joystick est sous ton",
       "left": "Pouce gauche",
       "right": "Pouce droit",
@@ -6330,7 +6330,18 @@
       }
     },
     "wish": "{{game}} commence dès que {{name}} arrive",
-    "play": "Jouer"
+    "play": "Jouer",
+    "picture": {
+      "title": "Qualité de l’image",
+      "smooth": "Fluide",
+      "balanced": "Équilibré",
+      "full": "Full HD",
+      "about": {
+        "smooth": "Les mouvements les plus fluides, avec une image un peu plus douce.",
+        "balanced": "Net quand tu bouges, Full HD quand tu t’arrêtes.",
+        "full": "Full HD tout le temps. Ça peut ralentir et consommer plus de batterie."
+      }
+    }
   },
   "avatarMaker": {
     "title": "Mon avatar",

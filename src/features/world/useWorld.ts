@@ -1,3 +1,4 @@
+import { usePicture } from '@/lib/picture';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from 'expo-router';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
@@ -94,7 +95,19 @@ export function useWorld(box: RefObject<HTMLDivElement | null>, hands: string | 
         sign,
         (canvas, touch) => {
           fresh = true;
-          return { canvas, touch, couple: couple.id, me: whoOf(s.me!, 0), you: s.partner ? whoOf(s.partner, 1) : null, has: s.has, places: s.places, days: s.counted, still: s.still, air };
+          return {
+            canvas,
+            touch,
+            couple: couple.id,
+            me: whoOf(s.me!, 0),
+            you: s.partner ? whoOf(s.partner, 1) : null,
+            has: s.has,
+            places: s.places,
+            days: s.counted,
+            still: s.still,
+            air,
+            picture: usePicture.getState().picture,
+          };
         },
         hands,
       );
@@ -113,6 +126,9 @@ export function useWorld(box: RefObject<HTMLDivElement | null>, hands: string | 
     world.sound.level = sounds.on ? 1 : 0;
     world.sound.music = sounds.on && sounds.music ? 1 : 0;
   }, [world, sounds.on, sounds.music]);
+
+  const picture = usePicture((s) => s.picture);
+  useEffect(() => world?.engine.look(picture), [world, picture]);
 
   // Our animal moves in, or changes its collar, without building anything again.
   useEffect(() => {

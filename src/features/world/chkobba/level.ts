@@ -157,6 +157,7 @@ type Leaf = { mesh: Mesh; at: Place; from: { p: Vector3; q: Quaternion; s: numbe
 /** Chkobba at the blue café: cards on the table, three in the hand, the sun going down behind. */
 export class ChkobbaMode implements Mode {
   readonly walks = false;
+  readonly restful = true;
   private match: Match;
   /** Which side of the rules I am: the same on both phones. */
   private readonly mine: Side;

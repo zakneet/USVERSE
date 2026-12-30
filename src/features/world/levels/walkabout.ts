@@ -1,4 +1,4 @@
-import { PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { PerspectiveCamera, Quaternion, type Scene, Vector3 } from 'three';
 import { Bits } from '../engine/bits';
 import type { Level } from '../engine/engine';
 import { shared } from '../engine/gl';
@@ -54,6 +54,17 @@ export abstract class Walkabout implements Level {
   ) {
     scene.add(this.bits);
   }
+
+  /** Nobody walks or jumps, and the eye does not swing round. */
+  restful(dt: number) {
+    const { me, you } = this.walker;
+    const c = this.camera.quaternion;
+    // About 0.7 radians a second, however long the picture took.
+    const turned = (1 - Math.abs(c.dot(this.eye))) / Math.max(dt, 0.008) ** 2;
+    this.eye.copy(c);
+    return me.speed < 0.05 && me.up <= 0 && (!you || (you.speed < 0.05 && you.up <= 0)) && turned < 0.06;
+  }
+  private readonly eye = new Quaternion();
 
   /** The height one stands on, for someone who is now at this height. */
   abstract floor(x: number, z: number, y: number): number;

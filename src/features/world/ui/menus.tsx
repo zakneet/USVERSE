@@ -2,12 +2,13 @@ import { ChevronDown, Volume2, VolumeX } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch, View } from 'react-native';
-import { Button, Chip, Sheet, Sticker, Surface, Tap, Text } from '@/design/components';
+import { Button, Chip, Segmented, Sheet, Sticker, Surface, Tap, Text } from '@/design/components';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { useGameSounds } from '@/features/games/sound';
 import { canFill, isTouch } from '@/lib/fullscreen';
 import { usePad } from '@/lib/pad';
+import { PICTURES, usePicture } from '@/lib/picture';
 import type { Air, Game } from '../hud';
 import { CAFE, CAMPFIRE, DOCK, EASEL, HOUSE, LOVE_TREE, PET_HOME, PIZZERIA, PLAZA, STAGE, TOWER, ahead, facing, type Point } from '../island/map';
 import type { World } from '../world';
@@ -129,13 +130,23 @@ export function AirSheet({ world, open, onClose, onAir }: { world: World; open: 
 }
 
 const KEYS = ['go', 'jump', 'use', 'work'] as const;
-/** Which thumb steers, and whether the picture fills the phone. */
+/** How sharp the picture is, which thumb steers, and whether the picture fills the phone. */
 export function PadSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const pad = usePad();
+  const { picture, set: setPicture } = usePicture();
   const touch = isTouch();
   return (
     <Sheet open={open} onClose={onClose} title={t('world.pad.title')}>
+      <View style={{ gap: space[2] }}>
+        <Text variant="label" tone="muted">
+          {t('world.picture.title')}
+        </Text>
+        <Segmented value={picture} options={PICTURES.map((p) => ({ value: p, label: t(`world.picture.${p}`) }))} onChange={setPicture} />
+        <Text variant="caption" tone="muted">
+          {t(`world.picture.about.${picture}`)}
+        </Text>
+      </View>
       {touch ? (
         <View style={{ gap: space[2] }}>
           <Text variant="label" tone="muted">

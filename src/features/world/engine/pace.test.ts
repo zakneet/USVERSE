@@ -56,6 +56,14 @@ describe('pace', () => {
     for (let i = 0; i < 50; i++) expect(p.tick(3)).toBe(false);
   });
 
+  it('keeps its sharpness at forty-five a second when that is enough', () => {
+    const p = new Pace(0, 40);
+    play(p, 20, () => 46);
+    expect(p.step).toBe(0);
+    play(p, 5, () => 33);
+    expect(p.step).toBeGreaterThan(0);
+  });
+
   it('starts from what it had learnt, whatever was stored', () => {
     expect(new Pace(2).step).toBe(2);
     expect(new Pace(NaN).step).toBe(0);

@@ -19,6 +19,7 @@ import { type Look, lookOf, type Who } from './people/look';
 import { Person } from './people/person';
 import { Pet, type PetLook } from './people/pet';
 import type { Material } from 'three';
+import type { Picture } from '@/lib/picture';
 
 /** A shared place of ours, standing on the island. */
 export type Place = { id: string; title: string; emoji: string; tint: string; cover: string | null; day?: string | null; where?: string | null; photos?: number };
@@ -37,6 +38,7 @@ export type Setup = {
   still: boolean;
   air: Air;
   tier?: Tier;
+  picture?: Picture;
 };
 
 /** A place with a game in it, opened on top of the island. */
@@ -74,7 +76,7 @@ export class World {
   private opening = 0;
 
   constructor(readonly setup: Setup) {
-    this.engine = new Engine(setup.canvas, setup.tier);
+    this.engine = new Engine(setup.canvas, setup.tier, setup.picture);
     this.input = new Input(setup.touch);
     this.looks = { me: lookOf(setup.me.who), you: setup.you ? lookOf(setup.you.who) : null };
     this.link = new Link(setup.couple, setup.me.id, setup.you?.id ?? null);
