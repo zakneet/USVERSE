@@ -1,6 +1,7 @@
 import { CanvasTexture, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3 } from 'three';
 import { fonts } from '@/design/tokens';
 import { resolveMedia } from '@/features/places/media';
+import { inShadows } from '../engine/gl';
 import { models } from '../engine/models';
 import { floorHeight, MEMORIES } from '../island/map';
 import { place as put } from '../island/scenery';
@@ -38,6 +39,7 @@ export class Keepsakes {
       map.colorSpace = SRGBColorSpace;
       map.anisotropy = 4;
       const mesh = new Mesh(new PlaneGeometry(w, high), new MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.1, color: '#a39d95', roughness: 0.5 }));
+      inShadows(mesh.material);
       mesh.rotation.set(pitch * RAD, yaw * RAD, 0, 'YXZ');
       const out = new Vector3(0, 0, 1).applyEuler(mesh.rotation);
       mesh.position.set(x, h, z).addScaledVector(out, 0.004);

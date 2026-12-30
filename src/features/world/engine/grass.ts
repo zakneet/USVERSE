@@ -15,7 +15,7 @@ import {
   Vector3,
   Vector4,
 } from 'three';
-import { COMMON, FOG, LIGHTS, shared } from './gl';
+import { COMMON, FOG, LIGHTS, SHADOWS, shared } from './gl';
 import { cardAt } from './leaves';
 import { LAYER, type Surfaces } from './surfaces';
 
@@ -92,7 +92,7 @@ ${COMMON}
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
-#include <shadowmap_pars_fragment>
+${SHADOWS}
 ${FOG}${LIGHTS}
 varying vec3 vWorld, vCol, vN; varying float vT, vShadeG;
 #ifdef TUFT
@@ -143,9 +143,11 @@ function blade(segments: number) {
 /** One upright card, for tufts that fill the space between blades. */
 const CARD = { pos: new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), idx: new Uint16Array([0, 1, 2, 2, 1, 3]) };
 const LONG = 0.34;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
 export class Grass extends Object3D {
   private mats: ShaderMaterial[] = [];
+  private sown: { g: InstancedBufferGeometry; n: number }[] = [];
 
   constructor(s: Surfaces, leaves: Texture, field: DataTexture, half: number, count: number, waterLine: number, rnd: () => number) {
     super();
@@ -173,15 +175,20 @@ export class Grass extends Object3D {
       const at = new Float32Array(n * 2);
       const r = new Float32Array(n * 4);
       const cells = Math.ceil(Math.sqrt(n));
+      // In a mixed order, so that any number of the first ones covers the whole patch evenly.
+      let leap = Math.floor(n * 0.618) | 1;
+      while (gcd(leap, n) > 1) leap += 2;
       for (let i = 0; i < n; i++) {
+        const c = (i * leap) % n;
         // Spread evenly, with a little disorder.
-        at[i * 2] = ((i % cells) + rnd()) / cells;
-        at[i * 2 + 1] = (Math.floor(i / cells) + rnd()) / cells;
+        at[i * 2] = ((c % cells) + rnd()) / cells;
+        at[i * 2 + 1] = (Math.floor(c / cells) + rnd()) / cells;
         for (let k = 0; k < 4; k++) r[i * 4 + k] = rnd();
       }
       g.setAttribute('aAt', new InstancedBufferAttribute(at, 2));
       g.setAttribute('aRnd', new InstancedBufferAttribute(r, 4));
       g.instanceCount = n;
+      this.sown.push({ g, n });
       g.boundingSphere = new Sphere(new Vector3(), 1e4);
       const m = new ShaderMaterial({
         vertexShader: VERT,
@@ -211,6 +218,11 @@ export class Grass extends Object3D {
       mesh.frustumCulled = false;
       this.add(mesh);
     }
+  }
+
+  /** Only a part of the blades, for a device that has too much to do. */
+  thin(part: number) {
+    for (const { g, n } of this.sown) g.instanceCount = Math.floor(n * part);
   }
 
   /** Follows the point we look at. */

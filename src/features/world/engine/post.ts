@@ -173,9 +173,11 @@ export class Post {
     private gl: WebGLRenderer,
     private q: Quality,
   ) {
-    const depthTexture = new DepthTexture(4, 4, UnsignedIntType);
-    depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
-    this.main = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: q.msaa, depthTexture, minFilter: LinearFilter, magFilter: LinearFilter });
+    // Distances are only kept for those who look at them: a phone saves itself the copy.
+    const deep = q.rays || q.shade;
+    const depthTexture = deep ? new DepthTexture(4, 4, UnsignedIntType) : null;
+    if (depthTexture) depthTexture.minFilter = depthTexture.magFilter = NearestFilter;
+    this.main = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: q.msaa, depthTexture, resolveDepthBuffer: deep, minFilter: LinearFilter, magFilter: LinearFilter });
     const small = () => new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
     for (let i = 0; i < 6; i++) this.levels.push(small());
     this.rayA = small();
@@ -184,7 +186,11 @@ export class Post {
     this.aoB = small();
   }
 
-  size(w: number, h: number) {
+  size(w: number, h: number, smooth = this.q.msaa) {
+    if (this.main.samples !== smooth) {
+      this.main.dispose();
+      this.main.samples = smooth;
+    }
     this.main.setSize(w, h);
     this.levels.forEach((l, i) => l.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     this.rayA.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));

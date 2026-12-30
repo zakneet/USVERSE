@@ -57,6 +57,7 @@ export function place(root: Object3D, m: Mesh3, w: Wardrobe, at?: { x?: number; 
   ] as const) {
     if (!geo) continue;
     const o = new Mesh(geo, mat);
+    o.matrixAutoUpdate = false;
     o.castShadow = o.receiveShadow = true;
     if (mat === w.leaf) o.customDepthMaterial = w.leafShade;
     g.add(o);
@@ -69,14 +70,31 @@ export function place(root: Object3D, m: Mesh3, w: Wardrobe, at?: { x?: number; 
 }
 
 const UP = new Vector3(0, 1, 0);
+const FEW = 24;
+const PLOT = 17;
 /** The same model in many places. */
-export function many(root: Object3D, m: Mesh3, w: Wardrobe, at: { x: number; y: number; z: number; yaw: number; scale: number }[], shadow = true) {
+export function many(root: Object3D, m: Mesh3, w: Wardrobe, at: { x: number; y: number; z: number; yaw: number; scale: number }[], shadow = true, plot = false) {
   if (!at.length) return;
+  // Many of them stand in groups, so that those behind us are left out.
+  if (!plot && at.length > FEW) {
+    const groups = new Map<string, typeof at>();
+    for (const p of at) {
+      const k = `${Math.floor(p.x / PLOT + 0.5)} ${Math.floor(p.z / PLOT + 0.5)}`;
+      const g = groups.get(k);
+      if (g) g.push(p);
+      else groups.set(k, [p]);
+    }
+    if (groups.size > 1) {
+      for (const g of groups.values()) many(root, m, w, g, shadow, true);
+      return;
+    }
+  }
   const put = (geo: BufferGeometry, mat: Material) => {
     const o = new InstancedMesh(geo, mat, at.length);
     const mx = new Matrix4();
     const q = new Quaternion();
     at.forEach((p, i) => o.setMatrixAt(i, mx.compose(new Vector3(p.x, p.y, p.z), q.setFromAxisAngle(UP, p.yaw), new Vector3(p.scale, p.scale, p.scale))));
+    o.matrixAutoUpdate = false;
     o.castShadow = shadow;
     o.receiveShadow = true;
     if (mat === w.leaf) o.customDepthMaterial = w.leafShade;
@@ -362,6 +380,15 @@ export class Scenery {
     );
   }
   readonly swing: Group;
+  /** What drifts or swings: its shadow moves along. */
+  get moving() {
+    return [this.swing, ...this.drift.map((d) => d.o), ...this.balloons.map((b) => b.o)];
+  }
+
+  /** Shows only a part of the grass. */
+  thin(part: number) {
+    this.grass.thin(part);
+  }
 
   setSeason(s: Season) {
     this.season = s;

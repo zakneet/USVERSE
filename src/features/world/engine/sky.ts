@@ -1,7 +1,24 @@
-import { BackSide, Color, LinearFilter, Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, Vector3, type WebGLRenderer, type WebGLRenderTarget } from 'three';
+import {
+  BackSide,
+  Color,
+  Frustum,
+  LinearFilter,
+  Mesh,
+  Plane,
+  PMREMGenerator,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  Texture,
+  Vector3,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
+} from 'three';
 import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { fileUrl, type Detail } from './files';
 import { COMMON, shared } from './gl';
+import type { Still } from './still';
 import { picture } from './surfaces';
 
 /**
@@ -126,6 +143,9 @@ export const MOODS: Record<MoodName, Mood> = {
   },
 };
 
+/** Sees nothing at all. */
+const NOWHERE = new Frustum(...Array.from({ length: 6 }, () => new Plane(new Vector3(0, 1, 0), -1e9)));
+
 const VERT = /* glsl */ `
 varying vec3 vDir;
 void main() { vDir = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }`;
@@ -214,6 +234,8 @@ function between(a: Mood, b: Mood, t: number): Mood {
 export class Sky {
   readonly dome: Mesh;
   readonly sun = new SunLight(0xffffff, 1);
+  /** Keeps the shadows of what never moves; without it all are drawn in every picture. */
+  still: Still | null = null;
   mood: Mood = MOODS.golden;
   name: MoodName = 'golden';
   private from: Mood = MOODS.golden;
@@ -261,6 +283,17 @@ export class Sky {
     this.pmrem = new PMREMGenerator(gl);
   }
 
+  /** Whether moving shadows end after some sixteen metres. */
+  near = false;
+  /** Lets the shadows of what never moves be kept; the second sheet of the moving ones may then stay empty. */
+  keep(still: Still) {
+    this.still = still;
+    const { shadow } = this.sun;
+    const all = shadow.getFrustum.bind(shadow);
+    shadow.camera.far = 60;
+    shadow.getFrustum = (sheet = 0) => (sheet && this.near ? NOWHERE : all(sheet));
+  }
+
   private panorama(name: MoodName) {
     let p = this.pictures.get(name);
     if (!p) {
@@ -306,7 +339,7 @@ export class Sky {
     if (this.t < 1) {
       this.t = Math.min(1, this.t + dt / 3.5);
       this.apply();
-    }
+    } else this.still?.show(shared.uSunDir.value);
   }
 
   private apply() {
@@ -322,6 +355,12 @@ export class Sky {
     };
     dir(m.light, shared.uSunDir.value);
     dir(m.disc, u.uDisc.value as Vector3);
+    if (this.still) this.still.show(shared.uSunDir.value);
+    else {
+      shared.uStillOn.value.x = 0;
+      // Never the picture of another canvas.
+      shared.uStill.value = null;
+    }
     (u.uGlare.value as Vector3).fromArray(m.glare);
     (u.uGround.value as Vector3).fromArray(m.ground);
     this.sun.position.copy(shared.uSunDir.value).multiplyScalar(100);
@@ -376,6 +415,7 @@ export class Sky {
     this.pmrem.dispose();
     this.env?.dispose();
     this.sun.dispose();
+    this.still?.dispose();
     this.dome.geometry.dispose();
     this.mat.dispose();
     for (const p of this.pictures.values()) void p.then((t) => t.dispose());

@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Group, Mesh, type Scene, Shape, ShapeGeometry, type Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D, type Scene, Shape, ShapeGeometry, type Vector3 } from 'three';
 import { bounds, pointInPolygon } from '@/features/house/model/geometry';
 import type { Vec2 } from '@/features/house/model/types';
 import { clouds, Motes } from '../engine/air';
@@ -30,6 +30,8 @@ function gap(p: Vec2, poly: readonly Vec2[]) {
 /** The grounds around our house: a mown lawn, wild flowers behind it, trees, and then the sky. */
 export class Garden {
   readonly root = new Group();
+  /** What drifts by, far away. */
+  readonly moving: Object3D[] = [];
   private grass: Grass;
   private air: { pollen: Motes; flies: Motes; rain: Motes; snow: Motes };
 
@@ -167,7 +169,7 @@ export class Garden {
       const o = place(root, cliffs.get('far'), w, { x: Math.sin(a) * r, y, z: -Math.cos(a) * r, yaw: i * 1.9, scale: k });
       o.traverse((q) => (q.castShadow = false));
     });
-    place(root, cliffs.get('balloon'), w, { x: -hx - 38, y: 17, z: -hz - 26, scale: 1.25 });
+    this.moving.push(place(root, cliffs.get('balloon'), w, { x: -hx - 38, y: 17, z: -hz - 26, scale: 1.25 }));
     const puff: [number, number, number, number][] = [];
     for (let i = 0; i < (high ? 60 : 28); i++) {
       const a = rnd() * Math.PI * 2;

@@ -1,4 +1,4 @@
-import { Color, PointLight, Scene, Vector3 } from 'three';
+import { Color, type Material, Mesh, type Object3D, PointLight, Scene, Vector3 } from 'three';
 import { catalogItem } from '@/features/house/catalog/furniture';
 import { pointInPolygon } from '@/features/house/model/geometry';
 import { metaOf } from '@/features/house/model/derive';
@@ -8,8 +8,9 @@ import { LIGHTING, sunDirection } from '@/features/house/scene/lighting';
 import { setGlow } from '@/features/house/scene/materials3d';
 import { hasModel, loadModel, type Model } from '@/features/house/scene/models';
 import { Flame } from '../engine/air';
-import { LAMPS, shared } from '../engine/gl';
+import { inShadows, LAMPS, shared } from '../engine/gl';
 import type { Sky } from '../engine/sky';
+import { Still } from '../engine/still';
 import type { Air } from '../hud';
 import { angleDelta, clamp, type Point, random } from '../island/map';
 import { type Body, Walker } from '../island/walk';
@@ -40,6 +41,7 @@ export class HomeRoom extends Walkabout implements Room {
   private lights: PointLight[] = [];
   private lit: number[] = [];
   private garden!: Garden;
+  private house!: Object3D;
   private animals: Animal[] = [];
   private flames: Flame[] = [];
   private inside = 0;
@@ -67,6 +69,7 @@ export class HomeRoom extends Walkabout implements Room {
     const room = new HomeRoom(world, scene, sky, plan);
     room.garden = garden;
     room.furnish(new Map(shapes.filter((s): s is [string, Model] => !!s[1])));
+    room.settle();
     return room;
   }
 
@@ -86,6 +89,7 @@ export class HomeRoom extends Walkabout implements Room {
     const q: Quality = tier >= 2 ? 'high' : tier === 1 ? 'medium' : 'low';
     const { root, doors } = buildHouse(plan, q, shapes);
     scene.add(root);
+    this.house = root;
     this.doors = doors;
     // Always the same number of lamps: another number would mean preparing every surface again.
     for (let i = 0; i < [2, 3, 5, 6][tier]; i++) {
@@ -133,6 +137,23 @@ export class HomeRoom extends Walkabout implements Room {
     this.loops = [world.sound.loop('leaves', { gain: 0.12 }), world.sound.loop('crickets', { gain: 0 })];
     this.music();
     world.hud.setState({ game: this.seen });
+  }
+
+  /** Phones draw the shadows of walls, furniture and trees once; doors, animals and the two of us cast theirs in every picture. */
+  private settle() {
+    const { gl, quality } = this.world.engine;
+    if (quality.tier >= 2) return;
+    const still = new Still(gl, quality.tier ? 2048 : 1536);
+    still.adopt(
+      this.house,
+      this.doors.map((d) => d.root),
+    );
+    still.adopt(this.garden.root, this.garden.moving);
+    this.house.traverse((o) => {
+      if (o instanceof Mesh) [o.material as Material | Material[]].flat().forEach(inShadows);
+    });
+    this.sky.keep(still);
+    this.sky.near = true;
   }
 
   floor(x: number, z: number, y: number) {
@@ -210,6 +231,8 @@ export class HomeRoom extends Walkabout implements Room {
     const glow = clamp(0.35 + 0.65 * k * 0.6 + shared.uGlow.value, 0, 1.3);
     setGlow(0.35 + glow * 1.5);
     this.lamps(dt, time, glow);
+    // Doors and animals may be anywhere around.
+    shared.uMovers.value[3].w = 500;
     for (let i = 0; i < LAMPS; i++) shared.uLampPos.value[i].set(0, -999, 0, 1);
     this.pets(dt, time);
     this.garden.update(camera.position, focus, { night, inside: k, weather: this.air.weather, winter: (this.air.season === 'auto' ? seasonNow() : this.air.season) === 'winter' });

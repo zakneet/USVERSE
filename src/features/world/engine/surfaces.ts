@@ -19,7 +19,7 @@ import {
 } from 'three';
 import { fileUrl, type Detail } from './files';
 import { grab } from './store';
-import { COMMON, FOG, LIGHTS, share } from './gl';
+import { COMMON, FOG, LIGHTS, share, withShadows } from './gl';
 import layerList from './layers.json';
 
 /**
@@ -168,7 +168,7 @@ export function surfaceMaterial(s: Surfaces, { outside = false, person = false, 
           #endif
           vWorld = (modelMatrix * w).xyz; }`,
       );
-    sh.fragmentShader = sh.fragmentShader
+    sh.fragmentShader = withShadows(sh.fragmentShader)
       .replace(
         '#include <common>',
         `#include <common>
@@ -361,7 +361,7 @@ export function leafMaterial(s: Surfaces, { map, relief }: LeafOptions) {
         gl_Position = projectionMatrix * mvPosition;`,
       )
       .replace('#include <worldpos_vertex>', 'vec4 worldPosition = w;');
-    sh.fragmentShader = sh.fragmentShader
+    sh.fragmentShader = withShadows(sh.fragmentShader)
       .replace(
         '#include <common>',
         `#include <common>

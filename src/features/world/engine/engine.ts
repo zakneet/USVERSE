@@ -1,6 +1,7 @@
 import { LinearSRGBColorSpace, NoToneMapping, type Object3D, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { shared } from './gl';
 import { Post } from './post';
+import { Pace } from './pace';
 import { guessTier, type Quality, qualityFor, type Tier } from './quality';
 import { Sky } from './sky';
 import { Surfaces } from './surfaces';
@@ -14,10 +15,13 @@ export interface Level {
   exposure?: number;
   update(dt: number, time: number): void;
   resize?(aspect: number): void;
+  /** Shows only a part of the grass, from 0 to 1, when the device has too much to do. */
+  thin?(part: number): void;
   dispose(): void;
 }
 
 const TIER_KEY = 'usverse.world.tier';
+const PACE_KEY = 'usverse.world.pace';
 
 /**
  * Owns the canvas and the graphics card: draws whichever place is open, and
@@ -36,13 +40,10 @@ export class Engine {
   onDrawn: (() => void) | null = null;
   private raf = 0;
   private last = 0;
-  private slow = 0;
-  private quick = 0;
-  private scale = 1;
-  private frames = 0;
+  /** What this device has turned out to manage; it starts from there next time. */
+  readonly pace: Pace;
   private w = 2;
   private h = 2;
-  fps = 60;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -62,6 +63,7 @@ export class Engine {
     const stored = Number(localStorage.getItem(TIER_KEY) ?? NaN);
     const guess = guessTier(gpu, matchMedia('(pointer: coarse)').matches, nav.deviceMemory);
     this.quality = qualityFor(tier ?? (Number.isInteger(stored) && stored >= 0 && stored <= 3 ? (Math.min(stored, guess) as Tier) : guess));
+    this.pace = new Pace(Number(localStorage.getItem(PACE_KEY)));
     this.surfaces = new Surfaces(gl, this.quality.detail);
     this.post = new Post(gl, this.quality);
   }
@@ -80,10 +82,11 @@ export class Engine {
   resize(width: number, height: number) {
     this.w = Math.max(2, width);
     this.h = Math.max(2, height);
-    const dpr = Math.min(window.devicePixelRatio || 1, this.quality.dpr) * this.scale;
+    const { scale, smooth } = this.pace.now;
+    const dpr = Math.min(window.devicePixelRatio || 1, this.quality.dpr) * scale;
     this.gl.setPixelRatio(1);
     this.gl.setSize(Math.round(this.w * dpr), Math.round(this.h * dpr), false);
-    this.post.size(Math.round(this.w * dpr), Math.round(this.h * dpr));
+    this.post.size(Math.round(this.w * dpr), Math.round(this.h * dpr), Math.min(this.quality.msaa, smooth));
     this.fit();
   }
 
@@ -103,6 +106,7 @@ export class Engine {
   open(level: Level) {
     this.level = level;
     level.sky.again();
+    level.thin?.(this.pace.now.grass);
     this.post.exposure = level.exposure ?? 1;
     this.fit();
   }
@@ -110,6 +114,15 @@ export class Engine {
   /** Prepares every shader before the place is shown, so that nothing stutters. */
   async warm(level: Level) {
     await this.gl.compileAsync(level.scene, level.camera);
+    // One picture of everything, also of what is behind us: nothing has to reach the graphics card during a walk.
+    const hidden: Object3D[] = [];
+    level.scene.traverse((o) => {
+      if (!o.frustumCulled) return;
+      o.frustumCulled = false;
+      hidden.push(o);
+    });
+    this.post.render(level.scene, level.camera, level.sky.mood);
+    for (const o of hidden) o.frustumCulled = true;
   }
 
   start() {
@@ -117,10 +130,12 @@ export class Engine {
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
       const real = (now - this.last) / 1000;
-      if (this.calm && real < 0.03) return;
+      // Sixty pictures a second are plenty for a phone whose screen could show twice as many.
+      if (real < (this.calm ? 0.03 : this.quality.tier < 2 ? 0.0095 : 0)) return;
       this.last = now;
       if (this.paused || document.hidden) return;
-      this.pace(real);
+      if (this.pace.tick(real, this.calm)) this.adapt();
+      else if (this.pace.spent && this.quality.tier > 0) localStorage.setItem(TIER_KEY, String(this.quality.tier - 1));
       this.frame(Math.min(real, 0.1));
     };
     this.raf = requestAnimationFrame(loop);
@@ -138,29 +153,11 @@ export class Engine {
     this.onDrawn?.();
   }
 
-  /** Watches the frame rate: first a slightly smaller picture, then, next time, a lighter world. */
-  private pace(dt: number) {
-    if (dt > 0.4) return;
-    this.frames++;
-    // Thirty on purpose counts as sixty.
-    this.fps += ((this.calm ? 2 : 1) / Math.max(dt, 1e-3) - this.fps) * 0.05;
-    if (this.frames < 90) return;
-    this.slow = this.fps < 42 ? this.slow + dt : 0;
-    this.quick = this.fps > 57 ? this.quick + dt : 0;
-    if (this.slow > 2.2) {
-      this.slow = 0;
-      this.frames = 40;
-      if (this.scale > 0.62) {
-        this.scale *= 0.86;
-        this.resize(this.w, this.h);
-      } else if (this.quality.tier > 0) {
-        localStorage.setItem(TIER_KEY, String(this.quality.tier - 1));
-      }
-    } else if (this.quick > 12 && this.scale < 1) {
-      this.quick = 0;
-      this.scale = Math.min(1, this.scale * 1.08);
-      this.resize(this.w, this.h);
-    }
+  /** A slightly smaller picture and less grass, or a little more again. */
+  private adapt() {
+    localStorage.setItem(PACE_KEY, String(this.pace.step));
+    this.level?.thin?.(this.pace.now.grass);
+    this.resize(this.w, this.h);
   }
 
   stop() {

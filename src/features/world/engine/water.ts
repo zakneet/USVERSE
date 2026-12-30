@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, type DataTexture, DoubleSide, Mesh, MeshStandardMaterial, ShaderMaterial, CustomBlending, OneFactor, OneMinusSrcAlphaFactor } from 'three';
-import { COMMON, FOG, LIGHTS, share, shared } from './gl';
+import { COMMON, FOG, LIGHTS, share, shared, withShadows } from './gl';
 
 /** Still and running water: ripples, a darker middle, foam where it meets the shore. */
 export function waterMaterial(field: DataTexture, half: number) {
@@ -10,7 +10,7 @@ export function waterMaterial(field: DataTexture, half: number) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aFlow; varying vec3 vWorld, vFlow;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = (modelMatrix * vec4(transformed, 1.)).xyz; vFlow = aFlow;');
-    sh.fragmentShader = sh.fragmentShader
+    sh.fragmentShader = withShadows(sh.fragmentShader)
       .replace(
         '#include <common>',
         `#include <common>
@@ -18,8 +18,8 @@ export function waterMaterial(field: DataTexture, half: number) {
         uniform highp sampler2D uField; uniform float uHalf; varying vec3 vWorld, vFlow;
         float waves(vec2 p) {
           vec2 f = vFlow.xy; float t = uTime;
-          float s = noise2(p * 1.1 + vec2(t * .22, t * .17)) * .5 + noise2(p * 2.3 - vec2(t * .31, -t * .2) + 5.) * .28 + noise2(p * 5.1 + vec2(-t * .5, t * .42) + 9.) * .13;
-          if (vFlow.z > .01) s = mix(s, noise2(p * 3.1 - f * t * 1.5) * .55 + noise2(p * 7. - f * t * 2.2) * .3 + noise2(p * 14. - f * t * 2.8) * .12, vFlow.z);
+          float s = fineNoise(p * 1.1 + vec2(t * .22, t * .17)) * .5 + fineNoise(p * 2.3 - vec2(t * .31, -t * .2) + 5.) * .28 + fineNoise(p * 5.1 + vec2(-t * .5, t * .42) + 9.) * .13;
+          if (vFlow.z > .01) s = mix(s, fineNoise(p * 3.1 - f * t * 1.5) * .55 + fineNoise(p * 7. - f * t * 2.2) * .3 + fineNoise(p * 14. - f * t * 2.8) * .12, vFlow.z);
           return s;
         }`,
       )

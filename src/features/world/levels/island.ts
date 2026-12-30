@@ -1,6 +1,7 @@
-import { Matrix4, Quaternion, Scene, Vector3 } from 'three';
+import { Matrix4, type Object3D, Quaternion, Scene, Vector3 } from 'three';
 import { Ambience } from '../audio/ambience';
 import { shared } from '../engine/gl';
+import { Still } from '../engine/still';
 import { moodFor, seasonNow } from '../clock';
 import type { Sky } from '../engine/sky';
 import type { Air, Session } from '../hud';
@@ -101,6 +102,13 @@ export class Island extends Walkabout {
     const [land] = await Promise.all([Scenery.load(world.engine, scene, world.setup.has, step), sky.set(moodFor(air), true)]);
     const island = new Island(world, scene, sky, land);
     [island.keep, island.front] = await Promise.all([Keepsakes.load(island, world.setup.places), Front.load(scene, land, world.engine.quality.detail, world.setup.has, world.setup.days)]);
+    const { quality, gl } = world.engine;
+    if (quality.tier < 2) {
+      // Phones draw the shadows of houses and trees once; the moving ones stay close to us.
+      const still = new Still(gl, quality.tier ? 2048 : 1536);
+      still.adopt(scene, land.moving);
+      sky.keep(still);
+    }
     return island;
   }
 
@@ -183,6 +191,7 @@ export class Island extends Walkabout {
     this.air = { sky: air.sky, season: air.season, weather: air.weather };
     this.world.hud.setState({ air: this.air });
     this.land.setSeason(air.season === 'auto' ? seasonNow() : air.season);
+    this.sky.still?.stale();
     this.land.setWeather(air.weather, atOnce);
     if (!atOnce) this.turnSky();
     this.world.hud.setState({ night: moodFor(this.air) === 'night' });
@@ -312,6 +321,7 @@ export class Island extends Walkabout {
       this.place(dt);
     }
     this.mode?.update(dt, time);
+    this.movers();
     this.keep?.light(this.world.engine.post.exposure);
     this.pet?.update(dt, time, walks);
 
@@ -335,6 +345,23 @@ export class Island extends Walkabout {
       this.notice(!!this.pet && !this.mode && dist(this.pet.at, walker.me) < 4);
       if (this.air.sky === 'real' && time % 30 < 0.1) this.turnSky();
     }
+  }
+
+  thin(part: number) {
+    this.land.thin(part);
+  }
+
+  /** Says where something moves: only there the moving shadows are looked up. */
+  private movers() {
+    const [a, b, c, d] = shared.uMovers.value;
+    const put = (m: typeof a, o: Object3D | null | undefined, up: number, r: number) => (o?.visible ? m.set(o.position.x, o.position.y + up, o.position.z, r) : m.set(0, -999, 0, 0));
+    put(a, this.me?.root, 0.9, 1.35);
+    put(b, this.you?.root, 0.9, 1.35);
+    put(c, this.guest?.root ?? this.pet?.pet.root, 0.3, 0.8);
+    put(d, this.land.swing, ROPE / 2, ROPE * 0.62);
+    // A game may bring anything, also far away.
+    this.sky.near = !this.mode || this.mode instanceof Perch;
+    if (!this.sky.near) d.w = 500;
   }
 
   /** The swing goes by itself as long as someone sits on it; the same on both phones. */

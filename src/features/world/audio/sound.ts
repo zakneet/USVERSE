@@ -133,8 +133,7 @@ export class Sound {
   private bank: Bank | null = null;
   private missing = new Set<string>();
   private make(key: string): AudioBuffer | null {
-    const c = this.ctx;
-    if (!c || this.missing.has(key)) return null;
+    if (this.missing.has(key) || typeof AudioBuffer === 'undefined') return null;
     const got = this.ready.get(key);
     if (got) return got;
     const [kind, name, pitch] = key.split(':');
@@ -143,7 +142,8 @@ export class Sound {
       if (this.bank) this.missing.add(key);
       return null;
     }
-    const b = c.createBuffer(1, data.length, RATE);
+    // Needs no running sound: much is ready before the first touch.
+    const b = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: RATE });
     b.copyToChannel(data, 0);
     this.ready.set(key, b);
     return b;
@@ -159,11 +159,23 @@ export class Sound {
   update(ear: Spot3, right: Spot3) {
     this.ear = ear;
     this.right = right;
-    const c = this.ctx;
-    if (!c || c.state !== 'running') return;
     const t0 = performance.now();
-    while (this.bank && this.queue.length && performance.now() - t0 < 3) this.make(this.queue.shift()!);
-    this.compose();
+    while (this.bank && this.queue.length && performance.now() - t0 < 2) this.make(this.queue.shift()!);
+    if (this.ctx?.state === 'running') this.compose();
+  }
+
+  /** The instruments of the bars to come go to the front of the queue. */
+  private ahead(from: number) {
+    const t = this.track;
+    if (!t || this.song <= 0) return;
+    const soon = new Set<string>();
+    for (let n = from; n < from + 3; n++)
+      for (const e of bar(t, n, this.mood)) {
+        if ('pad' in e) continue;
+        const key = 'drum' in e ? `kit:${e.drum}` : `note:${e.voice}:${e.midi}`;
+        if (!this.ready.has(key) && !this.missing.has(key)) soon.add(key);
+      }
+    if (soon.size) this.queue = [...soon, ...this.queue.filter((k) => !soon.has(k))];
   }
 
   // ─────────── effects
@@ -261,6 +273,7 @@ export class Sound {
     this.trackName = name;
     this.track = name ? TRACKS[name] : null;
     this.mood = 0;
+    this.ahead(0);
     if (this.ctx) this.begin();
   }
   /** From calm (0) to wild (1): more instruments, and faster where the track says so. */
@@ -306,6 +319,7 @@ export class Sound {
     }
     this.barAt += step * t.steps;
     this.barNo++;
+    this.ahead(this.barNo);
   }
   private hit(key: string, at: number, gain: number, wet: number) {
     const c = this.ctx!;

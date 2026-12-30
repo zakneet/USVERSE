@@ -1,4 +1,4 @@
-import { Bone, BufferAttribute, BufferGeometry, Group, type Material, Matrix4, Skeleton, SkinnedMesh, Vector3 } from 'three';
+import { Bone, BufferAttribute, BufferGeometry, Group, type Material, Matrix4, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three';
 import type { ModelSet } from '../engine/models';
 import { type HeadPlan, type Part, shaper, stubble } from './likeness';
 import type { Look } from './look';
@@ -201,7 +201,8 @@ export class Doll {
     const make = (g: BufferGeometry) => {
       const m = new SkinnedMesh(g, material);
       m.castShadow = m.receiveShadow = true;
-      m.frustumCulled = false;
+      // Wide enough for every pose, so that nothing is measured again while we move.
+      m.boundingSphere = new Sphere(new Vector3(0, 0.9, 0), 2);
       m.bind(skeleton, new Matrix4());
       this.root.add(m);
       return m;

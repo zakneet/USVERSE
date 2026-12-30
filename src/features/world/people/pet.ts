@@ -1,4 +1,4 @@
-import { Bone, BufferAttribute, BufferGeometry, Group, InstancedBufferGeometry, type Material, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
+import { Bone, BufferAttribute, BufferGeometry, Group, InstancedBufferGeometry, type Material, Matrix4, Quaternion, Skeleton, SkinnedMesh, Sphere, Vector3 } from 'three';
 import type { ModelSet } from '../engine/models';
 import { type CoatName, coatAt, eyesOf, type Marks, type RGB, type Species } from './coat';
 import { type BeastContext, type BeastMove, C, gait, idle, MOVES, N, type Paw, PAWS, type Pose, stride } from './prowl';
@@ -155,7 +155,7 @@ export class Pet {
     const parts = paint(set.get(look.kind).solid!, look, marks, shells);
     const make = (g: BufferGeometry, m: Material) => {
       const o = new SkinnedMesh(g, m);
-      o.frustumCulled = false;
+      o.boundingSphere = new Sphere(new Vector3(0, 0.3, 0), 1.3);
       o.receiveShadow = true;
       o.bind(skeleton, new Matrix4());
       this.root.add(o);
